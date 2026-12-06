@@ -53,6 +53,15 @@ class ProviderHome extends StatelessWidget {
         _Area(icon: Icons.map_outlined, title: t.providerAvailability),
         Card(
           child: ListTile(
+            key: const Key('provider-help'),
+            leading: const Icon(Icons.support_agent),
+            title: Text(t.helpSupport),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => onAction('support'),
+          ),
+        ),
+        Card(
+          child: ListTile(
             key: const Key('provider-verification'),
             leading: const Icon(Icons.badge_outlined),
             title: Text(t.providerVerification),

@@ -8,6 +8,7 @@ import 'privacy_repository.dart';
 import 'config.dart';
 import 'document_picker.dart';
 import 'remote_config.dart';
+import 'support_repository.dart';
 import 'token_store.dart';
 import 'verification_repository.dart';
 
@@ -17,6 +18,7 @@ class AppState extends ChangeNotifier {
       : auth = AuthRepository(api: api, tokens: tokens),
         picker = picker ?? NativeDocumentPicker(),
         verification = VerificationRepository(api),
+        support = SupportRepository(api),
         business = BusinessRepository(api),
         privacy = PrivacyRepository(api),
         configRepo = RemoteConfigRepository(api: api, prefs: prefs) {
@@ -40,6 +42,7 @@ class AppState extends ChangeNotifier {
   final BusinessRepository business;
   final PrivacyRepository privacy;
   final VerificationRepository verification;
+  final SupportRepository support;
   final DocumentPicker picker;
   final RemoteConfigRepository configRepo;
 

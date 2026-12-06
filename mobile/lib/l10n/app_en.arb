@@ -252,5 +252,51 @@
   "roleNameLabour": "Labour supply",
   "roleNameMaterials": "Material supply",
   "roleNameProperty": "Industrial property",
-  "roleNameEmployer": "Employer"
+  "roleNameEmployer": "Employer",
+  "helpSupport": "Help and support",
+  "supportIntro": "Ask our team about your account, payments, jobs or a problem in the app. We reply here.",
+  "supportMyRequests": "My requests",
+  "supportNoRequests": "You have no requests yet.",
+  "supportNewRequest": "New request",
+  "supportTopic": "Topic",
+  "supportSubject": "Short title",
+  "supportMessage": "Describe the problem",
+  "supportRelated": "Related number (job, invoice…), optional",
+  "supportAttach": "Attach screenshot or PDF",
+  "supportSend": "Send",
+  "supportSent": "Request sent. Reference {reference}.",
+  "@supportSent": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "supportReplyHint": "Write a message",
+  "supportTeam": "Support team",
+  "supportYou": "You",
+  "supportClosedNote": "This request is closed. Open a new one if you still need help.",
+  "supportRateTitle": "How was our help?",
+  "supportRateSend": "Send rating",
+  "supportThanks": "Thank you for your rating.",
+  "supportAttachments": "{count} attached",
+  "@supportAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supportTypeAccount": "Account and sign-in",
+  "supportTypeVerification": "Verification",
+  "supportTypePayments": "Payments and invoices",
+  "supportTypeMarketplace": "Jobs, quotes and projects",
+  "supportTypeTechnical": "Problem with the app",
+  "supportTypeComplaint": "Complaint",
+  "supportTypeSuggestion": "Suggestion",
+  "supportTypeOther": "Something else",
+  "supportStatusOpen": "Waiting for our team",
+  "supportStatusPending": "Waiting for your reply",
+  "supportStatusResolved": "Resolved",
+  "supportStatusClosed": "Closed"
 }
