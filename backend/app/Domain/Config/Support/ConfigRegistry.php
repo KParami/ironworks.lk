@@ -12,7 +12,8 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 4; // 4: open districts (IW-023)
+    public const SCHEMA_VERSION = 5; // 5: retention periods (IW-018, internal)
+    // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
 
@@ -56,6 +57,13 @@ final class ConfigRegistry
             new ConfigDefinition('support.hours', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'support', ['max_length' => 120]),
             new ConfigDefinition('limits.max_upload_mb', ConfigDefinition::INT, 20, true, 'limits', ['min' => 1, 'max' => 20]),
         ];
+        // Retention (OD-17 direction 2026-12-07, provisional — legal review before production). Not public.
+        $defs[] = new ConfigDefinition('retention.otp_hours', ConfigDefinition::INT, 24, false, 'retention', ['min' => 1, 'max' => 168]);
+        $defs[] = new ConfigDefinition('retention.token_days', ConfigDefinition::INT, 30, false, 'retention', ['min' => 1, 'max' => 365]);
+        $defs[] = new ConfigDefinition('retention.idempotency_hours', ConfigDefinition::INT, 24, false, 'retention', ['min' => 24, 'max' => 168]);
+        $defs[] = new ConfigDefinition('retention.closed_file_days', ConfigDefinition::INT, 30, false, 'retention', ['min' => 1, 'max' => 365]);
+        $defs[] = new ConfigDefinition('retention.account_recovery_days', ConfigDefinition::INT, 30, false, 'retention', ['min' => 7, 'max' => 90]);
+        $defs[] = new ConfigDefinition('retention.audit_months', ConfigDefinition::INT, 24, false, 'retention', ['min' => 12, 'max' => 120]);
         $defs[] = new ConfigDefinition('geo.open_districts', ConfigDefinition::DISTRICTS, SriLankaGeo::PILOT, true, 'geo');
         $defs[] = new ConfigDefinition('theme', ConfigDefinition::THEME, ThemeTokens::defaults(), true, 'theme');
         $home = HomeSections::defaults();

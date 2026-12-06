@@ -113,10 +113,13 @@ class TokenService
         return $session->user;
     }
 
-    /** Suspended users may still sign in to see obligations and appeal (FR-ID-08); closed accounts may not. */
+    /**
+     * Suspended users may still sign in to see obligations and appeal (FR-ID-08). Accounts waiting
+     * for deletion may sign in to cancel within the recovery window (FR-ID-07); deleted ones may not.
+     */
     public function userMaySignIn(?User $user): bool
     {
-        return $user !== null && in_array($user->status, [User::STATUS_ACTIVE, User::STATUS_SUSPENDED], true);
+        return $user !== null && in_array($user->status, [User::STATUS_ACTIVE, User::STATUS_SUSPENDED, User::STATUS_DELETION_PENDING], true);
     }
 
     private function issuePair(AuthSession $session, ?RefreshToken $previous = null): array

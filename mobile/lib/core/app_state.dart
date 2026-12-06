@@ -173,6 +173,28 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Schedules account deletion (FR-ID-07, Google Play deletion rule). The server signs out every
+  /// device, so the app only clears its own copy afterwards.
+  Future<void> requestAccountDeletion(String idempotencyKey) async {
+    await api.post('/me/deletion', headers: {'Idempotency-Key': idempotencyKey});
+    await tokens.clear();
+    me = null;
+    selectedActorId = null;
+    mode = 'customer';
+    await prefs.remove(_actorKey);
+    await prefs.remove(_modeKey);
+    notifyListeners();
+  }
+
+  /// Cancels a scheduled deletion within the recovery window.
+  Future<void> cancelAccountDeletion() async {
+    me = await api.delete('/me/deletion');
+    _reconcileMode();
+    notifyListeners();
+  }
+
+  bool get deletionPending => me?['status'] == 'deletion_pending';
+
   Future<void> _onSessionExpired() async {
     me = null;
     notifyListeners();

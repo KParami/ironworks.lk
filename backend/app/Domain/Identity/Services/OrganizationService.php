@@ -25,7 +25,7 @@ class OrganizationService
     public function create(User $creator, array $data): Organization
     {
         if (! $creator->isActive()) {
-            throw new DomainException('account.suspended', 403);
+            throw new DomainException($creator->inactiveErrorCode(), 403);
         }
 
         return DB::transaction(function () use ($creator, $data) {

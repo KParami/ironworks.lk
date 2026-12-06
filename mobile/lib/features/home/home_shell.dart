@@ -103,6 +103,7 @@ class _HomeTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
+        const _DeletionPendingCard(),
         // Sections published from the admin console for Customer Mode (IW-027).
         HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction),
         const SizedBox(height: 12),
@@ -142,7 +143,108 @@ class _HomeTab extends StatelessWidget {
           title: Text(t.signOut),
           onTap: state.signOut,
         ),
+        if (!state.deletionPending)
+          ListTile(
+            key: const Key('delete-account'),
+            leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
+            title: Text(t.deleteAccount),
+            onTap: () => _confirmDeletion(context),
+          ),
       ],
+    );
+  }
+
+  Future<void> _confirmDeletion(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final key = IdempotencyKey();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(t.deleteAccountTitle),
+        content: Text(t.deleteAccountBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(t.cancel)),
+          FilledButton(
+            key: const Key('delete-account-confirm'),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(dialogContext).colorScheme.error),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(t.deleteAccountConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) {
+      return;
+    }
+    try {
+      await state.requestAccountDeletion(key.value);
+      messenger.showSnackBar(SnackBar(content: Text(t.deletionScheduled)));
+    } catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(errorText(context, e))));
+      }
+    }
+  }
+}
+
+/// Shown while deletion is scheduled: the person can keep the account (FR-ID-07).
+class _DeletionPendingCard extends StatefulWidget {
+  const _DeletionPendingCard();
+
+  @override
+  State<_DeletionPendingCard> createState() => _DeletionPendingCardState();
+}
+
+class _DeletionPendingCardState extends State<_DeletionPendingCard> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    if (!state.deletionPending) {
+      return const SizedBox.shrink();
+    }
+    final due = DateTime.tryParse((state.me?['deletion_due_at'] as String?) ?? '')?.toLocal();
+    final date = due == null ? '' : '${due.year}-${due.month.toString().padLeft(2, '0')}-${due.day.toString().padLeft(2, '0')}';
+    return Card(
+      key: const Key('deletion-pending'),
+      color: Theme.of(context).colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.deletionPendingTitle, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(t.deletionPendingBody(date)),
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const Key('cancel-deletion'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      setState(() => _busy = true);
+                      try {
+                        await state.cancelAccountDeletion();
+                      } catch (e) {
+                        if (context.mounted) {
+                          messenger.showSnackBar(SnackBar(content: Text(errorText(context, e))));
+                        }
+                      } finally {
+                        if (mounted) {
+                          setState(() => _busy = false);
+                        }
+                      }
+                    },
+              child: Text(t.cancelDeletion),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -29,6 +29,10 @@ class User extends Authenticatable
 
     public const STATUS_SUSPENDED = 'suspended';
 
+    public const STATUS_DELETION_PENDING = 'deletion_pending';
+
+    public const STATUS_DELETED = 'deleted';
+
     protected $fillable = ['phone_e164', 'phone_hash', 'email', 'preferred_locale', 'status'];
 
     protected $hidden = ['phone_e164', 'phone_hash', 'remember_token'];
@@ -38,6 +42,9 @@ class User extends Authenticatable
         return [
             'phone_e164' => 'encrypted',
             'suspended_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+            'deletion_due_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -64,6 +71,12 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /** Error code when a non-active account tries a new action (the wording differs for a pending deletion). */
+    public function inactiveErrorCode(): string
+    {
+        return $this->status === self::STATUS_DELETION_PENDING ? 'account.deletion_pending' : 'account.suspended';
     }
 
     /** Masked for display, e.g. +9477*****67 — never the full number in UI or logs. */

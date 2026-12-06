@@ -198,7 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'PRIV-04': 'Planned - IW-018 retention framework per OD-17 direction 2026-12-07 (provisional periods, legal holds, scheduled delete/anonymise; legal review before production)',
+ 'PRIV-04': 'Partial - in review IW-018 (approval-controlled retention periods = OD-17 provisional defaults, daily job with dry run, legal holds with reason/review date, account anonymisation; audit-log anonymisation design and backup expiry pending; legal review before production)',
+ 'PRIV-03': 'Partial - in review IW-018 (deletion request with re-auth, recovery/cancel, sole-owner guard; access/correction/marketing requests and staff desk in IW-018 part 2)',
  'GEO-01': 'Partial - in review IW-023 (9 provinces + 25 districts, ISO codes, en/si/ta names, admin-controlled open districts, public endpoint; towns/base location/radius with provider profiles)',
  'CFG-04': 'Partial - in review IW-027 (section library, order, per-mode audience, language, date window, in-app destinations, preview; district/frequency after IW-023; category/featured data after IW-024/030)',
  'BRAND-01': 'Partial - in review IW-027 (colour tokens light/dark; logos/fonts need public media storage)',
@@ -244,7 +245,7 @@ PROGRESS = {
  'SEC-07': 'Partial - in review IW-015 (append-only hash-chained audit trail, DB triggers, daily verify + alert, redaction of logs and audit metadata incl. NIC/phone/OTP/tokens); audit of payments/exports/data-viewer reads with those tickets',
  'TRUST5-04': 'Partial - in review IW-015 (audit trail ready for audited staff reads); case-bound data viewer IW-017, files IW-016',
  'SAFE3-01': 'Partial - in review PR #8 (OTP/session threats) + IW-014 (admin takeover T-22); other threats pending',
- 'FR-ID-07': 'Partial - in review PR #8, owner Windows QA PASSED 2026-12-06 (sessions list/revoke, language, logout); phone change, deletion pending',
+ 'FR-ID-07': 'Partial - deletion request + recovery in review IW-018; merged + owner Windows QA PASSED 2026-12-06 (sessions list/revoke, language, logout); phone change, deletion pending',
  'API-01': 'Partial - in review PR #8 (/auth/otp/request|verify, /refresh, /logout, /me); /actors endpoints pending',
  'ADD-14': 'Adopted - in review PR #6/#9',
  'SUR-02': 'Partial - in review PR #9/#10 (Flutter Android app: language, sign-in, home shell; CI analyze/test/APK green); feature screens pending',

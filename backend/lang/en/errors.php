@@ -13,6 +13,7 @@ return [
     'unsupported_media_type' => 'This file type is not allowed.',
     'service_unavailable' => 'The service is temporarily unavailable. Please try again soon.',
     'auth' => [
+        'reauth_required' => 'For your security, sign in again and then repeat this request.',
         'unauthenticated' => 'Please sign in to continue.',
         'forbidden' => 'You do not have permission to do this.',
         'otp_invalid' => 'That code is wrong or has expired. Request a new code.',
@@ -38,6 +39,10 @@ return [
         'test_numbers_only' => 'This test system accepts only the reserved test numbers.',
     ],
     'account' => [
+        'deletion_pending' => 'Your account is scheduled for deletion. Cancel the deletion to use IRONWORKS.LK again.',
+        'deletion_not_allowed' => 'This account cannot be deleted in its current state.',
+        'deletion_not_pending' => 'There is no deletion to cancel, or the recovery period has ended.',
+        'last_owner' => 'You are the only owner of a business. Add another owner or close the business before deleting your account.',
         'suspended' => 'Your account is suspended. You can still view existing work, contact support or appeal.',
         'closed' => 'This account has been closed.',
     ],
@@ -91,5 +96,12 @@ return [
     ],
     'app' => [
         'update_required' => 'Please update the app to use this feature.',
+    ],
+    'hold' => [
+        'invalid' => 'This hold is not valid.',
+        'subject_not_found' => 'No record with that ID.',
+        'already_held' => 'This record already has an active hold.',
+        'review_date' => 'The review date must be in the future and within two years.',
+        'already_released' => 'This hold was already released.',
     ],
 ];

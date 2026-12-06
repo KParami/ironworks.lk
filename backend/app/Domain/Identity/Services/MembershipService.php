@@ -96,7 +96,7 @@ class MembershipService
             throw new DomainException('membership.not_invited', 409);
         }
         if (! $user->isActive()) {
-            throw new DomainException('account.suspended', 403);
+            throw new DomainException($user->inactiveErrorCode(), 403);
         }
 
         DB::transaction(function () use ($user, $membership) {
