@@ -96,6 +96,10 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Every connection works in UTC, whatever the server default is (BR-05). Windows installs of
+            // PostgreSQL default to the local zone (Asia/Colombo); without this, timestamps written by
+            // Laravel would be read as local time and OTPs/tokens would look already expired.
+            'timezone' => 'UTC',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
