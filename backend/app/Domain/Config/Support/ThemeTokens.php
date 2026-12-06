@@ -16,10 +16,11 @@ final class ThemeTokens
     public static function defaults(): array
     {
         return [
-            'light' => ['primary' => '#1F2A37', 'on_primary' => '#FFFFFF', 'secondary' => '#8F4A1C', 'on_secondary' => '#FFFFFF',
-                'background' => '#F7F4F0', 'on_background' => '#1F2A37', 'surface' => '#FFFFFF', 'on_surface' => '#1F2A37'],
-            'dark' => ['primary' => '#8FB3D9', 'on_primary' => '#0E1620', 'secondary' => '#E0A274', 'on_secondary' => '#2A1608',
-                'background' => '#121821', 'on_background' => '#E8EDF2', 'surface' => '#1C2430', 'on_surface' => '#E8EDF2'],
+            // OD-04 direction (proposed): industrial orange, charcoal, light grey, white. All pairs ≥ 4.5:1.
+            'light' => ['primary' => '#2B2D31', 'on_primary' => '#FFFFFF', 'secondary' => '#C2410C', 'on_secondary' => '#FFFFFF',
+                'background' => '#F3F4F6', 'on_background' => '#2B2D31', 'surface' => '#FFFFFF', 'on_surface' => '#2B2D31'],
+            'dark' => ['primary' => '#FB923C', 'on_primary' => '#1C1007', 'secondary' => '#D1D5DB', 'on_secondary' => '#18191C',
+                'background' => '#17181B', 'on_background' => '#E5E7EB', 'surface' => '#222428', 'on_surface' => '#E5E7EB'],
         ];
     }
 

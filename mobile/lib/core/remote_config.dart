@@ -27,6 +27,7 @@ class RemoteConfig {
     this.themeDark = const {},
     this.homeCustomer = const [],
     this.homeProvider = const [],
+    this.openDistricts = const [],
   });
 
   /// Built-in fallback used before the first successful download (bundled defaults).
@@ -62,6 +63,9 @@ class RemoteConfig {
   /// Configured Home sections per mode (IW-027).
   final List<HomeSection> homeCustomer;
   final List<HomeSection> homeProvider;
+
+  /// District codes (ISO 3166-2:LK) where the marketplace is open (OD-05, admin-controlled).
+  final List<String> openDistricts;
 
   static RemoteConfig? tryParse(Map<String, dynamic> json) {
     final version = json['version'];
@@ -124,6 +128,9 @@ class RemoteConfig {
       themeDark: tokens(theme['dark']),
       homeCustomer: HomeSection.parseList(home['customer'] ?? json['home_sections']),
       homeProvider: HomeSection.parseList(home['provider']),
+      openDistricts: json['districts_open'] is List<dynamic>
+          ? (json['districts_open'] as List<dynamic>).whereType<String>().where((c) => RegExp(r'^LK-\d{2}$').hasMatch(c)).toList()
+          : const <String>[],
     );
   }
 

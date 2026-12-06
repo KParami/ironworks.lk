@@ -216,6 +216,7 @@ return [
             'create_business' => 'ව්‍යාපාරයක් සාදන්න',
             'switch_mode' => 'ප්‍රකාරය මාරු කරන්න',
         ],
+        'invalid_districts' => 'දන්නා දිස්ත්‍රික්ක පමණක්, එක් වරක් බැගින් තෝරන්න.',
         'invalid_unknown' => 'නොදන්නා සැකසුමකි.',
         'invalid_type' => 'සහාය නොදක්වන අගයකි.',
         'keys' => [
@@ -228,6 +229,7 @@ return [
             'support_email' => 'සහාය ඊමේල්',
             'support_hours' => 'සහාය වේලාවන්',
             'limits_max_upload_mb' => 'උපරිම upload ප්‍රමාණය (MB)',
+            'geo_open_districts' => 'විවෘත දිස්ත්‍රික්ක (වෙළඳපොළ ලබා ගත හැකි)',
             'theme' => 'වර්ණ (තේමාව)',
             'home_customer' => 'මුල් තිරය — පාරිභෝගික ප්‍රකාරය',
             'home_provider' => 'මුල් තිරය — සපයන්නා ප්‍රකාරය',

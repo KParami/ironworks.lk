@@ -2,6 +2,8 @@
 
 namespace App\Domain\Config\Support;
 
+use App\Domain\Geo\Support\SriLankaGeo;
+
 /** One typed setting (CFG-01, CFG3-01). Unknown keys are rejected; no code, SQL or HTML values. */
 final class ConfigDefinition
 {
@@ -20,6 +22,8 @@ final class ConfigDefinition
     public const THEME = 'theme';           // light/dark colour tokens, contrast-checked (BRAND-01/02)
 
     public const HOME = 'home';             // home screen sections for one mode (CFG-04)
+
+    public const DISTRICTS = 'districts';   // list of open district codes (OD-05)
 
     public const MODULE = 'module';         // {customer: bool, provider: bool, min_app_version: "x.y.z"} (CFG-05)
 
@@ -51,6 +55,7 @@ final class ConfigDefinition
             self::LOCALIZED => $this->validateLocalized($value, $maxLen),
             self::MODULE => $this->validateModule($value),
             self::THEME => ThemeTokens::validate($value),
+            self::DISTRICTS => $this->validateDistricts($value),
             self::HOME => HomeSections::validate($value),
             default => ['ok' => false, 'error' => 'type'],
         };
@@ -84,6 +89,18 @@ final class ConfigDefinition
         }
 
         return ['ok' => true, 'value' => ['customer' => $value['customer'], 'provider' => $value['provider'], 'min_app_version' => $value['min_app_version']]];
+    }
+
+    /** @return array{ok: bool, value?: mixed, error?: string} */
+    private function validateDistricts(mixed $value): array
+    {
+        $known = array_keys(SriLankaGeo::DISTRICTS);
+        if (! is_array($value) || ! array_is_list($value) || array_diff($value, $known) !== [] || count(array_unique($value)) !== count($value)) {
+            return ['ok' => false, 'error' => 'districts'];
+        }
+
+        // Keep the official order so diffs and ETags are stable.
+        return ['ok' => true, 'value' => array_values(array_intersect($known, $value))];
     }
 
     /** Plain text only: no markup, no control characters (CFG-01 "no unrestricted HTML"). */

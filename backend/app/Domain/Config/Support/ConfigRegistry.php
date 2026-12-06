@@ -2,6 +2,8 @@
 
 namespace App\Domain\Config\Support;
 
+use App\Domain\Geo\Support\SriLankaGeo;
+
 /**
  * The only settings that exist (CFG-01, CFG-05, CFG-06, MOB-C01/C05). Defined in code so every key
  * has a reviewed type and bounds. Secrets and security limits are deliberately NOT here (CFG-06):
@@ -10,7 +12,8 @@ namespace App\Domain\Config\Support;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 3; // 3: theme tokens + home sections per mode (IW-027)
+    public const SCHEMA_VERSION = 4; // 4: open districts (IW-023)
+    // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
 
     /**
@@ -53,6 +56,7 @@ final class ConfigRegistry
             new ConfigDefinition('support.hours', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'support', ['max_length' => 120]),
             new ConfigDefinition('limits.max_upload_mb', ConfigDefinition::INT, 20, true, 'limits', ['min' => 1, 'max' => 20]),
         ];
+        $defs[] = new ConfigDefinition('geo.open_districts', ConfigDefinition::DISTRICTS, SriLankaGeo::PILOT, true, 'geo');
         $defs[] = new ConfigDefinition('theme', ConfigDefinition::THEME, ThemeTokens::defaults(), true, 'theme');
         $home = HomeSections::defaults();
         $defs[] = new ConfigDefinition('home.customer', ConfigDefinition::HOME, $home['customer'], true, 'home');

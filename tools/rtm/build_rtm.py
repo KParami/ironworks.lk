@@ -199,7 +199,7 @@ for g in GROUPS:
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
  'PRIV-04': 'Planned - IW-018 retention framework per OD-17 direction 2026-12-07 (provisional periods, legal holds, scheduled delete/anonymise; legal review before production)',
- 'GEO-01': 'Planned - IW-023 all 25 districts + admin availability per district (OD-05 direction: pilot Colombo, Gampaha, Kalutara)',
+ 'GEO-01': 'Partial - in review IW-023 (9 provinces + 25 districts, ISO codes, en/si/ta names, admin-controlled open districts, public endpoint; towns/base location/radius with provider profiles)',
  'CFG-04': 'Partial - in review IW-027 (section library, order, per-mode audience, language, date window, in-app destinations, preview; district/frequency after IW-023; category/featured data after IW-024/030)',
  'BRAND-01': 'Partial - in review IW-027 (colour tokens light/dark; logos/fonts need public media storage)',
  'BRAND-02': 'Partial - in review IW-027 (hex validation, WCAG AA contrast refusal, fixed status colours, preview of both modes light/dark at 360 px; file/SVG checks with logo upload later)',

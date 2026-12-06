@@ -17,7 +17,7 @@
   <tbody>
   @foreach ($definitions as $key => $def)
     @php($field = str_replace('.', '__', $key))
-    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module', 'theme', 'home'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
+    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module', 'theme', 'home', 'districts'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
     <tr>
       <td>@if (in_array($key, $changed, true))<span class="pill">{{ __('admin.config.changed') }}</span> @endif{{ __('admin.config.keys.'.str_replace('.', '_', $key)) }}<br><code class="muted">{{ $key }}</code></td>
       <td>@include('admin.settings._value', ['def' => $def, 'value' => $live[$key]])</td>
@@ -26,6 +26,18 @@
           @include('admin.settings._value', ['def' => $def, 'value' => $draft->values[$key] ?? $def->default])
         @elseif ($def->type === 'bool')
           <select name="{{ $field }}" aria-label="{{ $key }}"><option value="1" @selected($value === true || $value === '1')>{{ __('admin.config.yes') }}</option><option value="0" @selected($value === false || $value === '0')>{{ __('admin.config.no') }}</option></select>
+        @elseif ($def->type === 'districts')
+          {{-- Hidden marker so "none selected" is still posted. --}}
+          <input type="hidden" name="{{ $field }}[]" value="">
+          @foreach (\App\Domain\Geo\Support\SriLankaGeo::PROVINCES as $pCode => $p)
+            <fieldset><legend>{{ $p[app()->getLocale()] ?? $p['en'] }}</legend>
+            @foreach (\App\Domain\Geo\Support\SriLankaGeo::DISTRICTS as $dCode => $d)
+              @if ($d['province'] === $pCode)
+                <label class="inline-check"><input type="checkbox" name="{{ $field }}[]" value="{{ $dCode }}" @checked(in_array($dCode, $value, true))> {{ $d[app()->getLocale()] ?? $d['en'] }}</label>
+              @endif
+            @endforeach
+            </fieldset>
+          @endforeach
         @elseif ($def->type === 'theme')
           @include('admin.settings._theme_editor', ['field' => $field, 'value' => $value])
         @elseif ($def->type === 'home')
