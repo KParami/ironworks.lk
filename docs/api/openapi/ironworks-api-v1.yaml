@@ -1371,6 +1371,16 @@ components:
           properties:
             email: {type: string}
             hours: {$ref: '#/components/schemas/LocalizedText'}
+        company:
+          type: object
+          description: Public company details set by staff (OD-01). Empty strings until filled in. Bank, tax and mail settings are never public.
+          properties:
+            trading_name: {type: string}
+            legal_name: {type: string}
+            registration_no: {type: string}
+            address: {$ref: '#/components/schemas/LocalizedText'}
+            phone: {type: string}
+            email: {type: string}
         limits:
           type: object
           properties:
