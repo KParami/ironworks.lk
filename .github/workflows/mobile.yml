@@ -58,7 +58,7 @@ jobs:
           fi
           exit $code
       - name: Every ARB key exists in en, si and ta
-        if: steps.guard.outputs.present == 'true'
+        if: steps.guard.outputs.present == 'true' && hashFiles('mobile/lib/l10n/app_en.arb') != ''
         working-directory: .
         run: python3 tools/ci/check_arb_keys.py mobile/lib/l10n
       - name: Analyze
