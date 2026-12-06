@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\EnforceIdempotency;
 use App\Http\Middleware\ResolveActorContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocaleFromRequest;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignRequestId::class);
         $middleware->append(SetLocaleFromRequest::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->alias(['actor' => ResolveActorContext::class]);
+        $middleware->alias(['actor' => ResolveActorContext::class, 'idempotent' => EnforceIdempotency::class]);
         // API callers get a 401 JSON error, never a redirect to a login page.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/');
     })

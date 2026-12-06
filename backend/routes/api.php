@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActorRoleController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\MembershipController;
+use App\Http\Controllers\Api\V1\OrganizationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,4 +30,15 @@ Route::middleware('auth:api')->group(function () {
     Route::patch('/me', [MeController::class, 'update'])->name('api.v1.me.update');
     Route::get('/me/sessions', [MeController::class, 'sessions'])->name('api.v1.me.sessions');
     Route::delete('/me/sessions/{sessionId}', [MeController::class, 'revokeSession'])->whereUuid('sessionId')->name('api.v1.me.sessions.revoke');
+
+    // Businesses, members, roles (IW-013). Creates require an Idempotency-Key (API-07).
+    Route::get('/me/invitations', [MembershipController::class, 'myInvitations'])->name('api.v1.me.invitations');
+    Route::post('/organizations', [OrganizationController::class, 'store'])->middleware('idempotent')->name('api.v1.organizations.store');
+    Route::get('/organizations/{organizationId}', [OrganizationController::class, 'show'])->whereUuid('organizationId')->name('api.v1.organizations.show');
+    Route::get('/organizations/{organizationId}/members', [OrganizationController::class, 'members'])->whereUuid('organizationId')->name('api.v1.organizations.members');
+    Route::post('/organizations/{organizationId}/members', [OrganizationController::class, 'invite'])->whereUuid('organizationId')->middleware('idempotent')->name('api.v1.organizations.invite');
+    Route::post('/memberships/{membershipId}/accept', [MembershipController::class, 'accept'])->whereUuid('membershipId')->name('api.v1.memberships.accept');
+    Route::patch('/memberships/{membershipId}', [MembershipController::class, 'update'])->whereUuid('membershipId')->name('api.v1.memberships.update');
+    Route::delete('/memberships/{membershipId}', [MembershipController::class, 'destroy'])->whereUuid('membershipId')->name('api.v1.memberships.destroy');
+    Route::post('/actors/{actorId}/roles', [ActorRoleController::class, 'store'])->whereUuid('actorId')->middleware('idempotent')->name('api.v1.actors.roles.store');
 });

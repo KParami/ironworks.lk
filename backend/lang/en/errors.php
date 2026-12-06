@@ -50,4 +50,9 @@ return [
         'not_allowed_for_owner' => 'This role cannot be used by this type of profile.',
         'suspended' => 'This role is suspended. Contact support to appeal.',
     ],
+    'idempotency' => [
+        'key_required' => 'Send an Idempotency-Key header (16–64 letters, digits, - or _) with this request.',
+        'key_reused' => 'This key was already used for a different request. Use a new key.',
+        'in_progress' => 'The same request is still being processed. Please wait a moment.',
+    ],
 ];
