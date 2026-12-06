@@ -26,6 +26,18 @@
   .status { color:var(--ok); }
   .muted { color:var(--muted); }
   code.key { font-size:1.2rem; letter-spacing:2px; word-break:break-all; }
+  nav.side { max-width:1100px; margin:16px auto 0; padding:0 16px; display:flex; gap:16px; flex-wrap:wrap; }
+  nav.side a { padding:6px 10px; border-radius:6px; text-decoration:none; color:var(--brand); border:1px solid var(--line); background:#fff; }
+  nav.side a[aria-current="page"] { background:var(--brand); color:#fff; }
+  main.wide { max-width:1100px; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.9rem; color:var(--muted); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#e8eef5; font-size:.85rem; margin:2px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .row > * { flex:1 1 180px; }
+  select, textarea { width:100%; padding:10px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
+  .pager { margin-top:12px; }
   ul.codes { columns:2; font-family:ui-monospace, monospace; font-size:1.05rem; }
 </style>
 </head>
@@ -41,8 +53,23 @@
     @endauth
   </span>
 </header>
-<main>
+@auth('staff')
+  @php($me = auth('staff')->user())
+  <nav class="side" aria-label="{{ __('admin.navigation') }}">
+    <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>{{ __('admin.nav.overview') }}</a>
+    <a href="{{ route('admin.approvals.index') }}" @if (request()->routeIs('admin.approvals.*')) aria-current="page" @endif>{{ __('admin.nav.approvals') }}</a>
+    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::StaffView))
+      <a href="{{ route('admin.staff.index') }}" @if (request()->routeIs('admin.staff.*')) aria-current="page" @endif>{{ __('admin.nav.staff') }}</a>
+    @endif
+    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::AuditView))
+      <a href="{{ route('admin.audit.index') }}" @if (request()->routeIs('admin.audit.*')) aria-current="page" @endif>{{ __('admin.nav.audit') }}</a>
+    @endif
+    <a href="{{ route('admin.security') }}" @if (request()->routeIs('admin.security')) aria-current="page" @endif>{{ __('admin.my_security') }}</a>
+  </nav>
+@endauth
+<main class="@yield('main_class')">
   @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
+  @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
   @yield('content')
 </main>
 </body>

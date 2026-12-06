@@ -69,4 +69,12 @@ return [
         'intent_expired' => 'This upload link has expired. Start a new upload.',
         'not_ready' => 'This file is still being checked for safety and cannot be opened yet.',
     ],
+    'staff_change' => [
+        'invalid' => 'This change request is not valid.',
+        'self' => 'You cannot change your own roles. Ask another security admin.',
+        'no_effect' => 'This would not change anything (the role is already in that state).',
+        'reason_required' => 'Give a reason of at least 10 characters.',
+        'not_pending' => 'This request has already been decided or withdrawn.',
+        'self_approval' => 'You cannot approve your own request or a change about yourself.',
+    ],
 ];
