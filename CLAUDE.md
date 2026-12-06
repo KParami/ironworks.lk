@@ -3,7 +3,7 @@
 Read this file first in every session. It applies to every ticket.
 
 ## 1. What we are building
-IRONWORKS.LK: a trustworthy, privacy-first, trilingual (en / si / ta) Sri Lankan marketplace for ironwork, steel, construction, labour, materials, equipment, industrial property and jobs. One Laravel backend serves the API, the public website (ironworks.lk), the provider portal (portal.), the admin console (admin.) and the mobile experience.
+IRONWORKS.LK: a trustworthy, privacy-first, trilingual (en / si / ta) Sri Lankan marketplace for ironwork, steel, construction, labour, materials, equipment, industrial property and jobs. One Laravel backend serves the API, the public website (ironworks.lk), the provider portal (portal.) and the admin console (admin.); the Flutter Android app (iOS later) uses the same API (ADD-14).
 
 ## 2. Sources of truth (highest first)
 1. `docs/IMPLEMENTATION_ADDENDUM.md` — decisions and changes made after the baseline (ADD-xx IDs).
@@ -49,5 +49,15 @@ php artisan test            # all tests
 vendor/bin/pint --test      # code style
 ```
 
+## 6b. Commands (mobile — Flutter, ADD-14)
+```
+cd mobile
+flutter pub get             # libraries from pubspec.lock
+flutter analyze             # static checks
+flutter test                # unit + widget tests
+flutter run                 # owner runs on emulator / phone
+```
+Claude cannot run Flutter in its workspace: mobile code is verified by GitHub CI (`mobile.yml`) and by the owner on a real device. Say so in every mobile PR; never claim device testing that did not happen. Mobile screens are built only on top of an existing, contract-tested API endpoint.
+
 ## 7. Repository map
-`backend/` Laravel 13 (API, web, portal, admin) · `docs/` requirements, planning, ADRs, API, runbooks · `infra/` deployment templates (no credentials) · `tools/` helper scripts · `.github/` CI, templates.
+`backend/` Laravel 13 (API, web, portal, admin) · `mobile/` Flutter app · `docs/` requirements, planning, ADRs, API, runbooks · `infra/` deployment templates (no credentials) · `tools/` helper scripts · `.github/` CI, templates.

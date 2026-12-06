@@ -8,7 +8,7 @@ Status values: **Adopted** (in force) · **Adopted – owner to confirm** (in fo
 |---|---|---|---|---|
 | ADD-01 | 2026-12-06 | Adopted | **Precedence:** this addendum → V5 → V4 → V3 → V2. | V5 §01 |
 | ADD-02 | 2026-12-06 | Adopted | **Delegation:** the owner stated the V5 document is a working draft and asked Claude to make the technical decisions, create everything needed, push it to Git and report every change. Business, legal, price, brand, launch-geography and spending decisions remain the owner's (docs/planning/02 §4). | REL5-04, DEC-01…05 |
-| ADD-03 | 2026-12-06 | **Proposed – owner reviewing** | Mobile delivery is **not changed**. 2026-12-06: the owner instructed "do not replace Flutter with PWA yet" and asked for a full comparison of A (Flutter), B (PWA + Play TWA) and C (PWA first, Flutter later) — see `docs/planning/12_Mobile_Delivery_Options_A_B_C.md`. Claude recommends **C** (SUR-02 kept and sequenced, not removed). Until the owner decides (OD-22), SUR-02 as written (Flutter) remains the approved requirement. | SUR-02, TECH3-01, LA-03, OD-22 |
+| ADD-03 | 2026-12-06 | **Superseded by ADD-14** | Earlier proposal to deliver R1 mobile as a PWA/TWA. Compared in `docs/planning/12`. Not adopted. | SUR-02 |
 | ADD-04 | 2026-12-06 | Adopted | **Hosting:** Exclusive Hosting Multi-Exclusive remains the only authorized hosting. PostgreSQL is the target engine; the hosting preflight (docs/planning/03) must pass before any feature depends on it. A VPS is used only after a failed gate **and** owner approval of the cost. | INF-01…06, ARC-01 |
 | ADD-05 | 2026-12-06 | Adopted | **Navigation:** one consistent bottom bar (Home · Search · Post · Activity · Messages) for every mode; provider tools live in Home/Activity (resolves C-01). | UX-02, UX-03, UX5-02 |
 | ADD-06 | 2026-12-06 | Adopted | **Files:** private disk outside the web root with 5-minute signed URLs; quarantine until scanned; S3-compatible storage only after approval (ADR-007). | ARC-04, SEC-05 |
@@ -19,11 +19,4 @@ Status values: **Adopted** (in force) · **Adopted – owner to confirm** (in fo
 | ADD-11 | 2026-12-06 | Adopted | **Machine translation:** pipeline built with a null provider (shows original + "translation pending") until the owner approves a provider and processor terms (OD-07). | TR5-02, TR5-03 |
 | ADD-12 | 2026-12-06 | Adopted | **Specification copy:** `docs/IRONWORKS_Final_Developer_Launch_v5.md` added as a text copy of the PDF for search and versioning. | REL5-01 |
 | ADD-13 | 2026-12-06 | Adopted | **Admin and portal UI:** Laravel Blade + small vanilla JS/Alpine-style progressive enhancement; no SPA framework; Filament not used in R1 (ADR-005). | SUR-03, SUR-04, TECH3-01 |
-
-## Consequences if the owner chooses Option C (for information only — not in force)
-- Ticket IW-006 becomes "PWA shell": web app manifest, service worker (offline page + draft cache), install prompt, Web Push (VAPID) adapter, Android TWA project (Bubblewrap) with Digital Asset Links.
-- Tickets IW-060…066 become mobile-first Blade screens in the same codebase, sharing policies with the website and portal.
-- `mobile.yml` CI and the Flutter parts of the IW-003 runbook are retired; the owner does not need Flutter or Android Studio until the TWA build step (only the Java JDK + Bubblewrap, documented when we get there).
-- docs/planning 03, 04, 08, 09, 10 will be updated in the ticket that implements IW-006.
-- Under Option C, SUR-02 (Flutter Android/iOS app) stays in scope and starts when a trigger in docs/planning/12 §5 is met.
-- If the owner chooses Option A, ADD-03 is marked Superseded and the original plan applies unchanged.
+| ADD-14 | 2026-12-06 | Adopted (owner decision OD-22) | **Mobile = Option A: Flutter Android app (iOS later) + Laravel backend, as SUR-02 states.** Work split: Claude builds the backend, API, public website, portal and admin, and writes the Flutter code; GitHub CI runs `flutter analyze`, `flutter test` and a debug APK build on every PR; the owner runs the app on a laptop emulator/real phone, checks screens in en/si/ta and reports results. The owner generates the official Flutter starter once (runbook IW-003 Part E1) because Claude's workspace cannot download the Flutter SDK. Every app feature is built only after its API endpoint exists and is contract-tested. | SUR-02, TECH3-01, WP-05, IW-006, IW-060…066, LA-03 |

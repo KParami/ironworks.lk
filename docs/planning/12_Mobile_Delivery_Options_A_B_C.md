@@ -1,6 +1,6 @@
 # 12 — Mobile delivery options: A (Flutter) vs B (PWA + Play TWA) vs C (PWA first, then Flutter)
 
-Status: **Decision record for the owner — no architecture has been changed.** Prepared 2026-12-06 at the owner's request ("do not replace Flutter with PWA yet; compare A, B, C against all approved requirements").
+Status: **Decided 2026-12-06 — owner chose Option A (ADD-14).** Kept as the decision record. Prepared 2026-12-06 at the owner's request ("do not replace Flutter with PWA yet; compare A, B, C against all approved requirements").
 Requirement IDs: SUR-01…05, UX5-01…04, TR5-01…05, TRUST5-01…05, WORK5-03, GEO-01…04, LOC-01/02, SEC-01…08, PRIV-*, MOB-R01…06, REV3-05, FR-PAY-01, NFR-03/06/07, LA-03, ADD-03.
 
 **Rule applied:** no approved business, security or functional requirement may be removed or reduced. An option is only acceptable if every requirement still has a delivery path.
@@ -71,5 +71,6 @@ Money: the backend/web cost is the same; A adds Apple/Mac or cloud-build costs e
 - Estimates are planning-level only.
 
 ## 6. Decision needed (OD-22)
-☐ A — Flutter now ☐ B — PWA/TWA only (requires formal change to SUR-02) ☐ **C — PWA first, Flutter later (recommended)**
-Owner: ____________ Date: ________
+☑ **A — Flutter now** (owner, in conversation, 2026-12-06: "Flutter App එක අපි හදමු") ☐ B ☐ C (Claude's recommendation, not chosen)
+
+Mitigations carried over from the recommendation into Option A: API-first (every app action exists in `/api/v1` with contract tests), Play App Signing from the first upload, push through one adapter, and web screens kept responsive so phone users without the app can still use the website.
