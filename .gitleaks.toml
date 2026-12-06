@@ -16,8 +16,10 @@ id = "lk-mobile-number"
 description = "Sri Lankan mobile number outside the synthetic test range"
 regex = '''(\+94|\b0)7[0-9]{8}\b'''
 tags = ["pii"]
-[rules.allowlist]
-regexes = ['''(\+94|0)70000000[0-9]''', '''0771234567''']
+[[rules.allowlists]]
+description = "Reserved synthetic test numbers +94700000000..+94700000009 / 0700000000..0700000009 (CLAUDE.md)"
+regexTarget = "match"
+regexes = ['''^(\+94|0)70000000[0-9]$''', '''^0771234567$''']  # second: example in an early commit of the API draft (historical)
 
 [allowlist]
 description = "Documentation placeholders"

@@ -71,7 +71,7 @@ paths:
               type: object
               required: [phone, purpose]
               properties:
-                phone: {type: string, description: 'Sri Lankan mobile, normalized server-side to E.164 (+94…)', example: '0771234567'}
+                phone: {type: string, description: 'Sri Lankan mobile, normalized server-side to E.164 (+94…)', example: '0700000001'}
                 purpose: {type: string, enum: [login, change_phone, step_up]}
       responses:
         '202':
