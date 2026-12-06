@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
+use App\Http\Controllers\Api\V1\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,6 +60,13 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/actors/{actorId}/roles', [ActorRoleController::class, 'store'])->whereUuid('actorId')->middleware('idempotent')->name('api.v1.actors.roles.store');
 
     // Private files (IW-016): signed, user-bound upload and download links; clean files only.
+    // Verification of public-facing roles (IW-017). Documents are uploaded through /files first.
+    Route::get('/verification-cases', [VerificationController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.verification.index');
+    Route::post('/verification-cases', [VerificationController::class, 'store'])->middleware(['actor', 'idempotent'])->name('api.v1.verification.store');
+    Route::get('/verification-cases/{caseId}', [VerificationController::class, 'show'])->whereUuid('caseId')->middleware('actor:allow-suspended')->name('api.v1.verification.show');
+    Route::post('/verification-cases/{caseId}/documents', [VerificationController::class, 'addDocument'])->whereUuid('caseId')->middleware(['actor', 'idempotent'])->name('api.v1.verification.documents.add');
+    Route::delete('/verification-cases/{caseId}/documents/{documentId}', [VerificationController::class, 'removeDocument'])->whereUuid('caseId')->whereUuid('documentId')->middleware('actor')->name('api.v1.verification.documents.remove');
+    Route::post('/verification-cases/{caseId}/submit', [VerificationController::class, 'submit'])->whereUuid('caseId')->middleware(['actor', 'idempotent'])->name('api.v1.verification.submit');
     Route::post('/files/upload-intents', [FileController::class, 'createIntent'])->middleware(['module:file_uploads', 'actor', 'idempotent'])->name('api.v1.files.intents');
     Route::put('/files/{fileId}/content', [FileController::class, 'upload'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.content');
     Route::get('/files/{fileId}', [FileController::class, 'show'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.show');

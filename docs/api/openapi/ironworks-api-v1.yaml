@@ -28,6 +28,7 @@ tags:
   - {name: Notifications}
   - {name: Files}
   - {name: Privacy}
+  - {name: Verification}
 security:
   - bearerAuth: []
 paths:
@@ -834,6 +835,130 @@ paths:
                               name: {$ref: '#/components/schemas/LocalizedText'}
                               open: {type: boolean}
         '304': {description: Not modified}
+  /verification-cases:
+    get:
+      tags: [Verification]
+      operationId: listVerificationCases
+      description: Verification cases of the profile in X-Actor-Id, newest first. Needs the edit_profile ability for a business.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: Cases
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/VerificationCase'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Verification]
+      operationId: openVerificationCase
+      description: |
+        Start (or return the open) verification for one role of this profile (FR-ID-05). The role must be switched on
+        and need verification (422 verification.role_not_verifiable, 409 verification.role_not_active / role.suspended).
+        201 when created, 200 when the open case is returned.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: {$ref: '#/components/schemas/RoleCode'}
+      responses:
+        '200': {description: Existing open case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '201': {description: New case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /verification-cases/{caseId}:
+    get:
+      tags: [Verification]
+      operationId: getVerificationCase
+      description: One case of this profile. Another profile's case returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: caseId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: The case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /verification-cases/{caseId}/documents:
+    post:
+      tags: [Verification]
+      operationId: addVerificationDocument
+      description: |
+        Attach an uploaded file (purpose verification_document, owned by this profile, not rejected) while the case is
+        draft or more_info (409 verification.not_editable). At most 10 documents. Another profile's file returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: caseId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id, kind]
+              properties:
+                file_id: {type: string, format: uuid}
+                kind: {$ref: '#/components/schemas/VerificationDocumentKind'}
+      responses:
+        '201': {description: Updated case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /verification-cases/{caseId}/documents/{documentId}:
+    delete:
+      tags: [Verification]
+      operationId: removeVerificationDocument
+      description: Remove a document while the case is draft or more_info.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: caseId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: documentId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Updated case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /verification-cases/{caseId}/submit:
+    post:
+      tags: [Verification]
+      operationId: submitVerificationCase
+      description: Send for review. Needs at least one document (422 verification.documents_required).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: caseId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: {type: [string, 'null'], maxLength: 1000}
+      responses:
+        '200': {description: Submitted case, content: {application/json: {schema: {$ref: '#/components/schemas/VerificationCase'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /files/upload-intents:
     post:
       tags: [Files]
@@ -1097,7 +1222,46 @@ components:
                   properties:
                     role: {$ref: '#/components/schemas/RoleCode'}
                     status: {type: string}
-                    verification_scope: {type: [string, 'null']}
+                    verification_scope:
+                      description: What was checked and when, for an approved, unexpired verification (TRUST5-01). Never documents.
+                      oneOf:
+                        - {$ref: '#/components/schemas/VerificationScope'}
+                        - {type: 'null'}
+    VerificationScopeItem:
+      type: string
+      enum: [identity, business_registration, authorization, qualification]
+    VerificationScope:
+      type: object
+      required: [scope, checked_at]
+      properties:
+        scope: {type: array, items: {$ref: '#/components/schemas/VerificationScopeItem'}}
+        checked_at: {type: string, format: date-time}
+    VerificationDocumentKind:
+      type: string
+      enum: [nic_front, nic_back, business_registration, authorization_letter, qualification, other]
+    VerificationCase:
+      type: object
+      required: [id, actor_id, role, status, documents, scope]
+      properties:
+        id: {type: string, format: uuid}
+        actor_id: {type: string, format: uuid}
+        role: {$ref: '#/components/schemas/RoleCode'}
+        status: {type: string, enum: [draft, submitted, under_review, more_info, approved, rejected, suspended]}
+        applicant_note: {type: [string, 'null']}
+        message: {type: [string, 'null'], description: Message from the reviewer (more information needed / decision)}
+        scope: {type: array, items: {$ref: '#/components/schemas/VerificationScopeItem'}, description: Empty unless approved}
+        submitted_at: {type: [string, 'null'], format: date-time}
+        decided_at: {type: [string, 'null'], format: date-time}
+        expires_at: {type: [string, 'null'], format: date-time}
+        documents:
+          type: array
+          items:
+            type: object
+            required: [id, kind, file_id]
+            properties:
+              id: {type: string, format: uuid}
+              kind: {$ref: '#/components/schemas/VerificationDocumentKind'}
+              file_id: {type: string, format: uuid}
     ConsentPurpose:
       type: string
       enum: [marketing_sms, marketing_push, marketing_email]
