@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
+use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,15 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/privacy/holds', [LegalHoldController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.holds');
         Route::post('/privacy/holds', [LegalHoldController::class, 'store'])->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.store');
         Route::post('/privacy/holds/{holdId}/release', [LegalHoldController::class, 'release'])->whereUuid('holdId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.release');
+        // Support queue (IW-043).
+        Route::get('/support', [SupportController::class, 'index'])->middleware('staff.can:support.cases')->name('support.index');
+        Route::get('/support/{ticketId}', [SupportController::class, 'show'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.show');
+        Route::post('/support/{ticketId}/take', [SupportController::class, 'take'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.take');
+        Route::post('/support/{ticketId}/assign', [SupportController::class, 'assign'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.assign');
+        Route::post('/support/{ticketId}/reply', [SupportController::class, 'reply'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.reply');
+        Route::post('/support/{ticketId}/priority', [SupportController::class, 'priority'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.priority');
+        Route::post('/support/{ticketId}/escalate', [SupportController::class, 'escalate'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.escalate');
+        Route::get('/support/{ticketId}/attachments/{attachmentId}', [SupportController::class, 'attachment'])->whereUuid('ticketId')->whereUuid('attachmentId')->middleware('staff.can:support.cases')->name('support.attachment');
         // Verification queue and case-bound document viewer (IW-017).
         Route::get('/verification', [VerificationController::class, 'index'])->middleware('staff.can:verification.review')->name('verification.index');
         Route::get('/verification/{caseId}', [VerificationController::class, 'show'])->whereUuid('caseId')->middleware('staff.can:verification.review')->name('verification.show');

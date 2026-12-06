@@ -67,6 +67,9 @@
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ConfigView))
       <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
     @endif
+    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
+      <a href="{{ route('admin.support.index') }}" @if (request()->routeIs('admin.support.*')) aria-current="page" @endif>{{ __('admin.nav.support') }}</a>
+    @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview))
       <a href="{{ route('admin.verification.index') }}" @if (request()->routeIs('admin.verification.*')) aria-current="page" @endif>{{ __('admin.nav.verification') }}</a>
     @endif
