@@ -13,6 +13,30 @@ return [
         'lookup_key' => (string) env('IRONWORKS_LOOKUP_KEY', ''),
     ],
 
+    'otp' => [
+        'ttl_seconds' => 300,
+        'resend_cooldown_seconds' => 60,
+        'max_attempts' => 5,
+        'per_phone_per_hour' => 5,
+        'per_ip_per_hour' => 20,
+        // Hard daily ceiling on codes sent, to cap SMS spend and abuse (SEC-06, R-05).
+        'daily_sms_cap' => (int) env('IRONWORKS_OTP_DAILY_CAP', 500),
+        // Non-production only, reserved test numbers only (TestNumbers). Ignored in production.
+        'test_code' => env('IRONWORKS_TEST_OTP'),
+        // Reserved synthetic range +94700000000..+94700009999 (CLAUDE.md §5). Code-only setting, not env.
+        'reserved_pattern' => '/^\+9470000\d{4}$/',
+    ],
+
+    'tokens' => [
+        'access_ttl_seconds' => 900,          // 15 minutes (ADR-004)
+        'refresh_ttl_seconds' => 2592000,     // 30 days
+    ],
+
+    'sms' => [
+        // null = no provider (safe default). A real provider adapter is added after OD-10.
+        'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),
+    ],
+
     'preflight' => [
         'min_postgres_major' => 15,
         'required_extensions' => ['btree_gist', 'pg_trgm', 'citext'],

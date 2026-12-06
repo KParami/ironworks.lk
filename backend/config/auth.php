@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Mobile app and other API clients: short-lived bearer tokens (TokenService, ADR-004).
+        'api' => [
+            'driver' => 'ironworks-token',
+        ],
     ],
 
     /*

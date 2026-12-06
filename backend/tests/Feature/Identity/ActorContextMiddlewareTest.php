@@ -8,13 +8,14 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\MembershipService;
 use App\Domain\Identity\Services\OrganizationService;
+use App\Domain\Identity\Services\TokenService;
 use App\Support\ActorContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/** X-Actor-Id handling (INT-01, T-04, FR-ID-08). Real token auth arrives in IW-012; here we act as the user. */
+/** X-Actor-Id handling with real API tokens (INT-01, T-04, FR-ID-08). */
 class ActorContextMiddlewareTest extends TestCase
 {
     use RefreshDatabase;
@@ -23,16 +24,22 @@ class ActorContextMiddlewareTest extends TestCase
     {
         parent::setUp();
         $echo = fn () => response()->json(['actor' => app(ActorContext::class)->actor->id]);
-        Route::middleware('actor')->group(function () use ($echo) {
+        Route::middleware(['auth:api', 'actor'])->group(function () use ($echo) {
             Route::get('/api/v1/_test/actor', $echo);
             Route::post('/api/v1/_test/actor', $echo);
         });
-        Route::middleware('actor:allow-suspended')->post('/api/v1/_test/appeal', $echo);
+        Route::middleware(['auth:api', 'actor:allow-suspended'])->post('/api/v1/_test/appeal', $echo);
     }
 
     private function user(string $phone): User
     {
         return app(AccountService::class)->findOrCreateByPhone($phone);
+    }
+
+    /** Bearer header for a fresh session of this user. */
+    private function auth(User $user): array
+    {
+        return ['Authorization' => 'Bearer '.app(TokenService::class)->startSession($user, null, null)['access_token']];
     }
 
     public function test_requires_authentication(): void
@@ -42,8 +49,7 @@ class ActorContextMiddlewareTest extends TestCase
 
     public function test_requires_a_valid_actor_header(): void
     {
-        $this->actingAs($this->user('0700000301'))
-            ->getJson('/api/v1/_test/actor', ['X-Actor-Id' => 'not-a-uuid'])
+        $this->getJson('/api/v1/_test/actor', ['X-Actor-Id' => 'not-a-uuid'] + $this->auth($this->user('0700000301')))
             ->assertStatus(400)->assertJsonPath('error.code', 'actor.required');
     }
 
@@ -51,8 +57,7 @@ class ActorContextMiddlewareTest extends TestCase
     {
         $user = $this->user('0700000302');
 
-        $this->actingAs($user)
-            ->getJson('/api/v1/_test/actor', ['X-Actor-Id' => $user->personalActor->id])
+        $this->getJson('/api/v1/_test/actor', ['X-Actor-Id' => $user->personalActor->id] + $this->auth($user))
             ->assertOk()->assertJsonPath('actor', $user->personalActor->id);
     }
 
@@ -61,8 +66,8 @@ class ActorContextMiddlewareTest extends TestCase
         $alice = $this->user('0700000303');
         $bob = $this->user('0700000304');
 
-        $other = $this->actingAs($bob)->getJson('/api/v1/_test/actor', ['X-Actor-Id' => $alice->personalActor->id]);
-        $unknown = $this->actingAs($bob)->getJson('/api/v1/_test/actor', ['X-Actor-Id' => (string) Str::uuid()]);
+        $other = $this->getJson('/api/v1/_test/actor', ['X-Actor-Id' => $alice->personalActor->id] + $this->auth($bob));
+        $unknown = $this->getJson('/api/v1/_test/actor', ['X-Actor-Id' => (string) Str::uuid()] + $this->auth($bob));
 
         $other->assertNotFound()->assertJsonPath('error.code', 'actor.not_found');
         $unknown->assertNotFound()->assertJsonPath('error.code', 'actor.not_found');
@@ -76,10 +81,10 @@ class ActorContextMiddlewareTest extends TestCase
         $members = app(MembershipService::class);
         $members->accept($staff, $members->invite($owner, $org, $staff, OrgRole::QuotationStaff));
 
-        $this->actingAs($staff)->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $org->actor->id])->assertOk();
+        $this->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $org->actor->id] + $this->auth($staff))->assertOk();
 
         $members->revoke($owner, Membership::where('user_id', $staff->id)->sole());
-        $this->actingAs($staff)->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $org->actor->id])->assertNotFound();
+        $this->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $org->actor->id] + $this->auth($staff))->assertNotFound();
     }
 
     public function test_suspended_account_can_read_and_appeal_but_not_start_new_actions(): void
@@ -88,9 +93,9 @@ class ActorContextMiddlewareTest extends TestCase
         $user->update(['status' => User::STATUS_SUSPENDED]);
         $headers = ['X-Actor-Id' => $user->personalActor->id];
 
-        $this->actingAs($user)->getJson('/api/v1/_test/actor', $headers)->assertOk();
-        $this->actingAs($user)->postJson('/api/v1/_test/actor', [], $headers)->assertForbidden()->assertJsonPath('error.code', 'account.suspended');
-        $this->actingAs($user)->postJson('/api/v1/_test/appeal', [], $headers)->assertOk();
+        $this->getJson('/api/v1/_test/actor', $headers + $this->auth($user))->assertOk();
+        $this->postJson('/api/v1/_test/actor', [], $headers + $this->auth($user))->assertForbidden()->assertJsonPath('error.code', 'account.suspended');
+        $this->postJson('/api/v1/_test/appeal', [], $headers + $this->auth($user))->assertOk();
     }
 
     public function test_suspended_actor_blocks_new_actions(): void
@@ -98,8 +103,7 @@ class ActorContextMiddlewareTest extends TestCase
         $user = $this->user('0700000308');
         $user->personalActor->update(['status' => 'suspended']);
 
-        $this->actingAs($user)
-            ->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $user->personalActor->id])
+        $this->postJson('/api/v1/_test/actor', [], ['X-Actor-Id' => $user->personalActor->id] + $this->auth($user))
             ->assertForbidden()->assertJsonPath('error.code', 'actor.suspended');
     }
 
@@ -107,7 +111,7 @@ class ActorContextMiddlewareTest extends TestCase
     {
         $user = $this->user('0700000309');
 
-        $si = $this->actingAs($user)->getJson('/api/v1/_test/actor', ['X-Actor-Id' => 'x', 'Accept-Language' => 'si'])->json('error.message');
+        $si = $this->getJson('/api/v1/_test/actor', ['X-Actor-Id' => 'x', 'Accept-Language' => 'si'] + $this->auth($user))->json('error.message');
         $this->assertSame(__('errors.actor.required', [], 'si'), $si);
         $this->assertNotSame(__('errors.actor.required', [], 'en'), $si);
     }
