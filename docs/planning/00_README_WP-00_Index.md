@@ -25,6 +25,7 @@ Prepared 2026-12-06 for the product owner. **Planning only — no application co
 | 9 | Ordered tickets, release phases, acceptance tests | `09_Tickets_Release_Phases_Acceptance_Tests.md` |
 | 10 | CI, staging, backup/rollback, Google Play testing, launch | `10_CI_Staging_Backup_Rollback_GooglePlay_Launch.md` |
 | 11 | External API setup/cost/approval register | `11_External_API_Setup_Cost_Approval_Register.md` |
+| + | Mobile delivery options A/B/C (owner decision OD-22) | `12_Mobile_Delivery_Options_A_B_C.md` |
 
 ## Putting this package into your repository (already done by Claude on 2026-12-06 — kept for reference) (you run these; each is explained)
 Open VS Code → Terminal (PowerShell) in your local clone of `ironworks.lk`.
@@ -41,7 +42,7 @@ Open VS Code → Terminal (PowerShell) in your local clone of `ironworks.lk`.
 | 8 | Open a Pull Request into `main`; do **not** merge until you have approved WP-00. | Lets you review every file in the browser. | PR page lists the files. |
 
 ## What I need from you to close WP-00
-1. Read `docs/IMPLEMENTATION_ADDENDUM.md` and confirm or reject ADD-03 (PWA + Play Store instead of Flutter for R1) and ADD-08 (pilot scope).
+1. ~~Choose mobile option~~ — done: Option A, Flutter (ADD-14). Confirm or change ADD-08 (pilot scope).
 2. Run `tools/wp00/check-env.ps1` and `flutter doctor -v`; send the outputs.
 3. Send the hosting support ticket in doc 03 §3.2 and paste the reply.
 4. Decide the blocking owner decisions (● in doc 02 §4) — at minimum OD-02, OD-03, OD-05.
