@@ -389,7 +389,7 @@ paths:
               properties:
                 bid_version_id: {type: string, format: uuid}
       responses:
-        '201': {description: Award created, agreement snapshot stored}
+        '201': {description: 'Award created; agreement snapshot stored'}
         '409': {$ref: '#/components/responses/Conflict'}
   /me/alert-preferences:
     get:
