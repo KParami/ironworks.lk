@@ -9,6 +9,7 @@ import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
+import '../privacy/privacy_centre_screen.dart';
 import 'mode_switch.dart';
 import 'home_sections_view.dart';
 import 'provider_home.dart';
@@ -136,6 +137,12 @@ class _HomeTab extends StatelessWidget {
           leading: const Icon(Icons.language),
           title: Text(t.language),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen(popOnSelect: true))),
+        ),
+        ListTile(
+          key: const Key('privacy-centre-link'),
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: Text(t.privacyCentre),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyCentreScreen())),
         ),
         ListTile(
           key: const Key('sign-out'),

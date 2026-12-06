@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LegalHoldController;
+use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -48,6 +49,11 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/privacy/holds', [LegalHoldController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.holds');
         Route::post('/privacy/holds', [LegalHoldController::class, 'store'])->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.store');
         Route::post('/privacy/holds/{holdId}/release', [LegalHoldController::class, 'release'])->whereUuid('holdId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.release');
+        // Privacy request desk (IW-018b, PRIV-03).
+        Route::get('/privacy/requests', [PrivacyRequestController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.requests');
+        Route::get('/privacy/requests/{requestId}', [PrivacyRequestController::class, 'show'])->whereUuid('requestId')->middleware('staff.can:privacy.manage')->name('privacy.requests.show');
+        Route::post('/privacy/requests/{requestId}/take', [PrivacyRequestController::class, 'take'])->whereUuid('requestId')->middleware('staff.can:privacy.manage')->name('privacy.requests.take');
+        Route::post('/privacy/requests/{requestId}/close', [PrivacyRequestController::class, 'close'])->whereUuid('requestId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.requests.close');
 
         // Settings (IW-021): typed registry, drafts, approval by a different publisher, history and rollback.
         Route::get('/settings', [SettingsController::class, 'index'])->middleware('staff.can:config.view')->name('settings.index');

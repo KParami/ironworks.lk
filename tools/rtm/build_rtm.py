@@ -199,7 +199,11 @@ for g in GROUPS:
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
  'PRIV-04': 'Partial - in review IW-018 (approval-controlled retention periods = OD-17 provisional defaults, daily job with dry run, legal holds with reason/review date, account anonymisation; audit-log anonymisation design and backup expiry pending; legal review before production)',
- 'PRIV-03': 'Partial - in review IW-018 (deletion request with re-auth, recovery/cancel, sole-owner guard; access/correction/marketing requests and staff desk in IW-018 part 2)',
+ 'PRIV-03': 'Partial - merged IW-018 PR #25 (deletion with re-auth, recovery, sole-owner guard); in review IW-018b (access/export/correction/objection requests with re-auth, one open per type, privacy desk take/complete/reject with step-up, audited, reply shown to the person; marketing withdrawal via consent). Automated data export file pending',
+ 'PRIV-01': 'Partial - in review IW-018b (purpose-specific marketing consent, off by default, append-only history with source/locale, has() check for senders). Data inventory/lawful basis per field and versioned privacy notice pending (IW-028, counsel)',
+ 'MOB-C04': 'Partial - app account deletion + cancel (IW-018 PR #25); privacy centre with marketing switches and privacy requests in review IW-018b. Public web deletion route, export status file, location/notification preference controls pending',
+ 'MOB-C03': 'Partial - optional marketing consent separate from required terms, with withdrawal (IW-018b). Versioned policy display and acceptance capture pending IW-028',
+ 'SAFE3-03': 'Partial - deletion with identity recheck, holds (IW-018); export/correction requests and purpose consent in review IW-018b. Public web deletion route, data inventory, vendor agreements, breach response pending',
  'GEO-01': 'Partial - in review IW-023 (9 provinces + 25 districts, ISO codes, en/si/ta names, admin-controlled open districts, public endpoint; towns/base location/radius with provider profiles)',
  'CFG-04': 'Partial - in review IW-027 (section library, order, per-mode audience, language, date window, in-app destinations, preview; district/frequency after IW-023; category/featured data after IW-024/030)',
  'BRAND-01': 'Partial - in review IW-027 (colour tokens light/dark; logos/fonts need public media storage)',

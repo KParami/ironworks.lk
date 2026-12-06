@@ -27,6 +27,7 @@ tags:
   - {name: Bids}
   - {name: Notifications}
   - {name: Files}
+  - {name: Privacy}
 security:
   - bearerAuth: []
 paths:
@@ -235,6 +236,104 @@ paths:
         '200': {description: Account active again, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /me/consents:
+    get:
+      tags: [Me]
+      operationId: listMyConsents
+      description: |
+        Optional marketing consent per purpose (PRIV-01, MOB-C03). Every purpose is off until the person turns
+        it on. History is kept server-side (append-only); this returns the current state.
+      responses:
+        '200':
+          description: Current consent per purpose
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Consent'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /me/consents/{purpose}:
+    put:
+      tags: [Me]
+      operationId: setMyConsent
+      description: |
+        Turn one marketing purpose on or off. Withdrawing is always allowed; turning on needs an active account
+        (403 account.suspended / account.deletion_pending). Setting the same value again creates no new record.
+        Unknown purpose → 404.
+      parameters:
+        - {name: purpose, in: path, required: true, schema: {$ref: '#/components/schemas/ConsentPurpose'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [granted]
+              properties:
+                granted: {type: boolean}
+                source: {type: string, enum: [app, web], default: app}
+      responses:
+        '200': {description: New state, content: {application/json: {schema: {$ref: '#/components/schemas/Consent'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /privacy-requests:
+    get:
+      tags: [Privacy]
+      operationId: listMyPrivacyRequests
+      description: My privacy requests, newest first (at most 50).
+      responses:
+        '200':
+          description: My requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/PrivacyRequest'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    post:
+      tags: [Privacy]
+      operationId: createPrivacyRequest
+      description: |
+        Ask for access to, a copy of, correction of, or an objection to the use of my data (PRIV-03, MOB-C04).
+        Needs a sign-in from the last 30 minutes (identity check; else 403 auth.reauth_required). One open
+        request per type (409 privacy.request_open). A correction needs details (422 privacy.details_required).
+        Deletion uses POST /me/deletion; marketing withdrawal uses PUT /me/consents/{purpose}.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: {$ref: '#/components/schemas/PrivacyRequestType'}
+                details: {type: string, maxLength: 2000, nullable: true}
+      responses:
+        '201': {description: Request received, content: {application/json: {schema: {$ref: '#/components/schemas/PrivacyRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /privacy-requests/{requestId}:
+    get:
+      tags: [Privacy]
+      operationId: getPrivacyRequest
+      description: One of my requests. Another person's request ID returns 404.
+      parameters:
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: The request, content: {application/json: {schema: {$ref: '#/components/schemas/PrivacyRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /me/sessions/{sessionId}:
     delete:
       tags: [Me]
@@ -999,6 +1098,31 @@ components:
                     role: {$ref: '#/components/schemas/RoleCode'}
                     status: {type: string}
                     verification_scope: {type: [string, 'null']}
+    ConsentPurpose:
+      type: string
+      enum: [marketing_sms, marketing_push, marketing_email]
+    Consent:
+      type: object
+      required: [purpose, granted, changed_at]
+      properties:
+        purpose: {$ref: '#/components/schemas/ConsentPurpose'}
+        granted: {type: boolean}
+        changed_at: {type: string, format: date-time, nullable: true, description: 'null = never changed (off by default)'}
+    PrivacyRequestType:
+      type: string
+      enum: [access, export, correction, objection, other]
+    PrivacyRequest:
+      type: object
+      required: [id, type, status, details, due_at, created_at, closed_at, outcome_note]
+      properties:
+        id: {type: string, format: uuid}
+        type: {$ref: '#/components/schemas/PrivacyRequestType'}
+        status: {type: string, enum: [submitted, in_progress, completed, rejected]}
+        details: {type: string, nullable: true}
+        due_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        closed_at: {type: string, format: date-time, nullable: true}
+        outcome_note: {type: string, nullable: true, description: Reply from the privacy team}
     OrgRole:
       type: string
       enum: [owner, manager, quotation_staff, supervisor, delivery_staff]

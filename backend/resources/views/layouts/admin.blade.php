@@ -38,6 +38,7 @@
   .row > * { flex:1 1 180px; }
   select, textarea { width:100%; padding:10px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
   .pager { margin-top:12px; }
+  .prewrap { white-space:pre-wrap; overflow-wrap:anywhere; }
   label.inline-check { display:inline-flex; gap:6px; align-items:center; font-weight:400; margin:4px 14px 4px 0; }
   label.inline-check input { width:auto; }
   ul.codes { columns:2; font-family:ui-monospace, monospace; font-size:1.05rem; }
@@ -67,7 +68,8 @@
       <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::PrivacyManage))
-      <a href="{{ route('admin.privacy.holds') }}" @if (request()->routeIs('admin.privacy.*')) aria-current="page" @endif>{{ __('admin.nav.holds') }}</a>
+      <a href="{{ route('admin.privacy.requests') }}" @if (request()->routeIs('admin.privacy.requests*')) aria-current="page" @endif>{{ __('admin.nav.privacy_requests') }}</a>
+      <a href="{{ route('admin.privacy.holds') }}" @if (request()->routeIs('admin.privacy.holds*')) aria-current="page" @endif>{{ __('admin.nav.holds') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::AuditView))
       <a href="{{ route('admin.audit.index') }}" @if (request()->routeIs('admin.audit.*')) aria-current="page" @endif>{{ __('admin.nav.audit') }}</a>

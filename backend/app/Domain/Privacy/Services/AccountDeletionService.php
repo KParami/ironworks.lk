@@ -13,6 +13,7 @@ use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\TokenService;
 use App\Domain\Privacy\Models\LegalHold;
+use App\Domain\Privacy\Models\PrivacyRequest;
 use App\Support\Api\DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -106,6 +107,8 @@ class AccountDeletionService
             Membership::query()->where('user_id', $user->id)->whereIn('status', [Membership::STATUS_ACTIVE, Membership::STATUS_INVITED])
                 ->update(['status' => Membership::STATUS_REVOKED, 'revoked_at' => now(), 'updated_at' => now()]);
             IndividualProfile::query()->where('user_id', $user->id)->delete();
+            // Request text may hold personal details; the request rows stay as evidence of what was asked and answered.
+            PrivacyRequest::query()->where('user_id', $user->id)->update(['details' => null, 'updated_at' => now()]);
             AuthSession::query()->where('user_id', $user->id)->delete(); // tokens cascade
             DB::table('devices')->where('user_id', $user->id)->update(['push_token' => null, 'push_token_hash' => null, 'updated_at' => now()]);
             DB::table('idempotency_keys')->where('user_id', $user->id)->delete();
