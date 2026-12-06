@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/app_state.dart';
 import 'features/auth/phone_screen.dart';
@@ -26,12 +25,8 @@ class IronworksApp extends StatelessWidget {
           theme: AppTheme.light(),
           locale: state.locale ?? const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          // App strings + Material/Cupertino/widgets strings for en, si, ta (material_ui, Flutter 3.47+).
+          localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           home: _homeFor(state),
         ),
       ),

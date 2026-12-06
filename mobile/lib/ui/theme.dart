@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Working palette "Midnight Steel / Forged Copper" (brand approval pending, OD-04).
 /// Large text and touch targets for outdoor use and low-end phones (UX-01, UX5-04).
