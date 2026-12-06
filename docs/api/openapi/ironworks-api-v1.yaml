@@ -46,6 +46,15 @@ paths:
                 properties:
                   status: {type: string, enum: [ok, degraded]}
                   time: {type: string, format: date-time}
+        '503':
+          description: Degraded (database unreachable); same body with status=degraded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [degraded]}
+                  time: {type: string, format: date-time}
   /auth/otp/request:
     post:
       tags: [Auth]
