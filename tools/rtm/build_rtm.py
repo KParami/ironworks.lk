@@ -221,7 +221,13 @@ PROGRESS = {
  'SAFE3-01': 'Partial - in review PR #8 (OTP/session threats); other threats pending',
  'FR-ID-07': 'Partial - in review PR #8 (sessions list/revoke, language, logout); phone change, deletion pending',
  'API-01': 'Partial - in review PR #8 (/auth/otp/request|verify, /refresh, /logout, /me); /actors endpoints pending',
- 'ADD-14': 'Adopted - in review PR #6',
+ 'ADD-14': 'Adopted - in review PR #6/#9',
+ 'SUR-02': 'Partial - in review PR #9/#10 (Flutter Android app: language, sign-in, home shell; CI analyze/test/APK green); feature screens pending',
+ 'UX5-01': 'Partial - in review PR #9 (language before sign-up, two journeys shown; journeys not built yet)',
+ 'UX5-02': 'Partial - in review PR #9 (single bottom bar; tabs not built yet)',
+ 'LOC-01': 'Partial - in review PR #5/#9 (en/si/ta API errors and app strings; si/ta drafts need fluent review)',
+ 'SEC-08': 'Partial - in review PR #9 (tokens in OS secure storage, no cloud backup, cleartext only in debug); pinning/root checks pending',
+ 'UX-07': 'Partial - in review PR #9 (loading/error/offline states on sign-in screens)',
 }
 
 rows = []
