@@ -935,6 +935,14 @@ components:
               type: {type: string, enum: [individual, organization]}
               organization_id: {type: [string, 'null'], format: uuid, description: Set for business profiles}
               display_name: {type: [string, 'null']}
+              available_modes:
+                type: array
+                description: 'App modes this profile can open (ADR-017). Display only: the server re-checks roles on every request.'
+                items: {type: string, enum: [customer, provider]}
+              provider_status:
+                type: string
+                description: 'none = no provider role yet; pending_verification = setup only (cannot quote or appear in search); active; suspended'
+                enum: [none, pending_verification, active, suspended]
               roles:
                 type: array
                 items:

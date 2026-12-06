@@ -221,7 +221,7 @@ PROGRESS = {
  'INT-01': 'Implemented - in review PR #7 (actor context middleware, membership checks)',
  'ER-01': 'Implemented - in review PR #7 (single-owner CHECK constraint)',
  'FR-ID-02': 'Partial - in review PR #7/#8/#11 (accounts, business creation API + app screen PR #12, display name); onboarding name screen pending',
- 'FR-ID-03': 'Partial - merged to main (role activation service + API PR #7/#11, app "offer my services" PR #12); switch actor/mode without new login: IW-061a (ADR-017)',
+ 'FR-ID-03': 'Partial - merged (role activation PR #7/#11/#12); in review IW-061a: switch profile + Customer/Provider mode without new login, provider route guard (ADR-017)',
  'FR-ID-04': 'Partial - in review PR #7/#11 (members, invitations by phone without account creation, last-owner rule, API; app screens PR #12); portal screens pending',
  'FR-ID-05': 'Partial - in review PR #7 (pending_verification state); verification cases IW-017',
  'FR-ID-08': 'Partial - in review PR #7/#8 (suspended read/appeal vs block new actions)',

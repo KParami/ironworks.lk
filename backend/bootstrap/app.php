@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminSurface;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceIdempotency;
+use App\Http\Middleware\RequireProviderRole;
 use App\Http\Middleware\RequireStaffPermission;
 use App\Http\Middleware\RequireStaffStepUp;
 use App\Http\Middleware\ResolveActorContext;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'actor' => ResolveActorContext::class,
             'idempotent' => EnforceIdempotency::class,
+            'provider' => RequireProviderRole::class,
             'staff' => StaffAuthenticate::class,
             'staff.step-up' => RequireStaffStepUp::class,
             'staff.can' => RequireStaffPermission::class,

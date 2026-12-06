@@ -9,6 +9,8 @@ import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
+import 'mode_switch.dart';
+import 'provider_home.dart';
 
 /// Signed-in shell with the one bottom bar used in every mode (ADD-05, UX5-02):
 /// Home · Search · Post · Activity · Messages. Unbuilt tabs say so plainly.
@@ -25,9 +27,23 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final pages = <Widget>[const _HomeTab(), const _ComingSoon(), const _ComingSoon(), const _ComingSoon(), const _ComingSoon()];
+    final state = AppScope.of(context);
+    final provider = state.providerMode;
+    // Same five slots in both modes (UX5-02, ADR-017 P-1); what is behind them depends on the mode.
+    final pages = <Widget>[
+      provider ? const ProviderHome() : const _HomeTab(),
+      _ComingSoon(hint: provider ? t.tabHintProviderSearch : t.tabHintCustomerSearch),
+      _ComingSoon(hint: provider ? t.tabHintProviderPost : t.tabHintCustomerPost),
+      _ComingSoon(hint: provider ? t.tabHintProviderActivity : t.tabHintCustomerActivity),
+      const _ComingSoon(),
+    ];
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(t.appTitle)),
+      appBar: AppBar(
+        title: Text(t.appTitle),
+        backgroundColor: provider ? scheme.tertiaryContainer : null,
+        actions: const [ModeSwitchButton()],
+      ),
       body: SafeArea(child: pages[_index]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -57,6 +73,7 @@ class _HomeTab extends StatelessWidget {
     final actors = (me['actors'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
 
     return ListView(
+      key: const Key('customer-home'),
       padding: const EdgeInsets.all(16),
       children: [
         Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
@@ -307,7 +324,9 @@ class _JourneyCard extends StatelessWidget {
 }
 
 class _ComingSoon extends StatelessWidget {
-  const _ComingSoon();
+  const _ComingSoon({this.hint});
+
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -323,6 +342,10 @@ class _ComingSoon extends StatelessWidget {
             Text(t.comingSoon, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(t.comingSoonBody, textAlign: TextAlign.center),
+            if (hint != null) ...[
+              const SizedBox(height: 8),
+              Text(hint!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+            ],
           ],
         ),
       ),

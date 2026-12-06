@@ -83,4 +83,7 @@ return [
         'not_draft' => 'This version can no longer be edited or submitted.',
         'invalid' => 'Some settings are not valid. Open the draft and correct them.',
     ],
+    'provider' => [
+        'required' => 'This needs an active service provider profile. Switch to a provider profile or finish verification first.',
+    ],
 ];
