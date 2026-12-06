@@ -198,7 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'TECH3-03': 'Partial - in review PR #5 (error envelope, request ID, UTC, UUID); idempotency keys pending',
+ 'TECH3-03': 'Partial - in review PR #5/#11 (error envelope, request ID, UTC, UUID, Idempotency-Key middleware); applied per endpoint as built',
+ 'API-07': 'Implemented - in review PR #11 (Idempotency-Key: replay, reuse 409, in-progress 409, 24h expiry, per user); applied to creates as they are built',
  'API-06': 'Partial - in review PR #5 (errors, request ID, 401/403/404/405/409/422/429); cursor pagination pending',
  'SEC-03': 'Partial - in review PR #5 (security headers, CSP for API, HSTS flag); CSRF/web CSP with web screens',
  'INF-02': 'Partial - in review PR #5 (ironworks:preflight command); host run pending OD-03',
@@ -206,9 +207,9 @@ PROGRESS = {
  'ARC-03': 'Partial - in review PR #5/#7 (modular Domain layout); outbox/queue pending IW-034',
  'INT-01': 'Implemented - in review PR #7 (actor context middleware, membership checks)',
  'ER-01': 'Implemented - in review PR #7 (single-owner CHECK constraint)',
- 'FR-ID-02': 'Partial - in review PR #7/#8 (accounts, businesses at service level, display name API); business/onboarding API + screens pending',
- 'FR-ID-03': 'Partial - in review PR #7 (role activation service); API + screens pending',
- 'FR-ID-04': 'Partial - in review PR #7 (memberships, last-owner rule); API + screens pending',
+ 'FR-ID-02': 'Partial - in review PR #7/#8/#11 (accounts, business creation API, display name); onboarding screens pending',
+ 'FR-ID-03': 'Partial - in review PR #7/#11 (role activation service + API); app screens pending',
+ 'FR-ID-04': 'Partial - in review PR #7/#11 (members, invitations by phone without account creation, last-owner rule, API); app/portal screens pending',
  'FR-ID-05': 'Partial - in review PR #7 (pending_verification state); verification cases IW-017',
  'FR-ID-08': 'Partial - in review PR #7/#8 (suspended read/appeal vs block new actions)',
  'P3-01': 'Partial - in review PR #7 (one account, multiple actors/roles)',

@@ -7,8 +7,12 @@ use App\Domain\Identity\Enums\OrgRole;
 use App\Domain\Identity\Models\Membership;
 use App\Domain\Identity\Models\Organization;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Support\PhoneHasher;
+use App\Domain\Identity\Support\PhoneNumber;
 use App\Support\Api\DomainException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Business members: invite, accept, change role, revoke (FR-ID-04).
@@ -17,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MembershipService
 {
+    public const INVITES_PER_DAY = 30;
+
     public function __construct(private readonly ActorAccess $access) {}
 
     public function invite(User $by, Organization $org, User $invitee, OrgRole $role): Membership
@@ -45,6 +51,37 @@ class MembershipService
 
             return Membership::create(['user_id' => $invitee->id, 'organization_id' => $org->id] + $attributes);
         });
+    }
+
+    /**
+     * Invite by mobile number without revealing whether the number has an account, and without
+     * creating accounts for people who never signed up (privacy). Returns the invitation or null.
+     */
+    public function inviteByPhone(User $by, Organization $org, string $rawPhone, OrgRole $role): ?Membership
+    {
+        $this->authorizeManage($by, $org, $role);
+        $e164 = PhoneNumber::normalize($rawPhone);
+
+        // Limits probing numbers through invitations (SEC-06).
+        $key = 'invite-org:'.$org->id;
+        if (RateLimiter::tooManyAttempts($key, self::INVITES_PER_DAY)) {
+            throw new ThrottleRequestsException(headers: ['Retry-After' => RateLimiter::availableIn($key)]);
+        }
+        RateLimiter::hit($key, 86400);
+
+        $invitee = User::where('phone_hash', PhoneHasher::hash($e164))->first();
+        if ($invitee === null || $invitee->id === $by->id) {
+            return null;
+        }
+
+        try {
+            return $this->invite($by, $org, $invitee, $role);
+        } catch (DomainException $e) {
+            if ($e->errorCode === 'membership.already_exists') {
+                return null; // same answer as "invited" — nothing new to do
+            }
+            throw $e;
+        }
     }
 
     public function accept(User $user, Membership $membership): Membership

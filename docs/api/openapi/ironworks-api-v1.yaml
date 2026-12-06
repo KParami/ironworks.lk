@@ -218,6 +218,10 @@ paths:
     post:
       tags: [Me]
       operationId: activateRole
+      description: |
+        Add a marketplace role to one of your profiles without a new login (FR-ID-03).
+        Roles that serve the public (provider, supplier, property, employer...) start as
+        pending_verification. Repeating the call returns the existing role (200).
       parameters:
         - $ref: '#/components/parameters/ActorIdPath'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -231,8 +235,181 @@ paths:
               properties:
                 role: {$ref: '#/components/schemas/RoleCode'}
       responses:
-        '201': {description: Role activated (may require verification before use)}
+        '201':
+          description: Role added
+          content: {application/json: {schema: {$ref: '#/components/schemas/ActorRole'}}}
+        '200':
+          description: Role already existed
+          content: {application/json: {schema: {$ref: '#/components/schemas/ActorRole'}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /organizations:
+    post:
+      tags: [Me]
+      operationId: createOrganization
+      description: Create a business account. You become its first owner (FR-ID-02). BR number is stored encrypted and never returned.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [legal_name, business_type]
+              properties:
+                legal_name: {type: string, minLength: 2, maxLength: 160}
+                trading_name: {type: string, maxLength: 160}
+                business_type: {type: string, enum: [sole_proprietor, partnership, private_company, public_company, other]}
+                br_number: {type: string, maxLength: 40}
+                website: {type: string, format: uri, maxLength: 255}
+      responses:
+        '201':
+          description: Business created
+          content: {application/json: {schema: {$ref: '#/components/schemas/Organization'}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /organizations/{organizationId}:
+    get:
+      tags: [Me]
+      operationId: getOrganization
+      description: Business details for its members only. Non-members get 404.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      responses:
+        '200':
+          description: Business
+          content: {application/json: {schema: {$ref: '#/components/schemas/Organization'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /organizations/{organizationId}/members:
+    get:
+      tags: [Me]
+      operationId: listMembers
+      description: Members and invitations (masked phones). Members of the business only.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Membership'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Me]
+      operationId: inviteMember
+      description: |
+        Invite a person by mobile number (FR-ID-04). The answer is the same whether or not the
+        number has an IRONWORKS.LK account: an invitation is created only if it does, and no account
+        is ever created for someone who has not signed up (privacy). Limited per business per day.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, org_role]
+              properties:
+                phone: {type: string, maxLength: 20}
+                org_role: {$ref: '#/components/schemas/OrgRole'}
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, const: accepted}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/invitations:
+    get:
+      tags: [Me]
+      operationId: listMyInvitations
+      responses:
+        '200':
+          description: Open invitations for the signed-in person
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Invitation'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /memberships/{membershipId}/accept:
+    post:
+      tags: [Me]
+      operationId: acceptInvitation
+      parameters:
+        - $ref: '#/components/parameters/MembershipIdPath'
+      responses:
+        '200':
+          description: Now a member
+          content: {application/json: {schema: {$ref: '#/components/schemas/Membership'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /memberships/{membershipId}:
+    patch:
+      tags: [Me]
+      operationId: changeMemberRole
+      parameters:
+        - $ref: '#/components/parameters/MembershipIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [org_role]
+              properties:
+                org_role: {$ref: '#/components/schemas/OrgRole'}
+      responses:
+        '200':
+          description: Role changed
+          content: {application/json: {schema: {$ref: '#/components/schemas/Membership'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Me]
+      operationId: removeMember
+      description: Remove a member, decline your own invitation, or leave a business. The last owner cannot leave.
+      parameters:
+        - $ref: '#/components/parameters/MembershipIdPath'
+      responses:
+        '204': {description: Removed}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
   /config:
     get:
@@ -567,6 +744,16 @@ components:
       in: path
       required: true
       schema: {type: string, format: uuid}
+    OrganizationIdPath:
+      name: organizationId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    MembershipIdPath:
+      name: membershipId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
     JobIdPath:
       name: jobId
       in: path
@@ -663,6 +850,46 @@ components:
                     role: {$ref: '#/components/schemas/RoleCode'}
                     status: {type: string}
                     verification_scope: {type: [string, 'null']}
+    OrgRole:
+      type: string
+      enum: [owner, manager, quotation_staff, supervisor, delivery_staff]
+    ActorRole:
+      type: object
+      properties:
+        actor_id: {type: string, format: uuid}
+        role: {$ref: '#/components/schemas/RoleCode'}
+        status: {type: string, enum: [active, pending_verification, suspended, deactivated]}
+    Organization:
+      type: object
+      description: Private business view for members. Never contains the BR number.
+      properties:
+        id: {type: string, format: uuid}
+        actor_id: {type: string, format: uuid}
+        legal_name: {type: string}
+        trading_name: {type: [string, 'null']}
+        business_type: {type: string}
+        website: {type: [string, 'null']}
+        status: {type: string}
+        my_role: {$ref: '#/components/schemas/OrgRole'}
+        has_br_number: {type: boolean}
+    Membership:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        organization_id: {type: string, format: uuid}
+        display_name: {type: [string, 'null']}
+        phone_masked: {type: string}
+        org_role: {$ref: '#/components/schemas/OrgRole'}
+        status: {type: string, enum: [invited, active, revoked]}
+        is_me: {type: boolean}
+    Invitation:
+      type: object
+      properties:
+        membership_id: {type: string, format: uuid}
+        organization_id: {type: string, format: uuid}
+        organization_name: {type: string}
+        org_role: {$ref: '#/components/schemas/OrgRole'}
+        invited_at: {type: string, format: date-time}
     SessionSummary:
       type: object
       properties:
