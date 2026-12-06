@@ -36,6 +36,7 @@ class PublicConfigController extends Controller
             // Per-module, per-mode switches (IW-026). `flags` keeps the v1 shape for older app builds.
             'modules' => $modules,
             'flags' => array_map(fn (array $m) => $m['customer'] || $m['provider'], $modules),
+            'districts_open' => $v['geo.open_districts'],
             'theme' => $v['theme'],
             // Only sections that are switched on and inside their date window (CFG-04).
             'home' => ['customer' => HomeSections::visible($v['home.customer']), 'provider' => HomeSections::visible($v['home.provider'])],

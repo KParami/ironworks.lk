@@ -465,22 +465,6 @@ paths:
                   data:
                     type: array
                     items: {$ref: '#/components/schemas/Category'}
-  /geo/districts:
-    get:
-      tags: [Geo]
-      operationId: listDistricts
-      security: []
-      responses:
-        '200':
-          description: Districts with towns
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/District'}
   /providers:
     get:
       tags: [Providers]
@@ -688,6 +672,37 @@ paths:
         - {name: notificationId, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '204': {description: Marked read}
+  /geo/districts:
+    get:
+      tags: [Geo]
+      operationId: listDistricts
+      summary: Provinces and districts (ISO 3166-2:LK codes) with names in en/si/ta and marketplace-open status
+      description: 'Public reference list (GEO-01). Which districts are open is set by admins through the approval flow (OD-05). Towns arrive later.'
+      security: []
+      responses:
+        '200':
+          description: Provinces with their districts. ETag / If-None-Match supported.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: {type: string, example: LK-1}
+                        name: {$ref: '#/components/schemas/LocalizedText'}
+                        districts:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              code: {type: string, example: LK-11}
+                              name: {$ref: '#/components/schemas/LocalizedText'}
+                              open: {type: boolean}
+        '304': {description: Not modified}
   /files/upload-intents:
     post:
       tags: [Files]
@@ -1040,6 +1055,10 @@ components:
           properties:
             max_upload_mb: {type: integer}
         flags: {type: object, additionalProperties: {type: boolean}}
+        districts_open:
+          type: array
+          description: 'District codes where the marketplace is open (OD-05; admin-controlled)'
+          items: {type: string}
         modules:
           type: object
           description: 'Per-module switches per mode (IW-026). Display only; the API enforces them.'

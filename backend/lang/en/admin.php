@@ -216,6 +216,7 @@ return [
             'create_business' => 'Create a business',
             'switch_mode' => 'Switch mode',
         ],
+        'invalid_districts' => 'Choose only known districts, each once.',
         'invalid_unknown' => 'Unknown setting.',
         'invalid_type' => 'Unsupported value.',
         'keys' => [
@@ -228,6 +229,7 @@ return [
             'support_email' => 'Support email',
             'support_hours' => 'Support hours',
             'limits_max_upload_mb' => 'Maximum upload size (MB)',
+            'geo_open_districts' => 'Open districts (marketplace available)',
             'theme' => 'Colours (theme)',
             'home_customer' => 'Home screen — Customer Mode',
             'home_provider' => 'Home screen — Provider Mode',

@@ -38,6 +38,8 @@
   .row > * { flex:1 1 180px; }
   select, textarea { width:100%; padding:10px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
   .pager { margin-top:12px; }
+  label.inline-check { display:inline-flex; gap:6px; align-items:center; font-weight:400; margin:4px 14px 4px 0; }
+  label.inline-check input { width:auto; }
   ul.codes { columns:2; font-family:ui-monospace, monospace; font-size:1.05rem; }
 </style>
 </head>

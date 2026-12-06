@@ -103,6 +103,8 @@ void main() {
     expect(c.maintenanceMessage, {'en': 'x'});
     expect(c.flags, {'a': true});
     expect(c.maxUploadMb, 20);
+    final d = RemoteConfig.tryParse({'version': 1, 'districts_open': ['LK-11', 'LK-12', 'Colombo', 7]})!;
+    expect(d.openDistricts, ['LK-11', 'LK-12']);
   });
 
   test('module switches per mode, with fallback to v1 flags', () {
