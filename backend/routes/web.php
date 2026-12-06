@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
+use App\Http\Controllers\Admin\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -49,6 +50,13 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/privacy/holds', [LegalHoldController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.holds');
         Route::post('/privacy/holds', [LegalHoldController::class, 'store'])->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.store');
         Route::post('/privacy/holds/{holdId}/release', [LegalHoldController::class, 'release'])->whereUuid('holdId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.release');
+        // Verification queue and case-bound document viewer (IW-017).
+        Route::get('/verification', [VerificationController::class, 'index'])->middleware('staff.can:verification.review')->name('verification.index');
+        Route::get('/verification/{caseId}', [VerificationController::class, 'show'])->whereUuid('caseId')->middleware('staff.can:verification.review')->name('verification.show');
+        Route::post('/verification/{caseId}/take', [VerificationController::class, 'take'])->whereUuid('caseId')->middleware('staff.can:verification.review')->name('verification.take');
+        Route::post('/verification/{caseId}/decide', [VerificationController::class, 'decide'])->whereUuid('caseId')->middleware(['staff.can:verification.review', 'staff.step-up'])->name('verification.decide');
+        Route::post('/verification/{caseId}/suspend', [VerificationController::class, 'suspend'])->whereUuid('caseId')->middleware(['staff.can:verification.review', 'staff.step-up'])->name('verification.suspend');
+        Route::get('/verification/{caseId}/documents/{documentId}', [VerificationController::class, 'document'])->whereUuid('caseId')->whereUuid('documentId')->middleware('staff.can:verification.review')->name('verification.document');
         // Privacy request desk (IW-018b, PRIV-03).
         Route::get('/privacy/requests', [PrivacyRequestController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.requests');
         Route::get('/privacy/requests/{requestId}', [PrivacyRequestController::class, 'show'])->whereUuid('requestId')->middleware('staff.can:privacy.manage')->name('privacy.requests.show');

@@ -12,7 +12,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 6; // 5: retention periods (IW-018, internal); 6: privacy request due days (IW-018b)
+    public const SCHEMA_VERSION = 7; // 5: retention periods (IW-018); 6: privacy request due days (IW-018b); 7: verification validity (IW-017)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -66,6 +66,8 @@ final class ConfigRegistry
         $defs[] = new ConfigDefinition('retention.audit_months', ConfigDefinition::INT, 24, false, 'retention', ['min' => 12, 'max' => 120]);
         // Provisional answer time for privacy requests (OD-17 direction; legal review before production).
         $defs[] = new ConfigDefinition('privacy.request_due_days', ConfigDefinition::INT, 30, false, 'retention', ['min' => 7, 'max' => 90]);
+        // How long an approval stays valid before re-verification (FR-ID-05). Internal setting.
+        $defs[] = new ConfigDefinition('verification.valid_months', ConfigDefinition::INT, 24, false, 'retention', ['min' => 6, 'max' => 60]);
         $defs[] = new ConfigDefinition('geo.open_districts', ConfigDefinition::DISTRICTS, SriLankaGeo::PILOT, true, 'geo');
         $defs[] = new ConfigDefinition('theme', ConfigDefinition::THEME, ThemeTokens::defaults(), true, 'theme');
         $home = HomeSections::defaults();

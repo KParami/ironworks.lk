@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Identity\Support\ActorModes;
+use App\Domain\Verification\Services\VerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -44,7 +45,8 @@ class MeResource extends JsonResource
                 'roles' => $a->roles->map(fn ($r) => [
                     'role' => $r->role->value,
                     'status' => $r->status,
-                    'verification_scope' => null, // filled by verification (IW-017)
+                    // What was checked and when (TRUST5-01); never the documents themselves.
+                    'verification_scope' => VerificationService::publicScope($a->id, $r->role->value),
                 ])->values(),
             ])->values(),
         ];

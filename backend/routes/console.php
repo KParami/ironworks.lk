@@ -16,3 +16,6 @@ Schedule::command('ironworks:files-maintenance')->hourly();
 
 // Data retention (IW-018, OD-17 direction; provisional periods). 03:00 Asia/Colombo.
 Schedule::command('ironworks:retention')->dailyAt('21:30');
+
+// Verification approvals past their validity go back to pending (IW-017). 03:15 Asia/Colombo.
+Schedule::command('ironworks:verification-expiry')->dailyAt('21:45');
