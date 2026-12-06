@@ -841,7 +841,8 @@ components:
             properties:
               id: {type: string, format: uuid}
               type: {type: string, enum: [individual, organization]}
-              display_name: {type: string}
+              organization_id: {type: [string, 'null'], format: uuid, description: Set for business profiles}
+              display_name: {type: [string, 'null']}
               roles:
                 type: array
                 items:

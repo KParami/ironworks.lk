@@ -32,6 +32,7 @@ class MeResource extends JsonResource
             'actors' => $actors->map(fn (Actor $a) => [
                 'id' => $a->id,
                 'type' => $a->owner_type->value,
+                'organization_id' => $a->organization_id,
                 'display_name' => $a->owner_type === OwnerType::Organization
                     ? $a->organization->displayName()
                     : $user->profile?->display_name,

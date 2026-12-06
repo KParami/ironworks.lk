@@ -22,6 +22,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-009 | Design system + clickable prototype | — | Not started (OD-04 brand) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | In review | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | In review | 109 tests |
+| IW-013b | App screens: create business, members, invite, accept invitation, offer services | `feature/IW-013b-business-app-screens` / PR #12 | In review | Flutter CI |
 | IW-013 | Business accounts, members, invitations, role activation API + Idempotency-Key | `feature/IW-013-business-roles-api` / PR #11 | In review | 127 tests |
 | IW-014 | Staff guard, MFA, break-glass | — | Not started | — |
 | IW-015 | Audit log | — | Not started | — |
@@ -42,7 +43,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 |---|---|---|---|---|
 | Phone sign-in (OTP) | In review | Not started | In review (PR #9) | Real SMS **blocked** (OD-10); local uses test numbers |
 | Sessions, logout, device list | In review | Not started | Sign-out in review; device list not built | |
-| Accounts, businesses, members, roles | In review (API, PR #11) | Not started | Not started (next) | |
+| Accounts, businesses, members, roles | In review (API, PR #11) | Not started | In review (PR #12) | |
 | Everything else in the spec | Not started | Not started | Not started | See traceability matrix |
 
 | Language choice (en/si/ta) | In review | Not started | In review (PR #9) | si/ta texts are drafts |

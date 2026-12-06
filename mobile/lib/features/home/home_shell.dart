@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
+import '../../core/idempotency.dart';
+import '../../ui/labels.dart';
+import '../../ui/messages.dart';
+import '../business/create_business_screen.dart';
+import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
 
@@ -60,19 +65,22 @@ class _HomeTab extends StatelessWidget {
             color: Theme.of(context).colorScheme.errorContainer,
             child: Padding(padding: const EdgeInsets.all(12), child: Text(t.accountSuspendedBanner)),
           ),
+        // Open invitations first: they need an answer.
+        const _InvitationsCard(),
         _JourneyCard(icon: Icons.handyman, title: t.journeyFindWork, hint: t.journeyFindWorkHint),
         _JourneyCard(icon: Icons.person_search, title: t.journeyFindSomeone, hint: t.journeyFindSomeoneHint),
         const SizedBox(height: 16),
         Text(t.yourAccount, style: Theme.of(context).textTheme.titleMedium),
         ListTile(leading: const Icon(Icons.phone_android), title: Text((me['phone_masked'] as String?) ?? '')),
         Text(t.yourProfiles, style: Theme.of(context).textTheme.titleMedium),
-        for (final actor in actors)
-          for (final role in (actor['roles'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
-            ListTile(
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(role['role'] as String? ?? ''),
-              subtitle: Text(role['status'] == 'active' ? t.roleActive : t.rolePending),
-            ),
+        for (final actor in actors) _ProfileCard(actor: actor),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('create-business-button'),
+          icon: const Icon(Icons.store_mall_directory_outlined),
+          label: Text(t.createBusiness),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
+        ),
         const Divider(),
         ListTile(
           leading: const Icon(Icons.language),
@@ -86,6 +94,189 @@ class _HomeTab extends StatelessWidget {
           onTap: state.signOut,
         ),
       ],
+    );
+  }
+}
+
+/// One profile (personal or business) with its roles and the actions it allows.
+class _ProfileCard extends StatefulWidget {
+  const _ProfileCard({required this.actor});
+
+  final Map<String, dynamic> actor;
+
+  @override
+  State<_ProfileCard> createState() => _ProfileCardState();
+}
+
+class _ProfileCardState extends State<_ProfileCard> {
+  bool _busy = false;
+  String? _error;
+  final IdempotencyKey _providerKey = IdempotencyKey();
+
+  Future<void> _becomeProvider() async {
+    final state = AppScope.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await state.business.activateRole(widget.actor['id'] as String, 'SERVICE_PROVIDER', _providerKey);
+      await state.refreshMe();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final actor = widget.actor;
+    final isBusiness = actor['type'] == 'organization';
+    final roles = (actor['roles'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    final hasProvider = roles.any((r) => r['role'] == 'SERVICE_PROVIDER');
+    final name = actor['display_name'] as String?;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(isBusiness ? Icons.store_mall_directory_outlined : Icons.person_outline),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    [isBusiness ? t.businessProfile : t.personalProfile, if (name != null && name.isNotEmpty) name].join(' · '),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final r in roles) Text('• ${actorRoleName(t, r['role'] as String? ?? '')} — ${roleStatusName(t, r['status'] as String? ?? '')}'),
+            if (_error != null) ...[const SizedBox(height: 8), ErrorBanner(message: _error!)],
+            if (!hasProvider) ...[
+              const SizedBox(height: 8),
+              TextButton.icon(
+                key: Key('become-provider-${actor['id']}'),
+                icon: const Icon(Icons.handyman_outlined),
+                label: Text(t.becomeProvider),
+                onPressed: _busy ? null : _becomeProvider,
+              ),
+              Text(t.becomeProviderHelp, style: Theme.of(context).textTheme.bodySmall),
+            ],
+            if (isBusiness && actor['organization_id'] != null)
+              TextButton.icon(
+                icon: const Icon(Icons.group_outlined),
+                label: Text(t.manageMembers),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MembersScreen(organizationId: actor['organization_id'] as String, businessName: name ?? t.businessProfile),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Open invitations to join businesses; hidden when there are none.
+class _InvitationsCard extends StatefulWidget {
+  const _InvitationsCard();
+
+  @override
+  State<_InvitationsCard> createState() => _InvitationsCardState();
+}
+
+class _InvitationsCardState extends State<_InvitationsCard> {
+  List<Map<String, dynamic>> _items = const [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final items = await AppScope.of(context).business.invitations();
+      if (mounted) {
+        setState(() => _items = items);
+      }
+    } catch (_) {
+      // Invitations are optional on Home; errors show when the person acts.
+    }
+  }
+
+  Future<void> _accept(String membershipId) async {
+    final state = AppScope.of(context);
+    try {
+      await state.business.acceptInvitation(membershipId);
+      await state.refreshMe();
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    }
+  }
+
+  Future<void> _decline(String membershipId) async {
+    final state = AppScope.of(context);
+    try {
+      await state.business.removeMembership(membershipId);
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_items.isEmpty && _error == null) {
+      return const SizedBox.shrink();
+    }
+    final t = AppLocalizations.of(context);
+    return Card(
+      key: const Key('invitations-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.invitations, style: Theme.of(context).textTheme.titleMedium),
+            if (_error != null) ErrorBanner(message: _error!),
+            for (final inv in _items) ...[
+              const SizedBox(height: 8),
+              Text(t.invitationFrom(inv['organization_name'] as String? ?? '', orgRoleName(t, inv['org_role'] as String? ?? ''))),
+              Row(
+                children: [
+                  FilledButton(
+                    key: Key('accept-${inv['membership_id']}'),
+                    onPressed: () => _accept(inv['membership_id'] as String),
+                    child: Text(t.accept),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(onPressed: () => _decline(inv['membership_id'] as String), child: Text(t.decline)),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -27,7 +27,7 @@ def analyze(path: str) -> None:
             n += 1
     if n == 0:
         tail = open(path, encoding='utf-8', errors='replace').read()[-1500:]
-        if 'issues found' in tail or 'Error' in tail or 'error' in tail:
+        if 'No issues found' not in tail and ('issues found' in tail or 'Error' in tail or 'error' in tail):
             print(f'::error::{esc("flutter analyze output tail: " + tail)}')
 
 
@@ -47,6 +47,8 @@ def tests(path: str) -> None:
         if e.get('type') == 'testStart':
             t = e['test']
             names[t['id']] = (t.get('name', ''), t.get('root_url') or t.get('url'), t.get('root_line') or t.get('line'))
+        elif e.get('type') == 'print' and 'EXCEPTION CAUGHT' in e.get('message', ''):
+            errors.setdefault(e.get('testID'), []).append(e['message'][:700])
         elif e.get('type') == 'error':
             errors.setdefault(e['testID'], []).append(e.get('error', '') + '\n' + e.get('stackTrace', '')[:400])
         elif e.get('type') == 'testDone' and e.get('result') != 'success' and not e.get('hidden') and n < MAX:
