@@ -10,6 +10,8 @@ import 'package:ironworks_app/core/app_state.dart';
 import 'package:ironworks_app/core/token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'test_helpers.dart';
+
 http.Response jsonResponse(Object body, int status) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
@@ -105,8 +107,7 @@ void main() {
     expect(find.textContaining('Coming soon'), findsWidgets);
     expect(await state.tokens.accessToken(), 'iwa_x');
 
-    await tester.ensureVisible(find.byKey(const Key('sign-out')));
-    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('sign-out'));
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-field')), findsOneWidget);

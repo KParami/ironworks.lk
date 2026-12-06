@@ -10,6 +10,8 @@ import 'package:ironworks_app/core/token_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'test_helpers.dart';
+
 http.Response jsonResponse(Object body, int status) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
@@ -95,8 +97,7 @@ void main() {
   testWidgets('create a business: sends an Idempotency-Key and shows the new business profile', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('create-business-button')));
-    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('create-business-button'));
     await tester.tap(find.byKey(const Key('create-business-button')));
     await tester.pumpAndSettle();
 
@@ -117,8 +118,7 @@ void main() {
   testWidgets('offer my services adds the provider role as waiting for verification', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('become-provider-a1')));
-    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('become-provider-a1'));
     await tester.tap(find.byKey(const Key('become-provider-a1')));
     await tester.pumpAndSettle();
 
@@ -130,8 +130,7 @@ void main() {
   testWidgets('an open invitation can be accepted from Home', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.ensureVisible(find.byKey(const Key('accept-m9')));
-    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('accept-m9'));
     expect(find.textContaining('Silva Steel invited you as Supervisor'), findsOneWidget);
     await tester.tap(find.byKey(const Key('accept-m9')));
     await tester.pumpAndSettle();
