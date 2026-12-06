@@ -12,6 +12,7 @@ enum FilePurpose: string
     case VerificationDocument = 'verification_document';
     case ChatAttachment = 'chat_attachment';
     case Avatar = 'avatar';
+    case SupportAttachment = 'support_attachment';
 
     /** @return list<string> */
     public function allowedMimes(): array
@@ -39,6 +40,6 @@ enum FilePurpose: string
     /** Restricted documents: every download link is audited (TRUST5-04). */
     public function isRestricted(): bool
     {
-        return $this === self::VerificationDocument;
+        return $this === self::VerificationDocument || $this === self::SupportAttachment;
     }
 }

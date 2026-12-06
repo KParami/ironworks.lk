@@ -29,6 +29,7 @@ tags:
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
+  - {name: Support}
 security:
   - bearerAuth: []
 paths:
@@ -835,6 +836,112 @@ paths:
                               name: {$ref: '#/components/schemas/LocalizedText'}
                               open: {type: boolean}
         '304': {description: Not modified}
+  /support/tickets:
+    get:
+      tags: [Support]
+      operationId: listMySupportTickets
+      description: My support tickets, most recently active first (at most 50). Suspended accounts may use support (FR-ID-08).
+      responses:
+        '200':
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/SupportTicket'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    post:
+      tags: [Support]
+      operationId: openSupportTicket
+      description: |
+        Ask the support team for help (FR-COM-08, BOP-03). Attachments are files uploaded first through /files with purpose
+        support_attachment (max 5, your own uploads only; another person's file returns 404). At most
+        `support.max_open_tickets` open tickets (409 support.too_many_open). Complaints start at high priority.
+        Rate-limited (10 per hour).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, subject, body]
+              properties:
+                type: {$ref: '#/components/schemas/SupportTicketType'}
+                mode: {type: string, enum: [customer, provider], default: customer}
+                subject: {type: string, minLength: 3, maxLength: 150}
+                body: {type: string, minLength: 5, maxLength: 5000}
+                related_reference: {type: [string, 'null'], maxLength: 60, description: 'e.g. a job or invoice number'}
+                attachment_file_ids: {type: array, maxItems: 5, items: {type: string, format: uuid}}
+      responses:
+        '201': {description: Ticket opened, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /support/tickets/{ticketId}:
+    get:
+      tags: [Support]
+      operationId: getSupportTicket
+      description: One of my tickets with the conversation (internal staff notes are never included). Poll while the screen is open for near-real-time chat. Another person's ticket returns 404.
+      parameters:
+        - {name: ticketId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Ticket, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /support/tickets/{ticketId}/messages:
+    post:
+      tags: [Support]
+      operationId: replyToSupportTicket
+      description: Add a message. A reply to a resolved ticket within `support.reopen_days` reopens it; a closed ticket returns 409 support.closed.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: ticketId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: {type: string, minLength: 1, maxLength: 5000}
+                attachment_file_ids: {type: array, maxItems: 5, items: {type: string, format: uuid}}
+      responses:
+        '200': {description: Updated ticket, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /support/tickets/{ticketId}/rating:
+    post:
+      tags: [Support]
+      operationId: rateSupportTicket
+      description: Rate the answer once after it is resolved (409 support.not_resolved / support.already_rated).
+      parameters:
+        - {name: ticketId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score: {type: integer, minimum: 1, maximum: 5}
+                comment: {type: [string, 'null'], maxLength: 1000}
+      responses:
+        '200': {description: Rated, content: {application/json: {schema: {$ref: '#/components/schemas/SupportTicketDetail'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /verification-cases:
     get:
       tags: [Verification]
@@ -1227,6 +1334,47 @@ components:
                       oneOf:
                         - {$ref: '#/components/schemas/VerificationScope'}
                         - {type: 'null'}
+    SupportTicketType:
+      type: string
+      enum: [account, verification, payments, marketplace, technical_problem, complaint, suggestion, other]
+    SupportTicket:
+      type: object
+      required: [id, reference, type, status, subject, created_at, last_activity_at, can_reply, can_rate]
+      properties:
+        id: {type: string, format: uuid}
+        reference: {type: string, example: IWT-2026-000123}
+        type: {$ref: '#/components/schemas/SupportTicketType'}
+        status: {type: string, enum: [open, pending_user, resolved, closed], description: 'open = waiting for support; pending_user = waiting for you'}
+        subject: {type: string}
+        related_reference: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
+        last_activity_at: {type: string, format: date-time}
+        resolved_at: {type: [string, 'null'], format: date-time}
+        can_reply: {type: boolean}
+        can_rate: {type: boolean}
+        rating: {type: [integer, 'null'], minimum: 1, maximum: 5}
+    SupportTicketDetail:
+      allOf:
+        - $ref: '#/components/schemas/SupportTicket'
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              items:
+                type: object
+                required: [id, from, body, created_at, attachments]
+                properties:
+                  id: {type: string, format: uuid}
+                  from: {type: string, enum: [user, staff, system], description: Staff are shown as the support team; names are not sent}
+                  body: {type: string}
+                  created_at: {type: string, format: date-time}
+                  attachments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        file_id: {type: string, format: uuid}
     VerificationScopeItem:
       type: string
       enum: [identity, business_registration, authorization, qualification]
@@ -1528,7 +1676,7 @@ components:
         enabled: {type: boolean}
     FilePurpose:
       type: string
-      enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar]
+      enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar, support_attachment]
     FileMime:
       type: string
       description: 'Avatar and portfolio: images only. Other purposes: images or PDF.'

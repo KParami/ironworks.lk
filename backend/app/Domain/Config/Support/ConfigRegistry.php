@@ -12,7 +12,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 8; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a)
+    public const SCHEMA_VERSION = 9; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -55,6 +55,15 @@ final class ConfigRegistry
             new ConfigDefinition('announcement.text', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'announcement', ['max_length' => 200]),
             new ConfigDefinition('support.email', ConfigDefinition::EMAIL, '', true, 'support'),
             new ConfigDefinition('support.hours', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'support', ['max_length' => 120]),
+            // Support SLA (BOP-03; OD-18 staffing pending). Hours count only inside business hours (Asia/Colombo).
+            new ConfigDefinition('support.first_response_hours', ConfigDefinition::INT, 8, false, 'support', ['min' => 1, 'max' => 72]),
+            new ConfigDefinition('support.resolution_hours', ConfigDefinition::INT, 40, false, 'support', ['min' => 4, 'max' => 240]),
+            new ConfigDefinition('support.business_start_hour', ConfigDefinition::INT, 9, false, 'support', ['min' => 0, 'max' => 23]),
+            new ConfigDefinition('support.business_end_hour', ConfigDefinition::INT, 17, false, 'support', ['min' => 1, 'max' => 24]),
+            // Days of the week support works, 1 = Monday … 7 = Sunday, e.g. "1,2,3,4,5,6".
+            new ConfigDefinition('support.business_days', ConfigDefinition::TEXT, '1,2,3,4,5', false, 'support', ['max_length' => 13, 'pattern' => '/^[1-7](,[1-7]){0,6}$/']),
+            new ConfigDefinition('support.reopen_days', ConfigDefinition::INT, 7, false, 'support', ['min' => 1, 'max' => 30]),
+            new ConfigDefinition('support.max_open_tickets', ConfigDefinition::INT, 5, false, 'support', ['min' => 1, 'max' => 20]),
             new ConfigDefinition('limits.max_upload_mb', ConfigDefinition::INT, 20, true, 'limits', ['min' => 1, 'max' => 20]),
         ];
         // Retention (OD-17 direction 2026-12-07, provisional — legal review before production). Not public.

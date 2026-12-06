@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
+use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,13 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/actors/{actorId}/roles', [ActorRoleController::class, 'store'])->whereUuid('actorId')->middleware('idempotent')->name('api.v1.actors.roles.store');
 
     // Private files (IW-016): signed, user-bound upload and download links; clean files only.
+    // Support tickets (IW-043). Suspended or deletion-pending accounts may still ask for help (FR-ID-08).
+    Route::get('/support/tickets', [SupportController::class, 'index'])->name('api.v1.support.index');
+    Route::post('/support/tickets', [SupportController::class, 'store'])->middleware(['idempotent', 'throttle:10,60'])->name('api.v1.support.store');
+    Route::get('/support/tickets/{ticketId}', [SupportController::class, 'show'])->whereUuid('ticketId')->name('api.v1.support.show');
+    Route::post('/support/tickets/{ticketId}/messages', [SupportController::class, 'reply'])->whereUuid('ticketId')->middleware(['idempotent', 'throttle:30,1'])->name('api.v1.support.reply');
+    Route::post('/support/tickets/{ticketId}/rating', [SupportController::class, 'rate'])->whereUuid('ticketId')->name('api.v1.support.rate');
+
     // Verification of public-facing roles (IW-017). Documents are uploaded through /files first.
     Route::get('/verification-cases', [VerificationController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.verification.index');
     Route::post('/verification-cases', [VerificationController::class, 'store'])->middleware(['actor', 'idempotent'])->name('api.v1.verification.store');

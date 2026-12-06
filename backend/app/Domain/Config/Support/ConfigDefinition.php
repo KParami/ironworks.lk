@@ -27,7 +27,7 @@ final class ConfigDefinition
 
     public const MODULE = 'module';         // {customer: bool, provider: bool, min_app_version: "x.y.z"} (CFG-05)
 
-    /** @param array{min?: int, max?: int, max_length?: int} $bounds */
+    /** @param array{min?: int, max?: int, max_length?: int, pattern?: string} $bounds */
     public function __construct(
         public readonly string $key,
         public readonly string $type,
@@ -51,6 +51,7 @@ final class ConfigDefinition
             self::EMAIL => is_string($value) && ($value === '' || filter_var($value, FILTER_VALIDATE_EMAIL) !== false) && strlen($value) <= 190
                 ? ['ok' => true, 'value' => $value] : ['ok' => false, 'error' => 'email'],
             self::TEXT => is_string($value) && self::plain($value) && mb_strlen($value) <= $maxLen
+                && (! isset($this->bounds['pattern']) || preg_match($this->bounds['pattern'], trim($value)) === 1)
                 ? ['ok' => true, 'value' => trim($value)] : ['ok' => false, 'error' => 'text'],
             self::LOCALIZED => $this->validateLocalized($value, $maxLen),
             self::MODULE => $this->validateModule($value),

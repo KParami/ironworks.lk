@@ -19,3 +19,6 @@ Schedule::command('ironworks:retention')->dailyAt('21:30');
 
 // Verification approvals past their validity go back to pending (IW-017). 03:15 Asia/Colombo.
 Schedule::command('ironworks:verification-expiry')->dailyAt('21:45');
+
+// Close resolved support tickets after the reopen window (IW-043).
+Schedule::command('ironworks:support-maintenance')->hourly();
