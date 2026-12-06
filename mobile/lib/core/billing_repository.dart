@@ -37,7 +37,7 @@ class BillingRepository {
   }) =>
       api.post(
         '/billing/invoices/$invoiceId/payments',
-        body: {'method': method, 'amount': amount, 'paid_on': paidOn, 'reference': reference.trim(), if (slipFileId != null) 'slip_file_id': slipFileId},
+        body: {'method': method, 'amount': amount, 'paid_on': paidOn, 'reference': reference.trim(), 'slip_file_id': ?slipFileId},
         headers: _h(actorId, key),
       );
 }
