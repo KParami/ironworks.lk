@@ -26,6 +26,8 @@ Prepared 2026-12-06 for the product owner. **Planning only — no application co
 | 10 | CI, staging, backup/rollback, Google Play testing, launch | `10_CI_Staging_Backup_Rollback_GooglePlay_Launch.md` |
 | 11 | External API setup/cost/approval register | `11_External_API_Setup_Cost_Approval_Register.md` |
 | + | Mobile delivery options A/B/C (owner decision OD-22) | `12_Mobile_Delivery_Options_A_B_C.md` |
+| + | Progress tracker (updated in every PR) | `13_Progress_Tracker.md` |
+| + | Business operations gap assessment — Master Requirements Expansion 2026-12-07 (BOP-01…14) | `14_Business_Operations_Gap_Assessment.md` |
 
 ## Putting this package into your repository (already done by Claude on 2026-12-06 — kept for reference) (you run these; each is explained)
 Open VS Code → Terminal (PowerShell) in your local clone of `ironworks.lk`.
