@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Services\MfaService;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 /** "My security" page: sensitive, so both routes sit behind step-up. */
@@ -20,12 +20,12 @@ class SecurityController extends Controller
         return view('admin.security', ['recoveryLeft' => $mfa->unusedRecoveryCodes($staff)]);
     }
 
-    public function regenerateRecoveryCodes(MfaService $mfa): View
+    public function regenerateRecoveryCodes(MfaService $mfa, AuditLog $audit): View
     {
         /** @var StaffUser $staff */
         $staff = Auth::guard('staff')->user();
         $codes = $mfa->replaceRecoveryCodes($staff);
-        Log::notice('staff.recovery_codes_regenerated', ['staff_id' => $staff->id]);
+        $audit->record('staff.recovery_codes_regenerated', $staff, $staff);
 
         return view('admin.auth.recovery-codes', ['codes' => $codes]);
     }

@@ -11,6 +11,8 @@ return [
         'hsts_enabled' => (bool) env('IRONWORKS_HSTS', false),
         // Separate secret for phone lookup hashes; required in production (PhoneHasher).
         'lookup_key' => (string) env('IRONWORKS_LOOKUP_KEY', ''),
+        // Where security alerts are emailed (break-glass use, broken audit chain). Empty = log only.
+        'alert_email' => (string) env('IRONWORKS_SECURITY_ALERT_EMAIL', ''),
     ],
 
     'otp' => [

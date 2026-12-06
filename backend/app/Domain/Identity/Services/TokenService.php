@@ -2,6 +2,8 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Audit\Services\AuditLog;
+use App\Domain\Audit\Services\SecurityAlerts;
 use App\Domain\Identity\Models\AccessToken;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\Device;
@@ -21,6 +23,8 @@ class TokenService
 {
     public const REQUEST_SESSION = 'auth_session';
 
+    public function __construct(private readonly AuditLog $audit, private readonly SecurityAlerts $alerts) {}
+
     /** @return array{access_token:string, refresh_token:string, token_type:string, expires_in:int, refresh_expires_in:int, session_id:string} */
     public function startSession(User $user, ?Device $device, ?string $ip): array
     {
@@ -31,6 +35,7 @@ class TokenService
                 'ip_hash' => $ip !== null ? Secrets::keyedHash('ip', $ip) : null,
                 'last_seen_at' => now(),
             ]);
+            $this->audit->record('auth.signed_in', $user, $session, ['device' => $device !== null]);
 
             return $this->issuePair($session);
         });
@@ -50,6 +55,7 @@ class TokenService
             if ($token->used_at !== null) {
                 // Spent token presented again → assume it was stolen; end the session for everyone.
                 $this->revokeSession($session, 'refresh_reuse');
+                $this->alerts->raise('refresh_token_reuse', ['session_id' => $session->id]);
 
                 return ['error' => 'auth.token_reused'];
             }
@@ -75,8 +81,11 @@ class TokenService
         if ($session->isRevoked()) {
             return;
         }
-        $session->update(['revoked_at' => now(), 'revoke_reason' => $reason]);
-        AccessToken::where('session_id', $session->id)->delete();
+        DB::transaction(function () use ($session, $reason) {
+            $session->update(['revoked_at' => now(), 'revoke_reason' => $reason]);
+            AccessToken::where('session_id', $session->id)->delete();
+            $this->audit->record('auth.session_revoked', $session->user, $session, ['reason' => $reason]);
+        });
     }
 
     /** Resolves the bearer token for the "api" guard. Returns null for anything not valid right now. */

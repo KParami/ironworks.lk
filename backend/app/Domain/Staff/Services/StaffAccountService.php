@@ -2,13 +2,13 @@
 
 namespace App\Domain\Staff\Services;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Staff\Models\StaffRecoveryCode;
 use App\Domain\Staff\Models\StaffRoleAssignment;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffRole;
 use App\Support\Api\DomainException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -19,6 +19,8 @@ use Illuminate\Validation\Rules\Password;
  */
 class StaffAccountService
 {
+    public function __construct(private readonly AuditLog $audit) {}
+
     /** @param list<StaffRole> $roles */
     public function create(string $email, string $name, string $password, array $roles, bool $breakGlass = false): StaffUser
     {
@@ -39,7 +41,7 @@ class StaffAccountService
                 // Bootstrap grants come from the server operator, not from another staff account.
                 StaffRoleAssignment::query()->create(['staff_user_id' => $staff->id, 'role' => $role, 'granted_by_staff_id' => null]);
             }
-            Log::notice('staff.created', ['staff_id' => $staff->id, 'break_glass' => $breakGlass]);
+            $this->audit->record('staff.created', null, $staff, ['break_glass' => $breakGlass, 'roles' => array_map(fn (StaffRole $r) => $r->value, $roles), 'via' => 'server_cli']);
 
             return $staff;
         });
@@ -54,8 +56,16 @@ class StaffAccountService
                 'mfa_enrol_by' => now()->addDays((int) config('ironworks.staff.mfa_enrol_days')),
             ])->save();
             StaffRecoveryCode::query()->where('staff_user_id', $staff->id)->delete();
+            $this->audit->record('staff.mfa_reissued', null, $staff, ['via' => 'server_cli']);
         });
-        Log::warning('staff.mfa_reissued', ['staff_id' => $staff->id]);
+    }
+
+    public function unlock(StaffUser $staff): void
+    {
+        DB::transaction(function () use ($staff) {
+            $staff->forceFill(['locked_until' => null, 'failed_logins' => 0])->save();
+            $this->audit->record('staff.unlocked', null, $staff, ['via' => 'server_cli']);
+        });
     }
 
     public function setStatus(StaffUser $staff, string $status): void
@@ -63,8 +73,11 @@ class StaffAccountService
         if (! in_array($status, [StaffUser::STATUS_ACTIVE, StaffUser::STATUS_SUSPENDED, StaffUser::STATUS_DISABLED], true)) {
             throw new DomainException('staff.invalid_status', 422);
         }
-        $staff->forceFill(['status' => $status])->save();
-        Log::warning('staff.status_changed', ['staff_id' => $staff->id, 'status' => $status]);
+        DB::transaction(function () use ($staff, $status) {
+            $from = $staff->status;
+            $staff->forceFill(['status' => $status])->save();
+            $this->audit->record('staff.status_changed', null, $staff, ['from' => $from, 'to' => $status, 'via' => 'server_cli']);
+        });
     }
 
     private function validate(string $email, string $name, string $password): void

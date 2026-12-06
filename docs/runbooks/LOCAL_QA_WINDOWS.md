@@ -1,0 +1,51 @@
+# Local QA on Windows — backend + Flutter (reproducible procedure)
+
+Owner/QA runs this; Claude makes all source changes through GitHub. Never paste passwords, `.env` contents, real phone numbers or NIC numbers into chat or screenshots.
+
+## 0. One-time setup (already done on the owner's laptop)
+PHP 8.4 (extensions per IW-003 runbook), Composer, PostgreSQL 17 with databases `ironworks_local` and `ironworks_test` owned by user `ironworks`, Flutter 3.50.2, Android emulator.
+Your PostgreSQL may stay on Sri Lanka time — since 2026-12-06 the app forces UTC on every connection.
+
+## 1. Get one branch (always the top of the stack you want to test)
+```powershell
+cd C:\projects\ironworks.lk
+git status                     # must say "nothing to commit"; untracked mobile\ leftovers are OK (see §6)
+git fetch origin
+git switch feature/IW-015-audit-log
+git pull --ff-only             # only fast-forward: never rewrites your local work
+git log -1 --oneline           # compare with the commit ID in Claude's report
+```
+
+## 2. Backend
+```powershell
+cd backend
+composer install               # exact library versions from composer.lock
+php artisan migrate            # your ironworks_local database: adds new tables only
+php artisan test               # uses ironworks_test (phpunit.xml switches it automatically)
+php artisan ironworks:preflight
+php artisan ironworks:audit-verify
+```
+Expected: `Tests: N passed` with N as in the PR report, 0 failed; preflight "All preflight checks passed"; "Audit chain intact".
+Do **not** set `APP_ENV`/`DB_*` environment variables in PowerShell before running tests; phpunit.xml does it. If you did: `Remove-Item Env:APP_ENV, Env:DB_DATABASE -ErrorAction SilentlyContinue`, or open a new terminal.
+
+## 3. Run the API for the app
+```powershell
+php artisan serve --host=0.0.0.0 --port=8000
+```
+Keep this window open. Admin console: `http://admin.localhost:8000/login` (create a staff account first: `docs/runbooks/BREAK_GLASS.md` §1).
+
+## 4. Flutter (second terminal)
+```powershell
+cd C:\projects\ironworks.lk\mobile
+flutter pub get
+flutter analyze                # expect "No issues found!"
+flutter test                   # expect "All tests passed!"
+flutter run                    # emulator; app talks to http://10.0.2.2:8000
+```
+Sign in with test numbers `0700000001` … `0700009999` only, code `123456` (local only).
+
+## 5. What to report
+Branch + `git log -1 --oneline`, the `Tests:` line, any FAILED names with the first error lines (screenshots without secrets).
+
+## 6. Untracked `mobile\` folder after switching to an older backend-only branch
+Branches before PR #9 have no Flutter code. Git removes the tracked app files but leaves files it never tracked there (`build\`, `.dart_tool\`, `android\local.properties`, IDE files), so `git status` shows `mobile/` as untracked. This is harmless: do not delete it. When you switch back to a branch with the app (#9 or later), Git restores the tracked files and the leftovers become ignored again. If Git ever says "untracked working tree files would be overwritten", stop and send that message — do not use `--force`.

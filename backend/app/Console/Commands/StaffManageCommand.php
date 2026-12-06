@@ -27,7 +27,7 @@ class StaffManageCommand extends Command
             'activate' => $accounts->setStatus($staff, StaffUser::STATUS_ACTIVE),
             'disable' => $accounts->setStatus($staff, StaffUser::STATUS_DISABLED),
             'reissue-mfa' => $accounts->reissueMfa($staff),
-            'unlock' => $staff->forceFill(['locked_until' => null, 'failed_logins' => 0])->save(),
+            'unlock' => $accounts->unlock($staff),
             default => null,
         };
         if (! in_array($this->argument('action'), ['suspend', 'activate', 'disable', 'reissue-mfa', 'unlock'], true)) {

@@ -2,7 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Daily tamper check of the audit trail (SEC-07). Needs the host cron entry from IW-034 / docs/runbooks.
+Schedule::command('ironworks:audit-verify')->dailyAt('20:45'); // 02:15 Asia/Colombo

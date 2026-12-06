@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Identity\Enums\OrgAbility;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\Actor;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RoleService
 {
-    public function __construct(private readonly ActorAccess $access) {}
+    public function __construct(private readonly ActorAccess $access, private readonly AuditLog $audit) {}
 
     public function activate(User $by, Actor $actor, Role $role): ActorRole
     {
@@ -32,17 +33,24 @@ class RoleService
         if ($existing !== null) {
             return match ($existing->status) {
                 ActorRole::STATUS_SUSPENDED => throw new DomainException('role.suspended', 409),
-                ActorRole::STATUS_DEACTIVATED => tap($existing)->update($this->initialState($role)),
+                ActorRole::STATUS_DEACTIVATED => $this->recorded($by, tap($existing)->update($this->initialState($role)), 'reactivated'),
                 default => $existing,
             };
         }
 
         try {
             // Savepoint, so a lost race does not abort an outer transaction.
-            return DB::transaction(fn () => ActorRole::create(['actor_id' => $actor->id, 'role' => $role] + $this->initialState($role)));
+            return DB::transaction(fn () => $this->recorded($by, ActorRole::create(['actor_id' => $actor->id, 'role' => $role] + $this->initialState($role)), 'activated'));
         } catch (UniqueConstraintViolationException) {
             return ActorRole::where('actor_id', $actor->id)->where('role', $role->value)->firstOrFail();
         }
+    }
+
+    private function recorded(User $by, ActorRole $role, string $how): ActorRole
+    {
+        $this->audit->record('actor_role.'.$how, $by, $role, ['role' => $role->role->value ?? (string) $role->role, 'status' => $role->status]);
+
+        return $role;
     }
 
     /** @return array{status:string, activated_at:mixed} */
