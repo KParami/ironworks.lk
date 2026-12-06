@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ironworks_app/app.dart';
 import 'package:ironworks_app/core/api_client.dart';
 import 'package:ironworks_app/core/app_state.dart';
+import 'package:ironworks_app/core/home_sections.dart';
 import 'package:ironworks_app/core/remote_config.dart';
 import 'package:ironworks_app/core/token_store.dart';
 import 'package:material_ui/material_ui.dart';
@@ -186,5 +186,49 @@ void main() {
     await start(tester, backend, signedIn: true);
     expect(find.byKey(const Key('announcement')), findsOneWidget);
     expect(find.text('New steel prices this week'), findsOneWidget);
+  });
+
+  test('home sections: unknown types, unknown actions and dates are handled safely', () {
+    final list = HomeSection.parseList([
+      {'id': 'a', 'type': 'webview', 'title': {'en': 'x'}},
+      {'id': 'b', 'type': 'quick_actions', 'title': {'en': 'Go'}, 'actions': ['post_job', 'https://evil.example', 'rm -rf']},
+      {'id': 'c', 'type': 'quick_actions', 'title': {'en': 'Nothing'}, 'actions': ['javascript:alert(1)']},
+      {'id': 'd', 'type': 'banner', 'title': {'en': 'B'}, 'action': 'open_url'},
+      {'id': 'e', 'type': 'text', 'title': {'en': 'Later'}, 'start_at': '2999-01-01T00:00:00Z'},
+      'not a map',
+    ]);
+    expect(list.map((s) => s.id), ['b', 'd', 'e']);
+    expect(list[0].actions, ['post_job']);
+    expect(list[1].action, isNull);
+    expect(list[2].visibleAt(DateTime.now()), isFalse);
+  });
+
+  testWidgets('configured Home sections appear and their buttons open in-app destinations', (tester) async {
+    final backend = ConfigBackend()
+      ..config = {
+        ...configBody(),
+        'home': {
+          'customer': [
+            {'id': 'start', 'type': 'quick_actions', 'title': {'en': 'What do you need?'}, 'actions': ['post_job', 'find_providers']},
+            {'id': 'promo', 'type': 'announcement', 'style': 'success', 'title': {'en': 'Welcome offer'}, 'body': {'en': 'Free listing this month'}},
+          ],
+          'provider': [],
+        },
+        'theme': {
+          'light': {'primary': '#123456', 'on_primary': '#FFFFFF', 'secondary': '#8F4A1C', 'on_secondary': '#FFFFFF',
+            'background': '#F7F4F0', 'on_background': '#1F2A37', 'surface': '#FFFFFF', 'on_surface': '#1F2A37'},
+        },
+      };
+    await start(tester, backend, signedIn: true);
+    expect(find.text('What do you need?'), findsOneWidget);
+    expect(find.byKey(const Key('section-promo')), findsOneWidget);
+    expect(find.text('Free listing this month'), findsOneWidget);
+
+    final ctx = tester.element(find.byKey(const Key('customer-home')));
+    expect(Theme.of(ctx).colorScheme.primary, const Color(0xFF123456));
+
+    await tester.tap(find.byKey(const Key('action-post_job')));
+    await tester.pumpAndSettle();
+    expect(find.text('Post a job or request.'), findsOneWidget); // Post tab, Customer Mode hint
   });
 }

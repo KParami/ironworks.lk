@@ -47,7 +47,9 @@ class _IronworksAppState extends State<IronworksApp> {
         builder: (context, _) => MaterialApp(
           title: 'IRONWORKS.LK',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
+          theme: AppTheme.light(state.config.themeLight),
+          darkTheme: AppTheme.dark(state.config.themeDark),
+          themeMode: ThemeMode.system,
           locale: state.locale ?? const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           // App strings + Material/Cupertino/widgets strings for en, si, ta (material_ui, Flutter 3.47+).

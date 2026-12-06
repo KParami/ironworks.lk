@@ -10,7 +10,8 @@ namespace App\Domain\Config\Support;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 2; // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
+    public const SCHEMA_VERSION = 3; // 3: theme tokens + home sections per mode (IW-027)
+    // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
 
     /**
      * Marketplace modules that can be switched on/off per mode (CFG-05, ADR-017). Switching off stops
@@ -52,6 +53,10 @@ final class ConfigRegistry
             new ConfigDefinition('support.hours', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'support', ['max_length' => 120]),
             new ConfigDefinition('limits.max_upload_mb', ConfigDefinition::INT, 20, true, 'limits', ['min' => 1, 'max' => 20]),
         ];
+        $defs[] = new ConfigDefinition('theme', ConfigDefinition::THEME, ThemeTokens::defaults(), true, 'theme');
+        $home = HomeSections::defaults();
+        $defs[] = new ConfigDefinition('home.customer', ConfigDefinition::HOME, $home['customer'], true, 'home');
+        $defs[] = new ConfigDefinition('home.provider', ConfigDefinition::HOME, $home['provider'], true, 'home');
         foreach (self::MODULES as $module => $modes) {
             $defs[] = new ConfigDefinition('module.'.$module, ConfigDefinition::MODULE, $modes + ['min_app_version' => '0.0.0'], true, 'modules');
         }
@@ -88,7 +93,7 @@ final class ConfigRegistry
                 continue;
             }
             $r = $def->validate($value);
-            $r['ok'] ? $clean[$key] = $r['value'] : $errors[$key] = (string) $r['error'];
+            $r['ok'] ? $clean[$key] = $r['value'] : $errors[$key] = (string) $r['error'].(isset($r['detail']) ? '|'.$r['detail'] : '');
         }
 
         return ['values' => $clean, 'errors' => $errors];

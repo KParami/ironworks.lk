@@ -107,5 +107,16 @@
   "tabHintCustomerPost": "රැකියාවක් හෝ ඉල්ලීමක් පළ කරන්න.",
   "tabHintProviderPost": "සේවාවක්, ලැයිස්තුවක් හෝ මිල ගණනක් එක් කරන්න.",
   "tabHintCustomerActivity": "ඔබේ ඉල්ලීම්, ලැබුණු මිල ගණන් සහ ව්‍යාපෘති.",
-  "tabHintProviderActivity": "ඔබේ මිල ගණන්, ලංසු සහ ව්‍යාපෘති."
+  "tabHintProviderActivity": "ඔබේ මිල ගණන්, ලංසු සහ ව්‍යාපෘති.",
+  "actionPostJob": "රැකියාවක් පළ කරන්න",
+  "actionFindProviders": "සපයන්නන් සොයන්න",
+  "actionFindJobs": "රැකියා සොයන්න",
+  "actionBecomeProvider": "මගේ සේවා ලබා දෙන්න",
+  "actionMyRequests": "මගේ ඉල්ලීම්",
+  "actionMyQuotes": "මගේ මිල ගණන්",
+  "actionMyProjects": "මගේ ව්‍යාපෘති",
+  "actionVerification": "සත්‍යාපනය",
+  "actionSupport": "උදව් සහ සහාය",
+  "actionCreateBusiness": "ව්‍යාපාරයක් සාදන්න",
+  "actionSwitchMode": "ප්‍රකාරය මාරු කරන්න"
 }

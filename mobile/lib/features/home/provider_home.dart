@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import 'home_sections_view.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
 /// work areas are placeholders until their API tickets exist (IW-030/032/037/039, IW-017).
 class ProviderHome extends StatelessWidget {
-  const ProviderHome({super.key});
+  const ProviderHome({super.key, required this.onAction});
+
+  final void Function(String action) onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,8 @@ class ProviderHome extends StatelessWidget {
             key: const Key('provider-active'),
             child: ListTile(leading: const Icon(Icons.verified), title: Text(t.providerActiveTitle)),
           ),
+        // Sections published from the admin console for Provider Mode (IW-027).
+        HomeSectionsView(sections: state.config.homeProvider, onAction: onAction),
         _Area(icon: Icons.work_outline, title: t.providerLeads),
         _Area(icon: Icons.request_quote_outlined, title: t.providerQuotes),
         _Area(icon: Icons.engineering_outlined, title: t.providerProjects),

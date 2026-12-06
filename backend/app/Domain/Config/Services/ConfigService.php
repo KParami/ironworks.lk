@@ -108,12 +108,29 @@ class ConfigService
         $live = $this->effectiveValues();
         $out = [];
         foreach ($draft->values as $key => $value) {
-            if (array_key_exists($key, $live) && $live[$key] !== $value) {
+            // Compare canonically: the database (jsonb) may return object keys in another order.
+            if (array_key_exists($key, $live) && self::canonical($live[$key]) !== self::canonical($value)) {
                 $out[] = $key;
             }
         }
 
         return $out;
+    }
+
+    private static function canonical(mixed $v): string
+    {
+        $sort = function (mixed $x) use (&$sort): mixed {
+            if (! is_array($x)) {
+                return $x;
+            }
+            if (! array_is_list($x)) {
+                ksort($x, SORT_STRING);
+            }
+
+            return array_map($sort, $x);
+        };
+
+        return (string) json_encode($sort($v), JSON_UNESCAPED_UNICODE);
     }
 
     private function assertOwnDraft(StaffUser $staff, ConfigVersion $draft): void

@@ -17,7 +17,7 @@
   <tbody>
   @foreach ($definitions as $key => $def)
     @php($field = str_replace('.', '__', $key))
-    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
+    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module', 'theme', 'home'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
     <tr>
       <td>@if (in_array($key, $changed, true))<span class="pill">{{ __('admin.config.changed') }}</span> @endif{{ __('admin.config.keys.'.str_replace('.', '_', $key)) }}<br><code class="muted">{{ $key }}</code></td>
       <td>@include('admin.settings._value', ['def' => $def, 'value' => $live[$key]])</td>
@@ -26,6 +26,10 @@
           @include('admin.settings._value', ['def' => $def, 'value' => $draft->values[$key] ?? $def->default])
         @elseif ($def->type === 'bool')
           <select name="{{ $field }}" aria-label="{{ $key }}"><option value="1" @selected($value === true || $value === '1')>{{ __('admin.config.yes') }}</option><option value="0" @selected($value === false || $value === '0')>{{ __('admin.config.no') }}</option></select>
+        @elseif ($def->type === 'theme')
+          @include('admin.settings._theme_editor', ['field' => $field, 'value' => $value])
+        @elseif ($def->type === 'home')
+          @include('admin.settings._home_editor', ['field' => $field, 'key' => $key, 'value' => $value])
         @elseif ($def->type === 'module')
           @foreach (['customer', 'provider'] as $aud)
             <label for="{{ $field }}-{{ $aud }}">{{ __('admin.config.audience_'.$aud) }}</label>
@@ -52,6 +56,9 @@
 @if ($editable)
   <button class="primary" type="submit">{{ __('admin.config.save_draft') }}</button>
 </form>
+@endif
+@include('admin.settings._preview', ['values' => $draft->values])
+@if ($editable)
 
 <div class="card">
   <h2>{{ __('admin.send_for_approval') }}</h2>

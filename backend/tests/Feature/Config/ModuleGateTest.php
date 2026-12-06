@@ -85,7 +85,7 @@ class ModuleGateTest extends TestCase
     {
         $this->setModule('rentals', false, true);
         $this->getJson('/api/v1/config')
-            ->assertJsonPath('schema_version', 2)
+            ->assertJsonPath('schema_version', ConfigRegistry::SCHEMA_VERSION)
             ->assertJsonPath('modules.rentals.customer', false)->assertJsonPath('modules.rentals.provider', true)
             ->assertJsonPath('flags.rentals', true)->assertJsonPath('flags.file_uploads', false);
     }
