@@ -27,7 +27,7 @@ def analyze(path: str) -> None:
             n += 1
     if n == 0:
         tail = open(path, encoding='utf-8', errors='replace').read()[-1500:]
-        if 'issues found' in tail or 'Error' in tail or 'error' in tail:
+        if 'No issues found' not in tail and ('issues found' in tail or 'Error' in tail or 'error' in tail):
             print(f'::error::{esc("flutter analyze output tail: " + tail)}')
 
 

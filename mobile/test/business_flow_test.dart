@@ -128,6 +128,7 @@ void main() {
   testWidgets('an open invitation can be accepted from Home', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
+    await tester.scrollUntilVisible(find.byKey(const Key('accept-m9')), 200);
     expect(find.textContaining('Silva Steel invited you as Supervisor'), findsOneWidget);
     await tester.tap(find.byKey(const Key('accept-m9')));
     await tester.pumpAndSettle();
