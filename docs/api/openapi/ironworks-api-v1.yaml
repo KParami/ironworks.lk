@@ -30,6 +30,7 @@ tags:
   - {name: Privacy}
   - {name: Verification}
   - {name: Support}
+  - {name: Billing}
 security:
   - bearerAuth: []
 paths:
@@ -836,6 +837,107 @@ paths:
                               name: {$ref: '#/components/schemas/LocalizedText'}
                               open: {type: boolean}
         '304': {description: Not modified}
+  /billing/profile:
+    get:
+      tags: [Billing]
+      operationId: getBillingProfile
+      description: Billing name, email, address and tax number used on invoices for the profile in X-Actor-Id (personal owner, or business owners — manage_billing).
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      responses:
+        '200': {description: Profile, content: {application/json: {schema: {$ref: '#/components/schemas/BillingProfile'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    put:
+      tags: [Billing]
+      operationId: saveBillingProfile
+      description: Change billing details for future invoices (issued invoices keep the details they were issued with).
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/BillingProfile'}}}
+      responses:
+        '200': {description: Saved, content: {application/json: {schema: {$ref: '#/components/schemas/BillingProfile'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /billing/invoices:
+    get:
+      tags: [Billing]
+      operationId: listInvoices
+      description: Platform invoices of this profile, newest first (at most 100).
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      responses:
+        '200':
+          description: Invoices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/InvoiceSummary'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /billing/invoices/{invoiceId}:
+    get:
+      tags: [Billing]
+      operationId: getInvoice
+      description: One invoice with lines, payments, credit note and — while unpaid — the bank-transfer instructions set by staff. Another profile's invoice returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: invoiceId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Invoice, content: {application/json: {schema: {$ref: '#/components/schemas/InvoiceDetail'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /billing/invoices/{invoiceId}/print:
+    get:
+      tags: [Billing]
+      operationId: printInvoice
+      description: Printable HTML copy (save as PDF from the browser). Same access rules as getInvoice.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: invoiceId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: HTML document, content: {text/html: {schema: {type: string}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /billing/invoices/{invoiceId}/payments:
+    post:
+      tags: [Billing]
+      operationId: submitPayment
+      description: |
+        Tell us about a bank transfer or bank cash deposit (FR-PAY-06). Upload the slip first through /files with purpose
+        payment_slip (optional). Staff check it against the bank statement; at or above the approval amount a second
+        staff member approves. One open payment per invoice (409 billing.payment_open); a bank reference can be used once
+        (409 billing.reference_used); not more than is owed (422 billing.amount_too_high).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: invoiceId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method, amount, paid_on, reference]
+              properties:
+                method: {type: string, enum: [bank_transfer, cash_deposit]}
+                amount: {$ref: '#/components/schemas/MoneyAmount'}
+                paid_on: {type: string, format: date}
+                reference: {type: string, minLength: 3, maxLength: 80}
+                slip_file_id: {type: [string, 'null'], format: uuid}
+      responses:
+        '201': {description: Submitted, content: {application/json: {schema: {$ref: '#/components/schemas/PaymentInfo'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
   /support/tickets:
     get:
       tags: [Support]
@@ -1334,6 +1436,78 @@ components:
                       oneOf:
                         - {$ref: '#/components/schemas/VerificationScope'}
                         - {type: 'null'}
+    MoneyAmount:
+      type: string
+      description: LKR amount as a decimal string (never a float)
+      pattern: '^-?[0-9]{1,12}(\.[0-9]{1,2})?$'
+      example: '1500.00'
+    BillingProfile:
+      type: object
+      required: [billing_name]
+      properties:
+        billing_name: {type: string, maxLength: 160}
+        billing_email: {type: [string, 'null'], format: email}
+        address: {type: [string, 'null'], maxLength: 500}
+        tax_id: {type: [string, 'null'], maxLength: 40}
+    InvoiceSummary:
+      type: object
+      required: [id, number, purpose, status, overdue, currency, total, paid_total, issued_on, due_on]
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string, example: IW-2026-000001}
+        purpose: {type: string, enum: [subscription, advertising, promotion, other]}
+        status: {type: string, enum: [issued, paid, cancelled]}
+        overdue: {type: boolean}
+        currency: {type: string, enum: [LKR]}
+        total: {$ref: '#/components/schemas/MoneyAmount'}
+        paid_total: {$ref: '#/components/schemas/MoneyAmount'}
+        issued_on: {type: string, format: date}
+        due_on: {type: string, format: date}
+    PaymentInfo:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        method: {type: string}
+        amount: {$ref: '#/components/schemas/MoneyAmount'}
+        paid_on: {type: string, format: date}
+        reference: {type: string}
+        status: {type: string, enum: [submitted, confirmed, rejected]}
+        receipt_number: {type: [string, 'null']}
+        message: {type: [string, 'null'], description: Reason from finance staff when rejected}
+    InvoiceDetail:
+      allOf:
+        - $ref: '#/components/schemas/InvoiceSummary'
+        - type: object
+          properties:
+            subtotal: {$ref: '#/components/schemas/MoneyAmount'}
+            discount_total: {$ref: '#/components/schemas/MoneyAmount'}
+            tax_total: {$ref: '#/components/schemas/MoneyAmount'}
+            bill_to: {$ref: '#/components/schemas/BillingProfile'}
+            seller: {type: object, description: Company details at the time of issue}
+            notes: {type: [string, 'null']}
+            lines:
+              type: array
+              items:
+                type: object
+                properties:
+                  description: {type: string}
+                  quantity: {type: integer}
+                  unit_price: {$ref: '#/components/schemas/MoneyAmount'}
+                  discount: {$ref: '#/components/schemas/MoneyAmount'}
+                  tax_rate: {type: string}
+                  tax_amount: {$ref: '#/components/schemas/MoneyAmount'}
+                  line_total: {$ref: '#/components/schemas/MoneyAmount'}
+            payments: {type: array, items: {$ref: '#/components/schemas/PaymentInfo'}}
+            credit_note: {type: [object, 'null']}
+            payment_instructions:
+              type: [object, 'null']
+              description: Bank-transfer details set by staff (OD-25); only while unpaid.
+              properties:
+                account_name: {type: string}
+                bank: {type: string}
+                branch: {type: string}
+                account_number: {type: string}
+                instructions: {$ref: '#/components/schemas/LocalizedText'}
     SupportTicketType:
       type: string
       enum: [account, verification, payments, marketplace, technical_problem, complaint, suggestion, other]
@@ -1676,7 +1850,7 @@ components:
         enabled: {type: boolean}
     FilePurpose:
       type: string
-      enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar, support_attachment]
+      enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar, support_attachment, payment_slip]
     FileMime:
       type: string
       description: 'Avatar and portfolio: images only. Other purposes: images or PDF.'

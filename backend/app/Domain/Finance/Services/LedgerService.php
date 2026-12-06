@@ -76,6 +76,28 @@ class LedgerService
     }
 
     /**
+     * Income from a confirmed payment (IW-074). The payment flow already applied maker-checker,
+     * so the entry is posted directly: maker = checker, decider = second approver (if any).
+     */
+    public function postFromPayment(StaffUser $checker, ?StaffUser $approver, string $purpose, string $amount, string $date, string $description, string $counterparty, string $reference, string $paymentId): LedgerEntry
+    {
+        $code = ['subscription' => 'subscriptions', 'advertising' => 'advertising', 'promotion' => 'promotions'][$purpose] ?? 'other_income';
+        $categoryId = LedgerCategory::query()->where('code', $code)->value('id') ?? LedgerCategory::query()->where('code', 'other_income')->value('id');
+        $number = (int) DB::selectOne("SELECT nextval('ledger_entry_number_seq') AS n")->n;
+        $entry = new LedgerEntry;
+        $entry->forceFill([
+            'entry_no' => sprintf('LE-%s-%06d', now('Asia/Colombo')->format('Y'), $number),
+            'kind' => 'income', 'category_id' => $categoryId, 'amount' => $amount, 'occurred_on' => $date,
+            'description' => $description, 'counterparty' => $counterparty ?: null, 'reference' => $reference,
+            'source_type' => 'payment', 'source_id' => $paymentId, 'status' => 'posted',
+            'created_by_staff_id' => $checker->id, 'decided_by_staff_id' => $approver?->id, 'decided_at' => now(),
+        ])->save();
+        $this->audit->record('ledger.recorded', $checker, $entry, ['entry_no' => $entry->entry_no, 'kind' => 'income', 'amount' => $amount, 'source' => 'payment']);
+
+        return $entry;
+    }
+
+    /**
      * Posted totals for a date range (inclusive), by kind and category. Values are decimal strings.
      *
      * @return array{income: string, expense: string, net: string, by_category: list<array{category_id: string, kind: string, total: string}>}

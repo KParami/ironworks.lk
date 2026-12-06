@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\ActorRoleController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -67,6 +68,14 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/support/tickets/{ticketId}', [SupportController::class, 'show'])->whereUuid('ticketId')->name('api.v1.support.show');
     Route::post('/support/tickets/{ticketId}/messages', [SupportController::class, 'reply'])->whereUuid('ticketId')->middleware(['idempotent', 'throttle:30,1'])->name('api.v1.support.reply');
     Route::post('/support/tickets/{ticketId}/rating', [SupportController::class, 'rate'])->whereUuid('ticketId')->name('api.v1.support.rate');
+
+    // Platform invoices and bank-transfer payments for the profile in X-Actor-Id (IW-074).
+    Route::get('/billing/profile', [BillingController::class, 'profile'])->middleware('actor:allow-suspended')->name('api.v1.billing.profile');
+    Route::put('/billing/profile', [BillingController::class, 'saveProfile'])->middleware('actor')->name('api.v1.billing.profile.save');
+    Route::get('/billing/invoices', [BillingController::class, 'invoices'])->middleware('actor:allow-suspended')->name('api.v1.billing.invoices');
+    Route::get('/billing/invoices/{invoiceId}', [BillingController::class, 'show'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.show');
+    Route::get('/billing/invoices/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.print');
+    Route::post('/billing/invoices/{invoiceId}/payments', [BillingController::class, 'pay'])->whereUuid('invoiceId')->middleware(['actor', 'idempotent', 'throttle:10,60'])->name('api.v1.billing.invoices.pay');
 
     // Verification of public-facing roles (IW-017). Documents are uploaded through /files first.
     Route::get('/verification-cases', [VerificationController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.verification.index');

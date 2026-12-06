@@ -13,6 +13,7 @@ enum FilePurpose: string
     case ChatAttachment = 'chat_attachment';
     case Avatar = 'avatar';
     case SupportAttachment = 'support_attachment';
+    case PaymentSlip = 'payment_slip';
 
     /** @return list<string> */
     public function allowedMimes(): array
@@ -33,6 +34,7 @@ enum FilePurpose: string
     {
         return match ($this) {
             self::VerificationDocument, self::Avatar, self::Portfolio => OrgAbility::EditProfile,
+            self::PaymentSlip => OrgAbility::ManageBilling,
             default => OrgAbility::ViewActivity,
         };
     }
@@ -40,6 +42,6 @@ enum FilePurpose: string
     /** Restricted documents: every download link is audited (TRUST5-04). */
     public function isRestricted(): bool
     {
-        return $this === self::VerificationDocument || $this === self::SupportAttachment;
+        return in_array($this, [self::VerificationDocument, self::SupportAttachment, self::PaymentSlip], true);
     }
 }

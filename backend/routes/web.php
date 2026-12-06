@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
@@ -63,6 +64,17 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/finance/{entryId}', [FinanceController::class, 'show'])->whereUuid('entryId')->middleware('staff.can:finance.prepare|finance.approve')->name('finance.show');
         Route::post('/finance/{entryId}/decide', [FinanceController::class, 'decide'])->whereUuid('entryId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('finance.decide');
         Route::post('/finance/{entryId}/reverse', [FinanceController::class, 'reverse'])->whereUuid('entryId')->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('finance.reverse');
+        // Invoices and payment checks (IW-074).
+        Route::get('/billing', [BillingController::class, 'index'])->middleware('staff.can:finance.prepare|finance.approve')->name('billing.index');
+        Route::get('/billing/new', [BillingController::class, 'create'])->middleware('staff.can:finance.prepare')->name('billing.create');
+        Route::post('/billing', [BillingController::class, 'store'])->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('billing.store');
+        Route::get('/billing/payments', [BillingController::class, 'payments'])->middleware('staff.can:finance.prepare|finance.approve')->name('billing.payments');
+        Route::post('/billing/payments/{paymentId}/decide', [BillingController::class, 'decidePayment'])->whereUuid('paymentId')->middleware(['staff.can:finance.prepare|finance.approve', 'staff.step-up'])->name('billing.payments.decide');
+        Route::get('/billing/payments/{paymentId}/slip', [BillingController::class, 'slip'])->whereUuid('paymentId')->middleware('staff.can:finance.prepare|finance.approve')->name('billing.payments.slip');
+        Route::get('/billing/{invoiceId}', [BillingController::class, 'show'])->whereUuid('invoiceId')->middleware('staff.can:finance.prepare|finance.approve')->name('billing.show');
+        Route::get('/billing/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('staff.can:finance.prepare|finance.approve')->name('billing.print');
+        Route::post('/billing/{invoiceId}/cancel', [BillingController::class, 'cancel'])->whereUuid('invoiceId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('billing.cancel');
+        Route::post('/billing/{invoiceId}/payments', [BillingController::class, 'recordPayment'])->whereUuid('invoiceId')->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('billing.payments.record');
         // Support queue (IW-043).
         Route::get('/support', [SupportController::class, 'index'])->middleware('staff.can:support.cases')->name('support.index');
         Route::get('/support/{ticketId}', [SupportController::class, 'show'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.show');
