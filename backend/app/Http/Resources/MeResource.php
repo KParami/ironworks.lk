@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Domain\Identity\Enums\OwnerType;
+use App\Domain\Identity\Models\Actor;
+use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Services\ActorAccess;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Private view of the signed-in user (docs/api/openapi Me). Phone is masked; no hashes, no BR numbers.
+ *
+ * @property User $resource
+ */
+class MeResource extends JsonResource
+{
+    public static $wrap = null;
+
+    public function toArray(Request $request): array
+    {
+        $user = $this->resource;
+        $actors = app(ActorAccess::class)->actorsFor($user)->load('roles', 'organization');
+
+        return [
+            'id' => $user->id,
+            'preferred_locale' => $user->preferred_locale,
+            'display_name' => $user->profile?->display_name,
+            'status' => $user->status,
+            'phone_masked' => $user->maskedPhone(),
+            'actors' => $actors->map(fn (Actor $a) => [
+                'id' => $a->id,
+                'type' => $a->owner_type->value,
+                'display_name' => $a->owner_type === OwnerType::Organization
+                    ? $a->organization->displayName()
+                    : $user->profile?->display_name,
+                'status' => $a->status,
+                'roles' => $a->roles->map(fn ($r) => [
+                    'role' => $r->role->value,
+                    'status' => $r->status,
+                    'verification_scope' => null, // filled by verification (IW-017)
+                ])->values(),
+            ])->values(),
+        ];
+    }
+}

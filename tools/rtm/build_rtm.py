@@ -1,0 +1,284 @@
+"""Build the WP-00 Requirements Traceability Matrix from parsed spec IDs.
+
+Input : /home/claude/src/ids.json (parsed from the V5 PDF)
+Output: docs/planning/01_Requirements_Traceability_Matrix.csv
+"""
+import csv, json, re, sys
+
+OUT = sys.argv[1]
+import os
+data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ids.json')))
+order, res = data['order'], data['res']
+
+# Manual text for IDs whose statement starts with lowercase in the PDF
+res['ARC-02'] = {'tag': '', 'text': 'ironworks.lk public website; api.ironworks.lk stable HTTPS API; admin.ironworks.lk restricted web console; staging.ironworks.lk protected non-production environment. Separate DBs, secrets, storage, store and billing sandbox credentials.'}
+res['WP-09'] = {'tag': '', 'text': 'Production readiness: load/restore, penetration test, legal policies, store metadata, release signing, support coverage, incident runbooks, staged rollout and monitoring. Exit: all gates signed.'}
+res['WP-10'] = {'tag': '', 'text': 'Continuous operation: patches, support, fraud review, metrics, backups, periodic access reviews, billing reconciliation, dependency upgrades and feature backlog.'}
+
+res['WP-08']['text'] = res['WP-08']['text'].split(' WP-09')[0]
+
+V2_SHARED = {'BR', 'ARC', 'API', 'INT', 'SEC', 'PRIV', 'NFR', 'QA', 'OPS'}
+V2_MOBILE = {'FR-ID', 'FR-DIS', 'FR-JOB', 'FR-BID', 'FR-PRJ', 'FR-REN', 'FR-LAB', 'FR-MAT', 'FR-COM', 'FR-TRU', 'MOB-R', 'MOB-C', 'UX'}
+V2_ADMIN = {'INF', 'FR-ADM', 'ADM-UI', 'CFG', 'BRAND', 'REV-C', 'FR-REV', 'FR-ADS', 'FR-PAY', 'LEG', 'DATA', 'ER', 'FIN', 'DEC'}
+V3 = {'P3', 'WH', 'GEO', 'LOC', 'CFG3', 'REV3', 'TECH3', 'SAFE3', 'UI3', 'DEV3'}
+V4 = {'CAT', 'WP', 'LA'}
+V5 = {'SUR', 'UX5', 'TR5', 'TRUST5', 'WORK5', 'ADM5', 'REL5'}
+
+def prefix(i):
+    return re.sub(r'-?[0-9]+$', '', i)
+
+def source(p):
+    if p in V5: return 'V5'
+    if p in V4: return 'V4'
+    if p in V3: return 'V3'
+    if p in V2_SHARED: return 'V2-Mobile + V2-Admin (shared, one implementation)'
+    if p in V2_MOBILE: return 'V2-Mobile'
+    if p in V2_ADMIN: return 'V2-Admin'
+    return '?'
+
+# prefix -> module, type, release, priority, tickets, acceptance tests
+P = {
+ 'SUR':   ('Surfaces / platform', 'Functional', 'R1', 'Must', 'IW-005;IW-050;IW-051;IW-055;IW-060', 'AT-SUR'),
+ 'UX5':   ('UX / accessibility', 'Functional+NFR', 'R1', 'Must', 'IW-009;IW-061;IW-062;IW-066;IW-113', 'AT-UX'),
+ 'TR5':   ('Translation', 'Functional', 'R1', 'Must', 'IW-022;IW-044', 'AT-TR'),
+ 'TRUST5':('Trust & privacy', 'Functional+Security', 'R1', 'Must', 'IW-016;IW-017;IW-018;IW-045', 'AT-TRUST'),
+ 'WORK5': ('Employment / work', 'Functional', 'R2', 'Should (legal-gated)', 'IW-094', 'AT-WORK'),
+ 'ADM5':  ('Admin control / revenue', 'Functional', 'R1', 'Must', 'IW-021;IW-027;IW-056;IW-071', 'AT-ADM'),
+ 'REL5':  ('Governance / release', 'Process / Gate', 'R0-R3', 'Must', 'IW-001;IW-110;IW-111;IW-114', 'AT-REL'),
+ 'CAT':   ('Catalogue / forms / quotes', 'Functional', 'R1', 'Must', 'IW-024;IW-025;IW-031;IW-034;IW-037', 'AT-CAT'),
+ 'WP':    ('Work package (delivery)', 'Process', 'R0-R3', 'Must', '', 'AT-REL'),
+ 'LA':    ('Launch / operations', 'Process / Gate', 'R0-pilot', 'Must', 'IW-008;IW-110;IW-111;IW-112;IW-114;IW-120', 'AT-REL'),
+ 'P3':    ('Product / navigation', 'Functional', 'R1', 'Must', 'IW-010;IW-013;IW-061', 'AT-UX'),
+ 'WH':    ('Industrial property', 'Functional', 'R1b', 'Must (gated)', 'IW-080;IW-081', 'AT-WH'),
+ 'GEO':   ('Location & alerts', 'Functional', 'R1', 'Must', 'IW-023;IW-034;IW-035', 'AT-GEO'),
+ 'LOC':   ('Localization', 'Functional', 'R1', 'Must', 'IW-022;IW-060', 'AT-TR'),
+ 'CFG3':  ('Configuration / admin RBAC', 'Functional+Security', 'R1', 'Must', 'IW-020;IW-021;IW-025;IW-026', 'AT-CFG'),
+ 'REV3':  ('Revenue / ads', 'Functional', 'R1 foundation; live billing gated', 'Must (flag off)', 'IW-070;IW-071;IW-072', 'AT-REV'),
+ 'TECH3': ('Architecture / API', 'Technical', 'R0', 'Must', 'IW-001;IW-005', 'AT-API'),
+ 'SAFE3': ('Security / privacy', 'Security', 'R1', 'Must', 'IW-011;IW-012;IW-014;IW-016;IW-018;IW-007', 'AT-SEC'),
+ 'UI3':   ('Screens', 'Functional', 'R1/R1b', 'Must', 'IW-009;IW-060..066;IW-055', 'AT-UX'),
+ 'DEV3':  ('Dev process', 'Process', 'R0', 'Must', 'IW-002;IW-007', 'AT-REL'),
+ 'BR':    ('Business rules', 'Business', 'R0-R3', 'Must', 'IW-001', 'AT-GOV'),
+ 'ARC':   ('Architecture', 'Technical', 'R0', 'Must', 'IW-005;IW-016;IW-034', 'AT-API'),
+ 'FR-ID': ('Identity', 'Functional', 'R1', 'Must', 'IW-010;IW-011;IW-012;IW-013;IW-017', 'AT-ID'),
+ 'FR-DIS':('Discovery / provider profile', 'Functional', 'R1', 'Must', 'IW-030;IW-031;IW-046;IW-061', 'AT-DIS'),
+ 'FR-JOB':('Jobs / RFQ', 'Functional', 'R1', 'Must', 'IW-032;IW-033;IW-036', 'AT-JOB'),
+ 'FR-BID':('Bids / award', 'Functional', 'R1', 'Must', 'IW-037;IW-038', 'AT-BID'),
+ 'FR-PRJ':('Projects', 'Functional', 'R1', 'Must', 'IW-039', 'AT-PRJ'),
+ 'FR-REN':('Equipment rental', 'Functional', 'R2', 'Must (gated)', 'IW-091', 'AT-REN'),
+ 'FR-LAB':('Labour supply', 'Functional', 'R2', 'Must (gated)', 'IW-092', 'AT-LAB'),
+ 'FR-MAT':('Materials', 'Functional', 'R2', 'Must (gated)', 'IW-093', 'AT-MAT'),
+ 'FR-COM':('Messaging / notifications / support', 'Functional', 'R1', 'Must', 'IW-035;IW-040;IW-043;IW-064', 'AT-COM'),
+ 'FR-TRU':('Reviews / cases / disputes', 'Functional', 'R1', 'Must', 'IW-041;IW-042', 'AT-TRU'),
+ 'MOB-R': ('Mobile monetization UX', 'Functional', 'R1 UI; live billing gated', 'Must (flag off)', 'IW-070;IW-071;IW-072;IW-065', 'AT-REV'),
+ 'MOB-C': ('Mobile config / legal UX', 'Functional', 'R1', 'Must', 'IW-021;IW-028;IW-060;IW-065', 'AT-CFG'),
+ 'UX':    ('Mobile UX', 'Functional', 'R1', 'Must', 'IW-009;IW-060..066', 'AT-UX'),
+ 'SEC':   ('Security', 'Security', 'R1 (all releases)', 'Must', 'IW-011;IW-012;IW-014;IW-015;IW-016;IW-007;IW-111', 'AT-SEC'),
+ 'PRIV':  ('Privacy / legal', 'Compliance', 'R1 (all releases)', 'Must', 'IW-018;IW-028', 'AT-PRIV'),
+ 'NFR':   ('Non-functional', 'NFR', 'Pilot targets INF-04/05; scaled NFR later', 'Must', 'IW-110;IW-066', 'AT-NFR'),
+ 'API':   ('API contract', 'Technical', 'R1 (per slice)', 'Must', 'IW-001;IW-005', 'AT-API'),
+ 'INT':   ('Transactional integrity', 'Technical', 'R1', 'Must', 'IW-010;IW-038;IW-034', 'AT-API'),
+ 'QA':    ('QA', 'Process', 'All', 'Must', 'IW-001;IW-007', 'AT-REL'),
+ 'OPS':   ('Operations', 'Process', 'R0-R3', 'Must', 'IW-007;IW-008;IW-120', 'AT-REL'),
+ 'INF':   ('Hosting / infrastructure', 'Technical', 'R0', 'Must', 'IW-004;IW-008;IW-110', 'AT-INF'),
+ 'FR-ADM':('Admin operations', 'Functional', 'R1', 'Must', 'IW-020;IW-055;IW-056', 'AT-ADM'),
+ 'ADM-UI':('Admin UI', 'Functional', 'R1', 'Must', 'IW-020;IW-055;IW-056', 'AT-ADM'),
+ 'CFG':   ('Configuration', 'Functional', 'R1', 'Must', 'IW-021;IW-024;IW-025;IW-026;IW-027', 'AT-CFG'),
+ 'BRAND': ('Brand / theme', 'Functional', 'R1', 'Should', 'IW-027', 'AT-CFG'),
+ 'REV-C': ('Revenue engine', 'Functional', 'R1 foundation; live billing gated', 'Must (flag off)', 'IW-070', 'AT-REV'),
+ 'FR-REV':('Subscriptions', 'Functional', 'R1 foundation; live billing gated', 'Must (flag off)', 'IW-070;IW-072', 'AT-REV'),
+ 'FR-ADS':('Advertising', 'Functional', 'R1 foundation', 'Must', 'IW-071', 'AT-REV'),
+ 'FR-PAY':('Payments', 'Functional', 'R3 (sandbox earlier)', 'Gated', 'IW-072;IW-100', 'AT-REV'),
+ 'LEG':   ('Legal policies', 'Compliance', 'Before pilot', 'Must', 'IW-028', 'AT-PRIV'),
+ 'DATA':  ('Data model', 'Technical', 'R0 design; per slice', 'Must', 'IW-001', 'AT-API'),
+ 'ER':    ('Entity relationships', 'Technical', 'R0 design; per slice', 'Must', 'IW-001', 'AT-API'),
+ 'FIN':   ('Business viability', 'Business', 'R0', 'Info (illustrative)', 'IW-001', 'AT-GOV'),
+ 'DEC':   ('Owner decisions', 'Governance', 'R0', 'Must', 'IW-001', 'AT-GOV'),
+}
+
+# Specific overrides: id -> dict of fields
+O = {
+ 'SUR-01': {'tickets': 'IW-050', 'module': 'Public website'},
+ 'SUR-02': {'tickets': 'IW-006;IW-060..066'},
+ 'LOC-01': {'tickets': 'IW-006;IW-022;IW-060'},
+ 'TECH3-01': {'tickets': 'IW-001;IW-005;IW-130'},
+ 'SUR-03': {'tickets': 'IW-014;IW-020;IW-055', 'module': 'Admin web'},
+ 'SUR-04': {'tickets': 'IW-051;IW-052', 'module': 'Provider/business portal'},
+ 'SUR-05': {'tickets': 'IW-004;IW-005;IW-008', 'release': 'R0', 'module': 'API / environments'},
+ 'TR5-03': {'release': 'R1 (disabled until privacy review)', 'priority': 'Should (gated)', 'tickets': 'IW-044'},
+ 'WORK5-03': {'release': 'R1 (job matching) / R2 (employment alerts)', 'tickets': 'IW-034;IW-094'},
+ 'WH-06': {'release': 'R2', 'tickets': 'IW-090'},
+ 'WH-07': {'release': 'R1b/R2', 'tickets': 'IW-081;IW-090;IW-055'},
+ 'WH-08': {'release': 'R1b/R2', 'tickets': 'IW-081;IW-090'},
+ 'BR-02': {'release': 'R2', 'notes': 'Release sequencing overridden by P3-04 / REL5-02 (property R1b).'},
+ 'BR-06': {'tickets': 'IW-001;IW-101', 'notes': 'Overridden by P3-04 and REL5-02 (adds R1b property; employment R2).'},
+ 'BR-07': {'priority': 'Must (exclusion)'},
+ 'ARC-03': {'notes': 'Overridden by V3 to add property module; modular monolith retained.'},
+ 'FR-ID-03': {'notes': 'Overridden by P3-01: adds PROPERTY_PROVIDER and ADVERTISER capability.'},
+ 'UX-02': {'notes': 'Extended by P3-02 (Search tabs) and UX5-02 (consistent bottom nav).'},
+ 'UX-03': {'notes': 'Potential conflict with UX5-02 consistent bottom nav for all modes; see DEC register C-03.'},
+ 'API-03': {'notes': 'Extended by TECH3-04 (property, alerts, config endpoints).'},
+ 'DATA-03': {'notes': 'Extended by TECH3-05 property entities.'},
+ 'INT-05': {'notes': '/v1 shorthand = /api/v1 (V3 sec.01). Not a separate API.'},
+ 'NFR-01': {'release': 'Scaled launch', 'notes': 'Pilot uses INF-04 (99.5%). Not claimed achieved.'},
+ 'NFR-02': {'release': 'Scaled launch', 'notes': 'Pilot uses INF-04 (50 concurrent).'},
+ 'NFR-04': {'release': 'Scaled/paid launch', 'notes': 'Pilot uses INF-05 RPO 24h / RTO 8h.'},
+ 'INF-04': {'release': 'Pilot'}, 'INF-05': {'release': 'Pilot'}, 'INF-06': {'release': 'When host gates fail'},
+ 'CAT-04': {'tickets': 'IW-037;IW-038'},
+ 'CAT-05': {'tickets': 'IW-034'},
+ 'CAT-06': {'tickets': 'IW-024;IW-056'},
+ 'CAT-02': {'tickets': 'IW-025;IW-032'},
+ 'CAT-03': {'tickets': 'IW-030;IW-031'},
+ 'FR-PAY-08': {'priority': 'Must (exclusion)'},
+ 'FR-ADS-08': {'notes': 'AdMob (MOB-R04) requires this review first.'},
+ 'MOB-R04': {'notes': 'Optional AdMob blocked until FR-ADS-08 privacy/policy review.'},
+ 'REV3-04': {'notes': 'CPM/CPC disabled until metering approved (also FR-ADS-04).'},
+ 'WP-00': {'tickets': 'IW-001', 'release': 'R0', 'status': 'In progress (this package; awaiting owner approval)'},
+ 'WP-01': {'tickets': 'IW-003', 'release': 'R0'},
+ 'WP-02': {'tickets': 'IW-010..018', 'release': 'R1'},
+ 'WP-03': {'tickets': 'IW-020..028', 'release': 'R1'},
+ 'WP-04': {'tickets': 'IW-030..046', 'release': 'R1'},
+ 'WP-05': {'tickets': 'IW-060..066', 'release': 'R1'},
+ 'WP-06': {'tickets': 'IW-080;IW-081;IW-090', 'release': 'R1b/R2'},
+ 'WP-07': {'tickets': 'IW-070;IW-071;IW-072', 'release': 'R1 foundation'},
+ 'WP-08': {'tickets': 'IW-091;IW-092;IW-093', 'release': 'R2'},
+ 'WP-09': {'tickets': 'IW-110..114', 'release': 'Pre-pilot / pre-public'},
+ 'WP-10': {'tickets': 'IW-120', 'release': 'Ongoing'},
+ 'DEV3-02': {'notes': 'Work order reconciled with V4 WP order in 09_Tickets doc.'},
+ 'P3-04': {'release': 'R0-R3'},
+ 'REV3-06': {'notes': 'Example figures illustrative only; not a forecast.'},
+ 'FIN-01': {'notes': 'Illustrative only.'}, 'FIN-02': {'notes': 'Illustrative only.'},
+ 'UX5-04': {'tickets': 'IW-066;IW-113'},
+ 'TRUST5-05': {'tickets': 'IW-042;IW-028'},
+ 'LOC-02': {'tickets': 'IW-022'},
+ 'GEO-04': {'tickets': 'IW-023;IW-034;IW-055'},
+ 'FR-ID-04': {'tickets': 'IW-010;IW-013'},
+ 'FR-ID-07': {'tickets': 'IW-012;IW-018;IW-065'},
+ 'FR-COM-08': {'tickets': 'IW-043'},
+ 'SEC-08': {'tickets': 'IW-060;IW-066;IW-111'},
+}
+
+OWNER_DECISION = {'DEC-01','DEC-02','DEC-03','DEC-04','DEC-05','REL5-04','BR-07','WORK5-01','WORK5-04','REV3-01','REV3-04','REV3-05','FR-REV-02','FR-PAY-01','FR-PAY-08','LEG-08','PRIV-07','WH-01','WH-07','TR5-03','CAT-01','FIN-03','BRAND-01','UX-08'}
+
+# dedupe / overlap groups (for "Related IDs")
+GROUPS = [
+ ['UX-02','P3-02','UX5-02','UI3-01'],
+ ['LOC-01','LOC-02','TR5-01','TR5-05','FR-ID-01'],
+ ['CFG-01','CFG3-01','CFG-06','ADM5-01','MOB-C01','BRAND-04'],
+ ['CFG-02','CFG-03','CFG3-02','CAT-02','MOB-C06'],
+ ['CFG-07','CFG3-04','ADM-UI04','BRAND-03'],
+ ['FR-ADM-06','CFG3-05','SUR-03'],
+ ['REV-C01','FR-REV-02','REV3-01','MOB-R01'],
+ ['REV-C04','FR-REV-05'],
+ ['FR-ADS-01','FR-ADS-02','FR-ADS-03','REV3-02','REV3-03','REV3-04','ADM5-02'],
+ ['FR-PAY-01','REV3-05','MOB-R02','MOB-R05'],
+ ['REV-C06','REV3-06','FR-PAY-06','ADM5-03','FR-ADM-01','ADM-UI01'],
+ ['GEO-02','GEO-03','CAT-05','WORK5-03','FR-JOB-04'],
+ ['FR-DIS-02','CAT-03','UX5-03','WH-04'],
+ ['FR-BID-04','INT-02','CAT-04'],
+ ['FR-ID-06','TRUST5-03','TRUST5-04','PRIV-02','SAFE3-02'],
+ ['SEC-01','SAFE3-01','FR-ID-01'],
+ ['P3-04','REL5-02','BR-06','DEV3-02'],
+ ['ARC-01','TECH3-01','SUR-05','ARC-02'],
+ ['ARC-05','TECH3-02','DEV3-01','REL5-01'],
+ ['API-06','API-07','TECH3-03','INT-05'],
+ ['INF-01','INF-02','LA-01','TECH3-01'],
+ ['LA-02','SAFE3-04','REL5-03','QA-07','QA-08'],
+ ['LA-03','PRIV-08','SAFE3-03','MOB-C04'],
+ ['DEC-01','DEC-02','DEC-03','DEC-04','DEC-05','REL5-04'],
+ ['TRUST5-01','FR-ID-05','P3-03'],
+ ['FR-TRU-08','TRUST5-05'],
+ ['FR-LAB-01','CAT-01','WORK5-01'],
+]
+related = {}
+for g in GROUPS:
+    for i in g:
+        related.setdefault(i, set()).update(x for x in g if x != i)
+
+# Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
+# the requirement has parts not built yet. Updated per ticket.
+PROGRESS = {
+ 'TECH3-03': 'Partial - in review PR #5 (error envelope, request ID, UTC, UUID); idempotency keys pending',
+ 'API-06': 'Partial - in review PR #5 (errors, request ID, 401/403/404/405/409/422/429); cursor pagination pending',
+ 'SEC-03': 'Partial - in review PR #5 (security headers, CSP for API, HSTS flag); CSRF/web CSP with web screens',
+ 'INF-02': 'Partial - in review PR #5 (ironworks:preflight command); host run pending OD-03',
+ 'NFR-05': 'Partial - in review PR #5 (/health); monitoring pending',
+ 'ARC-03': 'Partial - in review PR #5/#7 (modular Domain layout); outbox/queue pending IW-034',
+ 'INT-01': 'Implemented - in review PR #7 (actor context middleware, membership checks)',
+ 'ER-01': 'Implemented - in review PR #7 (single-owner CHECK constraint)',
+ 'FR-ID-02': 'Partial - in review PR #7/#8 (accounts, businesses at service level, display name API); business/onboarding API + screens pending',
+ 'FR-ID-03': 'Partial - in review PR #7 (role activation service); API + screens pending',
+ 'FR-ID-04': 'Partial - in review PR #7 (memberships, last-owner rule); API + screens pending',
+ 'FR-ID-05': 'Partial - in review PR #7 (pending_verification state); verification cases IW-017',
+ 'FR-ID-08': 'Partial - in review PR #7/#8 (suspended read/appeal vs block new actions)',
+ 'P3-01': 'Partial - in review PR #7 (one account, multiple actors/roles)',
+ 'PRIV-02': 'Partial - in review PR #7/#8 (phone, BR, push token encrypted; hashed lookups)',
+ 'SEC-02': 'Partial - in review PR #7/#8 (deny-by-default actor access, route auth contract test)',
+ 'FR-ID-01': 'Partial - in review PR #8 (language, E.164, OTP, limits, same account); real SMS provider blocked by OD-10; mobile screens pending',
+ 'SEC-01': 'Partial - in review PR #8 (hashed OTP, 15-min access, rotating refresh with reuse detection, revoke); admin MFA/step-up IW-014',
+ 'SEC-06': 'Partial - in review PR #8 (OTP per-number/per-address/daily limits, anti-enumeration); bot controls pending',
+ 'SEC-07': 'Partial - in review PR #8 (no OTP/token in logs - tested); audit log IW-015',
+ 'SAFE3-01': 'Partial - in review PR #8 (OTP/session threats); other threats pending',
+ 'FR-ID-07': 'Partial - in review PR #8 (sessions list/revoke, language, logout); phone change, deletion pending',
+ 'API-01': 'Partial - in review PR #8 (/auth/otp/request|verify, /refresh, /logout, /me); /actors endpoints pending',
+ 'ADD-14': 'Adopted - in review PR #6',
+}
+
+rows = []
+for i in order:
+    p = prefix(i)
+    mod, typ, rel, pri, tix, at = P[p]
+    o = O.get(i, {})
+    text = res[i]['text']
+    tag = res[i]['tag']
+    if tag: rel = tag
+    text = re.sub(r'\s+', ' ', text)
+    summary = text if len(text) <= 260 else text[:257].rsplit(' ', 1)[0] + '...'
+    status = o.get('status', 'Planned (not implemented)')
+    if i in PROGRESS:
+        status = PROGRESS[i]
+    if i in OWNER_DECISION and 'status' not in o:
+        status = 'Planned; owner decision required (see 02)'
+    rows.append({
+        'ID': i,
+        'Source': source(p),
+        'Module': o.get('module', mod),
+        'Type': typ,
+        'Summary (from spec; see source for full text)': summary,
+        'Priority': o.get('priority', pri),
+        'Release': o.get('release', rel),
+        'Tickets / dependencies': o.get('tickets', tix),
+        'Acceptance test group': at,
+        'Related / deduplicated IDs': ';'.join(sorted(related.get(i, []))),
+        'Status': status,
+        'Notes / precedence': o.get('notes', ''),
+    })
+
+# Addendum rows (docs/IMPLEMENTATION_ADDENDUM.md)
+ADD = [
+ ('ADD-01','Precedence: addendum > V5 > V4 > V3 > V2','Governance','IW-001','Adopted'),
+ ('ADD-02','Owner delegated technical decisions to Claude; business/legal/price/brand/spend stay with owner','Governance','IW-001','Adopted'),
+ ('ADD-03','PWA/TWA proposal - not adopted; superseded by ADD-14','Mobile delivery','IW-006','Superseded'),
+ ('ADD-04','Exclusive Hosting only authorized host; PostgreSQL target; VPS only after failed gate + owner approval','Hosting','IW-004;IW-008','Adopted'),
+ ('ADD-05','One bottom navigation for every mode (resolves C-01)','UX','IW-009;IW-061','Adopted'),
+ ('ADD-06','Private disk outside web root, 5-min signed URLs, quarantine until scanned','Files','IW-016','Adopted'),
+ ('ADD-07','No third-party ad SDK in R1','Advertising','IW-071','Adopted'),
+ ('ADD-08','Pilot scope: families A-F enabled, G-K seeded disabled; 2-3 owner-chosen districts','Release','IW-024;IW-114','Adopted - owner to confirm'),
+ ('ADD-09','Solo-owner workflow; IW-001..003 merged to start main; independent reviewer still required','Process','IW-001','Adopted'),
+ ('ADD-10','PHP dependencies resolved from official GitHub sources; composer.lock committed; CI verifies','Supply chain','IW-005','Adopted'),
+ ('ADD-11','Machine translation null provider until OD-07','Translation','IW-044','Adopted'),
+ ('ADD-12','Specification text copy in docs/','Governance','IW-001','Adopted'),
+ ('ADD-14','Mobile = Flutter Android app (iOS later) + Laravel; Claude writes code, CI tests, owner runs on device','Mobile delivery','IW-006;IW-060..066','Adopted (OD-22)'),
+ ('ADD-13','Admin/portal UI in Blade + light JS; no SPA; no Filament in R1','Architecture','IW-020;IW-051','Adopted'),
+]
+for i,summ,mod,tix,st in ADD:
+    st = PROGRESS.get(i, st)
+    rows.append({'ID': i, 'Source': 'Implementation Addendum', 'Module': mod, 'Type': 'Decision',
+      'Summary (from spec; see source for full text)': summ, 'Priority': 'Must', 'Release': 'R0',
+      'Tickets / dependencies': tix, 'Acceptance test group': 'AT-GOV', 'Related / deduplicated IDs': '',
+      'Status': st, 'Notes / precedence': 'Takes precedence over V5 (ADD-01).'})
+
+with open(OUT, 'w', newline='', encoding='utf-8-sig') as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+    w.writeheader(); w.writerows(rows)
+print(len(rows), 'rows written')

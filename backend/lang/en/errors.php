@@ -15,6 +15,8 @@ return [
     'auth' => [
         'unauthenticated' => 'Please sign in to continue.',
         'forbidden' => 'You do not have permission to do this.',
+        'otp_invalid' => 'That code is wrong or has expired. Request a new code.',
+        'token_reused' => 'For your safety you have been signed out. Please sign in again.',
     ],
     'validation' => [
         'failed' => 'Please check the highlighted fields.',
@@ -31,8 +33,13 @@ return [
         'not_member' => 'You are not a member of this business.',
         'suspended' => 'This profile is suspended. You can still view existing work, contact support or appeal.',
     ],
+    'otp' => [
+        'unavailable' => 'We cannot send sign-in codes right now. Please try again later.',
+        'test_numbers_only' => 'This test system accepts only the reserved test numbers.',
+    ],
     'account' => [
         'suspended' => 'Your account is suspended. You can still view existing work, contact support or appeal.',
+        'closed' => 'This account has been closed.',
     ],
     'membership' => [
         'last_owner' => 'A business must always have at least one owner. Add another owner first.',

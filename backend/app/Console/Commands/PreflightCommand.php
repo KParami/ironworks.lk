@@ -31,6 +31,10 @@ class PreflightCommand extends Command
             $results[] = ["PHP extension {$ext} (recommended)", extension_loaded($ext) ? true : null, extension_loaded($ext) ? 'loaded' : 'missing - ask host to enable'];
         }
         $results[] = ['App timezone is UTC', config('app.timezone') === 'UTC', (string) config('app.timezone')];
+        $mock = app()->environment('local', 'testing');
+        $results[] = ['Phone lookup key set (IRONWORKS_LOOKUP_KEY)', $mock || config('ironworks.security.lookup_key') !== '', config('ironworks.security.lookup_key') !== '' ? 'set' : ($mock ? 'not set (allowed locally)' : 'MISSING')];
+        $smsDriver = (string) config('ironworks.sms.driver');
+        $results[] = ['Real SMS provider configured', $mock ? null : ! in_array($smsDriver, ['', 'null', 'fake'], true), $smsDriver === '' ? 'none' : $smsDriver];
         $results[] = ['Debug mode off outside local', app()->environment('local', 'testing') || ! config('app.debug'), config('app.debug') ? 'debug ON' : 'debug off'];
 
         foreach ($database->run() as $check) {

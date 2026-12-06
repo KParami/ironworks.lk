@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SetLocaleFromRequest::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->alias(['actor' => ResolveActorContext::class]);
+        // API callers get a 401 JSON error, never a redirect to a login page.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API (and any JSON client) gets the stable error envelope from docs/api/openapi.
