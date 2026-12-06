@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\SecurityController;
@@ -51,6 +52,17 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/privacy/holds', [LegalHoldController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.holds');
         Route::post('/privacy/holds', [LegalHoldController::class, 'store'])->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.store');
         Route::post('/privacy/holds/{holdId}/release', [LegalHoldController::class, 'release'])->whereUuid('holdId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.release');
+        // Platform income and expenses (IW-073, ADR-019).
+        Route::get('/finance', [FinanceController::class, 'index'])->middleware('staff.can:finance.prepare|finance.approve')->name('finance.index');
+        Route::get('/finance/export.csv', [FinanceController::class, 'export'])->middleware(['staff.can:finance.prepare|finance.approve', 'staff.step-up'])->name('finance.export');
+        Route::get('/finance/new', [FinanceController::class, 'create'])->middleware('staff.can:finance.prepare')->name('finance.create');
+        Route::post('/finance', [FinanceController::class, 'store'])->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('finance.store');
+        Route::get('/finance/categories', [FinanceController::class, 'categories'])->middleware('staff.can:finance.prepare|finance.approve')->name('finance.categories');
+        Route::post('/finance/categories', [FinanceController::class, 'storeCategory'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('finance.categories.store');
+        Route::post('/finance/categories/{categoryId}/toggle', [FinanceController::class, 'toggleCategory'])->whereUuid('categoryId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('finance.categories.toggle');
+        Route::get('/finance/{entryId}', [FinanceController::class, 'show'])->whereUuid('entryId')->middleware('staff.can:finance.prepare|finance.approve')->name('finance.show');
+        Route::post('/finance/{entryId}/decide', [FinanceController::class, 'decide'])->whereUuid('entryId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('finance.decide');
+        Route::post('/finance/{entryId}/reverse', [FinanceController::class, 'reverse'])->whereUuid('entryId')->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('finance.reverse');
         // Support queue (IW-043).
         Route::get('/support', [SupportController::class, 'index'])->middleware('staff.can:support.cases')->name('support.index');
         Route::get('/support/{ticketId}', [SupportController::class, 'show'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.show');

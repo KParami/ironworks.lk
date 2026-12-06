@@ -198,6 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'REV-C06': 'Partial - in review IW-073 (posted income/expense totals by range and category, net operational income, CSV); gateway/store fees, refunds, accrued/settled with IW-072/074',
+ 'REV-C07': 'Partial - in review IW-073 (maker-checker above the approval amount, append-only ledger, reversal-only corrections, audit); pricing/commission changes with IW-070',
  'FR-COM-08': 'Partial - support tickets backend + admin merged PR #31; app screens in review IW-043m; notifications IW-035',
  'PRIV-04': 'Partial - in review IW-018 (approval-controlled retention periods = OD-17 provisional defaults, daily job with dry run, legal holds with reason/review date, account anonymisation; audit-log anonymisation design and backup expiry pending; legal review before production)',
  'PRIV-03': 'Partial - merged IW-018 PR #25 (deletion with re-auth, recovery, sole-owner guard); in review IW-018b (access/export/correction/objection requests with re-auth, one open per type, privacy desk take/complete/reject with step-up, audited, reply shown to the person; marketing withdrawal via consent). Automated data export file pending',
@@ -320,7 +322,7 @@ for i,summ,mod,tix,st in ADD:
 # Master Requirements Expansion (owner, 2026-12-07; ADD-28). Gap assessment: docs/planning/14.
 PROGRESS.update({
  'BOP-03': 'Partial - merged PR #31 + app in review IW-043m (tickets, references, attachments, conversation, reopen, rating, business-hours SLA, queues, escalation, internal notes, case-bound attachments); app screens IW-043m next; FAQ/knowledge base IW-047; notifications IW-035',
- 'BOP-07': 'Planned - IW-073/074; bank-transfer details, second-approval amount and invoicing switch (off) as admin settings in review IW-028a',
+ 'BOP-07': 'Partial - finance settings merged PR #30; ledger in review IW-073 (categories, append-only entries with DB trigger, reversals, maker-checker, totals, CSV); invoices/payments IW-074; PDF/XLSX reports IW-056/077',
  'BOP-08': 'Planned - IW-074; company details, invoice prefix, due days, tax switch (off) as admin settings in review IW-028a; production needs OD-01/OD-26',
 })
 BOP = [

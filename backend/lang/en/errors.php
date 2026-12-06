@@ -143,4 +143,13 @@ return [
         'file_not_usable' => 'This file cannot be attached. Upload it again.',
         'file_already_used' => 'This file is already attached elsewhere.',
     ],
+    'ledger' => [
+        'invalid_category' => 'Choose an active category of the right type.',
+        'invalid_amount' => 'Enter an amount above zero with at most two decimals.',
+        'invalid_date' => 'The date must be today or earlier, within two years.',
+        'not_pending' => 'This entry is not waiting for approval.',
+        'self_approval' => 'You cannot approve or reject an entry you recorded.',
+        'not_reversible' => 'Only a posted entry that is not itself a reversal can be reversed.',
+        'already_reversed' => 'This entry already has a reversal.',
+    ],
 ];
