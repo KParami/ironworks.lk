@@ -23,11 +23,11 @@ class PreflightCommand extends Command
         $results = [];
 
         $results[] = ['PHP version >= 8.3', version_compare(PHP_VERSION, '8.3.0', '>='), PHP_VERSION];
-        foreach (['pdo_pgsql', 'mbstring', 'openssl', 'intl', 'fileinfo', 'curl', 'tokenizer', 'ctype'] as $ext) {
+        foreach (['pdo_pgsql', 'mbstring', 'openssl', 'intl', 'fileinfo', 'curl', 'tokenizer', 'ctype', 'gd'] as $ext) {
             $results[] = ["PHP extension {$ext}", extension_loaded($ext), extension_loaded($ext) ? 'loaded' : 'missing'];
         }
         // Recommended (faster exact maths / modern crypto); the app still works without them.
-        foreach (['bcmath', 'sodium', 'gd'] as $ext) {
+        foreach (['bcmath', 'sodium', 'exif'] as $ext) {
             $results[] = ["PHP extension {$ext} (recommended)", extension_loaded($ext) ? true : null, extension_loaded($ext) ? 'loaded' : 'missing - ask host to enable'];
         }
         $results[] = ['App timezone is UTC', config('app.timezone') === 'UTC', (string) config('app.timezone')];
@@ -35,6 +35,8 @@ class PreflightCommand extends Command
         $results[] = ['Phone lookup key set (IRONWORKS_LOOKUP_KEY)', $mock || config('ironworks.security.lookup_key') !== '', config('ironworks.security.lookup_key') !== '' ? 'set' : ($mock ? 'not set (allowed locally)' : 'MISSING')];
         $smsDriver = (string) config('ironworks.sms.driver');
         $results[] = ['Real SMS provider configured', $mock ? null : ! in_array($smsDriver, ['', 'null', 'fake'], true), $smsDriver === '' ? 'none' : $smsDriver];
+        $scanner = (string) config('ironworks.files.scanner');
+        $results[] = ['Upload malware scanner configured (OD-12)', $mock ? null : ! in_array($scanner, ['', 'null', 'fake'], true), $scanner === '' ? 'none' : $scanner.($scanner === 'null' ? ' - uploads stay in quarantine' : '')];
         $results[] = ['Debug mode off outside local', app()->environment('local', 'testing') || ! config('app.debug'), config('app.debug') ? 'debug ON' : 'debug off'];
 
         foreach ($database->run() as $check) {

@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Private uploads (IW-016). Under storage/, never under public/. No 'serve' route.
+        'ironworks_files' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/files'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

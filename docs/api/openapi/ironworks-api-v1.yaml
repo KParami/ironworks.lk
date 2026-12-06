@@ -692,8 +692,14 @@ paths:
     post:
       tags: [Files]
       operationId: createUploadIntent
-      summary: Get a short-lived upload target; file is quarantined until scanned
-      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      summary: Get a short-lived signed upload target; the file stays in quarantine until scanned
+      description: |
+        Step 1 of an upload (SEC-05, ADR-007). Returns a signed `upload_url` valid for 15 minutes and usable
+        only by the same signed-in user. Allowed types depend on `purpose`. Business profiles: verification
+        documents, avatars and portfolio need "edit profile"; attachments need any active membership.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -702,12 +708,93 @@ paths:
               type: object
               required: [purpose, mime, size_bytes]
               properties:
-                purpose: {type: string, enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar]}
-                mime: {type: string, enum: [image/jpeg, image/png, image/webp, application/pdf]}
-                size_bytes: {type: integer, maximum: 20971520}
+                purpose: {$ref: '#/components/schemas/FilePurpose'}
+                mime: {$ref: '#/components/schemas/FileMime'}
+                size_bytes: {type: integer, minimum: 1, maximum: 20971520, description: 'Avatars max 5 MB; others max 20 MB'}
       responses:
-        '201': {description: Upload intent created}
+        '201':
+          description: Upload intent created
+          content: {application/json: {schema: {$ref: '#/components/schemas/UploadIntent'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /files/{fileId}/content:
+    put:
+      tags: [Files]
+      operationId: uploadFileContent
+      summary: Step 2 - send the file bytes to the signed upload URL
+      description: |
+        Use the exact `upload_url` from the intent (it carries `expires` and `signature`). Body = raw file bytes.
+        The server checks size, real file type (magic bytes), re-encodes images (removes EXIF/location data),
+        refuses PDFs with scripts or embedded files, then quarantines the file for malware scanning.
+      parameters:
+        - $ref: '#/components/parameters/FileIdPath'
+        - {name: expires, in: query, required: true, schema: {type: integer}}
+        - {name: signature, in: query, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: Received; state is quarantined, clean or rejected
+          content: {application/json: {schema: {$ref: '#/components/schemas/FileObject'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /files/{fileId}:
+    get:
+      tags: [Files]
+      operationId: getFile
+      summary: File status (for polling after upload)
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/FileIdPath'
+      responses:
+        '200':
+          description: File
+          content: {application/json: {schema: {$ref: '#/components/schemas/FileObject'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /files/{fileId}/download-url:
+    get:
+      tags: [Files]
+      operationId: getFileDownloadUrl
+      summary: Signed download link valid 5 minutes for this user only; clean files only
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/FileIdPath'
+      responses:
+        '200':
+          description: Download link
+          content: {application/json: {schema: {$ref: '#/components/schemas/DownloadUrl'}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /files/{fileId}/download:
+    get:
+      tags: [Files]
+      operationId: downloadFile
+      summary: Download through the signed link (bearer token of the same user also required)
+      parameters:
+        - $ref: '#/components/parameters/FileIdPath'
+        - {name: expires, in: query, required: true, schema: {type: integer}}
+        - {name: signature, in: query, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: File bytes (PDF as attachment; images inline in a sandbox)
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
 components:
   securitySchemes:
     bearerAuth:
@@ -751,6 +838,11 @@ components:
       schema: {type: string, format: uuid}
     MembershipIdPath:
       name: membershipId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    FileIdPath:
+      name: fileId
       in: path
       required: true
       schema: {type: string, format: uuid}
@@ -1024,3 +1116,40 @@ components:
         channels: {type: array, items: {type: string, enum: [push, in_app, email]}}
         quiet_hours: {type: object, properties: {start: {type: string, example: '21:00'}, end: {type: string, example: '07:00'}}}
         enabled: {type: boolean}
+    FilePurpose:
+      type: string
+      enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar]
+    FileMime:
+      type: string
+      description: 'Avatar and portfolio: images only. Other purposes: images or PDF.'
+      enum: [image/jpeg, image/png, image/webp, application/pdf]
+    FileState:
+      type: string
+      description: 'pending_upload → quarantined → clean (downloadable) | infected | rejected; expired = intent never used'
+      enum: [pending_upload, quarantined, clean, infected, rejected, expired]
+    FileObject:
+      type: object
+      required: [id, purpose, mime, state]
+      properties:
+        id: {type: string, format: uuid}
+        purpose: {$ref: '#/components/schemas/FilePurpose'}
+        mime: {$ref: '#/components/schemas/FileMime'}
+        size_bytes: {type: [integer, 'null']}
+        state: {$ref: '#/components/schemas/FileState'}
+        metadata_stripped: {type: boolean, description: 'True when image metadata (EXIF, GPS) was removed'}
+        rejection_reason: {type: [string, 'null'], description: 'Machine code, e.g. file.type_mismatch'}
+        created_at: {type: string, format: date-time}
+    UploadIntent:
+      type: object
+      required: [file, upload_url, method, expires_at]
+      properties:
+        file: {$ref: '#/components/schemas/FileObject'}
+        upload_url: {type: string, format: uri}
+        method: {type: string, enum: [PUT]}
+        expires_at: {type: string, format: date-time}
+    DownloadUrl:
+      type: object
+      required: [url, expires_at]
+      properties:
+        url: {type: string, format: uri}
+        expires_at: {type: string, format: date-time}

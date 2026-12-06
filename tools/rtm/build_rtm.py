@@ -198,6 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'SEC-05': 'Partial - in review IW-016 (signed user-bound upload/download links, type allowlist + magic bytes, image re-encode strips EXIF, unsafe PDF refusal, quarantine, scanner adapter fail-closed, never executed); real malware scanner blocked by OD-12',
+ 'ARC-04': 'Partial - IW-016 private disk + expiring signed links, DB metadata only (S3-compatible storage only after owner approval, C-03); DB-backed queue/cache in use; polling/push with IW-034/040',
  'TECH3-03': 'Partial - in review PR #5/#11 (error envelope, request ID, UTC, UUID, Idempotency-Key middleware); applied per endpoint as built',
  'API-07': 'Implemented - in review PR #11 (Idempotency-Key: replay, reuse 409, in-progress 409, 24h expiry, per user); applied to creates as they are built',
  'API-06': 'Partial - in review PR #5 (errors, request ID, 401/403/404/405/409/422/429); cursor pagination pending',

@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Domain\Identity\Services\TokenService;
+use App\Infrastructure\Scanning\FakeScanner;
+use App\Infrastructure\Scanning\MalwareScanner;
+use App\Infrastructure\Scanning\NullScanner;
 use App\Infrastructure\Sms\FakeSmsGateway;
 use App\Infrastructure\Sms\NullSmsGateway;
 use App\Infrastructure\Sms\SmsGateway;
@@ -24,6 +27,17 @@ class AppServiceProvider extends ServiceProvider
                     ? new FakeSmsGateway
                     : throw new InvalidArgumentException('The fake SMS driver is allowed only in local and testing environments.'),
                 default => throw new InvalidArgumentException('Unknown SMS driver.'),
+            };
+        });
+
+        // Upload malware scanner (SEC-05). 'null' keeps every upload in quarantine until OD-12 is decided.
+        $this->app->singleton(MalwareScanner::class, function () {
+            return match (config('ironworks.files.scanner')) {
+                'null', null, '' => new NullScanner,
+                'fake' => app()->environment(['local', 'testing'])
+                    ? new FakeScanner
+                    : throw new InvalidArgumentException('The fake malware scanner is allowed only in local and testing environments.'),
+                default => throw new InvalidArgumentException('Unknown malware scanner.'),
             };
         });
     }
