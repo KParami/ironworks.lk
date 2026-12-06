@@ -992,16 +992,48 @@ components:
         created_at: {type: string, format: date-time}
         last_seen_at: {type: [string, 'null'], format: date-time}
         current: {type: boolean}
+    LocalizedText:
+      type: object
+      required: [en, si, ta]
+      properties:
+        en: {type: string}
+        si: {type: string}
+        ta: {type: string}
     PublicConfig:
       type: object
+      description: 'Published, typed, public settings. Unknown fields must be ignored by clients; no executable content.'
+      required: [version, schema_version, min_app_version, maintenance, announcement, flags]
       properties:
-        version: {type: integer}
+        version: {type: integer, description: '0 = nothing published yet (built-in defaults)'}
         schema_version: {type: integer}
-        min_app_version: {type: string}
-        maintenance: {type: [object, 'null']}
+        published_at: {type: [string, 'null'], format: date-time}
+        min_app_version:
+          type: object
+          properties:
+            android: {type: string}
+            ios: {type: string}
+        maintenance:
+          type: object
+          properties:
+            enabled: {type: boolean}
+            message: {$ref: '#/components/schemas/LocalizedText'}
+        announcement:
+          type: object
+          properties:
+            enabled: {type: boolean}
+            text: {$ref: '#/components/schemas/LocalizedText'}
+        support:
+          type: object
+          properties:
+            email: {type: string}
+            hours: {$ref: '#/components/schemas/LocalizedText'}
+        limits:
+          type: object
+          properties:
+            max_upload_mb: {type: integer}
         flags: {type: object, additionalProperties: {type: boolean}}
-        theme: {type: object, additionalProperties: {type: string}}
-        home_sections: {type: array, items: {type: object}}
+        theme: {type: object, additionalProperties: {type: string}, description: 'Filled by IW-027'}
+        home_sections: {type: array, items: {type: object}, description: 'Filled by IW-027'}
     Category:
       type: object
       properties:

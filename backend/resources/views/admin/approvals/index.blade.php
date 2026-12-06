@@ -8,7 +8,7 @@
 </div>
 @forelse ($pending as $r)
   <div class="card">
-    <p><strong>{{ __('admin.change.'.$r->payload['action'], ['role' => __('admin.roles.'.$r->payload['role'])]) }}</strong> → {{ $r->target?->name }}</p>
+    <p><strong>{{ $describe($r) }}</strong>@if ($url = $detailUrl($r)) · <a href="{{ $url }}">{{ __('admin.view_details') }}</a>@endif</p>
     <p>{{ __('admin.proposed_by', ['name' => $r->maker?->name, 'time' => $r->created_at->timezone(config('ironworks.display_timezone'))->format('Y-m-d H:i')]) }}</p>
     <p>{{ __('admin.reason') }}: {{ $r->reason }}</p>
     @if ($mayDecide($r))
@@ -42,7 +42,7 @@
   <tbody>
   @foreach ($recent as $r)
     <tr>
-      <td>{{ __('admin.change.'.$r->payload['action'], ['role' => __('admin.roles.'.$r->payload['role'])]) }} → {{ $r->target?->name }}</td>
+      <td>{{ $describe($r) }}</td>
       <td>{{ __('admin.state.'.$r->state) }}</td>
       <td>{{ $r->maker?->name }}</td>
       <td>{{ $r->checker?->name ?? '—' }}</td>

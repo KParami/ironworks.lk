@@ -5,12 +5,15 @@ import 'api_client.dart';
 import 'auth_repository.dart';
 import 'business_repository.dart';
 import 'config.dart';
+import 'remote_config.dart';
 import 'token_store.dart';
 
 /// App-wide state: chosen language and the signed-in user (from GET /me).
 class AppState extends ChangeNotifier {
   AppState({required this.prefs, required this.tokens, required this.api}) : auth = AuthRepository(api: api, tokens: tokens),
-        business = BusinessRepository(api) {
+        business = BusinessRepository(api),
+        configRepo = RemoteConfigRepository(api: api, prefs: prefs) {
+    config = configRepo.cached();
     api.onSessionExpired = _onSessionExpired;
     final saved = prefs.getString(_localeKey);
     if (saved != null && AppConfig.supportedLocales.contains(saved)) {
@@ -26,6 +29,10 @@ class AppState extends ChangeNotifier {
   final ApiClient api;
   final AuthRepository auth;
   final BusinessRepository business;
+  final RemoteConfigRepository configRepo;
+
+  /// Published settings (maintenance, minimum version, announcement, flags). Cached on the phone.
+  late RemoteConfig config;
 
   /// null until the person has chosen a language (UX5-01: choose before sign-up).
   Locale? locale;
@@ -41,11 +48,18 @@ class AppState extends ChangeNotifier {
     final store = tokens ?? SecureTokenStore();
     final client = api ?? ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: store);
     final state = AppState(prefs: prefs, tokens: store, api: client);
+    await state.refreshConfig();
     await state.restoreSession();
     return state;
   }
 
   bool get signedIn => me != null;
+
+  /// Fetches /config (ETag-cached). Called at start-up and whenever the app comes back to the front.
+  Future<void> refreshConfig() async {
+    config = await configRepo.refresh();
+    notifyListeners();
+  }
 
   Future<void> setLocale(String code) async {
     if (!AppConfig.supportedLocales.contains(code)) {

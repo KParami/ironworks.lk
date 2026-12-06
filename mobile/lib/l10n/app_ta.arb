@@ -82,5 +82,9 @@
   "invitedStatus": "அழைக்கப்பட்டது",
   "roleNameCustomer": "வாடிக்கையாளர்",
   "roleNameServiceProvider": "சேவை வழங்குநர்",
-  "manageMembers": "உறுப்பினர்களை நிர்வகி"
+  "manageMembers": "உறுப்பினர்களை நிர்வகி",
+  "maintenanceTitle": "நாங்கள் IRONWORKS.LK ஐப் புதுப்பிக்கிறோம்",
+  "updateRequiredTitle": "தயவுசெய்து செயலியைப் புதுப்பிக்கவும்",
+  "updateRequiredBody": "இந்தச் செயலி பதிப்பு இனி ஆதரிக்கப்படாது. தொடர Google Play இலிருந்து சமீபத்திய பதிப்பை நிறுவவும்.",
+  "announcementLabel": "அறிவிப்பு"
 }

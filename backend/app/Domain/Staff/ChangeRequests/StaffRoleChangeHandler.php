@@ -67,4 +67,19 @@ class StaffRoleChangeHandler implements ChangeHandler
         }
         $existing->delete();
     }
+
+    public function closed(StaffChangeRequest $request, string $newState): void {}
+
+    public function describe(StaffChangeRequest $request): string
+    {
+        $p = $request->payload;
+        $name = StaffUser::query()->find($p['staff_id'] ?? '')?->name ?? '?';
+
+        return __('admin.change.'.$p['action'], ['role' => __('admin.roles.'.$p['role'])]).' → '.$name;
+    }
+
+    public function detailUrl(StaffChangeRequest $request): ?string
+    {
+        return route('admin.staff.show', $request->payload['staff_id']);
+    }
 }

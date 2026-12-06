@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Config\Services\ConfigService;
+use App\Domain\Config\Support\ConfigRegistry;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * Published, safe settings for the app and website (MOB-C01, BRAND-04, CFG-05/06).
+ * Only keys marked public; typed values; no code. ETag lets clients cache and revalidate cheaply.
+ */
+class PublicConfigController extends Controller
+{
+    public function __invoke(Request $request, ConfigService $config): JsonResponse|Response
+    {
+        $active = $config->active();
+        $v = $config->effectiveValues($active);
+        $body = [
+            'version' => $active?->version ?? 0,
+            'schema_version' => ConfigRegistry::SCHEMA_VERSION,
+            'published_at' => $active?->effective_at?->utc()->toIso8601String(),
+            'min_app_version' => ['android' => $v['app.min_version.android'], 'ios' => $v['app.min_version.ios']],
+            'maintenance' => ['enabled' => $v['maintenance.enabled'], 'message' => $v['maintenance.message']],
+            'announcement' => ['enabled' => $v['announcement.enabled'], 'text' => $v['announcement.text']],
+            'support' => ['email' => $v['support.email'], 'hours' => $v['support.hours']],
+            'limits' => ['max_upload_mb' => $v['limits.max_upload_mb']],
+            'flags' => ['business_accounts' => $v['features.business_accounts'], 'file_uploads' => $v['features.file_uploads']],
+            'theme' => (object) [],        // IW-027
+            'home_sections' => [],         // IW-027
+        ];
+        $etag = '"cfg-'.substr(hash('sha256', (string) json_encode($body)), 0, 32).'"';
+        $headers = ['ETag' => $etag, 'Cache-Control' => 'public, max-age=60'];
+
+        if (in_array($etag, array_map('trim', explode(',', (string) $request->headers->get('If-None-Match'))), true)) {
+            return response('', 304, $headers);
+        }
+
+        return response()->json($body, 200, $headers);
+    }
+}

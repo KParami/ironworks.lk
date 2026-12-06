@@ -113,5 +113,9 @@
   "invitedStatus": "Invited",
   "roleNameCustomer": "Customer",
   "roleNameServiceProvider": "Service provider",
-  "manageMembers": "Manage members"
+  "manageMembers": "Manage members",
+  "maintenanceTitle": "We are updating IRONWORKS.LK",
+  "updateRequiredTitle": "Please update the app",
+  "updateRequiredBody": "This version of the app is no longer supported. Install the latest version from Google Play to continue.",
+  "announcementLabel": "Announcement"
 }

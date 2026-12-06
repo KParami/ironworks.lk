@@ -198,6 +198,12 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'CFG-01': 'Partial - in review IW-021 (typed registry in code, bounds, unknown keys/markup refused, versioned; editor + approver recorded)',
+ 'CFG-07': 'Partial - in review IW-021 (draft, diff vs live, maker-checker approval, scheduled publish, immutable versions, rollback as new version, audit, ETag cache invalidation)',
+ 'CFG3-01': 'Partial - in review IW-021 (versioned typed registry with schema version and effective dates; role/region scopes and home sections IW-026/027)',
+ 'MOB-C01': 'Partial - in review IW-021 (app loads /config at start and on resume with ETag, caches last valid, bundled defaults; theme/content IW-027)',
+ 'MOB-C05': 'Partial - in review IW-021 (forced update from server minimum version, maintenance notice with retry; native icon/name not remote)',
+ 'ADM5-01': 'Partial - in review IW-021 (one versioned config for app and web via /config; sections/catalogue/forms editors IW-024..027)',
  'FR-ADM-06': 'Partial - in review IW-020 (all staff roles mapped to permissions, deny by default, role changes two-person)',
  'CFG3-04': 'Partial - in review IW-020 (maker-checker framework: no self-approval incl. super admin, DB CHECKs, re-validated apply); draft/preview/schedule/rollback per editor in IW-021+',
  'CFG3-05': 'Partial - in review IW-020 (permission matrix from 07 §3 implemented and route-enforced; security admin cannot grant self)',

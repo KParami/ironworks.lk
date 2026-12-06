@@ -26,4 +26,13 @@ interface ChangeHandler
 
     /** Re-validates against the current state and applies. Runs inside the approval transaction. */
     public function apply(StaffChangeRequest $request, StaffUser $checker): void;
+
+    /** Called inside the transaction when a pending request is rejected or withdrawn. */
+    public function closed(StaffChangeRequest $request, string $newState): void;
+
+    /** One line for the approval queue, in the current language. Plain text (escaped by the view). */
+    public function describe(StaffChangeRequest $request): string;
+
+    /** Admin URL with the full detail/diff, or null. */
+    public function detailUrl(StaffChangeRequest $request): ?string;
 }

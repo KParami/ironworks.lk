@@ -3,6 +3,7 @@
 namespace App\Domain\Staff\ChangeRequests;
 
 use App\Domain\Audit\Services\AuditLog;
+use App\Domain\Config\Services\ConfigPublishHandler;
 use App\Domain\Staff\Models\StaffChangeRequest;
 use App\Domain\Staff\Models\StaffUser;
 use App\Support\Api\DomainException;
@@ -20,7 +21,7 @@ class ChangeRequestService
 
     public function __construct(private readonly AuditLog $audit)
     {
-        foreach ([new StaffRoleChangeHandler] as $handler) {
+        foreach ([new StaffRoleChangeHandler, app(ConfigPublishHandler::class)] as $handler) {
             $this->handlers[$handler->kind()] = $handler;
         }
     }
@@ -43,11 +44,14 @@ class ChangeRequestService
         }
         [$clean, $targetId] = $handler->prepare($maker, $payload);
 
-        return DB::transaction(function () use ($kind, $clean, $reason, $maker, $targetId) {
+        return DB::transaction(function () use ($kind, $clean, $reason, $maker, $targetId, $handler) {
             $request = StaffChangeRequest::query()->create([
                 'kind' => $kind, 'payload' => $clean, 'reason' => $reason,
                 'maker_staff_id' => $maker->id, 'target_staff_id' => $targetId,
             ]);
+            if ($handler instanceof ProposalAware) {
+                $handler->proposed($request);
+            }
             $this->audit->record('change_request.proposed', $maker, $request, ['kind' => $kind] + $clean);
 
             return $request;
@@ -76,7 +80,9 @@ class ChangeRequestService
     {
         return DB::transaction(function () use ($checker, $requestId, $note) {
             $request = $this->lockedPending($requestId);
-            $this->assertMayDecide($checker, $request, $this->handler($request->kind));
+            $handler = $this->handler($request->kind);
+            $this->assertMayDecide($checker, $request, $handler);
+            $handler->closed($request, StaffChangeRequest::REJECTED);
             $request->forceFill([
                 'state' => StaffChangeRequest::REJECTED, 'checker_staff_id' => $checker->id,
                 'decision_note' => mb_substr(trim($note), 0, 500), 'decided_at' => now(),
@@ -95,6 +101,7 @@ class ChangeRequestService
             if ($request->maker_staff_id !== $maker->id) {
                 throw new DomainException('auth.forbidden', 403);
             }
+            $this->handler($request->kind)->closed($request, StaffChangeRequest::CANCELLED);
             $request->forceFill(['state' => StaffChangeRequest::CANCELLED, 'decided_at' => now()])->save();
             $this->audit->record('change_request.cancelled', $maker, $request, ['kind' => $request->kind]);
 

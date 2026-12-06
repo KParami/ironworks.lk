@@ -79,7 +79,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Sri Lankan mobile number'), findsOneWidget);
-    expect(calls, isEmpty);
+    // Only the start-up settings check (GET /config) — no sign-in call for an invalid number.
+    expect(calls.where((c) => !c.endsWith('/config')), isEmpty);
   });
 
   testWidgets('full sign-in: number, wrong code, right code, home, sign out', (tester) async {

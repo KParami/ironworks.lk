@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PublicConfigController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class)->name('api.v1.health');
 
 // Public sign-in endpoints. Extra coarse throttle on top of the per-number/per-address rules in OtpService.
+// Public, cacheable settings for the app and website (no personal data).
+Route::get('/config', PublicConfigController::class)->middleware('throttle:120,1')->name('api.v1.config');
+
 Route::middleware('throttle:30,1')->group(function () {
     Route::post('/auth/otp/request', [AuthController::class, 'requestOtp'])->name('api.v1.auth.otp.request');
     Route::post('/auth/otp/verify', [AuthController::class, 'verifyOtp'])->name('api.v1.auth.otp.verify');
