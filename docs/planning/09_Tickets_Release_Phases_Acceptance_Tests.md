@@ -76,6 +76,7 @@ Status: **Proposed backlog — nothing starts until you approve WP-00.** IDs: WP
 | IW-055 | Admin moderation, verification, user mgmt (masked) | FR-ADM-02/03/04, ADM-UI05 | IW-020 | Masked by default; reasons required |
 | IW-056 | Admin dashboard & reports | FR-ADM-01/08, ADM5-03, CAT-06 | IW-055 | Small cohorts suppressed |
 | IW-060 | Flutter core: generated API client, auth, language, config cache, secure storage | SUR-02, SEC-08, MOB-C01 | IW-006/012/021 | Tokens only in secure storage |
+| IW-061a | Customer/Provider mode switcher, provider home shell, `/me` available_modes (ADR-017) | SUR-02, FR-ID-03, P3-02, UX5-02 | IW-013/021 | Switch without re-login; forced provider mode refused by API; en/si/ta |
 | IW-061 | Home, search, map/list, guest discovery, deep links | UX5-01/03, FR-DIS-*, P3-02 | IW-060/031 | Works without GPS |
 | IW-062 | Post flows: dynamic forms, offline drafts, uploads | UX5-02, UX-05, MOB-C06 | IW-060/025 | Draft survives network loss |
 | IW-063 | Provider flows: matching, quote builder, bids, projects | UX-03/04 | IW-060/037 | End-to-end UAT |

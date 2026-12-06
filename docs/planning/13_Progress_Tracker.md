@@ -43,6 +43,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-018 | Consent, privacy requests, account deletion | — | Not started; retention rules **blocked** by OD-17 | — |
 | IW-020 | Admin shell nav, staff permission matrix, maker-checker framework, staff & approvals pages, audit viewer | `feature/IW-020-admin-rbac-maker-checker` | In review | 199 tests |
 | IW-021 | Typed settings registry, versions, maker-checker publish, schedule, rollback, `/config` ETag; app: cached config, maintenance, forced update, announcement | `feature/IW-021-config-registry` | In review (stacked on IW-020) | 208 backend tests; Flutter tests added (CI) |
+| IW-061a | Customer Mode / Service Provider Mode: switcher, provider home shell, `/me` available_modes (ADR-017, OD-23) | — | Not started — **next after IW-021**; navigation point P-1 awaits owner confirmation | — |
 | IW-022…028 | Translations, geo, catalogue, forms, flags, home builder + theme, legal CMS | — | Not started (next: IW-026/027) | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
@@ -58,6 +59,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | Phone sign-in (OTP) | In review | Not started | In review (PR #9) | Real SMS **blocked** (OD-10); local uses test numbers |
 | Sessions, logout, device list | In review | Not started | Sign-out in review; device list not built | |
 | Settings from admin (maintenance, min version, announcement, flags) | In review (IW-021) | Admin settings editor in review | Reads /config, maintenance + update screens, announcement in review | Theme + home sections: IW-027 |
+| Customer / Provider modes in one app (ADR-017) | No DB change; `/me` modes field planned (IW-061a) | Admin audience per mode in IW-026/027/034/071 | Not started (IW-061a) | Owner decision OD-23 |
 | Accounts, businesses, members, roles | In review (API, PR #11) | Not started | In review (PR #12) | |
 | Everything else in the spec | Not started | Not started | Not started | See traceability matrix |
 

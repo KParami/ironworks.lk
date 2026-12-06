@@ -98,3 +98,10 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 |---|---|---|---|
 | Product owner | | ☐ Approve WP-00 ☐ Approve with changes ☐ Reject | |
 | Independent technical reviewer | | | |
+
+## Owner decisions added after WP-00
+
+| ID | Decision | Date | Record |
+|---|---|---|---|
+| OD-23 | Single Flutter app with Customer Mode and Service Provider Mode on one account; same backend, database and admin. | 2026-12-06 | ADR-017, ADD-20 |
+| OD-23 P-1 | *Open:* confirm the navigation interpretation — five UX5-02 bottom slots kept in both modes, with mode-specific content and a header mode switch. | — | ADR-017 §5 |

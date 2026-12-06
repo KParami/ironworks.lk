@@ -198,6 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'SUR-02': 'Partial - one Flutter app with Customer/Provider modes confirmed (OD-23, ADR-017); sign-in, language, business screens, config in review/merged; mode switcher IW-061a',
+ 'P3-02': 'Planned - navigation per ADR-017 (five UX5-02 slots, mode-specific content; P-1 owner confirmation); provider workspace adapts to enabled roles (IW-061a/063)',
  'CFG-01': 'Partial - in review IW-021 (typed registry in code, bounds, unknown keys/markup refused, versioned; editor + approver recorded)',
  'CFG-07': 'Partial - in review IW-021 (draft, diff vs live, maker-checker approval, scheduled publish, immutable versions, rollback as new version, audit, ETag cache invalidation)',
  'CFG3-01': 'Partial - in review IW-021 (versioned typed registry with schema version and effective dates; role/region scopes and home sections IW-026/027)',
@@ -219,11 +221,11 @@ PROGRESS = {
  'INT-01': 'Implemented - in review PR #7 (actor context middleware, membership checks)',
  'ER-01': 'Implemented - in review PR #7 (single-owner CHECK constraint)',
  'FR-ID-02': 'Partial - in review PR #7/#8/#11 (accounts, business creation API + app screen PR #12, display name); onboarding name screen pending',
- 'FR-ID-03': 'Partial - in review PR #7/#11 (role activation service + API); app screen for provider role in review PR #12',
+ 'FR-ID-03': 'Partial - merged to main (role activation service + API PR #7/#11, app "offer my services" PR #12); switch actor/mode without new login: IW-061a (ADR-017)',
  'FR-ID-04': 'Partial - in review PR #7/#11 (members, invitations by phone without account creation, last-owner rule, API; app screens PR #12); portal screens pending',
  'FR-ID-05': 'Partial - in review PR #7 (pending_verification state); verification cases IW-017',
  'FR-ID-08': 'Partial - in review PR #7/#8 (suspended read/appeal vs block new actions)',
- 'P3-01': 'Partial - in review PR #7 (one account, multiple actors/roles)',
+ 'P3-01': 'Partial - merged to main PR #7 (one account, multiple actors/roles); Customer/Provider modes over these actors confirmed (OD-23, ADR-017)',
  'PRIV-02': 'Partial - in review PR #7/#8 (phone, BR, push token encrypted; hashed lookups)',
  'SEC-02': 'Partial - in review PR #7/#8 (deny-by-default actor access, route auth contract test)',
  'FR-ID-01': 'Partial - in review PR #8, CI green + owner Windows QA PASSED 2026-12-06 (110/110 tests @6f8076c; language, E.164, OTP, limits, same account); app screens in review PR #9; real SMS provider blocked by OD-10',
@@ -238,7 +240,7 @@ PROGRESS = {
  'ADD-14': 'Adopted - in review PR #6/#9',
  'SUR-02': 'Partial - in review PR #9/#10 (Flutter Android app: language, sign-in, home shell; CI analyze/test/APK green); feature screens pending',
  'UX5-01': 'Partial - in review PR #9 (language before sign-up, two journeys shown; journeys not built yet)',
- 'UX5-02': 'Partial - in review PR #9 (single bottom bar; tabs not built yet)',
+ 'UX5-02': 'Partial - merged PR #9 (single bottom bar); per-mode content + visible mode switch per ADR-017 (IW-061a, P-1 owner confirmation)',
  'LOC-01': 'Partial - in review PR #5/#9 (en/si/ta API errors and app strings; si/ta drafts need fluent review)',
  'SEC-08': 'Partial - in review PR #9 (tokens in OS secure storage, no cloud backup, cleartext only in debug); pinning/root checks pending',
  'UX-07': 'Partial - in review PR #9 (loading/error/offline states on sign-in screens)',
