@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Domain\Identity\Services;
+
+use App\Domain\Identity\Enums\OrgAbility;
+use App\Domain\Identity\Enums\OrgRole;
+use App\Domain\Identity\Models\Membership;
+use App\Domain\Identity\Models\Organization;
+use App\Domain\Identity\Models\User;
+use App\Support\Api\DomainException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Business members: invite, accept, change role, revoke (FR-ID-04).
+ * A business can never be left without an active owner. Owner changes lock the organization's
+ * membership rows so two simultaneous changes cannot both remove the last owners.
+ */
+class MembershipService
+{
+    public function __construct(private readonly ActorAccess $access) {}
+
+    public function invite(User $by, Organization $org, User $invitee, OrgRole $role): Membership
+    {
+        $this->authorizeManage($by, $org, $role);
+
+        return DB::transaction(function () use ($by, $org, $invitee, $role) {
+            $existing = Membership::where('user_id', $invitee->id)->where('organization_id', $org->id)->lockForUpdate()->first();
+            if ($existing !== null && $existing->status !== Membership::STATUS_REVOKED) {
+                throw new DomainException('membership.already_exists', 409);
+            }
+
+            $attributes = [
+                'org_role' => $role,
+                'status' => Membership::STATUS_INVITED,
+                'invited_by_user_id' => $by->id,
+                'accepted_at' => null,
+                'revoked_at' => null,
+            ];
+
+            if ($existing !== null) {
+                $existing->update($attributes);
+
+                return $existing;
+            }
+
+            return Membership::create(['user_id' => $invitee->id, 'organization_id' => $org->id] + $attributes);
+        });
+    }
+
+    public function accept(User $user, Membership $membership): Membership
+    {
+        if ($membership->user_id !== $user->id) {
+            throw new DomainException('not_found', 404); // never reveal other people's invitations
+        }
+        if ($membership->status !== Membership::STATUS_INVITED) {
+            throw new DomainException('membership.not_invited', 409);
+        }
+        if (! $user->isActive()) {
+            throw new DomainException('account.suspended', 403);
+        }
+
+        $membership->update(['status' => Membership::STATUS_ACTIVE, 'accepted_at' => now()]);
+
+        return $membership;
+    }
+
+    public function changeRole(User $by, Membership $membership, OrgRole $newRole): Membership
+    {
+        $org = $membership->organization;
+        $this->authorizeManage($by, $org, $newRole, $membership->org_role);
+
+        return DB::transaction(function () use ($membership, $newRole) {
+            $this->lockOrganization($membership->organization_id);
+            $membership->refresh();
+
+            if ($membership->org_role === OrgRole::Owner && $newRole !== OrgRole::Owner) {
+                $this->assertAnotherActiveOwner($membership);
+            }
+            $membership->update(['org_role' => $newRole]);
+
+            return $membership;
+        });
+    }
+
+    /** Revoke a member, or leave the business yourself. */
+    public function revoke(User $by, Membership $membership): Membership
+    {
+        $leavingSelf = $membership->user_id === $by->id;
+        if (! $leavingSelf) {
+            $this->authorizeManage($by, $membership->organization, $membership->org_role);
+        }
+
+        return DB::transaction(function () use ($membership) {
+            $this->lockOrganization($membership->organization_id);
+            $membership->refresh();
+
+            if ($membership->status === Membership::STATUS_REVOKED) {
+                return $membership;
+            }
+            if ($membership->org_role === OrgRole::Owner && $membership->status === Membership::STATUS_ACTIVE) {
+                $this->assertAnotherActiveOwner($membership);
+            }
+            $membership->update(['status' => Membership::STATUS_REVOKED, 'revoked_at' => now()]);
+
+            return $membership;
+        });
+    }
+
+    private function authorizeManage(User $by, Organization $org, OrgRole ...$rolesTouched): void
+    {
+        $actor = $org->actor;
+        $ability = in_array(OrgRole::Owner, $rolesTouched, true) ? OrgAbility::ManageOwners : OrgAbility::ManageMembers;
+        $this->access->authorize($by, $actor, $ability);
+    }
+
+    private function lockOrganization(string $organizationId): void
+    {
+        // Lock every membership row of this organization for the rest of the transaction.
+        Membership::where('organization_id', $organizationId)->lockForUpdate()->get(['id']);
+    }
+
+    private function assertAnotherActiveOwner(Membership $membership): void
+    {
+        $others = Membership::where('organization_id', $membership->organization_id)
+            ->where('org_role', OrgRole::Owner->value)
+            ->where('status', Membership::STATUS_ACTIVE)
+            ->where('id', '!=', $membership->id)
+            ->count();
+
+        if ($others === 0) {
+            throw new DomainException('membership.last_owner', 409);
+        }
+    }
+}

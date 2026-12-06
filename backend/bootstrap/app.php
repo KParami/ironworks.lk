@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\ResolveActorContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocaleFromRequest;
 use App\Support\Api\ApiExceptionRenderer;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignRequestId::class);
         $middleware->append(SetLocaleFromRequest::class);
         $middleware->append(SecurityHeaders::class);
+        $middleware->alias(['actor' => ResolveActorContext::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API (and any JSON client) gets the stable error envelope from docs/api/openapi.
