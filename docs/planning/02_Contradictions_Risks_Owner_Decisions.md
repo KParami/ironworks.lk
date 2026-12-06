@@ -123,3 +123,13 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 | OD-17 | Configurable, privacy-first **retention framework**: scheduled deletion, anonymisation, legal holds, backup expiry, account deletion, auditable admin. Provisional periods below; **legal review required before production**. | Proposed direction (periods provisional) | Planned in IW-018 (retention jobs, legal hold, deletion/anonymisation) | Not active. |
 
 **OD-17 provisional retention periods (to be confirmed by counsel):** expired OTP challenges 24 h · expired tokens 30 days · failed-login records 90 days · application logs 30 days · security logs 12 months · audit logs 24 months · rejected verification files 30 days · deleted-account recovery window 30 days · expired advertisements 90 days · backups 30 days. No unnecessary precise location history. Verification documents only while necessary. Financial records and disputes follow applicable legal obligations (period set after legal review).
+
+### Proposed owner decisions from the Master Requirements Expansion (2026-12-07, doc 14) — **open, not decided**
+
+| ID | Decision needed | Blocks | Claude's suggestion |
+|---|---|---|---|
+| OD-24 | Email sending: host mailbox (SMTP) or an email provider; sender address | Invoice, receipt, ticket emails in production | Start with the host mailbox if Exclusive Hosting allows authenticated SMTP; fake mailer locally |
+| OD-25 | Payment methods at launch: bank account for transfers; any gateway later | Showing payment instructions; IW-074 production | Bank transfer + staff verification first; no gateway purchase |
+| OD-26 | Tax position (e.g. VAT/SSCL registration) and invoice wording, with an accountant | Real tax invoices | Tax lines configurable, default none, production invoicing off until confirmed |
+| OD-27 | Named support staff, finance checker and finance approver (two different people) | Separation of duties in production | At least two staff accounts before paid features go live |
+
