@@ -13,12 +13,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use InvalidArgumentException;
 use Tests\Feature\Api\ApiTestHelpers;
+use Tests\Support\PublishesConfig;
 use Tests\TestCase;
 
 /** AT-SEC-07 / AT-SEC-08: private, scanned, metadata-stripped files with short user-bound links. */
 class FileUploadTest extends TestCase
 {
-    use ApiTestHelpers, RefreshDatabase;
+    use ApiTestHelpers, PublishesConfig, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -26,6 +27,7 @@ class FileUploadTest extends TestCase
         Storage::fake('ironworks_files');
         config(['ironworks.files.scanner' => 'fake']);
         $this->app->forgetInstance(MalwareScanner::class);
+        $this->setModule('file_uploads', true, true); // off by default until OD-12 (IW-026)
     }
 
     // ---------- helpers ----------

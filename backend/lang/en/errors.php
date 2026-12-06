@@ -86,4 +86,10 @@ return [
     'provider' => [
         'required' => 'This needs an active service provider profile. Switch to a provider profile or finish verification first.',
     ],
+    'feature' => [
+        'disabled' => 'This part of IRONWORKS.LK is switched off at the moment. Your existing work stays available.',
+    ],
+    'app' => [
+        'update_required' => 'Please update the app to use this feature.',
+    ],
 ];

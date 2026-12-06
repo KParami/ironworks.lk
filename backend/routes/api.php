@@ -38,7 +38,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Businesses, members, roles (IW-013). Creates require an Idempotency-Key (API-07).
     Route::get('/me/invitations', [MembershipController::class, 'myInvitations'])->name('api.v1.me.invitations');
-    Route::post('/organizations', [OrganizationController::class, 'store'])->middleware('idempotent')->name('api.v1.organizations.store');
+    Route::post('/organizations', [OrganizationController::class, 'store'])->middleware(['module:business_accounts', 'idempotent'])->name('api.v1.organizations.store');
     Route::get('/organizations/{organizationId}', [OrganizationController::class, 'show'])->whereUuid('organizationId')->name('api.v1.organizations.show');
     Route::get('/organizations/{organizationId}/members', [OrganizationController::class, 'members'])->whereUuid('organizationId')->name('api.v1.organizations.members');
     Route::post('/organizations/{organizationId}/members', [OrganizationController::class, 'invite'])->whereUuid('organizationId')->middleware('idempotent')->name('api.v1.organizations.invite');
@@ -48,7 +48,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/actors/{actorId}/roles', [ActorRoleController::class, 'store'])->whereUuid('actorId')->middleware('idempotent')->name('api.v1.actors.roles.store');
 
     // Private files (IW-016): signed, user-bound upload and download links; clean files only.
-    Route::post('/files/upload-intents', [FileController::class, 'createIntent'])->middleware(['actor', 'idempotent'])->name('api.v1.files.intents');
+    Route::post('/files/upload-intents', [FileController::class, 'createIntent'])->middleware(['module:file_uploads', 'actor', 'idempotent'])->name('api.v1.files.intents');
     Route::put('/files/{fileId}/content', [FileController::class, 'upload'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.content');
     Route::get('/files/{fileId}', [FileController::class, 'show'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.show');
     Route::get('/files/{fileId}/download-url', [FileController::class, 'downloadUrl'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.download-url');

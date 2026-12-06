@@ -105,6 +105,34 @@ void main() {
     expect(c.maxUploadMb, 20);
   });
 
+  test('module switches per mode, with fallback to v1 flags', () {
+    final c = RemoteConfig.tryParse({
+      'version': 4,
+      'modules': {
+        'rentals': {'customer': false, 'provider': true, 'min_app_version': '0.0.0'},
+        'broken': {'customer': 'yes'},
+      },
+      'flags': {'jobs': true},
+    })!;
+    expect(c.moduleOn('rentals', 'customer'), isFalse);
+    expect(c.moduleOn('rentals', 'provider'), isTrue);
+    expect(c.moduleOn('broken', 'customer', fallback: false), isFalse);
+    expect(c.moduleOn('jobs', 'provider'), isTrue); // older server: flags only
+  });
+
+  testWidgets('create-business button is hidden when the admin switches business accounts off', (tester) async {
+    final backend = ConfigBackend()
+      ..config = {
+        ...configBody(),
+        'modules': {
+          'business_accounts': {'customer': false, 'provider': false, 'min_app_version': '0.0.0'},
+        },
+      };
+    await start(tester, backend, signedIn: true);
+    expect(find.byKey(const Key('customer-home')), findsOneWidget);
+    expect(find.byKey(const Key('create-business-button')), findsNothing);
+  });
+
   test('version comparison and forced update rule', () {
     expect(compareVersions('0.1.0', '0.1.0'), 0);
     expect(compareVersions('0.1.0', '0.2.0'), -1);

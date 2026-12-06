@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'config.dart';
 import 'token_store.dart';
 
 /// An API failure in the server's standard envelope:
@@ -100,6 +101,8 @@ class ApiClient {
     final headers = <String, String>{
       'Accept': 'application/json',
       'Accept-Language': localeCode,
+      // Lets the server ask old builds to update for a module (IW-026, HTTP 426).
+      'X-App-Version': AppConfig.appVersion,
       if (body != null) 'Content-Type': 'application/json',
       ...?extraHeaders,
     };

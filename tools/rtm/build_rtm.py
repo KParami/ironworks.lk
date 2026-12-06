@@ -198,6 +198,7 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'CFG-05': 'Partial - in review IW-026 (per-module switches per mode + min app version, server-enforced on new activity only, obligations kept, audited approval flow); region/cohort targeting after IW-023',
  'SUR-02': 'Partial - one Flutter app with Customer/Provider modes confirmed (OD-23, ADR-017); sign-in, language, business screens, config in review/merged; mode switcher IW-061a',
  'P3-02': 'Planned - navigation per ADR-017 (five UX5-02 slots, mode-specific content; P-1 owner confirmation); provider workspace adapts to enabled roles (IW-061a/063)',
  'CFG-01': 'Partial - in review IW-021 (typed registry in code, bounds, unknown keys/markup refused, versioned; editor + approver recorded)',

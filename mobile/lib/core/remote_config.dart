@@ -21,6 +21,7 @@ class RemoteConfig {
     required this.announcementText,
     required this.flags,
     required this.maxUploadMb,
+    this.modules = const {},
   });
 
   /// Built-in fallback used before the first successful download (bundled defaults).
@@ -45,6 +46,9 @@ class RemoteConfig {
   final Map<String, String> announcementText;
   final Map<String, bool> flags;
   final int maxUploadMb;
+
+  /// Per-module switches for each mode (IW-026): name → {customer, provider}.
+  final Map<String, Map<String, bool>> modules;
 
   static RemoteConfig? tryParse(Map<String, dynamic> json) {
     final version = json['version'];
@@ -73,6 +77,13 @@ class RemoteConfig {
     final maintenance = obj(json['maintenance']);
     final announcement = obj(json['announcement']);
     final maxMb = obj(json['limits'])['max_upload_mb'];
+    final modules = <String, Map<String, bool>>{};
+    obj(json['modules']).forEach((name, v) {
+      final m = obj(v);
+      if (m['customer'] is bool && m['provider'] is bool) {
+        modules[name] = {'customer': m['customer'] as bool, 'provider': m['provider'] as bool};
+      }
+    });
     return RemoteConfig(
       version: version,
       minAndroid: ver(minApp['android']),
@@ -83,6 +94,7 @@ class RemoteConfig {
       announcementText: text(announcement['text']),
       flags: flags,
       maxUploadMb: maxMb is int && maxMb > 0 && maxMb <= 20 ? maxMb : 20,
+      modules: modules,
     );
   }
 
@@ -100,6 +112,10 @@ class RemoteConfig {
 
   /// Server permissions still apply: a flag only hides or shows; the API decides (MOB-C01).
   bool flag(String name, {bool fallback = false}) => flags[name] ?? fallback;
+
+  /// Is [module] switched on for [mode] ('customer' | 'provider')? Unknown → [fallback].
+  /// Display only: the server refuses new activity in a switched-off module anyway.
+  bool moduleOn(String module, String mode, {bool fallback = true}) => modules[module]?[mode] ?? flags[module] ?? fallback;
 }
 
 int compareVersions(String a, String b) {

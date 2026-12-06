@@ -77,6 +77,11 @@ class SettingsController extends Controller
                 ConfigDefinition::BOOL => $raw === '1',
                 ConfigDefinition::INT => is_string($raw) && preg_match('/^-?\d{1,9}$/', $raw) === 1 ? (int) $raw : $raw,
                 ConfigDefinition::LOCALIZED => is_array($raw) ? array_map(fn ($v) => (string) $v, $raw) : $raw,
+                ConfigDefinition::MODULE => is_array($raw) ? [
+                    'customer' => ($raw['customer'] ?? '0') === '1',
+                    'provider' => ($raw['provider'] ?? '0') === '1',
+                    'min_app_version' => (string) ($raw['min_app_version'] ?? ''),
+                ] : $raw,
                 default => is_string($raw) ? $raw : '',
             };
         }
