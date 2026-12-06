@@ -32,7 +32,7 @@ class SupportBackend {
   MockClient client() => MockClient((req) async {
         final key = '${req.method} ${req.url.path}';
         calls.add(key);
-        if (req.body.isNotEmpty && req.method != 'PUT') {
+        if (req.method != 'PUT' && req.body.isNotEmpty) { // PUT carries raw image bytes, not JSON
           bodies.add(jsonDecode(req.body) as Map<String, dynamic>);
         }
         if (req.headers['Idempotency-Key'] != null) {
