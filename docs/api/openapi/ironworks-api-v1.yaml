@@ -1,0 +1,710 @@
+openapi: 3.1.0
+info:
+  title: IRONWORKS.LK API
+  version: 1.0.0-draft.wp00
+  summary: Planned public and authenticated API for mobile, web, portal and admin clients.
+  description: |
+    WP-00 DRAFT CONTRACT — design proposal only. No endpoint here is implemented.
+    Each slice's schemas are finalised and reviewed *before* coding that slice (TECH3-03).
+    Conventions: JSON, UTC ISO-8601 timestamps, UUID ids, money as decimal strings with currency LKR,
+    cursor pagination, X-Request-Id correlation, stable machine error codes with localized messages.
+servers:
+  - url: https://api.ironworks.lk/api/v1
+    description: Production (not yet deployed)
+  - url: https://api-staging.ironworks.lk/api/v1
+    description: Staging (protected; not yet deployed)
+  - url: http://localhost:8000/api/v1
+    description: Local development
+tags:
+  - {name: System}
+  - {name: Auth}
+  - {name: Me}
+  - {name: Config}
+  - {name: Catalogue}
+  - {name: Geo}
+  - {name: Providers}
+  - {name: Jobs}
+  - {name: Bids}
+  - {name: Notifications}
+  - {name: Files}
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      security: []
+      summary: Liveness check (no sensitive details)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [ok, degraded]}
+                  time: {type: string, format: date-time}
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      operationId: requestOtp
+      security: []
+      summary: Request a one-time code (anti-enumeration — same response whether or not the number exists)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, purpose]
+              properties:
+                phone: {type: string, description: 'Sri Lankan mobile, normalized server-side to E.164 (+94…)', example: '0771234567'}
+                purpose: {type: string, enum: [login, change_phone, step_up]}
+      responses:
+        '202':
+          description: Accepted; if the number is valid an OTP is sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge_id: {type: string, format: uuid}
+                  resend_after_seconds: {type: integer}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyOtp
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code, device]
+              properties:
+                challenge_id: {type: string, format: uuid}
+                code: {type: string, pattern: '^[0-9]{6}$'}
+                device: {$ref: '#/components/schemas/DeviceInfo'}
+      responses:
+        '200':
+          description: Tokens issued
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshTokens
+      security: []
+      summary: Rotate refresh token; reuse of an old token revokes the whole session family
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: {type: string}
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      responses:
+        '204': {description: Session revoked}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /me:
+    get:
+      tags: [Me]
+      operationId: getMe
+      responses:
+        '200':
+          description: Current user with actors and activated roles
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /actors/{actorId}/roles:
+    post:
+      tags: [Me]
+      operationId: activateRole
+      parameters:
+        - $ref: '#/components/parameters/ActorIdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: {$ref: '#/components/schemas/RoleCode'}
+      responses:
+        '201': {description: Role activated (may require verification before use)}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /config:
+    get:
+      tags: [Config]
+      operationId: getPublicConfig
+      security: []
+      summary: Published safe configuration (theme tokens, home sections, flags, min app version)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - {name: If-None-Match, in: header, schema: {type: string}}
+      responses:
+        '200':
+          description: Config
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicConfig'}
+        '304': {description: Not modified}
+  /translations/{locale}:
+    get:
+      tags: [Config]
+      operationId: getUiTranslations
+      security: []
+      parameters:
+        - {name: locale, in: path, required: true, schema: {$ref: '#/components/schemas/Locale'}}
+      responses:
+        '200':
+          description: Published reviewed UI strings for the locale (supplements bundled ARB)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version: {type: integer}
+                  strings: {type: object, additionalProperties: {type: string}}
+  /categories:
+    get:
+      tags: [Catalogue]
+      operationId: listCategories
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - {name: parent, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Enabled categories with localized labels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/Category'}
+  /geo/districts:
+    get:
+      tags: [Geo]
+      operationId: listDistricts
+      security: []
+      responses:
+        '200':
+          description: Districts with towns
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/District'}
+  /providers:
+    get:
+      tags: [Providers]
+      operationId: searchProviders
+      security: []
+      summary: Public provider search (public projection only)
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 100}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: district, in: query, schema: {type: string}}
+        - {name: radius_km, in: query, schema: {type: integer, enum: [5, 10, 25, 50]}}
+        - {name: price_basis, in: query, schema: {type: string}}
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of providers; sponsored items flagged separately
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/ProviderPublic'}
+                  next_cursor: {type: [string, 'null']}
+  /jobs:
+    get:
+      tags: [Jobs]
+      operationId: listJobs
+      summary: Jobs visible to the active actor (own jobs, or matching jobs for providers)
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: view, in: query, schema: {type: string, enum: [mine, matching]}}
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of jobs (approximate location only)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: '#/components/schemas/JobSummary'}
+                  next_cursor: {type: [string, 'null']}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    post:
+      tags: [Jobs]
+      operationId: createJob
+      summary: Create a draft service request
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/JobCreate'}
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/JobDetail'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /jobs/{jobId}:
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      parameters:
+        - $ref: '#/components/parameters/JobIdPath'
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: Job; private site details only for authorized participants
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/JobDetail'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /jobs/{jobId}/publish:
+    post:
+      tags: [Jobs]
+      operationId: publishJob
+      parameters:
+        - $ref: '#/components/parameters/JobIdPath'
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': {description: Published or held for moderation}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /jobs/{jobId}/bids:
+    post:
+      tags: [Bids]
+      operationId: submitBid
+      parameters:
+        - $ref: '#/components/parameters/JobIdPath'
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BidVersionInput'}
+      responses:
+        '201': {description: Bid version 1 submitted; totals computed server-side}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /bids/{bidId}/versions:
+    post:
+      tags: [Bids]
+      operationId: reviseBid
+      parameters:
+        - {name: bidId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BidVersionInput'}
+      responses:
+        '201': {description: New immutable version}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /jobs/{jobId}/award:
+    post:
+      tags: [Bids]
+      operationId: awardJob
+      summary: Atomic award of an exact bid version (exactly one winner under concurrency)
+      parameters:
+        - $ref: '#/components/parameters/JobIdPath'
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bid_version_id]
+              properties:
+                bid_version_id: {type: string, format: uuid}
+      responses:
+        '201': {description: Award created, agreement snapshot stored}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/alert-preferences:
+    get:
+      tags: [Notifications]
+      operationId: getAlertPreferences
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      responses:
+        '200':
+          description: Preferences
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/AlertPreference'}
+    patch:
+      tags: [Notifications]
+      operationId: updateAlertPreferences
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: {$ref: '#/components/schemas/AlertPreference'}
+      responses:
+        '200': {description: Updated}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /devices:
+    post:
+      tags: [Notifications]
+      operationId: registerDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeviceInfo'}
+      responses:
+        '204': {description: Registered}
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: In-app notification centre (authoritative)}
+  /notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      parameters:
+        - {name: notificationId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Marked read}
+  /files/upload-intents:
+    post:
+      tags: [Files]
+      operationId: createUploadIntent
+      summary: Get a short-lived upload target; file is quarantined until scanned
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, mime, size_bytes]
+              properties:
+                purpose: {type: string, enum: [job_attachment, portfolio, verification_document, chat_attachment, avatar]}
+                mime: {type: string, enum: [image/jpeg, image/png, image/webp, application/pdf]}
+                size_bytes: {type: integer, maximum: 20971520}
+      responses:
+        '201': {description: Upload intent created}
+        '422': {$ref: '#/components/responses/ValidationError'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Short-lived access token from /auth/otp/verify or /auth/refresh
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      schema: {$ref: '#/components/schemas/Locale'}
+    ActorHeader:
+      name: X-Actor-Id
+      in: header
+      required: true
+      description: Active actor; server checks the authenticated user belongs to it
+      schema: {type: string, format: uuid}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Bound to actor + operation + payload hash. Same payload → original result; different payload → 409.
+      schema: {type: string, minLength: 16, maxLength: 64}
+    Cursor:
+      name: cursor
+      in: query
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+    ActorIdPath:
+      name: actorId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    JobIdPath:
+      name: jobId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    Unauthenticated:
+      description: Not authenticated
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Forbidden:
+      description: Authenticated but not allowed
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    NotFound:
+      description: Not found (also returned when the caller may not know it exists)
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Conflict:
+      description: State or idempotency conflict
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    ValidationError:
+      description: Field validation failed
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After: {schema: {type: integer}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Locale: {type: string, enum: [en, si, ta]}
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {type: string, pattern: '^-?[0-9]+(\.[0-9]{1,2})?$', example: '150000.00'}
+        currency: {type: string, const: LKR}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: {type: string, example: job.not_publishable}
+            message: {type: string, description: Localized human message}
+            request_id: {type: string}
+            fields:
+              type: object
+              additionalProperties:
+                type: array
+                items: {type: string}
+    RoleCode:
+      type: string
+      enum: [CUSTOMER, SERVICE_PROVIDER, TOOL_RENTAL_PROVIDER, LABOUR_PROVIDER, MATERIAL_SUPPLIER, PROPERTY_PROVIDER, ADVERTISER, EMPLOYER, WORKER]
+    DeviceInfo:
+      type: object
+      required: [platform, app_version]
+      properties:
+        platform: {type: string, enum: [android, ios, web]}
+        app_version: {type: string}
+        push_token: {type: string}
+        locale: {$ref: '#/components/schemas/Locale'}
+    TokenPair:
+      type: object
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token: {type: string}
+        refresh_token: {type: string}
+        expires_in: {type: integer, example: 900}
+        is_new_user: {type: boolean}
+    Me:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        preferred_locale: {$ref: '#/components/schemas/Locale'}
+        phone_masked: {type: string, example: '+9477*****67'}
+        actors:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string, format: uuid}
+              type: {type: string, enum: [individual, organization]}
+              display_name: {type: string}
+              roles:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    role: {$ref: '#/components/schemas/RoleCode'}
+                    status: {type: string}
+                    verification_scope: {type: [string, 'null']}
+    PublicConfig:
+      type: object
+      properties:
+        version: {type: integer}
+        schema_version: {type: integer}
+        min_app_version: {type: string}
+        maintenance: {type: [object, 'null']}
+        flags: {type: object, additionalProperties: {type: boolean}}
+        theme: {type: object, additionalProperties: {type: string}}
+        home_sections: {type: array, items: {type: object}}
+    Category:
+      type: object
+      properties:
+        code: {type: string, example: B.01}
+        parent: {type: [string, 'null']}
+        title: {type: string}
+        translation_state: {type: string, enum: [reviewed, fallback_en]}
+        icon: {type: string}
+    District:
+      type: object
+      properties:
+        code: {type: string}
+        name: {type: string}
+        towns:
+          type: array
+          items:
+            type: object
+            properties:
+              code: {type: string}
+              name: {type: string}
+    ProviderPublic:
+      type: object
+      description: Public projection. Never contains phone, NIC, home address or documents.
+      properties:
+        id: {type: string, format: uuid}
+        display_name: {type: string}
+        main_service: {type: string}
+        district: {type: string}
+        verification:
+          type: object
+          properties:
+            scope: {type: string}
+            last_checked: {type: string, format: date}
+        rating: {type: [number, 'null']}
+        completed_count: {type: integer}
+        price_basis: {type: string}
+        sponsored: {type: boolean}
+    JobCreate:
+      type: object
+      required: [category_code, form_version, title, description, town_code, answers]
+      properties:
+        category_code: {type: string}
+        form_version: {type: integer}
+        title: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 5000}
+        source_locale: {$ref: '#/components/schemas/Locale'}
+        town_code: {type: string}
+        private_site:
+          type: object
+          description: Stored privately; never returned to non-participants
+          properties:
+            lat: {type: number}
+            lng: {type: number}
+            address_text: {type: string}
+        budget_basis: {type: string, enum: [fixed_range, quote_only]}
+        budget_min: {$ref: '#/components/schemas/Money'}
+        budget_max: {$ref: '#/components/schemas/Money'}
+        scope: {type: string, enum: [labour_only, material_only, both]}
+        closing_at: {type: string, format: date-time}
+        answers: {type: object, description: Typed answers validated against the published form version}
+    JobSummary:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        title_translation:
+          type: [object, 'null']
+          properties:
+            text: {type: string}
+            locale: {$ref: '#/components/schemas/Locale'}
+            machine_translated: {type: boolean}
+        category_code: {type: string}
+        district: {type: string}
+        approx_distance_km: {type: [number, 'null'], description: Straight-line approximation, not driving distance}
+        status: {type: string}
+        closing_at: {type: string, format: date-time}
+        bid_count: {type: integer}
+    JobDetail:
+      allOf:
+        - $ref: '#/components/schemas/JobSummary'
+        - type: object
+          properties:
+            description: {type: string}
+            source_locale: {$ref: '#/components/schemas/Locale'}
+            private_site:
+              type: [object, 'null']
+              description: Present only for the owner and authorized participants at the agreed stage
+    BidVersionInput:
+      type: object
+      required: [type, items, validity_until]
+      properties:
+        type: {type: string, enum: [fixed, estimate, labour_only, material_labour, inspection_first]}
+        scope_included: {type: string}
+        scope_excluded: {type: string}
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [description, quantity, unit, rate]
+            properties:
+              description: {type: string}
+              quantity: {type: string, pattern: '^[0-9]+(\.[0-9]{1,3})?$'}
+              unit: {type: string}
+              rate: {$ref: '#/components/schemas/Money'}
+        validity_until: {type: string, format: date-time}
+    AlertPreference:
+      type: object
+      properties:
+        category_code: {type: string}
+        radius_km: {type: integer, enum: [5, 10, 25, 50]}
+        channels: {type: array, items: {type: string, enum: [push, in_app, email]}}
+        quiet_hours: {type: object, properties: {start: {type: string, example: '21:00'}, end: {type: string, example: '07:00'}}}
+        enabled: {type: boolean}

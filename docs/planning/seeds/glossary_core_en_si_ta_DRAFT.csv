@@ -1,0 +1,40 @@
+term_key,en,si_DRAFT,ta_DRAFT,context,review_status
+nav.home,Home,මුල් පිටුව,முகப்பு,Bottom navigation,DRAFT - native review required
+nav.search,Search,සොයන්න,தேடல்,Bottom navigation,DRAFT - native review required
+nav.post,Post,පළ කරන්න,பதிவிடு,Bottom navigation,DRAFT - native review required
+nav.activity,Activity,ක්‍රියාකාරකම්,செயல்பாடுகள்,Bottom navigation,DRAFT - native review required
+nav.messages,Messages,පණිවිඩ,செய்திகள்,Bottom navigation,DRAFT - native review required
+home.find_work,Find work,වැඩ සොයන්න,வேலை தேடுங்கள்,Primary journey (UX5-01),DRAFT - native review required
+home.find_someone,Find someone to do my work,මගේ වැඩේට කෙනෙක් සොයන්න,என் வேலைக்கு ஆள் தேடுங்கள்,Primary journey (UX5-01),DRAFT - native review required
+home.find_materials,Find materials,ද්‍රව්‍ය සොයන්න,பொருட்களைத் தேடுங்கள்,Shortcut,DRAFT - native review required
+home.rent_equipment,Rent equipment,උපකරණ කුලියට ගන්න,உபகரணங்களை வாடகைக்கு எடுங்கள்,Shortcut,DRAFT - native review required
+home.find_warehouse,Find warehouse,ගබඩාවක් සොයන්න,கிடங்கு தேடுங்கள்,Shortcut,DRAFT - native review required
+common.language,Language,භාෂාව,மொழி,Settings / onboarding,DRAFT - native review required
+auth.sign_in,Sign in,පුරනය වන්න,உள்நுழைக,Auth,DRAFT - native review required
+auth.otp_code,One-time code,එක් වරක් භාවිත කේතය,ஒருமுறை குறியீடு,Auth,DRAFT - native review required
+common.district,District,දිස්ත්‍රික්කය,மாவட்டம்,Location,DRAFT - native review required
+common.town,Town,නගරය,நகரம்,Location,DRAFT - native review required
+common.price,Price,මිල,விலை,Listings,DRAFT - native review required
+price.negotiable,Negotiable,සාකච්ඡා කළ හැක,பேசி முடிவு செய்யலாம்,Price basis,DRAFT - native review required
+price.quote_only,Quote on request,ඉල්ලීම මත මිල,கோரிக்கையின் பேரில் விலை,Price basis,DRAFT - native review required
+quote.quotation,Quotation,මිල ගණන් පත්‍රය,விலைப்புள்ளி,Quotes,DRAFT - native review required
+quote.bid,Bid,ලංසුව,[translator to choose],Quotes - avoid auction sense,NEEDS TRANSLATOR
+trust.verified_scope,Verified: {scope},තහවුරු කළේ: {scope},சரிபார்க்கப்பட்டது: {scope},Never show without scope (TRUST5-01),DRAFT - native review required
+ads.sponsored,Sponsored,අනුග්‍රහය ලත්,விளம்பரம்,Must differ from verification badge,DRAFT - native review required
+property.rent,Rent,කුලියට,வாடகை,Property purpose,DRAFT - native review required
+property.lease,Lease,බද්දට,குத்தகை,Property purpose,DRAFT - native review required
+property.warehouse,Warehouse,ගබඩාව,கிடங்கு,Property type,DRAFT - native review required
+service.roofing,Roofing,වහල සෙවිලි කිරීම,கூரை வேலை,Category family B,DRAFT - native review required
+service.welding,Welding,වෑල්ඩින්,வெல்டிங்,Category (transliteration common),DRAFT - native review required
+service.steel_fabrication,Steel fabrication,[translator to choose],[translator to choose],Category family D,NEEDS TRANSLATOR
+action.report,Report,වාර්තා කරන්න,புகாரளி,Trust,DRAFT - native review required
+action.block,Block,අවහිර කරන්න,தடு,Trust,DRAFT - native review required
+action.save_draft,Save draft,කෙටුම්පත සුරකින්න,வரைவைச் சேமி,Forms,DRAFT - native review required
+action.retry,Retry,නැවත උත්සාහ කරන්න,மீண்டும் முயற்சி செய்,Errors,DRAFT - native review required
+error.offline,No internet connection,අන්තර්ජාල සම්බන්ධතාවය නැත,இணைய இணைப்பு இல்லை,Errors,DRAFT - native review required
+tr.view_original,View original,මුල් පිටපත බලන්න,மூலத்தைப் பார்க்க,Machine translation label (TR5-02),DRAFT - native review required
+tr.machine_translated,Machine translated,යන්ත්‍ර පරිවර්තනයකි,இயந்திர மொழிபெயர்ப்பு,Machine translation label,DRAFT - native review required
+tr.pending,Translation pending,පරිවර්තනය සිදු වෙමින් පවතී,மொழிபெயர்ப்பு நிலுவையில் உள்ளது,Machine translation label,DRAFT - native review required
+tr.report_translation,Report translation,පරිවර්තනය වාර්තා කරන්න,மொழிபெயர்ப்பைப் புகாரளி,Machine translation label,DRAFT - native review required
+privacy.delete_account,Delete account,ගිණුම මකන්න,கணக்கை நீக்கு,Privacy centre,DRAFT - native review required
+safety.scam_warning,Never send money or documents before you have checked who you are dealing with.,ඔබ ගනුදෙනු කරන්නේ කා සමඟදැයි පරීක්ෂා කිරීමට පෙර කිසි විටෙක මුදල් හෝ ලේඛන යවන්න එපා.,யாருடன் தொடர்பு கொள்கிறீர்கள் என்பதைச் சரிபார்க்கும் முன் பணமோ ஆவணங்களோ அனுப்ப வேண்டாம்.,Safety (TRUST5-05) - critical text,DRAFT - critical; legal + native review required
