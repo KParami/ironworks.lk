@@ -2,7 +2,7 @@
 
 Requirement IDs: WP-01, LA-01, TECH3-02. Updated 2026-12-06 after ADD-03/ADD-10.
 
-**Do you need this?** Not to let Claude keep building — Claude writes the code and GitHub CI tests it. You need this to **see and try the system on your own PC** before it goes to staging, and to review Pull Requests properly. Flutter and Android Studio are **not** needed while ADD-03 (PWA + Play Store) is in force.
+**Do you need this?** Not to let Claude keep building — Claude writes the code and GitHub CI tests it. You need this to **see and try the system on your own PC** before it goes to staging, and to review Pull Requests properly. Flutter and Android Studio are **not** needed yet — install them only if the owner chooses Option A, or when Option C reaches its Flutter phase (OD-22, docs/planning/12).
 
 Every command says **what it does** and **how you check it worked**. Use **VS Code → Terminal → New Terminal (PowerShell)**. If a check fails, stop and send me the output.
 
@@ -19,7 +19,7 @@ Every command says **what it does** and **how you check it worked**. Use **VS Co
 | A5 | **PostgreSQL 17** (EDB Windows installer). Remember the `postgres` password — keep it in a password manager, never in Git. Tick "Command Line Tools". Add `C:\Program Files\PostgreSQL\17\bin` to Path | Database | `psql --version` → `psql (PostgreSQL) 17.x` |
 | A6 | **Node.js 24 LTS** (nodejs.org) | Only for building CSS/JS assets and API linting — not a server | `node -v` → `v24.x` |
 | A7 | VS Code extensions: *PHP Intelephense*, *Laravel* (official), *EditorConfig*, *YAML*, *GitLens* (optional) | Editing support | Extensions panel shows them installed |
-| A8 | Run `tools\wp00\check-env.ps1` (see docs/planning/03 §2) | Confirms everything at once | Git, PHP, Composer, psql present (Flutter/Java lines may say MISSING — fine under ADD-03) |
+| A8 | Run `tools\wp00\check-env.ps1` (see docs/planning/03 §2) | Confirms everything at once | Git, PHP, Composer, psql present (Flutter/Java lines may say MISSING — fine for now) |
 
 ## Part B — GitHub settings (once, in the browser)
 

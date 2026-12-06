@@ -90,7 +90,7 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 | OD-19 | Monthly operating budget for SMS, maps, translation, storage, email, push | Pilot | See doc 11 |
 | OD-20 | ~~Admin UI approach~~ — decided by Claude under delegation: Blade + light JS (ADD-13) | — | Closed |
 | OD-21 | ~~Addendum precedence~~ — addendum first (ADD-01) | — | Closed |
-| OD-22 ● | Confirm R1 mobile approach: PWA + Google Play (TWA) instead of Flutter (ADD-03) | IW-006 | Recommended: PWA + TWA |
+| OD-22 ● | Mobile delivery: A Flutter / B PWA+TWA / C PWA first then Flutter (doc 12) | IW-006 | Recommended: C (keeps SUR-02) |
 
 ## 5. Approval
 
