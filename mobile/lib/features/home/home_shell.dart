@@ -5,6 +5,7 @@ import '../../core/idempotency.dart';
 import '../../core/remote_config.dart';
 import '../../ui/labels.dart';
 import '../../ui/messages.dart';
+import '../billing/billing_screen.dart';
 import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -147,6 +148,17 @@ class _HomeTab extends StatelessWidget {
           leading: const Icon(Icons.language),
           title: Text(t.language),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen(popOnSelect: true))),
+        ),
+        ListTile(
+          key: const Key('billing-link'),
+          leading: const Icon(Icons.receipt_long_outlined),
+          title: Text(t.billingTitle),
+          onTap: () {
+            final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+            if (id != null) {
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BillingScreen(actorId: id)));
+            }
+          },
         ),
         ListTile(
           key: const Key('help-support-link'),
