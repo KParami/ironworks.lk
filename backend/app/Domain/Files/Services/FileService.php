@@ -56,7 +56,9 @@ class FileService
             'declared_size_bytes' => $size,
             'upload_expires_at' => $expires,
         ]);
-        $url = URL::temporarySignedRoute('api.v1.files.content', $expires, ['fileId' => $file->id, 'u' => $user->id]);
+        // Signed on path + query only (not the host), so the link works whichever address the app used
+        // (emulator, LAN IP, proxy). Still bound to this user, this file and the expiry time.
+        $url = url(URL::temporarySignedRoute('api.v1.files.content', $expires, ['fileId' => $file->id, 'u' => $user->id], absolute: false));
 
         return ['file' => $file->fresh(), 'upload_url' => $url, 'expires_at' => $expires];
     }
@@ -137,7 +139,7 @@ class FileService
         }
 
         return [
-            'url' => URL::temporarySignedRoute('api.v1.files.download', $expires, ['fileId' => $file->id, 'u' => $user->id]),
+            'url' => url(URL::temporarySignedRoute('api.v1.files.download', $expires, ['fileId' => $file->id, 'u' => $user->id], absolute: false)),
             'expires_at' => $expires,
         ];
     }

@@ -128,8 +128,9 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 
 | ID | Decision needed | Blocks | Claude's suggestion |
 |---|---|---|---|
-| OD-24 | Email sending: host mailbox (SMTP) or an email provider; sender address | Invoice, receipt, ticket emails in production | Start with the host mailbox if Exclusive Hosting allows authenticated SMTP; fake mailer locally |
-| OD-25 | Payment methods at launch: bank account for transfers; any gateway later | Showing payment instructions; IW-074 production | Bank transfer + staff verification first; no gateway purchase |
+| OD-24 | Email sending: host mailbox (SMTP) or an email provider; sender address | Invoice, receipt, ticket emails in production | **Owner decided 2026-12-07: hosting email (SMTP).** Mailbox/sender address and SMTP check in the host preflight; credentials only in the server `.env`, never in admin settings or Git |
+| OD-25 | Payment methods at launch: bank account for transfers; any gateway later | Showing payment instructions; IW-074 production | **Owner decided 2026-12-07: bank transfer; bank details entered by staff in the admin** (approval-controlled settings, no account numbers in code). Gateway later, only with approval |
 | OD-26 | Tax position (e.g. VAT/SSCL registration) and invoice wording, with an accountant | Real tax invoices | Tax lines configurable, default none, production invoicing off until confirmed |
 | OD-27 | Named support staff, finance checker and finance approver (two different people) | Separation of duties in production | At least two staff accounts before paid features go live |
 
+Owner direction 2026-12-07: put as much as possible into admin-editable settings so it can be changed later without a developer (secrets and credentials excepted — they stay in the server `.env`).

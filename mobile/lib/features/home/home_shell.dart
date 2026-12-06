@@ -10,6 +10,7 @@ import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
 import '../privacy/privacy_centre_screen.dart';
+import '../verification/verification_screen.dart';
 import 'mode_switch.dart';
 import 'home_sections_view.dart';
 import 'provider_home.dart';
@@ -44,7 +45,13 @@ class _HomeShellState extends State<HomeShell> {
         showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => const ModeSwitchSheet());
       case 'create_business':
         Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen()));
-      default: // verification, support: screens arrive with IW-017 / IW-045
+      case 'verification':
+        final state = AppScope.of(context);
+        final actorId = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+        if (actorId != null) {
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VerificationScreen(actorId: actorId)));
+        }
+      default: // support: screen arrives with IW-043
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.comingSoon)));
     }
   }

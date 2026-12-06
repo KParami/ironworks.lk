@@ -267,4 +267,17 @@ class FileUploadTest extends TestCase
         $this->deleteJson("/api/v1/memberships/{$membership}", [], $this->as($owner))->assertNoContent();
         $this->get($link, $this->as($staff) + ['Accept' => 'application/json'])->assertNotFound();
     }
+
+    public function test_upload_link_works_from_another_host_name_but_not_when_tampered(): void
+    {
+        $user = $this->person('+94700000111');
+        $pdf = $this->pdf();
+        [$id, $url] = $this->intent($user, 'job_attachment', 'application/pdf', strlen($pdf));
+        // The phone may reach the API as 10.0.2.2 (emulator) or a LAN address: the signature covers path + query only.
+        $parts = parse_url($url);
+        $other = 'http://10.0.2.2:8000'.$parts['path'].'?'.$parts['query'];
+        $tampered = preg_replace('/expires=(\d+)/', 'expires=9999999999', $other);
+        $this->putBytes($tampered, $pdf, $user)->assertForbidden();
+        $this->putBytes($other, $pdf, $user)->assertOk()->assertJsonPath('id', $id);
+    }
 }

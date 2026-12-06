@@ -54,7 +54,8 @@ class ApiClient {
 
   Future<bool>? _refreshing;
 
-  Future<Map<String, dynamic>> get(String path, {bool auth = true}) => _send('GET', path, auth: auth);
+  Future<Map<String, dynamic>> get(String path, {bool auth = true, Map<String, String>? headers}) =>
+      _send('GET', path, auth: auth, extraHeaders: headers);
 
   Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true, Map<String, String>? headers}) =>
       _send('POST', path, body: body, auth: auth, extraHeaders: headers);
@@ -90,7 +91,37 @@ class ApiClient {
     throw _toException(res.statusCode, decoded);
   }
 
-  Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path);
+  Future<Map<String, dynamic>> delete(String path, {Map<String, String>? headers}) => _send('DELETE', path, extraHeaders: headers);
+
+  /// Sends raw file bytes to a signed upload link from POST /files/upload-intents (IW-016).
+  /// The link is absolute; it is only ever one returned by our own API.
+  Future<Map<String, dynamic>> putBytes(String url, List<int> bytes, String mime) async {
+    final token = await tokens.accessToken();
+    final http.Response res;
+    try {
+      final request = http.Request('PUT', Uri.parse(url))
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'Accept-Language': localeCode,
+          'X-App-Version': AppConfig.appVersion,
+          'Content-Type': mime,
+          if (token != null) 'Authorization': 'Bearer $token',
+        })
+        ..bodyBytes = bytes;
+      res = await http.Response.fromStream(await _http.send(request).timeout(const Duration(seconds: 120)));
+    } on SocketException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on http.ClientException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    }
+    final decoded = _decode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return decoded;
+    }
+    throw _toException(res.statusCode, decoded);
+  }
 
   Future<Map<String, dynamic>> _send(
     String method,
