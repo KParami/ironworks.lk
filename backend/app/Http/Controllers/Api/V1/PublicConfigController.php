@@ -32,6 +32,12 @@ class PublicConfigController extends Controller
             'maintenance' => ['enabled' => $v['maintenance.enabled'], 'message' => $v['maintenance.message']],
             'announcement' => ['enabled' => $v['announcement.enabled'], 'text' => $v['announcement.text']],
             'support' => ['email' => $v['support.email'], 'hours' => $v['support.hours']],
+            // Public company details (OD-01). Empty strings until the owner fills them in.
+            'company' => [
+                'trading_name' => $v['company.trading_name'], 'legal_name' => $v['company.legal_name'],
+                'registration_no' => $v['company.registration_no'], 'address' => $v['company.address'],
+                'phone' => $v['company.phone'], 'email' => $v['company.email'],
+            ],
             'limits' => ['max_upload_mb' => $v['limits.max_upload_mb']],
             // Per-module, per-mode switches (IW-026). `flags` keeps the v1 shape for older app builds.
             'modules' => $modules,

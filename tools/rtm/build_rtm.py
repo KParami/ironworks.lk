@@ -317,6 +317,10 @@ for i,summ,mod,tix,st in ADD:
       'Status': st, 'Notes / precedence': 'Takes precedence over V5 (ADD-01).'})
 
 # Master Requirements Expansion (owner, 2026-12-07; ADD-28). Gap assessment: docs/planning/14.
+PROGRESS.update({
+ 'BOP-07': 'Planned - IW-073/074; bank-transfer details, second-approval amount and invoicing switch (off) as admin settings in review IW-028a',
+ 'BOP-08': 'Planned - IW-074; company details, invoice prefix, due days, tax switch (off) as admin settings in review IW-028a; production needs OD-01/OD-26',
+})
 BOP = [
  ('BOP-01','Architecture','One Flutter app (Customer + Service Provider Mode), one website, one admin, one Laravel backend, one PostgreSQL DB, shared auth/security, en/si/ta; owner runs daily operations without a developer','IW-001;IW-021;IW-061a','SUR-01;SUR-02;ADM5-01','Done - foundation merged (ADR-001..017, OD-22/23)'),
  ('BOP-02','Governance','Gap assessment against SRS, ADRs, RTM, addendum, tracker, decisions, schema, API, PRs','IW-001','','Done - docs/planning/14'),

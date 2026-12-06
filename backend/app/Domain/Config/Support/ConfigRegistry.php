@@ -12,7 +12,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 7; // 5: retention periods (IW-018); 6: privacy request due days (IW-018b); 7: verification validity (IW-017)
+    public const SCHEMA_VERSION = 8; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -68,6 +68,31 @@ final class ConfigRegistry
         $defs[] = new ConfigDefinition('privacy.request_due_days', ConfigDefinition::INT, 30, false, 'retention', ['min' => 7, 'max' => 90]);
         // How long an approval stays valid before re-verification (FR-ID-05). Internal setting.
         $defs[] = new ConfigDefinition('verification.valid_months', ConfigDefinition::INT, 24, false, 'retention', ['min' => 6, 'max' => 60]);
+        // Company details (OD-01: legal entity not yet confirmed, so everything is a setting; nothing hardcoded).
+        // Public ones appear on the website footer, policy pages and invoices; the tax number is internal.
+        $defs[] = new ConfigDefinition('company.trading_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', true, 'company', ['max_length' => 120]);
+        $defs[] = new ConfigDefinition('company.legal_name', ConfigDefinition::TEXT, '', true, 'company', ['max_length' => 160]);
+        $defs[] = new ConfigDefinition('company.registration_no', ConfigDefinition::TEXT, '', true, 'company', ['max_length' => 40]);
+        $defs[] = new ConfigDefinition('company.tax_id', ConfigDefinition::TEXT, '', false, 'company', ['max_length' => 40]);
+        $defs[] = new ConfigDefinition('company.address', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'company', ['max_length' => 300]);
+        $defs[] = new ConfigDefinition('company.phone', ConfigDefinition::TEXT, '', true, 'company', ['max_length' => 30]);
+        $defs[] = new ConfigDefinition('company.email', ConfigDefinition::EMAIL, '', true, 'company');
+        // Bank-transfer payments (OD-25: details entered by staff here; shown only to signed-in payers by the billing API, IW-074).
+        $defs[] = new ConfigDefinition('billing.bank_account_name', ConfigDefinition::TEXT, '', false, 'billing', ['max_length' => 120]);
+        $defs[] = new ConfigDefinition('billing.bank_name', ConfigDefinition::TEXT, '', false, 'billing', ['max_length' => 80]);
+        $defs[] = new ConfigDefinition('billing.bank_branch', ConfigDefinition::TEXT, '', false, 'billing', ['max_length' => 80]);
+        $defs[] = new ConfigDefinition('billing.bank_account_number', ConfigDefinition::TEXT, '', false, 'billing', ['max_length' => 40]);
+        $defs[] = new ConfigDefinition('billing.payment_instructions', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], false, 'billing', ['max_length' => 600]);
+        $defs[] = new ConfigDefinition('billing.invoice_prefix', ConfigDefinition::TEXT, 'IW', false, 'billing', ['max_length' => 10]);
+        $defs[] = new ConfigDefinition('billing.payment_due_days', ConfigDefinition::INT, 7, false, 'billing', ['min' => 1, 'max' => 60]);
+        // Payments at or above this amount (LKR, whole rupees) need a second finance approver (BOP-07, OD-27).
+        $defs[] = new ConfigDefinition('billing.second_approval_lkr', ConfigDefinition::INT, 50000, false, 'billing', ['min' => 0, 'max' => 100000000]);
+        // Off until the legal entity and tax position are confirmed (OD-01, OD-26).
+        $defs[] = new ConfigDefinition('billing.invoicing_enabled', ConfigDefinition::BOOL, false, false, 'billing');
+        $defs[] = new ConfigDefinition('billing.tax_enabled', ConfigDefinition::BOOL, false, false, 'billing');
+        // Email sender shown to people (OD-24: hosting mailbox). SMTP host/user/password live only in the server .env.
+        $defs[] = new ConfigDefinition('mail.from_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', false, 'mail', ['max_length' => 80]);
+        $defs[] = new ConfigDefinition('mail.from_address', ConfigDefinition::EMAIL, '', false, 'mail');
         $defs[] = new ConfigDefinition('geo.open_districts', ConfigDefinition::DISTRICTS, SriLankaGeo::PILOT, true, 'geo');
         $defs[] = new ConfigDefinition('theme', ConfigDefinition::THEME, ThemeTokens::defaults(), true, 'theme');
         $home = HomeSections::defaults();
