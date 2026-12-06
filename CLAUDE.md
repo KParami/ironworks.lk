@@ -30,7 +30,7 @@ If two sources conflict, stop, record it in the addendum and ask the owner. Neve
 **Definition of done:** acceptance evidence + security tests + en/si/ta strings + loading/empty/error/offline/permission states + docs + migration/rollback + CI green + review. Otherwise it is not done.
 
 ## 5. Hard rules (never break)
-- No secrets, passwords, API keys, signing keys, production data, real phone numbers or NIC numbers in Git, fixtures, logs, screenshots or AI prompts. Test phone numbers: `+94700000000`–`+94700000009` only.
+- No secrets, passwords, API keys, signing keys, production data, real phone numbers or NIC numbers in Git, fixtures, logs, screenshots or AI prompts. Test phone numbers: the reserved synthetic range `+94700000000`–`+94700009999` only, and only with the fake/sandbox SMS adapter.
 - No deployment, purchase, account creation or paid API activation without the owner's explicit written approval in the conversation.
 - No production database access for AI tools. No destructive migrations without a verified backup and recovery plan.
 - Deny by default: every route has a policy/permission check; public responses never contain exact location, phone, NIC, CV or document links.

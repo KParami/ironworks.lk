@@ -9,6 +9,8 @@ return [
     'security' => [
         // Turn on only after HTTPS is verified on the real host (docs/planning/03 P-11).
         'hsts_enabled' => (bool) env('IRONWORKS_HSTS', false),
+        // Separate secret for phone lookup hashes; required in production (PhoneHasher).
+        'lookup_key' => (string) env('IRONWORKS_LOOKUP_KEY', ''),
     ],
 
     'preflight' => [
