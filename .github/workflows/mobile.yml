@@ -15,7 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.50.1'   # pinned; change only in a reviewed PR
+  # Pinned to the owner's laptop toolchain (Flutter 3.50.2 / Dart 3.14.2) so CI and the emulator build
+  # the same thing. Change only in a reviewed PR, together with mobile/pubspec.yaml environment.sdk.
+  FLUTTER_VERSION: '3.50.2'
 
 jobs:
   analyze-test:
@@ -46,7 +48,15 @@ jobs:
           fi
       - name: Dependencies (also generates en/si/ta localizations)
         if: steps.guard.outputs.present == 'true'
-        run: flutter pub get
+        run: |
+          set +e
+          flutter pub get > pubget.txt 2>&1
+          code=$?
+          cat pubget.txt
+          if [ $code -ne 0 ]; then
+            grep -vE '^\s*$' pubget.txt | tail -n 8 | while IFS= read -r l; do echo "::error::pub get: ${l:0:800}"; done
+          fi
+          exit $code
       - name: Every ARB key exists in en, si and ta
         if: steps.guard.outputs.present == 'true'
         working-directory: .
