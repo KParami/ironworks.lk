@@ -9,6 +9,7 @@ Future<void> bringIntoView(WidgetTester tester, Key key) async {
   await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();
   // Centre it in the viewport (alignment 0.5) instead of leaving it at an edge.
-  Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  // Duration is zero, so this jumps at once and needs no animation frames.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
 }
