@@ -10,6 +10,7 @@ import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
 import '../privacy/privacy_centre_screen.dart';
+import '../support/support_screen.dart';
 import '../verification/verification_screen.dart';
 import 'mode_switch.dart';
 import 'home_sections_view.dart';
@@ -51,7 +52,9 @@ class _HomeShellState extends State<HomeShell> {
         if (actorId != null) {
           Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VerificationScreen(actorId: actorId)));
         }
-      default: // support: screen arrives with IW-043
+      case 'support':
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SupportScreen()));
+      default:
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.comingSoon)));
     }
   }
@@ -144,6 +147,12 @@ class _HomeTab extends StatelessWidget {
           leading: const Icon(Icons.language),
           title: Text(t.language),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen(popOnSelect: true))),
+        ),
+        ListTile(
+          key: const Key('help-support-link'),
+          leading: const Icon(Icons.support_agent),
+          title: Text(t.helpSupport),
+          onTap: () => onAction('support'),
         ),
         ListTile(
           key: const Key('privacy-centre-link'),

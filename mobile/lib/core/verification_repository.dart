@@ -1,5 +1,6 @@
 import 'api_client.dart';
 import 'document_picker.dart';
+import 'file_uploader.dart';
 import 'idempotency.dart';
 
 /// Verification cases and document upload (docs/api/openapi: /verification-cases, /files; IW-016/017).
@@ -24,22 +25,13 @@ class VerificationRepository {
   Future<Map<String, dynamic>> open(String actorId, String role, IdempotencyKey key) =>
       api.post('/verification-cases', body: {'role': role}, headers: _actor(actorId, key));
 
-  /// Upload intent → signed PUT → attach to the case. A file the server rejects (wrong type, unsafe PDF) is reported.
+  /// Upload (intent → signed PUT) then attach to the case. A file the server rejects is reported.
   Future<Map<String, dynamic>> addDocument(String actorId, String caseId, String kind, PickedDocument doc, IdempotencyKey key) async {
-    final intent = await api.post(
-      '/files/upload-intents',
-      body: {'purpose': 'verification_document', 'mime': doc.mime, 'size_bytes': doc.bytes.length},
-      headers: _actor(actorId, key),
-    );
-    final url = intent['upload_url'] as String;
-    final file = await api.putBytes(url, doc.bytes, doc.mime);
-    if (file['state'] == 'rejected') {
-      throw ApiException(status: 422, code: 'file.rejected', message: '');
-    }
+    final file = await uploadPrivateFile(api, actorId, 'verification_document', doc);
     return api.post(
       '/verification-cases/$caseId/documents',
       body: {'file_id': file['id'], 'kind': kind},
-      headers: _actor(actorId, IdempotencyKey()),
+      headers: _actor(actorId, key),
     );
   }
 

@@ -198,7 +198,7 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'FR-COM-08': 'Partial - in review IW-043 (support tickets backend + admin); app next',
+ 'FR-COM-08': 'Partial - support tickets backend + admin merged PR #31; app screens in review IW-043m; notifications IW-035',
  'PRIV-04': 'Partial - in review IW-018 (approval-controlled retention periods = OD-17 provisional defaults, daily job with dry run, legal holds with reason/review date, account anonymisation; audit-log anonymisation design and backup expiry pending; legal review before production)',
  'PRIV-03': 'Partial - merged IW-018 PR #25 (deletion with re-auth, recovery, sole-owner guard); in review IW-018b (access/export/correction/objection requests with re-auth, one open per type, privacy desk take/complete/reject with step-up, audited, reply shown to the person; marketing withdrawal via consent). Automated data export file pending',
  'PRIV-01': 'Partial - in review IW-018b (purpose-specific marketing consent, off by default, append-only history with source/locale, has() check for senders). Data inventory/lawful basis per field and versioned privacy notice pending (IW-028, counsel)',
@@ -319,7 +319,7 @@ for i,summ,mod,tix,st in ADD:
 
 # Master Requirements Expansion (owner, 2026-12-07; ADD-28). Gap assessment: docs/planning/14.
 PROGRESS.update({
- 'BOP-03': 'Partial - in review IW-043 (tickets, references, attachments, conversation, reopen, rating, business-hours SLA, queues, escalation, internal notes, case-bound attachments); app screens IW-043m next; FAQ/knowledge base IW-047; notifications IW-035',
+ 'BOP-03': 'Partial - merged PR #31 + app in review IW-043m (tickets, references, attachments, conversation, reopen, rating, business-hours SLA, queues, escalation, internal notes, case-bound attachments); app screens IW-043m next; FAQ/knowledge base IW-047; notifications IW-035',
  'BOP-07': 'Planned - IW-073/074; bank-transfer details, second-approval amount and invoicing switch (off) as admin settings in review IW-028a',
  'BOP-08': 'Planned - IW-074; company details, invoice prefix, due days, tax switch (off) as admin settings in review IW-028a; production needs OD-01/OD-26',
 })
