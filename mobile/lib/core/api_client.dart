@@ -65,7 +65,7 @@ class ApiClient {
     final headers = <String, String>{
       'Accept': 'application/json',
       'Accept-Language': localeCode,
-      if (etag != null) 'If-None-Match': etag,
+      'If-None-Match': ?etag,
     };
     final http.Response res;
     try {
