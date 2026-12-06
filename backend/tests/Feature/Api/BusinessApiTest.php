@@ -42,6 +42,7 @@ class BusinessApiTest extends TestCase
 
         $actors = $this->getJson('/api/v1/me', $this->as($owner))->json('actors');
         $this->assertContains($org['actor_id'], array_column($actors, 'id'));
+        $this->assertContains($org['id'], array_column($actors, 'organization_id'));
     }
 
     public function test_business_is_invisible_to_outsiders(): void

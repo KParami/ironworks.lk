@@ -65,5 +65,53 @@
   "language": "Language",
   "signOut": "Sign out",
   "accountSuspendedBanner": "Your account is suspended. You can view existing work, contact support or appeal.",
-  "safetyNote": "IRONWORKS.LK staff will never ask for your code or password."
+  "safetyNote": "IRONWORKS.LK staff will never ask for your code or password.",
+  "createBusiness": "Create a business account",
+  "businessLegalName": "Registered business name",
+  "businessTradingName": "Trading name (optional)",
+  "businessType": "Business type",
+  "typeSoleProprietor": "Sole proprietor",
+  "typePartnership": "Partnership",
+  "typePrivateCompany": "Private company",
+  "typePublicCompany": "Public company",
+  "typeOther": "Other",
+  "brNumber": "Business registration number (optional, kept private)",
+  "create": "Create",
+  "requiredField": "Required",
+  "members": "Members",
+  "inviteMember": "Invite a member",
+  "inviteHelp": "They need an IRONWORKS.LK account first. If they have one, they will see your invitation.",
+  "invite": "Invite",
+  "inviteSent": "If this number has an IRONWORKS.LK account, the invitation has been sent.",
+  "remove": "Remove",
+  "leaveBusiness": "Leave business",
+  "confirmRemove": "Remove this member from the business?",
+  "cancel": "Cancel",
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "roleQuotationStaff": "Quotation staff",
+  "roleSupervisor": "Supervisor",
+  "roleDeliveryStaff": "Delivery staff",
+  "invitations": "Invitations",
+  "invitationFrom": "{business} invited you as {role}",
+  "@invitationFrom": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "accept": "Accept",
+  "decline": "Decline",
+  "becomeProvider": "Offer my services",
+  "becomeProviderHelp": "Your provider profile is checked before customers can see it.",
+  "personalProfile": "Personal",
+  "businessProfile": "Business",
+  "invitedStatus": "Invited",
+  "roleNameCustomer": "Customer",
+  "roleNameServiceProvider": "Service provider",
+  "manageMembers": "Manage members"
 }

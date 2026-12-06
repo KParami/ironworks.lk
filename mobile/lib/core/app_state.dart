@@ -3,12 +3,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'auth_repository.dart';
+import 'business_repository.dart';
 import 'config.dart';
 import 'token_store.dart';
 
 /// App-wide state: chosen language and the signed-in user (from GET /me).
 class AppState extends ChangeNotifier {
-  AppState({required this.prefs, required this.tokens, required this.api}) : auth = AuthRepository(api: api, tokens: tokens) {
+  AppState({required this.prefs, required this.tokens, required this.api}) : auth = AuthRepository(api: api, tokens: tokens),
+        business = BusinessRepository(api) {
     api.onSessionExpired = _onSessionExpired;
     final saved = prefs.getString(_localeKey);
     if (saved != null && AppConfig.supportedLocales.contains(saved)) {
@@ -23,6 +25,7 @@ class AppState extends ChangeNotifier {
   final TokenStore tokens;
   final ApiClient api;
   final AuthRepository auth;
+  final BusinessRepository business;
 
   /// null until the person has chosen a language (UX5-01: choose before sign-up).
   Locale? locale;
@@ -77,6 +80,12 @@ class AppState extends ChangeNotifier {
         me = null;
       }
     }
+    notifyListeners();
+  }
+
+  /// Re-reads the account after a change (new business, role, accepted invitation).
+  Future<void> refreshMe() async {
+    me = await auth.me();
     notifyListeners();
   }
 

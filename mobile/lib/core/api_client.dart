@@ -55,8 +55,8 @@ class ApiClient {
 
   Future<Map<String, dynamic>> get(String path, {bool auth = true}) => _send('GET', path, auth: auth);
 
-  Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true}) =>
-      _send('POST', path, body: body, auth: auth);
+  Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true, Map<String, String>? headers}) =>
+      _send('POST', path, body: body, auth: auth, extraHeaders: headers);
 
   Future<Map<String, dynamic>> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
 
@@ -68,11 +68,13 @@ class ApiClient {
     Object? body,
     bool auth = true,
     bool retried = false,
+    Map<String, String>? extraHeaders,
   }) async {
     final headers = <String, String>{
       'Accept': 'application/json',
       'Accept-Language': localeCode,
       if (body != null) 'Content-Type': 'application/json',
+      ...?extraHeaders,
     };
     if (auth) {
       final token = await tokens.accessToken();
@@ -97,7 +99,7 @@ class ApiClient {
     }
 
     if (res.statusCode == 401 && auth && !retried && await _refreshOnce()) {
-      return _send(method, path, body: body, auth: auth, retried: true);
+      return _send(method, path, body: body, auth: auth, retried: true, extraHeaders: extraHeaders);
     }
 
     final decoded = _decode(res.body);
