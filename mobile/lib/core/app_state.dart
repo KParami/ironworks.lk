@@ -23,6 +23,8 @@ class AppState extends ChangeNotifier {
   }
 
   static const _localeKey = 'iw_locale';
+  static const _actorKey = 'iw_actor';
+  static const _modeKey = 'iw_mode';
 
   final SharedPreferences prefs;
   final TokenStore tokens;
@@ -40,6 +42,10 @@ class AppState extends ChangeNotifier {
   /// Signed-in user, or null when signed out.
   Map<String, dynamic>? me;
 
+  /// Selected profile and app mode (ADR-017). Display only — the server checks roles on every call.
+  String? selectedActorId;
+  String mode = 'customer';
+
   /// True when we hold a session but could not reach the server at start-up.
   bool offlineAtStart = false;
 
@@ -54,6 +60,51 @@ class AppState extends ChangeNotifier {
   }
 
   bool get signedIn => me != null;
+
+  List<Map<String, dynamic>> get actors => (me?['actors'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+
+  Map<String, dynamic>? get currentActor {
+    for (final a in actors) {
+      if (a['id'] == selectedActorId) {
+        return a;
+      }
+    }
+    return null;
+  }
+
+  bool get providerMode => mode == 'provider';
+
+  static List<String> modesOf(Map<String, dynamic> actor) =>
+      (actor['available_modes'] as List<dynamic>? ?? const ['customer']).whereType<String>().toList();
+
+  /// Switch profile and/or mode without signing in again (ADR-017).
+  Future<void> switchTo(String actorId, String newMode) async {
+    final actor = actors.where((a) => a['id'] == actorId).firstOrNull;
+    if (actor == null || !modesOf(actor).contains(newMode)) {
+      return;
+    }
+    selectedActorId = actorId;
+    mode = newMode;
+    await prefs.setString(_actorKey, actorId);
+    await prefs.setString(_modeKey, newMode);
+    notifyListeners();
+  }
+
+  /// Keeps the saved choice only while it is still allowed by the account's current roles.
+  void _reconcileMode() {
+    if (me == null) {
+      return;
+    }
+    selectedActorId ??= prefs.getString(_actorKey);
+    final savedMode = prefs.getString(_modeKey) ?? mode;
+    var actor = currentActor;
+    if (actor == null) {
+      actor = actors.where((a) => a['type'] == 'individual').firstOrNull ?? actors.firstOrNull;
+      selectedActorId = actor?['id'] as String?;
+    }
+    final allowed = actor == null ? const <String>[] : modesOf(actor);
+    mode = allowed.contains(savedMode) ? savedMode : 'customer';
+  }
 
   /// Fetches /config (ETag-cached). Called at start-up and whenever the app comes back to the front.
   Future<void> refreshConfig() async {
@@ -87,6 +138,7 @@ class AppState extends ChangeNotifier {
     }
     try {
       me = await auth.me();
+      _reconcileMode();
     } on ApiException catch (e) {
       if (e.isOffline) {
         offlineAtStart = true;
@@ -100,11 +152,13 @@ class AppState extends ChangeNotifier {
   /// Re-reads the account after a change (new business, role, accepted invitation).
   Future<void> refreshMe() async {
     me = await auth.me();
+    _reconcileMode();
     notifyListeners();
   }
 
   Future<void> onSignedIn() async {
     me = await auth.me();
+    _reconcileMode();
     offlineAtStart = false;
     notifyListeners();
   }
@@ -112,6 +166,10 @@ class AppState extends ChangeNotifier {
   Future<void> signOut() async {
     await auth.logout();
     me = null;
+    selectedActorId = null;
+    mode = 'customer';
+    await prefs.remove(_actorKey);
+    await prefs.remove(_modeKey);
     notifyListeners();
   }
 

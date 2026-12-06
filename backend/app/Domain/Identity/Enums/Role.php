@@ -27,6 +27,12 @@ enum Role: string
         };
     }
 
+    /** Roles that open Service Provider Mode in the app (ADR-017). */
+    public function isProviderFamily(): bool
+    {
+        return in_array($this, [self::ServiceProvider, self::ToolRentalProvider, self::LabourProvider, self::MaterialSupplier, self::PropertyProvider, self::Worker], true);
+    }
+
     /** Organizations act as businesses; a WORKER profile belongs to a person. */
     public function allowedFor(OwnerType $owner): bool
     {

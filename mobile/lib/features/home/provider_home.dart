@@ -1,0 +1,69 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
+/// work areas are placeholders until their API tickets exist (IW-030/032/037/039, IW-017).
+class ProviderHome extends StatelessWidget {
+  const ProviderHome({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final actor = state.currentActor ?? const <String, dynamic>{};
+    final status = actor['provider_status'] as String? ?? 'none';
+    final isBusiness = actor['type'] == 'organization';
+    final name = (actor['display_name'] as String?) ?? (isBusiness ? t.businessProfile : t.personalProfile);
+    final scheme = Theme.of(context).colorScheme;
+
+    return ListView(
+      key: const Key('provider-home'),
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(t.providerDashboard, style: Theme.of(context).textTheme.headlineSmall),
+        Text(name, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 12),
+        if (status == 'pending_verification')
+          Card(
+            key: const Key('provider-pending'),
+            color: scheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(Icons.verified_user_outlined),
+              title: Text(t.providerPendingTitle),
+              subtitle: Text(t.providerPendingBody),
+            ),
+          ),
+        if (status == 'active')
+          Card(
+            key: const Key('provider-active'),
+            child: ListTile(leading: const Icon(Icons.verified), title: Text(t.providerActiveTitle)),
+          ),
+        _Area(icon: Icons.work_outline, title: t.providerLeads),
+        _Area(icon: Icons.request_quote_outlined, title: t.providerQuotes),
+        _Area(icon: Icons.engineering_outlined, title: t.providerProjects),
+        _Area(icon: Icons.map_outlined, title: t.providerAvailability),
+        _Area(icon: Icons.badge_outlined, title: t.providerVerification),
+      ],
+    );
+  }
+}
+
+class _Area extends StatelessWidget {
+  const _Area({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(AppLocalizations.of(context).comingSoon),
+      ),
+    );
+  }
+}

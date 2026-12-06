@@ -6,6 +6,7 @@ use App\Domain\Identity\Enums\OwnerType;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
+use App\Domain\Identity\Support\ActorModes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +38,8 @@ class MeResource extends JsonResource
                     ? $a->organization->displayName()
                     : $user->profile?->display_name,
                 'status' => $a->status,
+                'available_modes' => ActorModes::available($a),
+                'provider_status' => ActorModes::providerStatus($a),
                 'roles' => $a->roles->map(fn ($r) => [
                     'role' => $r->role->value,
                     'status' => $r->status,
