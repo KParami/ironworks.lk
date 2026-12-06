@@ -83,3 +83,4 @@ php artisan serve
 | `'php' is not recognized` | Path not updated → close and reopen VS Code after editing Path |
 | `could not find driver` on migrate | `extension=pdo_pgsql` not enabled in `C:\php\php.ini` |
 | `password authentication failed` | Password in `.env` differs from the one in `CREATE USER` |
+| Many tests fail with 401/expired codes, or preflight says "Session time zone is UTC: FAIL" | Fixed in code (2026-12-06): every DB connection now uses UTC. Pull the latest branch. Your PostgreSQL may stay on Sri Lanka time. |
