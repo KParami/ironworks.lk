@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,12 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me/sessions', [MeController::class, 'sessions'])->name('api.v1.me.sessions');
     Route::post('/me/deletion', [MeController::class, 'requestDeletion'])->middleware('idempotent')->name('api.v1.me.deletion.request');
     Route::delete('/me/deletion', [MeController::class, 'cancelDeletion'])->name('api.v1.me.deletion.cancel');
+    // Privacy centre (IW-018b): marketing consent per purpose, privacy requests.
+    Route::get('/me/consents', [PrivacyController::class, 'consents'])->name('api.v1.me.consents');
+    Route::put('/me/consents/{purpose}', [PrivacyController::class, 'setConsent'])->where('purpose', '[a-z_]{1,40}')->middleware('throttle:30,1')->name('api.v1.me.consents.set');
+    Route::get('/privacy-requests', [PrivacyController::class, 'index'])->name('api.v1.privacy-requests.index');
+    Route::post('/privacy-requests', [PrivacyController::class, 'store'])->middleware(['idempotent', 'throttle:10,1'])->name('api.v1.privacy-requests.store');
+    Route::get('/privacy-requests/{requestId}', [PrivacyController::class, 'show'])->whereUuid('requestId')->name('api.v1.privacy-requests.show');
     Route::delete('/me/sessions/{sessionId}', [MeController::class, 'revokeSession'])->whereUuid('sessionId')->name('api.v1.me.sessions.revoke');
 
     // Businesses, members, roles (IW-013). Creates require an Idempotency-Key (API-07).

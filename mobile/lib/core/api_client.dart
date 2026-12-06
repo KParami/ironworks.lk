@@ -61,6 +61,8 @@ class ApiClient {
 
   Future<Map<String, dynamic>> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
 
+  Future<Map<String, dynamic>> put(String path, {Object? body}) => _send('PUT', path, body: body);
+
   /// Public GET with HTTP caching (If-None-Match / 304), for GET /config (MOB-C01). No auth header.
   Future<({int status, Map<String, dynamic>? body, String? etag})> getConditional(String path, {String? etag}) async {
     final headers = <String, String>{

@@ -104,4 +104,12 @@ return [
         'review_date' => 'The review date must be in the future and within two years.',
         'already_released' => 'This hold was already released.',
     ],
+    'privacy' => [
+        'invalid_type' => 'Choose what kind of request this is.',
+        'details_required' => 'Please describe what should be corrected (at least 10 characters).',
+        'request_open' => 'You already have an open request of this kind. We will answer it first.',
+        'not_open' => 'This request is not open any more.',
+        'not_assigned' => 'Only the staff member handling this request can close it.',
+        'invalid_outcome' => 'Choose completed or rejected.',
+    ],
 ];

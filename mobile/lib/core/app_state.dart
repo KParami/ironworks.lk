@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'auth_repository.dart';
 import 'business_repository.dart';
+import 'privacy_repository.dart';
 import 'config.dart';
 import 'remote_config.dart';
 import 'token_store.dart';
@@ -12,6 +13,7 @@ import 'token_store.dart';
 class AppState extends ChangeNotifier {
   AppState({required this.prefs, required this.tokens, required this.api}) : auth = AuthRepository(api: api, tokens: tokens),
         business = BusinessRepository(api),
+        privacy = PrivacyRepository(api),
         configRepo = RemoteConfigRepository(api: api, prefs: prefs) {
     config = configRepo.cached();
     api.onSessionExpired = _onSessionExpired;
@@ -31,6 +33,7 @@ class AppState extends ChangeNotifier {
   final ApiClient api;
   final AuthRepository auth;
   final BusinessRepository business;
+  final PrivacyRepository privacy;
   final RemoteConfigRepository configRepo;
 
   /// Published settings (maintenance, minimum version, announcement, flags). Cached on the phone.

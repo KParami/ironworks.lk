@@ -164,5 +164,37 @@
       }
     }
   },
-  "cancelDeletion": "Keep my account"
+  "cancelDeletion": "Keep my account",
+  "privacyCentre": "Privacy and my data",
+  "privacyCentreIntro": "Choose what we may send you, and ask us about the data we keep about you.",
+  "marketingTitle": "Offers and news",
+  "marketingHint": "Optional. Messages about your jobs, quotes and account are always sent.",
+  "consentMarketingSms": "Offers by SMS",
+  "consentMarketingPush": "Offers as app notifications",
+  "consentMarketingEmail": "Offers by email",
+  "privacyRequests": "My privacy requests",
+  "privacyRequestsEmpty": "You have not made any requests.",
+  "newPrivacyRequest": "Make a request",
+  "privacyRequestType": "What do you need?",
+  "privacyRequestDetails": "Details (needed for a correction)",
+  "privacyRequestSubmit": "Send request",
+  "privacyRequestSent": "Request sent. We will reply here.",
+  "privacyTypeAccess": "See the data you keep about me",
+  "privacyTypeExport": "Get a copy of my data",
+  "privacyTypeCorrection": "Correct my data",
+  "privacyTypeObjection": "Object to a use of my data",
+  "privacyTypeOther": "Other privacy question",
+  "privacyStatusSubmitted": "Received",
+  "privacyStatusInProgress": "In progress",
+  "privacyStatusCompleted": "Completed",
+  "privacyStatusRejected": "Not possible",
+  "privacyAnswerBy": "Answer by {date}",
+  "@privacyAnswerBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDeletionHint": "To delete your account, use “Delete my account” on Home."
 }
