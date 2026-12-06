@@ -138,5 +138,16 @@
   "tabHintCustomerPost": "Post a job or request.",
   "tabHintProviderPost": "Add a service, listing or quote.",
   "tabHintCustomerActivity": "Your requests, quotes received and projects.",
-  "tabHintProviderActivity": "Your quotes, bids and projects."
+  "tabHintProviderActivity": "Your quotes, bids and projects.",
+  "actionPostJob": "Post a job",
+  "actionFindProviders": "Find providers",
+  "actionFindJobs": "Find jobs",
+  "actionBecomeProvider": "Offer my services",
+  "actionMyRequests": "My requests",
+  "actionMyQuotes": "My quotes",
+  "actionMyProjects": "My projects",
+  "actionVerification": "Verification",
+  "actionSupport": "Help and support",
+  "actionCreateBusiness": "Create a business",
+  "actionSwitchMode": "Switch mode"
 }

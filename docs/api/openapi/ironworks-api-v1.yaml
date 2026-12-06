@@ -1040,8 +1040,28 @@ components:
           properties:
             max_upload_mb: {type: integer}
         flags: {type: object, additionalProperties: {type: boolean}}
-        theme: {type: object, additionalProperties: {type: string}, description: 'Filled by IW-027'}
-        home_sections: {type: array, items: {type: object}, description: 'Filled by IW-027'}
+        modules:
+          type: object
+          description: 'Per-module switches per mode (IW-026). Display only; the API enforces them.'
+          additionalProperties:
+            type: object
+            properties:
+              customer: {type: boolean}
+              provider: {type: boolean}
+              min_app_version: {type: string}
+        theme:
+          type: object
+          description: 'Colour tokens #RRGGBB for light and dark; every text/background pair is at least 4.5:1 (IW-027).'
+          properties:
+            light: {$ref: '#/components/schemas/ThemeTokens'}
+            dark: {$ref: '#/components/schemas/ThemeTokens'}
+        home:
+          type: object
+          description: 'Home sections per mode, already filtered to enabled and in-date (IW-027). Clients skip unknown types.'
+          properties:
+            customer: {type: array, items: {$ref: '#/components/schemas/HomeSection'}}
+            provider: {type: array, items: {$ref: '#/components/schemas/HomeSection'}}
+        home_sections: {type: array, items: {$ref: '#/components/schemas/HomeSection'}, description: 'Deprecated: Customer Mode list for schema v1/v2 clients'}
     Category:
       type: object
       properties:
@@ -1193,3 +1213,32 @@ components:
       properties:
         url: {type: string, format: uri}
         expires_at: {type: string, format: date-time}
+    ThemeTokens:
+      type: object
+      properties:
+        primary: {type: string, pattern: '^#[0-9A-F]{6}$'}
+        on_primary: {type: string}
+        secondary: {type: string}
+        on_secondary: {type: string}
+        background: {type: string}
+        on_background: {type: string}
+        surface: {type: string}
+        on_surface: {type: string}
+    HomeSection:
+      type: object
+      required: [id, type, title]
+      description: 'Fixed section library; actions are in-app destinations only (no URLs, HTML or code).'
+      properties:
+        id: {type: string}
+        type: {type: string, enum: [announcement, banner, text, quick_actions, category_grid, featured]}
+        enabled: {type: boolean}
+        title: {$ref: '#/components/schemas/LocalizedText'}
+        body: {$ref: '#/components/schemas/LocalizedText'}
+        style: {type: string, enum: [info, success, warning]}
+        action: {type: [string, 'null'], enum: [post_job, find_providers, find_jobs, become_provider, my_requests, my_quotes, my_projects, verification, support, create_business, switch_mode, null]}
+        actions: {type: array, items: {type: string}}
+        max: {type: integer}
+        kind: {type: string, enum: [providers, tools, products]}
+        limit: {type: integer}
+        start_at: {type: [string, 'null'], format: date-time}
+        end_at: {type: [string, 'null'], format: date-time}

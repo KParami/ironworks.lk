@@ -198,6 +198,12 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'CFG-04': 'Partial - in review IW-027 (section library, order, per-mode audience, language, date window, in-app destinations, preview; district/frequency after IW-023; category/featured data after IW-024/030)',
+ 'BRAND-01': 'Partial - in review IW-027 (colour tokens light/dark; logos/fonts need public media storage)',
+ 'BRAND-02': 'Partial - in review IW-027 (hex validation, WCAG AA contrast refusal, fixed status colours, preview of both modes light/dark at 360 px; file/SVG checks with logo upload later)',
+ 'BRAND-03': 'Partial - in review IW-027 (theme uses versioned draft/approval/schedule/immutable/rollback flow from IW-021)',
+ 'BRAND-04': 'Partial - in review IW-021/027 (/config typed tokens, version, ETag, schema version; app caches last valid, bundled defaults)',
+ 'MOB-C02': 'Partial - in review IW-027 (renders announcements, banners, text, quick buttons and colours; skips unknown types; no URLs or code; logo/fonts later)',
  'CFG-05': 'Partial - in review IW-026 (per-module switches per mode + min app version, server-enforced on new activity only, obligations kept, audited approval flow); region/cohort targeting after IW-023',
  'SUR-02': 'Partial - one Flutter app with Customer/Provider modes confirmed (OD-23, ADR-017); sign-in, language, business screens, config in review/merged; mode switcher IW-061a',
  'P3-02': 'Planned - navigation per ADR-017 (five UX5-02 slots, mode-specific content; P-1 owner confirmation); provider workspace adapts to enabled roles (IW-061a/063)',

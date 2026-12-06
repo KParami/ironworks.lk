@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'config.dart';
+import 'home_sections.dart';
 
 /// Published settings from GET /config (MOB-C01, MOB-C05, BRAND-04).
 /// Parsed defensively: unknown fields are ignored, wrong types fall back to safe defaults,
@@ -22,6 +23,10 @@ class RemoteConfig {
     required this.flags,
     required this.maxUploadMb,
     this.modules = const {},
+    this.themeLight = const {},
+    this.themeDark = const {},
+    this.homeCustomer = const [],
+    this.homeProvider = const [],
   });
 
   /// Built-in fallback used before the first successful download (bundled defaults).
@@ -49,6 +54,14 @@ class RemoteConfig {
 
   /// Per-module switches for each mode (IW-026): name → {customer, provider}.
   final Map<String, Map<String, bool>> modules;
+
+  /// Colour tokens (#RRGGBB) from the published theme; empty = built-in palette.
+  final Map<String, String> themeLight;
+  final Map<String, String> themeDark;
+
+  /// Configured Home sections per mode (IW-027).
+  final List<HomeSection> homeCustomer;
+  final List<HomeSection> homeProvider;
 
   static RemoteConfig? tryParse(Map<String, dynamic> json) {
     final version = json['version'];
@@ -84,6 +97,18 @@ class RemoteConfig {
         modules[name] = {'customer': m['customer'] as bool, 'provider': m['provider'] as bool};
       }
     });
+    Map<String, String> tokens(Object? v) {
+      final out = <String, String>{};
+      obj(v).forEach((k, x) {
+        if (x is String && RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(x)) {
+          out[k] = x;
+        }
+      });
+      return out;
+    }
+
+    final theme = obj(json['theme']);
+    final home = obj(json['home']);
     return RemoteConfig(
       version: version,
       minAndroid: ver(minApp['android']),
@@ -95,6 +120,10 @@ class RemoteConfig {
       flags: flags,
       maxUploadMb: maxMb is int && maxMb > 0 && maxMb <= 20 ? maxMb : 20,
       modules: modules,
+      themeLight: tokens(theme['light']),
+      themeDark: tokens(theme['dark']),
+      homeCustomer: HomeSection.parseList(home['customer'] ?? json['home_sections']),
+      homeProvider: HomeSection.parseList(home['provider']),
     );
   }
 

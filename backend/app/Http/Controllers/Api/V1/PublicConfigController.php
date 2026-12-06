@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Config\Services\ConfigService;
 use App\Domain\Config\Support\ConfigRegistry;
+use App\Domain\Config\Support\HomeSections;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,8 +36,10 @@ class PublicConfigController extends Controller
             // Per-module, per-mode switches (IW-026). `flags` keeps the v1 shape for older app builds.
             'modules' => $modules,
             'flags' => array_map(fn (array $m) => $m['customer'] || $m['provider'], $modules),
-            'theme' => (object) [],        // IW-027
-            'home_sections' => [],         // IW-027
+            'theme' => $v['theme'],
+            // Only sections that are switched on and inside their date window (CFG-04).
+            'home' => ['customer' => HomeSections::visible($v['home.customer']), 'provider' => HomeSections::visible($v['home.provider'])],
+            'home_sections' => HomeSections::visible($v['home.customer']), // v1/v2 shape
         ];
         $etag = '"cfg-'.substr(hash('sha256', (string) json_encode($body)), 0, 32).'"';
         $headers = ['ETag' => $etag, 'Cache-Control' => 'public, max-age=60'];

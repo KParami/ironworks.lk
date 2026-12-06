@@ -17,6 +17,10 @@ final class ConfigDefinition
 
     public const EMAIL = 'email';
 
+    public const THEME = 'theme';           // light/dark colour tokens, contrast-checked (BRAND-01/02)
+
+    public const HOME = 'home';             // home screen sections for one mode (CFG-04)
+
     public const MODULE = 'module';         // {customer: bool, provider: bool, min_app_version: "x.y.z"} (CFG-05)
 
     /** @param array{min?: int, max?: int, max_length?: int} $bounds */
@@ -46,6 +50,8 @@ final class ConfigDefinition
                 ? ['ok' => true, 'value' => trim($value)] : ['ok' => false, 'error' => 'text'],
             self::LOCALIZED => $this->validateLocalized($value, $maxLen),
             self::MODULE => $this->validateModule($value),
+            self::THEME => ThemeTokens::validate($value),
+            self::HOME => HomeSections::validate($value),
             default => ['ok' => false, 'error' => 'type'],
         };
     }

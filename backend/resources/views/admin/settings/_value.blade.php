@@ -1,6 +1,10 @@
 {{-- Read-only display of one typed value. --}}
 @if ($def->type === 'bool')
   {{ $value ? __('admin.config.yes') : __('admin.config.no') }}
+@elseif ($def->type === 'theme')
+  @foreach (['light', 'dark'] as $m)<div><span class="pill">{{ __('admin.config.theme_'.$m) }}</span> @foreach ($value[$m] as $tok => $hex)<code>{{ $hex }}</code> @endforeach</div>@endforeach
+@elseif ($def->type === 'home')
+  <ol>@foreach ($value as $s)<li>{{ __('admin.config.section_type.'.$s['type']) }}: {{ $s['title']['en'] !== '' ? $s['title']['en'] : $s['id'] }}@if (! $s['enabled']) <span class="pill">{{ __('admin.config.hidden') }}</span>@endif</li>@endforeach</ol>
 @elseif ($def->type === 'module')
   {{ __('admin.config.audience_customer') }}: {{ $value['customer'] ? __('admin.config.yes') : __('admin.config.no') }} ·
   {{ __('admin.config.audience_provider') }}: {{ $value['provider'] ? __('admin.config.yes') : __('admin.config.no') }} ·

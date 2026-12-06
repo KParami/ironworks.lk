@@ -10,6 +10,7 @@ import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
 import 'mode_switch.dart';
+import 'home_sections_view.dart';
 import 'provider_home.dart';
 
 /// Signed-in shell with the one bottom bar used in every mode (ADD-05, UX5-02):
@@ -24,6 +25,29 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
+  /// In-app destinations for configured Home buttons (allowlisted; no URLs).
+  void _onAction(String action) {
+    final t = AppLocalizations.of(context);
+    switch (action) {
+      case 'find_providers':
+      case 'find_jobs':
+        setState(() => _index = 1);
+      case 'post_job':
+        setState(() => _index = 2);
+      case 'my_requests':
+      case 'my_quotes':
+      case 'my_projects':
+        setState(() => _index = 3);
+      case 'become_provider':
+      case 'switch_mode':
+        showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => const ModeSwitchSheet());
+      case 'create_business':
+        Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen()));
+      default: // verification, support: screens arrive with IW-017 / IW-045
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.comingSoon)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -31,7 +55,7 @@ class _HomeShellState extends State<HomeShell> {
     final provider = state.providerMode;
     // Same five slots in both modes (UX5-02, ADR-017 P-1); what is behind them depends on the mode.
     final pages = <Widget>[
-      provider ? const ProviderHome() : const _HomeTab(),
+      provider ? ProviderHome(onAction: _onAction) : _HomeTab(onAction: _onAction),
       _ComingSoon(hint: provider ? t.tabHintProviderSearch : t.tabHintCustomerSearch),
       _ComingSoon(hint: provider ? t.tabHintProviderPost : t.tabHintCustomerPost),
       _ComingSoon(hint: provider ? t.tabHintProviderActivity : t.tabHintCustomerActivity),
@@ -61,7 +85,9 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab();
+  const _HomeTab({required this.onAction});
+
+  final void Function(String action) onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +103,8 @@ class _HomeTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
+        // Sections published from the admin console for Customer Mode (IW-027).
+        HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction),
         const SizedBox(height: 12),
         if (suspended)
           Card(
