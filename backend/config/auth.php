@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Staff\Models\StaffUser;
 
 return [
 
@@ -47,6 +48,13 @@ return [
         'api' => [
             'driver' => 'ironworks-token',
         ],
+
+        // Admin console staff: own table, own session cookie, password + TOTP (ADR-015).
+        // Never shares accounts or privileges with app/web users (SUR-03/04).
+        'staff' => [
+            'driver' => 'session',
+            'provider' => 'staff_users',
+        ],
     ],
 
     /*
@@ -67,6 +75,11 @@ return [
     */
 
     'providers' => [
+        'staff_users' => [
+            'driver' => 'eloquent',
+            'model' => StaffUser::class,
+        ],
+
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),

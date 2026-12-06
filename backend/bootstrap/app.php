@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Middleware\AdminSurface;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceIdempotency;
+use App\Http\Middleware\RequireStaffStepUp;
 use App\Http\Middleware\ResolveActorContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocaleFromRequest;
+use App\Http\Middleware\StaffAuthenticate;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,7 +27,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignRequestId::class);
         $middleware->append(SetLocaleFromRequest::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->alias(['actor' => ResolveActorContext::class, 'idempotent' => EnforceIdempotency::class]);
+        // Admin host settings (own cookie, CSP) must be set before the session starts.
+        $middleware->append(AdminSurface::class);
+        $middleware->alias([
+            'actor' => ResolveActorContext::class,
+            'idempotent' => EnforceIdempotency::class,
+            'staff' => StaffAuthenticate::class,
+            'staff.step-up' => RequireStaffStepUp::class,
+        ]);
         // API callers get a 401 JSON error, never a redirect to a login page.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/');
     })
