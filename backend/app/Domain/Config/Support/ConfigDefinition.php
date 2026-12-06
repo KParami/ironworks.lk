@@ -17,6 +17,8 @@ final class ConfigDefinition
 
     public const EMAIL = 'email';
 
+    public const MODULE = 'module';         // {customer: bool, provider: bool, min_app_version: "x.y.z"} (CFG-05)
+
     /** @param array{min?: int, max?: int, max_length?: int} $bounds */
     public function __construct(
         public readonly string $key,
@@ -43,6 +45,7 @@ final class ConfigDefinition
             self::TEXT => is_string($value) && self::plain($value) && mb_strlen($value) <= $maxLen
                 ? ['ok' => true, 'value' => trim($value)] : ['ok' => false, 'error' => 'text'],
             self::LOCALIZED => $this->validateLocalized($value, $maxLen),
+            self::MODULE => $this->validateModule($value),
             default => ['ok' => false, 'error' => 'type'],
         };
     }
@@ -63,6 +66,18 @@ final class ConfigDefinition
         }
 
         return ['ok' => true, 'value' => $out];
+    }
+
+    /** @return array{ok: bool, value?: mixed, error?: string} */
+    private function validateModule(mixed $value): array
+    {
+        if (! is_array($value) || array_diff(array_keys($value), ['customer', 'provider', 'min_app_version']) !== []
+            || ! is_bool($value['customer'] ?? null) || ! is_bool($value['provider'] ?? null)
+            || ! is_string($value['min_app_version'] ?? null) || preg_match('/^\d{1,3}\.\d{1,3}\.\d{1,4}$/', $value['min_app_version']) !== 1) {
+            return ['ok' => false, 'error' => 'module'];
+        }
+
+        return ['ok' => true, 'value' => ['customer' => $value['customer'], 'provider' => $value['provider'], 'min_app_version' => $value['min_app_version']]];
     }
 
     /** Plain text only: no markup, no control characters (CFG-01 "no unrestricted HTML"). */

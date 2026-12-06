@@ -10,7 +10,29 @@ namespace App\Domain\Config\Support;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 1;
+    public const SCHEMA_VERSION = 2; // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
+
+    /**
+     * Marketplace modules that can be switched on/off per mode (CFG-05, ADR-017). Switching off stops
+     * NEW activity only; existing orders, disputes, refunds, support and files stay reachable.
+     * Default: on where built and safe; off where an owner decision is still open.
+     *
+     * @var array<string, array{customer: bool, provider: bool}>
+     */
+    public const MODULES = [
+        'business_accounts' => ['customer' => true, 'provider' => true],
+        'file_uploads' => ['customer' => false, 'provider' => false],   // OD-12: no malware scanner yet
+        'jobs' => ['customer' => true, 'provider' => true],
+        'quotes' => ['customer' => true, 'provider' => true],
+        'projects' => ['customer' => true, 'provider' => true],
+        'messaging' => ['customer' => true, 'provider' => true],
+        'reviews' => ['customer' => true, 'provider' => true],
+        'rentals' => ['customer' => false, 'provider' => false],
+        'labour' => ['customer' => false, 'provider' => false],
+        'materials' => ['customer' => false, 'provider' => false],
+        'property' => ['customer' => false, 'provider' => false],
+        'advertising' => ['customer' => false, 'provider' => false],
+    ];
 
     /** @return array<string, ConfigDefinition> */
     public static function all(): array
@@ -29,9 +51,10 @@ final class ConfigRegistry
             new ConfigDefinition('support.email', ConfigDefinition::EMAIL, '', true, 'support'),
             new ConfigDefinition('support.hours', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], true, 'support', ['max_length' => 120]),
             new ConfigDefinition('limits.max_upload_mb', ConfigDefinition::INT, 20, true, 'limits', ['min' => 1, 'max' => 20]),
-            new ConfigDefinition('features.business_accounts', ConfigDefinition::BOOL, true, true, 'features'),
-            new ConfigDefinition('features.file_uploads', ConfigDefinition::BOOL, false, true, 'features'),
         ];
+        foreach (self::MODULES as $module => $modes) {
+            $defs[] = new ConfigDefinition('module.'.$module, ConfigDefinition::MODULE, $modes + ['min_app_version' => '0.0.0'], true, 'modules');
+        }
         $out = [];
         foreach ($defs as $d) {
             $out[$d->key] = $d;

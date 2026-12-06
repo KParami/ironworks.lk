@@ -94,12 +94,14 @@ class _HomeTab extends StatelessWidget {
         Text(t.yourProfiles, style: Theme.of(context).textTheme.titleMedium),
         for (final actor in actors) _ProfileCard(actor: actor),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('create-business-button'),
-          icon: const Icon(Icons.store_mall_directory_outlined),
-          label: Text(t.createBusiness),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
-        ),
+        // Hidden when the admin has switched business accounts off (IW-026); the API refuses anyway.
+        if (state.config.moduleOn('business_accounts', 'customer'))
+          OutlinedButton.icon(
+            key: const Key('create-business-button'),
+            icon: const Icon(Icons.store_mall_directory_outlined),
+            label: Text(t.createBusiness),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
+          ),
         const Divider(),
         ListTile(
           leading: const Icon(Icons.language),

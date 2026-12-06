@@ -169,7 +169,7 @@ class ConfigRegistryTest extends TestCase
         $editor = $this->member('editor@example.test', [StaffRole::ContentEditor]);
         $publisher = $this->member('publisher@example.test', [StaffRole::Publisher]);
         $d = $this->newDraft($editor);
-        $this->save($editor, $d, ['features__file_uploads' => '1']);
+        $this->save($editor, $d, ['module__file_uploads' => ['customer' => '1', 'provider' => '1', 'min_app_version' => '0.0.0']]);
         $this->submit($editor, $d);
         $req = StaffChangeRequest::query()->where('state', 'pending')->sole();
         $this->as($editor)->post(self::ADMIN."/approvals/{$req->id}/cancel")->assertSessionHas('status');

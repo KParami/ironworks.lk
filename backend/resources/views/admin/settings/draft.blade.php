@@ -17,7 +17,7 @@
   <tbody>
   @foreach ($definitions as $key => $def)
     @php($field = str_replace('.', '__', $key))
-    @php($value = old($field) !== null && $def->type !== 'localized' ? old($field) : ($draft->values[$key] ?? $def->default))
+    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
     <tr>
       <td>@if (in_array($key, $changed, true))<span class="pill">{{ __('admin.config.changed') }}</span> @endif{{ __('admin.config.keys.'.str_replace('.', '_', $key)) }}<br><code class="muted">{{ $key }}</code></td>
       <td>@include('admin.settings._value', ['def' => $def, 'value' => $live[$key]])</td>
@@ -26,6 +26,13 @@
           @include('admin.settings._value', ['def' => $def, 'value' => $draft->values[$key] ?? $def->default])
         @elseif ($def->type === 'bool')
           <select name="{{ $field }}" aria-label="{{ $key }}"><option value="1" @selected($value === true || $value === '1')>{{ __('admin.config.yes') }}</option><option value="0" @selected($value === false || $value === '0')>{{ __('admin.config.no') }}</option></select>
+        @elseif ($def->type === 'module')
+          @foreach (['customer', 'provider'] as $aud)
+            <label for="{{ $field }}-{{ $aud }}">{{ __('admin.config.audience_'.$aud) }}</label>
+            <select id="{{ $field }}-{{ $aud }}" name="{{ $field }}[{{ $aud }}]"><option value="1" @selected($value[$aud] ?? false)>{{ __('admin.config.yes') }}</option><option value="0" @selected(! ($value[$aud] ?? false))>{{ __('admin.config.no') }}</option></select>
+          @endforeach
+          <label for="{{ $field }}-min">{{ __('admin.config.min_app_version') }}</label>
+          <input id="{{ $field }}-min" name="{{ $field }}[min_app_version]" maxlength="12" value="{{ $value['min_app_version'] ?? '0.0.0' }}">
         @elseif ($def->type === 'localized')
           @foreach (['en', 'si', 'ta'] as $loc)
             <label for="{{ $field }}-{{ $loc }}">{{ $loc }}</label>

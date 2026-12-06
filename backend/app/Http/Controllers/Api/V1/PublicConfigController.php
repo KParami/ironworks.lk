@@ -19,6 +19,10 @@ class PublicConfigController extends Controller
     {
         $active = $config->active();
         $v = $config->effectiveValues($active);
+        $modules = [];
+        foreach (array_keys(ConfigRegistry::MODULES) as $name) {
+            $modules[$name] = $v['module.'.$name];
+        }
         $body = [
             'version' => $active?->version ?? 0,
             'schema_version' => ConfigRegistry::SCHEMA_VERSION,
@@ -28,7 +32,9 @@ class PublicConfigController extends Controller
             'announcement' => ['enabled' => $v['announcement.enabled'], 'text' => $v['announcement.text']],
             'support' => ['email' => $v['support.email'], 'hours' => $v['support.hours']],
             'limits' => ['max_upload_mb' => $v['limits.max_upload_mb']],
-            'flags' => ['business_accounts' => $v['features.business_accounts'], 'file_uploads' => $v['features.file_uploads']],
+            // Per-module, per-mode switches (IW-026). `flags` keeps the v1 shape for older app builds.
+            'modules' => $modules,
+            'flags' => array_map(fn (array $m) => $m['customer'] || $m['provider'], $modules),
             'theme' => (object) [],        // IW-027
             'home_sections' => [],         // IW-027
         ];
