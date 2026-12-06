@@ -1,0 +1,170 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import 'token_store.dart';
+
+/// An API failure in the server's standard envelope:
+/// {"error": {"code", "message", "request_id", "fields"}}.
+/// `message` is already translated by the server (Accept-Language).
+class ApiException implements Exception {
+  ApiException({
+    required this.status,
+    required this.code,
+    required this.message,
+    this.requestId,
+    this.fields = const {},
+  });
+
+  /// 0 means the server could not be reached (offline, timeout).
+  final int status;
+  final String code;
+  final String message;
+  final String? requestId;
+  final Map<String, List<String>> fields;
+
+  bool get isOffline => status == 0;
+
+  @override
+  String toString() => 'ApiException($status, $code)';
+}
+
+/// Thin JSON client for /api/v1. Adds language and bearer token, refreshes an expired
+/// access token once (single-flight), and turns every failure into an [ApiException].
+class ApiClient {
+  ApiClient({
+    required this.baseUrl,
+    required this.tokens,
+    http.Client? httpClient,
+    this.localeCode = 'en',
+    this.timeout = const Duration(seconds: 20),
+  }) : _http = httpClient ?? http.Client();
+
+  final String baseUrl;
+  final TokenStore tokens;
+  final http.Client _http;
+  final Duration timeout;
+  String localeCode;
+
+  /// Called when the session can no longer be renewed (signed out elsewhere, token reuse).
+  Future<void> Function()? onSessionExpired;
+
+  Future<bool>? _refreshing;
+
+  Future<Map<String, dynamic>> get(String path, {bool auth = true}) => _send('GET', path, auth: auth);
+
+  Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true}) =>
+      _send('POST', path, body: body, auth: auth);
+
+  Future<Map<String, dynamic>> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
+
+  Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path);
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Object? body,
+    bool auth = true,
+    bool retried = false,
+  }) async {
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Accept-Language': localeCode,
+      if (body != null) 'Content-Type': 'application/json',
+    };
+    if (auth) {
+      final token = await tokens.accessToken();
+      if (token != null) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+    }
+
+    final http.Response res;
+    try {
+      final request = http.Request(method, Uri.parse('$baseUrl$path'))..headers.addAll(headers);
+      if (body != null) {
+        request.body = jsonEncode(body);
+      }
+      res = await http.Response.fromStream(await _http.send(request).timeout(timeout));
+    } on SocketException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on http.ClientException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    }
+
+    if (res.statusCode == 401 && auth && !retried && await _refreshOnce()) {
+      return _send(method, path, body: body, auth: auth, retried: true);
+    }
+
+    final decoded = _decode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return decoded;
+    }
+
+    if (res.statusCode == 401 && auth) {
+      await tokens.clear();
+      await onSessionExpired?.call();
+    }
+    throw _toException(res.statusCode, decoded);
+  }
+
+  Future<bool> _refreshOnce() {
+    return _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  }
+
+  Future<bool> _doRefresh() async {
+    final refresh = await tokens.refreshToken();
+    if (refresh == null) {
+      return false;
+    }
+    try {
+      final pair = await _send('POST', '/auth/refresh', body: {'refresh_token': refresh}, auth: false);
+      await tokens.save(
+        accessToken: pair['access_token'] as String,
+        refreshToken: pair['refresh_token'] as String,
+      );
+      return true;
+    } on ApiException {
+      return false;
+    }
+  }
+
+  static Map<String, dynamic> _decode(String body) {
+    if (body.isEmpty) {
+      return <String, dynamic>{};
+    }
+    try {
+      final value = jsonDecode(body);
+      return value is Map<String, dynamic> ? value : <String, dynamic>{'data': value};
+    } on FormatException {
+      return <String, dynamic>{};
+    }
+  }
+
+  static ApiException _toException(int status, Map<String, dynamic> body) {
+    final error = body['error'];
+    if (error is! Map<String, dynamic>) {
+      return ApiException(status: status, code: 'http.$status', message: '');
+    }
+    final fields = <String, List<String>>{};
+    final rawFields = error['fields'];
+    if (rawFields is Map<String, dynamic>) {
+      rawFields.forEach((key, value) {
+        if (value is List) {
+          fields[key] = value.map((e) => e.toString()).toList();
+        }
+      });
+    }
+    return ApiException(
+      status: status,
+      code: (error['code'] as String?) ?? 'http.$status',
+      message: (error['message'] as String?) ?? '',
+      requestId: error['request_id'] as String?,
+      fields: fields,
+    );
+  }
+}

@@ -1,0 +1,28 @@
+name: ironworks_app
+description: IRONWORKS.LK marketplace app (Android first, iOS later). Uses the Laravel API /api/v1.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Material widgets moved out of the Flutter SDK in 3.47 (package:flutter/material.dart is deprecated).
+  material_ui: ^1.11.0
+  intl: any
+  http: ^1.2.2
+  flutter_secure_storage: '>=9.2.2 <11.0.0'
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: '>=5.0.0 <7.0.0'
+
+flutter:
+  uses-material-design: true
+  generate: true

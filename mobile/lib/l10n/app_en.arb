@@ -1,0 +1,69 @@
+{
+  "@@locale": "en",
+  "appTitle": "IRONWORKS.LK",
+  "chooseLanguageTitle": "Choose your language",
+  "chooseLanguageHint": "You can change this later in your profile.",
+  "languageEnglish": "English",
+  "languageSinhala": "සිංහල",
+  "languageTamil": "தமிழ்",
+  "phoneTitle": "Sign in with your mobile number",
+  "phoneHelp": "We will send a 6-digit code by SMS. Never share this code with anyone.",
+  "phoneLabel": "Mobile number",
+  "phoneHint": "07X XXX XXXX",
+  "phoneInvalid": "Enter a Sri Lankan mobile number, for example 07X XXX XXXX.",
+  "sendCode": "Send code",
+  "otpTitle": "Enter the 6-digit code",
+  "otpSentTo": "We sent a code to {phone}.",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpLabel": "Code",
+  "otpInvalidFormat": "The code has 6 digits.",
+  "verify": "Verify",
+  "resendIn": "You can request a new code in {seconds} s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCode": "Send a new code",
+  "changeNumber": "Change number",
+  "offline": "No internet connection. Check your connection and try again.",
+  "genericError": "Something went wrong. Please try again.",
+  "retry": "Retry",
+  "loading": "Loading…",
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navPost": "Post",
+  "navActivity": "Activity",
+  "navMessages": "Messages",
+  "welcome": "Welcome",
+  "welcomeName": "Welcome, {name}",
+  "@welcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyFindWork": "Find work",
+  "journeyFindWorkHint": "Jobs and service requests near you",
+  "journeyFindSomeone": "Find someone to do my work",
+  "journeyFindSomeoneHint": "Welders, roofers, builders, engineers and more",
+  "comingSoon": "Coming soon",
+  "comingSoonBody": "This part of IRONWORKS.LK is being built and is not available yet.",
+  "yourAccount": "Your account",
+  "yourProfiles": "Your profiles",
+  "rolePending": "Waiting for verification",
+  "roleActive": "Active",
+  "language": "Language",
+  "signOut": "Sign out",
+  "accountSuspendedBanner": "Your account is suspended. You can view existing work, contact support or appeal.",
+  "safetyNote": "IRONWORKS.LK staff will never ask for your code or password."
+}

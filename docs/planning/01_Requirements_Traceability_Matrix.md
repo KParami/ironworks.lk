@@ -5,7 +5,7 @@ The matrix itself is **`01_Requirements_Traceability_Matrix.csv`** (open in Exce
 ## Coverage
 - **345 retained IDs** from the V5 PDF (all of V5, V4, V3, V2-Mobile and V2-Admin), extracted automatically from the document text and cross-checked so every ID appears exactly once.
 - V2-Mobile and V2-Admin share 63 IDs (BR, ARC, API, INT, SEC, PRIV, NFR, QA, OPS). They describe **one implementation** (V2 cover page), so they are one row each, with source "V2-Mobile + V2-Admin (shared)".
-- **13 addendum rows ADD-01…13** from `docs/IMPLEMENTATION_ADDENDUM.md` (post-baseline decisions, which take precedence). Total 358 rows.
+- **14 addendum rows ADD-01…14** from `docs/IMPLEMENTATION_ADDENDUM.md` (post-baseline decisions, which take precedence). Total 359 rows.
 - V3 test bundles (T-WH, T-GEO, T-LOC, T-CFG, T-REV, T-SAFE, T-INF, T-REL) are mapped to the acceptance test groups in doc 09 §4.
 
 ## Columns
