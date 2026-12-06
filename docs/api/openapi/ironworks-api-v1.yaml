@@ -203,6 +203,38 @@ paths:
                     type: array
                     items: {$ref: '#/components/schemas/SessionSummary'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
+  /me/deletion:
+    post:
+      tags: [Me]
+      operationId: requestAccountDeletion
+      description: |
+        Delete my account (FR-ID-07, PRIV-03, Google Play account-deletion rule). Needs a sign-in from the
+        last 30 minutes (else 403 auth.reauth_required). Signs out every device. The account can be
+        restored by signing in again and cancelling within the recovery window (default 30 days); after
+        that it is anonymised unless a legal hold applies. Sole owners of a business get 409 account.last_owner.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Deletion scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [deletion_pending]}
+                  deletion_due_at: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Me]
+      operationId: cancelAccountDeletion
+      description: Cancel a scheduled deletion while the recovery window is open.
+      responses:
+        '200': {description: Account active again, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /me/sessions/{sessionId}:
     delete:
       tags: [Me]
@@ -939,7 +971,8 @@ components:
         id: {type: string, format: uuid}
         preferred_locale: {$ref: '#/components/schemas/Locale'}
         display_name: {type: [string, 'null']}
-        status: {type: string, enum: [active, suspended]}
+        status: {type: string, enum: [active, suspended, deletion_pending]}
+        deletion_due_at: {type: [string, 'null'], format: date-time, description: 'Set while deletion is pending; cancel before this time'}
         phone_masked: {type: string, example: '+9470*****01'}
         actors:
           type: array

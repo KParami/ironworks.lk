@@ -13,3 +13,6 @@ Schedule::command('ironworks:audit-verify')->dailyAt('20:45'); // 02:15 Asia/Col
 
 // Expire unused upload intents and retry scanning quarantined files (IW-016).
 Schedule::command('ironworks:files-maintenance')->hourly();
+
+// Data retention (IW-018, OD-17 direction; provisional periods). 03:00 Asia/Colombo.
+Schedule::command('ironworks:retention')->dailyAt('21:30');

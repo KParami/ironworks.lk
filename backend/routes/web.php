@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -42,6 +43,11 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/approvals/{requestId}/cancel', [ApprovalController::class, 'cancel'])->whereUuid('requestId')->middleware('staff.can:dashboard.view')->name('approvals.cancel');
 
         Route::get('/audit', [AuditController::class, 'index'])->middleware('staff.can:audit.view')->name('audit.index');
+
+        // Legal holds (IW-018): block retention and account deletion for a subject while active.
+        Route::get('/privacy/holds', [LegalHoldController::class, 'index'])->middleware('staff.can:privacy.manage')->name('privacy.holds');
+        Route::post('/privacy/holds', [LegalHoldController::class, 'store'])->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.store');
+        Route::post('/privacy/holds/{holdId}/release', [LegalHoldController::class, 'release'])->whereUuid('holdId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.holds.release');
 
         // Settings (IW-021): typed registry, drafts, approval by a different publisher, history and rollback.
         Route::get('/settings', [SettingsController::class, 'index'])->middleware('staff.can:config.view')->name('settings.index');

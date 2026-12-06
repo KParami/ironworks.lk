@@ -15,6 +15,7 @@ enum StaffPermission: string
     case StaffRolesPropose = 'staff.roles.propose';
     case StaffRolesApprove = 'staff.roles.approve';
     case AuditView = 'audit.view';
+    case PrivacyManage = 'privacy.manage';
     case ContentDraft = 'content.draft';
     case ContentPublish = 'content.publish';
     case ConfigView = 'config.view';
@@ -43,7 +44,7 @@ enum StaffPermission: string
             StaffRole::FinanceApprover => [self::DashboardView, self::FinanceApprove],
             StaffRole::Analyst => [self::DashboardView, self::AnalyticsView],
             StaffRole::TechnicalOperator => [self::DashboardView, self::SystemHealth, self::ConfigView],
-            StaffRole::SecurityAdmin => [self::DashboardView, self::StaffView, self::StaffRolesPropose, self::StaffRolesApprove, self::AuditView],
+            StaffRole::SecurityAdmin => [self::DashboardView, self::StaffView, self::StaffRolesPropose, self::StaffRolesApprove, self::AuditView, self::PrivacyManage],
             // Emergency account: everything, but still never approves its own change (CFG3-04).
             StaffRole::SuperAdmin => self::cases(),
         };

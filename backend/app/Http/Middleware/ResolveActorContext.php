@@ -44,7 +44,7 @@ class ResolveActorContext
         $mutating = ! $request->isMethodSafe();
         if ($mutating && $mode !== 'allow-suspended') {
             if (! $user->isActive()) {
-                throw new DomainException('account.suspended', 403);
+                throw new DomainException($user->inactiveErrorCode(), 403);
             }
             if ($actor->isSuspended()) {
                 throw new DomainException('actor.suspended', 403);

@@ -36,6 +36,8 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me', [MeController::class, 'show'])->name('api.v1.me.show');
     Route::patch('/me', [MeController::class, 'update'])->name('api.v1.me.update');
     Route::get('/me/sessions', [MeController::class, 'sessions'])->name('api.v1.me.sessions');
+    Route::post('/me/deletion', [MeController::class, 'requestDeletion'])->middleware('idempotent')->name('api.v1.me.deletion.request');
+    Route::delete('/me/deletion', [MeController::class, 'cancelDeletion'])->name('api.v1.me.deletion.cancel');
     Route::delete('/me/sessions/{sessionId}', [MeController::class, 'revokeSession'])->whereUuid('sessionId')->name('api.v1.me.sessions.revoke');
 
     // Businesses, members, roles (IW-013). Creates require an Idempotency-Key (API-07).

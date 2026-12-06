@@ -29,6 +29,7 @@ class MeResource extends JsonResource
             'preferred_locale' => $user->preferred_locale,
             'display_name' => $user->profile?->display_name,
             'status' => $user->status,
+            'deletion_due_at' => $user->deletion_due_at?->utc()->toIso8601String(),
             'phone_masked' => $user->maskedPhone(),
             'actors' => $actors->map(fn (Actor $a) => [
                 'id' => $a->id,

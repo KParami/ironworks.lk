@@ -72,7 +72,7 @@ class ActorAccess
             throw new DomainException('actor.not_member', 403);
         }
         if ($mutating && ! $user->isActive()) {
-            throw new DomainException('account.suspended', 403);
+            throw new DomainException($user->inactiveErrorCode(), 403);
         }
         if ($mutating && $actor->isSuspended()) {
             throw new DomainException('actor.suspended', 403);

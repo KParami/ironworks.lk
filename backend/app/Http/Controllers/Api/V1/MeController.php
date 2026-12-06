@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\TokenService;
+use App\Domain\Privacy\Services\AccountDeletionService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MeResource;
 use App\Support\Api\DomainException;
@@ -24,7 +25,7 @@ class MeController extends Controller
     {
         $user = $request->user();
         if (! $user->isActive()) {
-            throw new DomainException('account.suspended', 403);
+            throw new DomainException($user->inactiveErrorCode(), 403);
         }
         $data = $request->validate([
             'display_name' => ['sometimes', 'string', 'min:2', 'max:80'],
@@ -70,5 +71,19 @@ class MeController extends Controller
         $tokens->revokeSession($session, 'user_revoked');
 
         return response()->noContent();
+    }
+
+    public function requestDeletion(Request $request, AccountDeletionService $deletion): JsonResponse
+    {
+        /** @var AuthSession $session */
+        $session = $request->attributes->get(TokenService::REQUEST_SESSION);
+        $user = $deletion->request($request->user(), $session);
+
+        return response()->json(['status' => $user->status, 'deletion_due_at' => $user->deletion_due_at?->utc()->toIso8601String()], 202);
+    }
+
+    public function cancelDeletion(Request $request, AccountDeletionService $deletion): MeResource
+    {
+        return new MeResource($deletion->cancel($request->user()));
     }
 }
