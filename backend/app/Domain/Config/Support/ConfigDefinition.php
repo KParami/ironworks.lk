@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Domain\Config\Support;
+
+/** One typed setting (CFG-01, CFG3-01). Unknown keys are rejected; no code, SQL or HTML values. */
+final class ConfigDefinition
+{
+    public const BOOL = 'bool';
+
+    public const INT = 'int';
+
+    public const VERSION = 'version';       // semantic version "1.2.3"
+
+    public const TEXT = 'text';             // short plain text, one language
+
+    public const LOCALIZED = 'localized';   // {en, si, ta} plain text
+
+    public const EMAIL = 'email';
+
+    /** @param array{min?: int, max?: int, max_length?: int} $bounds */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $type,
+        public readonly mixed $default,
+        public readonly bool $public,
+        public readonly string $group,
+        public readonly array $bounds = [],
+    ) {}
+
+    /** @return array{ok: bool, value?: mixed, error?: string} */
+    public function validate(mixed $value): array
+    {
+        $maxLen = (int) ($this->bounds['max_length'] ?? 300);
+
+        return match ($this->type) {
+            self::BOOL => is_bool($value) ? ['ok' => true, 'value' => $value] : ['ok' => false, 'error' => 'bool'],
+            self::INT => is_int($value) && $value >= ($this->bounds['min'] ?? PHP_INT_MIN) && $value <= ($this->bounds['max'] ?? PHP_INT_MAX)
+                ? ['ok' => true, 'value' => $value] : ['ok' => false, 'error' => 'int_range'],
+            self::VERSION => is_string($value) && preg_match('/^\d{1,3}\.\d{1,3}\.\d{1,4}$/', $value) === 1
+                ? ['ok' => true, 'value' => $value] : ['ok' => false, 'error' => 'version'],
+            self::EMAIL => is_string($value) && ($value === '' || filter_var($value, FILTER_VALIDATE_EMAIL) !== false) && strlen($value) <= 190
+                ? ['ok' => true, 'value' => $value] : ['ok' => false, 'error' => 'email'],
+            self::TEXT => is_string($value) && self::plain($value) && mb_strlen($value) <= $maxLen
+                ? ['ok' => true, 'value' => trim($value)] : ['ok' => false, 'error' => 'text'],
+            self::LOCALIZED => $this->validateLocalized($value, $maxLen),
+            default => ['ok' => false, 'error' => 'type'],
+        };
+    }
+
+    /** @return array{ok: bool, value?: mixed, error?: string} */
+    private function validateLocalized(mixed $value, int $maxLen): array
+    {
+        if (! is_array($value) || array_diff(array_keys($value), ['en', 'si', 'ta']) !== []) {
+            return ['ok' => false, 'error' => 'localized'];
+        }
+        $out = [];
+        foreach (['en', 'si', 'ta'] as $loc) {
+            $text = $value[$loc] ?? '';
+            if (! is_string($text) || ! self::plain($text) || mb_strlen($text) > $maxLen) {
+                return ['ok' => false, 'error' => 'localized'];
+            }
+            $out[$loc] = trim($text);
+        }
+
+        return ['ok' => true, 'value' => $out];
+    }
+
+    /** Plain text only: no markup, no control characters (CFG-01 "no unrestricted HTML"). */
+    private static function plain(string $s): bool
+    {
+        return ! preg_match('/[<>]|[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $s) && mb_check_encoding($s, 'UTF-8');
+    }
+}

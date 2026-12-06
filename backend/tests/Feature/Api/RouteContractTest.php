@@ -13,7 +13,7 @@ use Tests\TestCase;
 class RouteContractTest extends TestCase
 {
     private const PUBLIC = [
-        'GET /health', 'POST /auth/otp/request', 'POST /auth/otp/verify', 'POST /auth/refresh',
+        'GET /health', 'GET /config', 'POST /auth/otp/request', 'POST /auth/otp/verify', 'POST /auth/refresh',
     ];
 
     /** @return array<string, true> "METHOD /path" from the OpenAPI file (simple line parser for our layout). */

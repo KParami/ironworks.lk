@@ -60,6 +60,33 @@ class ApiClient {
 
   Future<Map<String, dynamic>> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
 
+  /// Public GET with HTTP caching (If-None-Match / 304), for GET /config (MOB-C01). No auth header.
+  Future<({int status, Map<String, dynamic>? body, String? etag})> getConditional(String path, {String? etag}) async {
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Accept-Language': localeCode,
+      if (etag != null) 'If-None-Match': etag,
+    };
+    final http.Response res;
+    try {
+      res = await _http.get(Uri.parse('$baseUrl$path'), headers: headers).timeout(timeout);
+    } on SocketException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on http.ClientException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    }
+    if (res.statusCode == 304) {
+      return (status: 304, body: null, etag: etag);
+    }
+    final decoded = _decode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return (status: res.statusCode, body: decoded, etag: res.headers['etag']);
+    }
+    throw _toException(res.statusCode, decoded);
+  }
+
   Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path);
 
   Future<Map<String, dynamic>> _send(

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SecurityController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,14 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/approvals/{requestId}/cancel', [ApprovalController::class, 'cancel'])->whereUuid('requestId')->middleware('staff.can:dashboard.view')->name('approvals.cancel');
 
         Route::get('/audit', [AuditController::class, 'index'])->middleware('staff.can:audit.view')->name('audit.index');
+
+        // Settings (IW-021): typed registry, drafts, approval by a different publisher, history and rollback.
+        Route::get('/settings', [SettingsController::class, 'index'])->middleware('staff.can:config.view')->name('settings.index');
+        Route::post('/settings/drafts', [SettingsController::class, 'createDraft'])->middleware('staff.can:config.draft')->name('settings.drafts.create');
+        Route::get('/settings/drafts/{draftId}', [SettingsController::class, 'showDraft'])->whereUuid('draftId')->middleware('staff.can:config.view')->name('settings.draft');
+        Route::post('/settings/drafts/{draftId}', [SettingsController::class, 'updateDraft'])->whereUuid('draftId')->middleware('staff.can:config.draft')->name('settings.draft.update');
+        Route::post('/settings/drafts/{draftId}/submit', [SettingsController::class, 'submit'])->whereUuid('draftId')->middleware(['staff.can:config.draft', 'staff.step-up'])->name('settings.draft.submit');
+        Route::post('/settings/drafts/{draftId}/discard', [SettingsController::class, 'discard'])->whereUuid('draftId')->middleware('staff.can:config.draft')->name('settings.draft.discard');
     });
 });
 

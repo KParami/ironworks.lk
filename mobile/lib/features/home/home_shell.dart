@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../core/idempotency.dart';
+import '../../core/remote_config.dart';
 import '../../ui/labels.dart';
 import '../../ui/messages.dart';
 import '../business/create_business_screen.dart';
@@ -65,6 +66,7 @@ class _HomeTab extends StatelessWidget {
             color: Theme.of(context).colorScheme.errorContainer,
             child: Padding(padding: const EdgeInsets.all(12), child: Text(t.accountSuspendedBanner)),
           ),
+        const _AnnouncementCard(),
         // Open invitations first: they need an answer.
         const _InvitationsCard(),
         _JourneyCard(icon: Icons.handyman, title: t.journeyFindWork, hint: t.journeyFindWorkHint),
@@ -323,6 +325,29 @@ class _ComingSoon extends StatelessWidget {
             Text(t.comingSoonBody, textAlign: TextAlign.center),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Announcement published from the admin console (CFG-04 announcement). Plain text only.
+class _AnnouncementCard extends StatelessWidget {
+  const _AnnouncementCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final text = RemoteConfig.pick(state.config.announcementText, state.locale?.languageCode ?? 'en');
+    if (!state.config.announcement || text.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Card(
+      key: const Key('announcement'),
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: ListTile(
+        leading: const Icon(Icons.campaign_outlined),
+        title: Text(AppLocalizations.of(context).announcementLabel),
+        subtitle: Text(text),
       ),
     );
   }

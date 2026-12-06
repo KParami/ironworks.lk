@@ -61,6 +61,9 @@
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::StaffView))
       <a href="{{ route('admin.staff.index') }}" @if (request()->routeIs('admin.staff.*')) aria-current="page" @endif>{{ __('admin.nav.staff') }}</a>
     @endif
+    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ConfigView))
+      <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
+    @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::AuditView))
       <a href="{{ route('admin.audit.index') }}" @if (request()->routeIs('admin.audit.*')) aria-current="page" @endif>{{ __('admin.nav.audit') }}</a>
     @endif

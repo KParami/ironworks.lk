@@ -30,6 +30,8 @@ class ApprovalController extends Controller
             'recent' => $recent,
             'me' => $me,
             'mayDecide' => fn (StaffChangeRequest $r) => $changes->mayDecide($me, $r),
+            'describe' => fn (StaffChangeRequest $r) => $changes->handler($r->kind)->describe($r),
+            'detailUrl' => fn (StaffChangeRequest $r) => $changes->handler($r->kind)->detailUrl($r),
         ]);
     }
 

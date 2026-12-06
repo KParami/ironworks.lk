@@ -82,5 +82,9 @@
   "invitedStatus": "ආරාධිත",
   "roleNameCustomer": "පාරිභෝගික",
   "roleNameServiceProvider": "සේවා සපයන්නා",
-  "manageMembers": "සාමාජිකයින් කළමනාකරණය"
+  "manageMembers": "සාමාජිකයින් කළමනාකරණය",
+  "maintenanceTitle": "අපි IRONWORKS.LK යාවත්කාලීන කරමින් සිටිමු",
+  "updateRequiredTitle": "කරුණාකර යෙදුම යාවත්කාලීන කරන්න",
+  "updateRequiredBody": "මෙම යෙදුම් අනුවාදයට තවදුරටත් සහාය නොදක්වයි. ඉදිරියට යාමට Google Play වෙතින් නවතම අනුවාදය ස්ථාපනය කරන්න.",
+  "announcementLabel": "නිවේදනය"
 }

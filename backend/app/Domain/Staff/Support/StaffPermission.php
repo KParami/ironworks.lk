@@ -17,6 +17,7 @@ enum StaffPermission: string
     case AuditView = 'audit.view';
     case ContentDraft = 'content.draft';
     case ContentPublish = 'content.publish';
+    case ConfigView = 'config.view';
     case ConfigDraft = 'config.draft';
     case ConfigApprove = 'config.approve';
     case VerificationReview = 'verification.review';
@@ -32,8 +33,8 @@ enum StaffPermission: string
     public static function forRole(StaffRole $role): array
     {
         return match ($role) {
-            StaffRole::ContentEditor => [self::DashboardView, self::ContentDraft, self::ConfigDraft],
-            StaffRole::Publisher => [self::DashboardView, self::ContentPublish, self::ConfigApprove],
+            StaffRole::ContentEditor => [self::DashboardView, self::ContentDraft, self::ConfigView, self::ConfigDraft],
+            StaffRole::Publisher => [self::DashboardView, self::ContentPublish, self::ConfigView, self::ConfigApprove],
             StaffRole::Verifier => [self::DashboardView, self::VerificationReview],
             StaffRole::Moderator => [self::DashboardView, self::ModerationAct],
             StaffRole::SupportAgent => [self::DashboardView, self::SupportCases],
@@ -41,7 +42,7 @@ enum StaffPermission: string
             StaffRole::FinancePreparer => [self::DashboardView, self::FinancePrepare],
             StaffRole::FinanceApprover => [self::DashboardView, self::FinanceApprove],
             StaffRole::Analyst => [self::DashboardView, self::AnalyticsView],
-            StaffRole::TechnicalOperator => [self::DashboardView, self::SystemHealth],
+            StaffRole::TechnicalOperator => [self::DashboardView, self::SystemHealth, self::ConfigView],
             StaffRole::SecurityAdmin => [self::DashboardView, self::StaffView, self::StaffRolesPropose, self::StaffRolesApprove, self::AuditView],
             // Emergency account: everything, but still never approves its own change (CFG3-04).
             StaffRole::SuperAdmin => self::cases(),

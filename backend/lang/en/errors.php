@@ -77,4 +77,10 @@ return [
         'not_pending' => 'This request has already been decided or withdrawn.',
         'self_approval' => 'You cannot approve your own request or a change about yourself.',
     ],
+    'config' => [
+        'schedule_in_past' => 'The go-live time must be in the future.',
+        'no_changes' => 'This draft does not change anything compared with what is live.',
+        'not_draft' => 'This version can no longer be edited or submitted.',
+        'invalid' => 'Some settings are not valid. Open the draft and correct them.',
+    ],
 ];
