@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\ActorRoleController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
@@ -41,4 +42,11 @@ Route::middleware('auth:api')->group(function () {
     Route::patch('/memberships/{membershipId}', [MembershipController::class, 'update'])->whereUuid('membershipId')->name('api.v1.memberships.update');
     Route::delete('/memberships/{membershipId}', [MembershipController::class, 'destroy'])->whereUuid('membershipId')->name('api.v1.memberships.destroy');
     Route::post('/actors/{actorId}/roles', [ActorRoleController::class, 'store'])->whereUuid('actorId')->middleware('idempotent')->name('api.v1.actors.roles.store');
+
+    // Private files (IW-016): signed, user-bound upload and download links; clean files only.
+    Route::post('/files/upload-intents', [FileController::class, 'createIntent'])->middleware(['actor', 'idempotent'])->name('api.v1.files.intents');
+    Route::put('/files/{fileId}/content', [FileController::class, 'upload'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.content');
+    Route::get('/files/{fileId}', [FileController::class, 'show'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.show');
+    Route::get('/files/{fileId}/download-url', [FileController::class, 'downloadUrl'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.download-url');
+    Route::get('/files/{fileId}/download', [FileController::class, 'download'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.download');
 });

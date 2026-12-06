@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Daily tamper check of the audit trail (SEC-07). Needs the host cron entry from IW-034 / docs/runbooks.
 Schedule::command('ironworks:audit-verify')->dailyAt('20:45'); // 02:15 Asia/Colombo
+
+// Expire unused upload intents and retry scanning quarantined files (IW-016).
+Schedule::command('ironworks:files-maintenance')->hourly();

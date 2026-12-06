@@ -55,6 +55,20 @@ return [
         'issuer' => 'IRONWORKS.LK',
     ],
 
+    // Private files (SEC-05, ADR-007). Stored outside the web root; never public URLs.
+    'files' => [
+        'disk' => 'ironworks_files',
+        // Malware scanner: 'null' = nothing is ever released from quarantine (safe default, production
+        // until OD-12 is decided). 'fake' = local/testing only. A real adapter is added after OD-12.
+        'scanner' => env('IRONWORKS_FILE_SCANNER', 'null'),
+        'upload_ttl_minutes' => 15,
+        'download_ttl_seconds' => 300,           // T-07: signed links at most 5 minutes
+        'max_bytes' => 20 * 1024 * 1024,
+        'max_avatar_bytes' => 5 * 1024 * 1024,
+        'max_image_pixels' => 40_000_000,        // refuse "decompression bomb" images
+        'intents_per_user_per_hour' => 60,
+    ],
+
     'sms' => [
         // null = no provider (safe default). A real provider adapter is added after OD-10.
         'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),

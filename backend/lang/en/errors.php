@@ -55,4 +55,18 @@ return [
         'key_reused' => 'This key was already used for a different request. Use a new key.',
         'in_progress' => 'The same request is still being processed. Please wait a moment.',
     ],
+    'file' => [
+        'type_not_allowed' => 'This file type is not allowed here. Use JPG, PNG or WebP photos, or PDF documents where allowed.',
+        'too_large' => 'This file is too large. Photos and documents up to 20 MB; profile photos up to 5 MB.',
+        'type_mismatch' => 'This file is not what its type says. Choose a real photo or PDF.',
+        'image_invalid' => 'This picture could not be read. Try another photo.',
+        'image_too_large' => 'This picture has too many pixels. Please use a smaller photo.',
+        'unsafe_pdf' => 'This PDF contains scripts or embedded files and cannot be accepted. Save it again as a plain PDF.',
+        'pdf_invalid' => 'This PDF looks damaged or incomplete. Please try again.',
+        'empty' => 'The file was empty. Please choose the file again.',
+        'processing_unavailable' => 'Photos cannot be processed right now. Please try again later.',
+        'already_uploaded' => 'This upload was already used. Start a new upload.',
+        'intent_expired' => 'This upload link has expired. Start a new upload.',
+        'not_ready' => 'This file is still being checked for safety and cannot be opened yet.',
+    ],
 ];
