@@ -10,7 +10,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | Level | Meaning | Tickets |
 |---|---|---|
 | Implemented + CI-passed | Code and tests in a PR, all GitHub checks green on the latest commit | IW-005, IW-010, IW-011/012, IW-006 app, IW-013, IW-013b, IW-014, IW-015 |
-| Locally verified by owner/QA | Owner ran the tests on Windows and they passed | IW-006 starter (#10, emulator + APK). IW-011/012: first run 82/109 passed; root cause fixed (UTC DB connections) — **retest pending** |
+| Locally verified by owner/QA | Owner ran the tests on Windows and they passed | IW-006 starter (#10, emulator + APK). IW-011/012: **PASSED** 2026-12-06 19:10 on Windows (PHP 8.4.28, PostgreSQL 17.12) at `6f8076c`: 110/110 tests, 425 assertions; preflight all PASS (expected local WARN: no real SMS; lookup key not set, allowed locally) |
 | Review-pending | Owner + independent reviewer (OD-06) review; nothing merged yet | all open PRs; auth/privacy PRs (#8, #13, #14) need the independent reviewer before launch |
 | Blocked | Needs an owner decision or outside input | IW-004/008 (OD-03 hosting), real SMS (OD-10), file scanning (OD-12), retention (OD-17), brand (OD-04) |
 | Superseded | Content already contained in a later PR; close without merging | #6 (in #9), #10 (in #9) |
@@ -33,7 +33,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-008 | Staging deploy runbook | — | Not started (needs IW-004) | — |
 | IW-009 | Design system + clickable prototype | — | Not started (OD-04 brand) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | In review | 74 tests; CI green |
-| IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | In review — owner retest pending | 110 tests (incl. UTC regression); CI green |
+| IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | In review — **owner Windows QA PASSED** | 110/110 locally @6f8076c; CI green |
 | IW-013b | App screens: create business, members, invite, accept invitation, offer services | `feature/IW-013b-business-app-screens` / PR #12 | In review | Flutter CI |
 | IW-013 | Business accounts, members, invitations, role activation API + Idempotency-Key | `feature/IW-013-business-roles-api` / PR #11 | In review | 127 tests |
 | IW-014 | Staff guard, MFA (TOTP + recovery codes), step-up, break-glass commands, admin sign-in pages | `feature/IW-014-staff-auth-mfa` | In review | 166 tests |
@@ -80,7 +80,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 - No force-push, no merging to `main` without the owner, no deployment or purchase without written approval.
 
 ## 5. Repository hygiene findings (2026-12-06)
-- **Windows test failures (27):** PostgreSQL on Windows defaults to Asia/Colombo; the app did not force UTC on its DB connection, so timestamps were stored 5 h 30 min off and OTPs/tokens looked expired. Fixed on #5 (`'timezone' => 'UTC'`) with a regression test, merged forward to all stacked PRs. Application defect, not a Windows problem.
+- **Windows test failures (27):** PostgreSQL on Windows defaults to Asia/Colombo; the app did not force UTC on its DB connection, so timestamps were stored 5 h 30 min off and OTPs/tokens looked expired. Fixed on #5 (`'timezone' => 'UTC'`) with a regression test, merged forward to all stacked PRs. Application defect, not a Windows problem. **Resolution verified by the owner on Windows: 27 → 0 failures (110/110) at `6f8076c`.**
 - **Secret-scan failure on #5:** the scan read every branch fetched into CI with #5's older test-number allowlist (111 false findings from later branches). Scan now covers each branch's own full history. Reproduced and verified locally with gitleaks 8.28.0.
 - **#6 failure:** runs the old `gitleaks-action` workflow from `main`; superseded by #9 → close.
 - **Generated cache files** (`backend/bootstrap/cache/*.php`) had been committed in #6/#9; untracked again.
