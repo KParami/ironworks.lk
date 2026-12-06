@@ -1,0 +1,22 @@
+extends: ["spectral:oas"]
+rules:
+  # Every operation must declare an operationId (used for the generated Dart client).
+  operation-operationId: error
+  # Mutating operations on business records must require an Idempotency-Key (API-07).
+  ironworks-idempotency-on-create:
+    description: POST operations that create business records must accept Idempotency-Key.
+    severity: warn
+    given: "$.paths[?(@property.match(/^\\/(jobs|bids|direct-rfqs|properties|payment-intents)/))].post"
+    then:
+      field: parameters
+      function: truthy
+  # Public endpoints (security: []) must not expose phone/NIC/address fields.
+  ironworks-no-private-fields-in-public-schemas:
+    description: Public projection schemas must not contain private fields.
+    severity: error
+    given: "$.components.schemas[?(@property.match(/Public$/))].properties"
+    then:
+      field: "@key"
+      function: pattern
+      functionOptions:
+        notMatch: "^(phone|phone_e164|nic|nic_number|address|address_text|lat|lng|private_site|documents)$"

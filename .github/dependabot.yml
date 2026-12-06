@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5
+  # composer (/backend) and pub (/mobile) entries are added in IW-005 / IW-006,
+  # once those folders exist, so Dependabot does not report missing manifests.

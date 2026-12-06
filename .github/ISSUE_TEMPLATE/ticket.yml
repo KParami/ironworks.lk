@@ -1,0 +1,28 @@
+name: Implementation ticket
+description: One ticket = one branch = one Pull Request
+title: "IW-0xx: "
+labels: ["ticket"]
+body:
+  - type: input
+    id: ids
+    attributes:
+      label: Requirement IDs
+      description: From docs/planning/01_Requirements_Traceability_Matrix.csv
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope (in / out)
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests and evidence required
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Security, privacy, migration and rollback notes

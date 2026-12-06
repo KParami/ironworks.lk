@@ -1,0 +1,84 @@
+name: backend
+
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ironworks_test
+          POSTGRES_USER: ironworks
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ironworks"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: ironworks_test
+      DB_USERNAME: ironworks
+      DB_PASSWORD: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until backend skeleton exists
+        id: guard
+        working-directory: .
+        run: |
+          if [ -f backend/composer.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "backend/ not created yet (IW-005)"; fi
+      - uses: shivammathur/setup-php@v2
+        if: steps.guard.outputs.present == 'true'
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, mbstring, intl, bcmath, sodium, zip, gd
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies (lock file, no plugin scripts from unknown packages)
+        if: steps.guard.outputs.present == 'true'
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare environment
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          cp .env.ci .env 2>/dev/null || cp .env.example .env
+          php artisan key:generate --force
+      - name: Enable PostgreSQL extensions used by constraints
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          PGPASSWORD=ci-only-not-a-secret psql -h 127.0.0.1 -U ironworks -d ironworks_test \
+            -c "create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists citext;"
+      - name: Migrate from empty database
+        if: steps.guard.outputs.present == 'true'
+        run: php artisan migrate --force
+      - name: Tests
+        if: steps.guard.outputs.present == 'true'
+        run: php artisan test
+      - name: Code style (Pint)
+        if: steps.guard.outputs.present == 'true' && hashFiles('backend/vendor/bin/pint') != ''
+        run: vendor/bin/pint --test
+      - name: Static analysis (Larastan)
+        if: steps.guard.outputs.present == 'true' && hashFiles('backend/phpstan.neon*') != ''
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Dependency vulnerabilities
+        if: steps.guard.outputs.present == 'true'
+        run: composer audit --locked

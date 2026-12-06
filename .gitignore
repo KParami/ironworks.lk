@@ -1,0 +1,65 @@
+# ---- Secrets: never commit (SEC-04, SAFE3-04) ----
+.env
+.env.*
+!.env.example
+!.env.ci
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+*credentials*.json
+auth.json
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---- Local reports ----
+tools/wp00/env-report.txt
+
+# ---- Backend (Laravel) ----
+/backend/vendor/
+/backend/node_modules/
+/backend/public/build/
+/backend/public/hot
+/backend/public/storage
+/backend/storage/*.key
+/backend/storage/app/private/*
+/backend/storage/logs/*
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/.phpunit.result.cache
+/backend/.phpunit.cache/
+/backend/coverage/
+
+# ---- Mobile (Flutter) ----
+/mobile/.dart_tool/
+/mobile/.flutter-plugins
+/mobile/.flutter-plugins-dependencies
+/mobile/build/
+/mobile/.fvm/flutter_sdk
+/mobile/android/.gradle/
+/mobile/android/local.properties
+/mobile/android/app/upload-keystore.jks
+/mobile/ios/Pods/
+/mobile/ios/Flutter/Generated.xcconfig
+/mobile/coverage/
+
+# ---- Backups / dumps: never in Git (contain personal data) ----
+*.sql
+!/backend/database/schema/*.sql
+*.dump
+*.sql.gz
+backups/

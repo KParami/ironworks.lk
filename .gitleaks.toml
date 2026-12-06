@@ -1,0 +1,25 @@
+title = "IRONWORKS.LK secret scanning"
+
+[extend]
+useDefault = true
+
+# Sri Lankan NIC numbers (old 9 digits + V/X, new 12 digits) must never be committed.
+[[rules]]
+id = "lk-nic"
+description = "Possible Sri Lankan NIC number"
+regex = '''(?i)\bnic\b[^\n]{0,20}\b([0-9]{9}[vx]|(19|20)[0-9]{10})\b'''
+tags = ["pii"]
+
+# Real Sri Lankan mobile numbers in fixtures; test data must use the reserved +9470000000x range.
+[[rules]]
+id = "lk-mobile-number"
+description = "Sri Lankan mobile number outside the synthetic test range"
+regex = '''(\+94|\b0)7[0-9]{8}\b'''
+tags = ["pii"]
+[rules.allowlist]
+regexes = ['''(\+94|0)70000000[0-9]''', '''0771234567''']
+
+[allowlist]
+description = "Documentation placeholders"
+paths = ['''docs/planning/.*\.csv''']
+regexes = ['''ci-only-not-a-secret''']

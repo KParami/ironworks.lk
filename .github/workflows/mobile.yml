@@ -1,0 +1,63 @@
+name: mobile
+
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.1'   # pinned; change only in a reviewed PR
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until mobile skeleton exists
+        id: guard
+        working-directory: .
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "mobile/ not created yet (IW-006)"; fi
+      - uses: subosito/flutter-action@v2
+        if: steps.guard.outputs.present == 'true'
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Dependencies
+        if: steps.guard.outputs.present == 'true'
+        run: flutter pub get
+      - name: Generate localizations
+        if: steps.guard.outputs.present == 'true' && hashFiles('mobile/l10n.yaml') != ''
+        run: flutter gen-l10n
+      - name: Analyze
+        if: steps.guard.outputs.present == 'true'
+        run: flutter analyze
+      - name: Unit and widget tests
+        if: steps.guard.outputs.present == 'true'
+        run: flutter test
+      - name: Every ARB key exists in en, si and ta
+        if: steps.guard.outputs.present == 'true' && hashFiles('mobile/lib/l10n/app_en.arb') != ''
+        working-directory: .
+        run: python3 tools/ci/check_arb_keys.py mobile/lib/l10n
+      - uses: actions/setup-java@v4
+        if: steps.guard.outputs.present == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Debug APK build (no signing keys in CI)
+        if: steps.guard.outputs.present == 'true'
+        run: flutter build apk --debug

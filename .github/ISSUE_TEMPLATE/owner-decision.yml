@@ -1,0 +1,23 @@
+name: Owner decision
+description: A decision only the product owner can make (see docs/planning/02 §4)
+title: "OD-xx: "
+labels: ["owner-decision"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Decision needed
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options and recommendation
+  - type: input
+    id: deadline
+    attributes:
+      label: Needed before (ticket / release)
+  - type: textarea
+    id: decision
+    attributes:
+      label: Owner decision (date + name)

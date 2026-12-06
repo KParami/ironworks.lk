@@ -1,0 +1,23 @@
+name: api-contract
+
+on:
+  pull_request:
+    paths: ['docs/api/**', '.spectral.yaml', '.github/workflows/api-contract.yml']
+  push:
+    branches: [main]
+    paths: ['docs/api/**', '.spectral.yaml']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Lint OpenAPI with Spectral (version pinned)
+        run: npx --yes @stoplight/spectral-cli@6 lint docs/api/openapi/ironworks-api-v1.yaml --ruleset .spectral.yaml --fail-severity error

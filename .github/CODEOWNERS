@@ -1,0 +1,8 @@
+# Every change needs the owner's review. Add the independent reviewer to the
+# security/finance/privacy paths once named (REL5-01, CFG3-04).
+*                                   @KParami
+/backend/app/Domain/Identity/       @KParami
+/backend/app/Domain/Revenue/        @KParami
+/backend/app/Domain/Privacy/        @KParami
+/.github/                           @KParami
+/infra/                             @KParami
