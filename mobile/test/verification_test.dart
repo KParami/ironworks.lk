@@ -58,7 +58,8 @@ class VerificationBackend {
   MockClient client() => MockClient((req) async {
         final key = '${req.method} ${req.url.path}';
         calls.add(key);
-        if (req.url.path.contains('verification') || req.url.path.contains('files')) {
+        // The signed content upload is bound by its signature, not by a profile header.
+        if (req.url.path.contains('verification') || req.url.path.endsWith('/upload-intents')) {
           actorHeaders.add(req.headers['X-Actor-Id']);
         }
         switch (key) {
