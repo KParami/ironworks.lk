@@ -198,6 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'FR-PAY-05': 'Partial - in review IW-074 (unique invoice/receipt/credit note numbers, seller identity snapshot, line items, tax when enabled, LKR, status; corrections by credit note)',
+ 'FR-PAY-06': 'Partial - in review IW-074 (bank-transfer check against statement, second approval at threshold, duplicate reference blocked, automatic ledger posting); gateway settlement reconciliation with IW-072',
  'REV-C06': 'Partial - in review IW-073 (posted income/expense totals by range and category, net operational income, CSV); gateway/store fees, refunds, accrued/settled with IW-072/074',
  'REV-C07': 'Partial - in review IW-073 (maker-checker above the approval amount, append-only ledger, reversal-only corrections, audit); pricing/commission changes with IW-070',
  'FR-COM-08': 'Partial - support tickets backend + admin merged PR #31; app screens in review IW-043m; notifications IW-035',
@@ -323,7 +325,7 @@ for i,summ,mod,tix,st in ADD:
 PROGRESS.update({
  'BOP-03': 'Partial - merged PR #31 + app in review IW-043m (tickets, references, attachments, conversation, reopen, rating, business-hours SLA, queues, escalation, internal notes, case-bound attachments); app screens IW-043m next; FAQ/knowledge base IW-047; notifications IW-035',
  'BOP-07': 'Partial - finance settings merged PR #30; ledger in review IW-073 (categories, append-only entries with DB trigger, reversals, maker-checker, totals, CSV); invoices/payments IW-074; PDF/XLSX reports IW-056/077',
- 'BOP-08': 'Planned - IW-074; company details, invoice prefix, due days, tax switch (off) as admin settings in review IW-028a; production needs OD-01/OD-26',
+ 'BOP-08': 'Partial - in review IW-074 (gap-free numbers, billing profiles, snapshots, immutable documents, receipts, credit notes, email, printable copy, admin pages); app screens IW-074m; production needs OD-01/OD-26',
 })
 BOP = [
  ('BOP-01','Architecture','One Flutter app (Customer + Service Provider Mode), one website, one admin, one Laravel backend, one PostgreSQL DB, shared auth/security, en/si/ta; owner runs daily operations without a developer','IW-001;IW-021;IW-061a','SUR-01;SUR-02;ADM5-01','Done - foundation merged (ADR-001..017, OD-22/23)'),

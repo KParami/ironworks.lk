@@ -68,6 +68,7 @@
       <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinancePrepare) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinanceApprove))
+      <a href="{{ route('admin.billing.index') }}" @if (request()->routeIs('admin.billing.*')) aria-current="page" @endif>{{ __('admin.nav.billing') }}</a>
       <a href="{{ route('admin.finance.index') }}" @if (request()->routeIs('admin.finance.*')) aria-current="page" @endif>{{ __('admin.nav.finance') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))

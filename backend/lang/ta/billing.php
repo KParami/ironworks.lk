@@ -1,0 +1,31 @@
+<?php
+
+// Invoice and receipt documents (IW-074).
+return [
+    'invoice' => 'விலைப்பட்டியல்',
+    'receipt' => 'ரசீது',
+    'paid' => 'செலுத்தப்பட்டது',
+    'cancelled' => 'ரத்து',
+    'registration_no' => 'பதிவு எண்',
+    'tax_id' => 'வரி எண்',
+    'bill_to' => 'பெறுநர்',
+    'invoice_no' => 'விலைப்பட்டியல் எண்',
+    'issued_on' => 'தேதி',
+    'due_on' => 'காலக்கெடு',
+    'paid_on' => 'செலுத்திய தேதி',
+    'reference' => 'குறிப்பு',
+    'received' => 'நன்றியுடன் பெறப்பட்டது: :amount',
+    'description' => 'விவரம்',
+    'qty' => 'அளவு',
+    'unit_price' => 'அலகு விலை',
+    'discount' => 'தள்ளுபடி',
+    'tax' => 'வரி',
+    'amount' => 'தொகை',
+    'subtotal' => 'கூட்டுத்தொகை',
+    'total' => 'மொத்தம்',
+    'paid_so_far' => 'செலுத்தப்பட்டது',
+    'how_to_pay' => 'செலுத்தும் முறை',
+    'footer' => 'IRONWORKS.LK தள விலைப்பட்டியல். வாடிக்கையாளர்களுக்கும் வழங்குநர்களுக்கும் இடையிலான விலைமதிப்பீடுகளும் விலைப்பட்டியல்களும் அந்தத் தரப்பினரால் வழங்கப்படுகின்றன, IRONWORKS.LK ஆல் அல்ல.',
+    'mail_invoice_subject' => 'IRONWORKS.LK இலிருந்து விலைப்பட்டியல் :number',
+    'mail_receipt_subject' => 'விலைப்பட்டியல் :invoice க்கான ரசீது :number',
+];

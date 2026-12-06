@@ -1,0 +1,31 @@
+<?php
+
+// Invoice and receipt documents (IW-074).
+return [
+    'invoice' => 'Invoice',
+    'receipt' => 'රිසිට්පත',
+    'paid' => 'ගෙවා ඇත',
+    'cancelled' => 'අවලංගුයි',
+    'registration_no' => 'ලියාපදිංචි අංකය',
+    'tax_id' => 'බදු අංකය',
+    'bill_to' => 'බිල්පත ලබන්නා',
+    'invoice_no' => 'Invoice අංකය',
+    'issued_on' => 'දිනය',
+    'due_on' => 'නියමිත දිනය',
+    'paid_on' => 'ගෙවූ දිනය',
+    'reference' => 'යොමුව',
+    'received' => 'ස්තූතියෙන් ලැබුණා: :amount',
+    'description' => 'විස්තරය',
+    'qty' => 'ප්‍රමාණය',
+    'unit_price' => 'ඒකක මිල',
+    'discount' => 'වට්ටම',
+    'tax' => 'බදු',
+    'amount' => 'මුදල',
+    'subtotal' => 'උප එකතුව',
+    'total' => 'මුළු එකතුව',
+    'paid_so_far' => 'ගෙවූ',
+    'how_to_pay' => 'ගෙවන ආකාරය',
+    'footer' => 'IRONWORKS.LK වේදිකා invoice. පාරිභෝගිකයින් සහ සපයන්නන් අතර මිල ගණන් සහ invoices නිකුත් කරන්නේ එම පාර්ශ්ව විසින් මිස IRONWORKS.LK විසින් නොවේ.',
+    'mail_invoice_subject' => 'IRONWORKS.LK වෙතින් invoice :number',
+    'mail_receipt_subject' => 'Invoice :invoice සඳහා රිසිට්පත :number',
+];

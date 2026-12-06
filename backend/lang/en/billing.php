@@ -1,0 +1,31 @@
+<?php
+
+// Invoice and receipt documents (IW-074).
+return [
+    'invoice' => 'Invoice',
+    'receipt' => 'Receipt',
+    'paid' => 'PAID',
+    'cancelled' => 'CANCELLED',
+    'registration_no' => 'Reg. no.',
+    'tax_id' => 'Tax no.',
+    'bill_to' => 'Bill to',
+    'invoice_no' => 'Invoice no.',
+    'issued_on' => 'Date',
+    'due_on' => 'Due',
+    'paid_on' => 'Paid on',
+    'reference' => 'Reference',
+    'received' => 'Received with thanks: :amount',
+    'description' => 'Description',
+    'qty' => 'Qty',
+    'unit_price' => 'Unit price',
+    'discount' => 'Discount',
+    'tax' => 'Tax',
+    'amount' => 'Amount',
+    'subtotal' => 'Subtotal',
+    'total' => 'Total',
+    'paid_so_far' => 'Paid',
+    'how_to_pay' => 'How to pay',
+    'footer' => 'IRONWORKS.LK platform invoice. Quotations and invoices between customers and providers are issued by those parties, not by IRONWORKS.LK.',
+    'mail_invoice_subject' => 'Invoice :number from IRONWORKS.LK',
+    'mail_receipt_subject' => 'Receipt :number for invoice :invoice',
+];

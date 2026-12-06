@@ -152,4 +152,18 @@ return [
         'not_reversible' => 'Only a posted entry that is not itself a reversal can be reversed.',
         'already_reversed' => 'This entry already has a reversal.',
     ],
+    'billing' => [
+        'invoicing_disabled' => 'Invoicing is switched off in Settings until the company and tax details are confirmed.',
+        'invalid_invoice' => 'Check the invoice lines: description, quantity, prices, discount and tax.',
+        'not_cancellable' => 'Only an unpaid invoice with no payment waiting can be cancelled.',
+        'invalid_payment' => 'Enter a valid payment amount and method.',
+        'not_payable' => 'This invoice cannot take a payment now.',
+        'amount_too_high' => 'The amount is more than what is still owed.',
+        'slip_not_usable' => 'This slip cannot be used. Upload it again.',
+        'payment_open' => 'A payment for this invoice is already waiting to be checked.',
+        'reference_used' => 'This payment reference has already been used.',
+        'payment_not_waiting' => 'This payment is not waiting for this step.',
+        'same_person' => 'A second, different staff member must approve this payment.',
+        'message_required' => 'Write a short message to the payer explaining why.',
+    ],
 ];
