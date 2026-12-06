@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Services\MfaService;
 use App\Domain\Staff\Services\StaffAuthService;
@@ -11,7 +12,6 @@ use App\Http\Middleware\StaffAuthenticate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 /**
@@ -22,7 +22,7 @@ class StaffAuthController extends Controller
 {
     private const MAX_CODE_TRIES = 5;
 
-    public function __construct(private readonly StaffAuthService $auth, private readonly MfaService $mfa) {}
+    public function __construct(private readonly StaffAuthService $auth, private readonly MfaService $mfa, private readonly AuditLog $audit) {}
 
     public function showLogin(): View|RedirectResponse
     {
@@ -45,7 +45,7 @@ class StaffAuthController extends Controller
             return back()->withInput($request->only('email'))->withErrors(['email' => __('admin.login_failed')]);
         }
         if (! $staff->hasMfa() && ! $this->mfa->canEnrol($staff)) {
-            Log::warning('staff.mfa_enrolment_expired', ['staff_id' => $staff->id]);
+            $this->audit->record('staff.login_failed', null, $staff, ['reason' => 'mfa_enrolment_expired']);
 
             return back()->withInput($request->only('email'))->withErrors(['email' => __('admin.login_failed')]);
         }
@@ -81,7 +81,8 @@ class StaffAuthController extends Controller
         if ($codes === null) {
             return $this->wrongCode($request, $staff, 'admin.mfa.setup');
         }
-        $this->completeLogin($request, $staff);
+        $this->audit->record('staff.mfa_enrolled', $staff, $staff);
+        $this->completeLogin($request, $staff, 'totp_enrolment');
 
         return view('admin.auth.recovery-codes', ['codes' => $codes]);
     }
@@ -108,15 +109,19 @@ class StaffAuthController extends Controller
             return $this->wrongCode($request, $staff, 'admin.mfa');
         }
         if (str_contains($code, '-')) {
-            Log::notice('staff.recovery_code_used', ['staff_id' => $staff->id, 'remaining' => $this->mfa->unusedRecoveryCodes($staff)]);
+            $this->audit->record('staff.recovery_code_used', $staff, $staff, ['remaining' => $this->mfa->unusedRecoveryCodes($staff)]);
         }
-        $this->completeLogin($request, $staff);
+        $this->completeLogin($request, $staff, str_contains($code, '-') ? 'recovery_code' : 'totp');
 
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $staff = Auth::guard('staff')->user();
+        if ($staff instanceof StaffUser) {
+            $this->audit->record('staff.logout', $staff, $staff);
+        }
         StaffAuthenticate::signOut($request);
 
         return redirect()->route('admin.login')->with('status', __('admin.signed_out'));
@@ -133,11 +138,12 @@ class StaffAuthController extends Controller
         $staff = Auth::guard('staff')->user();
         $code = (string) $request->validate(['code' => ['required', 'string', 'max:20']])['code'];
         if (! $this->mfa->verifyCode($staff, $code)) {
-            $this->auth->recordFailedSecondFactor($staff);
+            $this->auth->recordFailedSecondFactor($staff, 'step_up');
 
             return back()->withErrors(['code' => __('admin.code_wrong')]);
         }
         $request->session()->put('staff.step_up_at', now()->getTimestamp());
+        $this->audit->record('staff.step_up', $staff, $staff);
 
         return redirect()->intended(route('admin.dashboard'));
     }
@@ -156,7 +162,7 @@ class StaffAuthController extends Controller
 
     private function wrongCode(Request $request, StaffUser $staff, string $route): RedirectResponse
     {
-        $this->auth->recordFailedSecondFactor($staff);
+        $this->auth->recordFailedSecondFactor($staff, 'sign_in');
         $tries = (int) $request->session()->get('staff.pending_tries', 0) + 1;
         if ($tries >= self::MAX_CODE_TRIES) {
             return $this->restart($request);
@@ -173,13 +179,13 @@ class StaffAuthController extends Controller
         return redirect()->route('admin.login')->with('status', __('admin.start_again'));
     }
 
-    private function completeLogin(Request $request, StaffUser $staff): void
+    private function completeLogin(Request $request, StaffUser $staff, string $method): void
     {
         $request->session()->forget(['staff.pending_id', 'staff.pending_at', 'staff.pending_tries']);
         $request->session()->regenerate(true);
         Auth::guard('staff')->login($staff);
         $now = now()->getTimestamp();
         $request->session()->put(['staff.authenticated_at' => $now, 'staff.last_seen' => $now, 'staff.step_up_at' => $now]);
-        $this->auth->recordSuccessfulLogin($staff);
+        $this->auth->recordSuccessfulLogin($staff, $method);
     }
 }

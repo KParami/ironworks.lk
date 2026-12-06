@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Identity\Enums\OrgAbility;
 use App\Domain\Identity\Enums\OrgRole;
 use App\Domain\Identity\Models\Membership;
@@ -23,7 +24,7 @@ class MembershipService
 {
     public const INVITES_PER_DAY = 30;
 
-    public function __construct(private readonly ActorAccess $access) {}
+    public function __construct(private readonly ActorAccess $access, private readonly AuditLog $audit) {}
 
     public function invite(User $by, Organization $org, User $invitee, OrgRole $role): Membership
     {
@@ -45,11 +46,13 @@ class MembershipService
 
             if ($existing !== null) {
                 $existing->update($attributes);
-
-                return $existing;
+                $membership = $existing;
+            } else {
+                $membership = Membership::create(['user_id' => $invitee->id, 'organization_id' => $org->id] + $attributes);
             }
+            $this->audit->record('membership.invited', $by, $membership, ['organization_id' => $org->id, 'role' => $role->value]);
 
-            return Membership::create(['user_id' => $invitee->id, 'organization_id' => $org->id] + $attributes);
+            return $membership;
         });
     }
 
@@ -96,7 +99,10 @@ class MembershipService
             throw new DomainException('account.suspended', 403);
         }
 
-        $membership->update(['status' => Membership::STATUS_ACTIVE, 'accepted_at' => now()]);
+        DB::transaction(function () use ($user, $membership) {
+            $membership->update(['status' => Membership::STATUS_ACTIVE, 'accepted_at' => now()]);
+            $this->audit->record('membership.accepted', $user, $membership, ['organization_id' => $membership->organization_id]);
+        });
 
         return $membership;
     }
@@ -106,14 +112,16 @@ class MembershipService
         $org = $membership->organization;
         $this->authorizeManage($by, $org, $newRole, $membership->org_role);
 
-        return DB::transaction(function () use ($membership, $newRole) {
+        return DB::transaction(function () use ($by, $membership, $newRole) {
             $this->lockOrganization($membership->organization_id);
             $membership->refresh();
 
             if ($membership->org_role === OrgRole::Owner && $newRole !== OrgRole::Owner) {
                 $this->assertAnotherActiveOwner($membership);
             }
+            $from = $membership->org_role;
             $membership->update(['org_role' => $newRole]);
+            $this->audit->record('membership.role_changed', $by, $membership, ['organization_id' => $membership->organization_id, 'from' => $from->value, 'to' => $newRole->value]);
 
             return $membership;
         });
@@ -127,7 +135,7 @@ class MembershipService
             $this->authorizeManage($by, $membership->organization, $membership->org_role);
         }
 
-        return DB::transaction(function () use ($membership) {
+        return DB::transaction(function () use ($by, $membership, $leavingSelf) {
             $this->lockOrganization($membership->organization_id);
             $membership->refresh();
 
@@ -138,6 +146,7 @@ class MembershipService
                 $this->assertAnotherActiveOwner($membership);
             }
             $membership->update(['status' => Membership::STATUS_REVOKED, 'revoked_at' => now()]);
+            $this->audit->record($leavingSelf ? 'membership.left' : 'membership.revoked', $by, $membership, ['organization_id' => $membership->organization_id]);
 
             return $membership;
         });

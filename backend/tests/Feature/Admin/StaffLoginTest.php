@@ -158,7 +158,8 @@ class StaffLoginTest extends TestCase
         Log::spy();
         $staff = $this->enrolled('emergency@example.test', breakGlass: true);
         $this->signIn($staff);
-        Log::shouldHaveReceived('critical')->withArgs(fn ($msg, $ctx) => $msg === 'staff.break_glass_login' && $ctx['staff_id'] === $staff->id)->once();
+        Log::shouldHaveReceived('critical')->withArgs(fn ($msg, $ctx) => $msg === 'security_alert.break_glass_login' && $ctx['staff_id'] === $staff->id)->once();
+        $this->assertDatabaseHas('audit_events', ['action' => 'staff.login_succeeded', 'actor_id' => $staff->id]);
         $this->get(self::ADMIN.'/')->assertSee(__('admin.break_glass_notice'));
     }
 

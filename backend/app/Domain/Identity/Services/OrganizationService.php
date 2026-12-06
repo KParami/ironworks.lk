@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Identity\Enums\OrgRole;
 use App\Domain\Identity\Enums\OwnerType;
 use App\Domain\Identity\Enums\Role;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 /** Businesses (FR-ID-02). The creator becomes the first owner. */
 class OrganizationService
 {
+    public function __construct(private readonly AuditLog $audit) {}
+
     /**
      * @param  array{legal_name:string, trading_name?:?string, business_type:string, br_number?:?string, website?:?string}  $data
      */
@@ -50,6 +53,7 @@ class OrganizationService
                 'status' => ActorRole::STATUS_ACTIVE,
                 'activated_at' => now(),
             ]);
+            $this->audit->record('organization.created', $creator, $org, ['business_type' => $org->business_type]);
 
             return $org;
         });
