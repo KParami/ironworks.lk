@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/l10n/app_localizations*.dart
+  language:
+    strict-casts: true
+
+linter:
+  rules:
+    - avoid_print
+    - prefer_final_locals

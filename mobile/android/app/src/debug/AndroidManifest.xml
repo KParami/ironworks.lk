@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- DEBUG BUILDS ONLY.
+         INTERNET lets `flutter run` talk to the app; cleartext HTTP lets the emulator reach the
+         local Laravel server at http://10.0.2.2:8000. Release builds keep Android's default
+         (HTTPS only) because this file is not used for them. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:usesCleartextTraffic="true" />
+</manifest>

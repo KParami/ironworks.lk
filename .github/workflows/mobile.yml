@@ -2,7 +2,7 @@ name: mobile
 
 on:
   pull_request:
-    paths: ['mobile/**', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', '.github/workflows/mobile.yml', 'tools/ci/flutter_annotate.py', 'tools/ci/check_arb_keys.py']
   push:
     branches: [main]
     paths: ['mobile/**', '.github/workflows/mobile.yml']
@@ -20,39 +20,55 @@ env:
 jobs:
   analyze-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v5
-      - name: Skip until mobile skeleton exists
+      - name: Skip until mobile app exists
         id: guard
         working-directory: .
         run: |
-          if [ -f mobile/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "mobile/ not created yet (IW-006)"; fi
+          if [ -f mobile/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "mobile/ not created yet"; fi
       - uses: subosito/flutter-action@v2
         if: steps.guard.outputs.present == 'true'
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - name: Dependencies
+      - name: Generate Android/iOS platform folders if they are not committed yet
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          # `flutter create .` only adds missing files; it never overwrites our lib/, test/ or manifests.
+          if [ ! -f android/settings.gradle.kts ] && [ ! -f android/settings.gradle ]; then
+            flutter create --org lk.ironworks --project-name ironworks_app --platforms android,ios .
+          fi
+      - name: Dependencies (also generates en/si/ta localizations)
         if: steps.guard.outputs.present == 'true'
         run: flutter pub get
-      - name: Generate localizations
-        if: steps.guard.outputs.present == 'true' && hashFiles('mobile/l10n.yaml') != ''
-        run: flutter gen-l10n
-      - name: Analyze
-        if: steps.guard.outputs.present == 'true'
-        run: flutter analyze
-      - name: Unit and widget tests
-        if: steps.guard.outputs.present == 'true'
-        run: flutter test
       - name: Every ARB key exists in en, si and ta
-        if: steps.guard.outputs.present == 'true' && hashFiles('mobile/lib/l10n/app_en.arb') != ''
+        if: steps.guard.outputs.present == 'true'
         working-directory: .
         run: python3 tools/ci/check_arb_keys.py mobile/lib/l10n
+      - name: Analyze
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          set +e
+          flutter analyze > analyze.txt 2>&1
+          code=$?
+          cat analyze.txt
+          python3 ../tools/ci/flutter_annotate.py analyze analyze.txt
+          exit $code
+      - name: Unit and widget tests
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          set +e
+          flutter test --machine > test.jsonl 2>&1
+          code=$?
+          python3 ../tools/ci/flutter_annotate.py test test.jsonl
+          tail -n 5 test.jsonl
+          exit $code
       - uses: actions/setup-java@v5
         if: steps.guard.outputs.present == 'true'
         with:
@@ -60,4 +76,12 @@ jobs:
           java-version: '17'
       - name: Debug APK build (no signing keys in CI)
         if: steps.guard.outputs.present == 'true'
-        run: flutter build apk --debug
+        run: |
+          set +e
+          flutter build apk --debug > build.txt 2>&1
+          code=$?
+          tail -n 60 build.txt
+          if [ $code -ne 0 ]; then
+            grep -E "error|Error|FAILURE|What went wrong" build.txt | head -n 15 | while IFS= read -r l; do echo "::error::APK build: ${l:0:800}"; done
+          fi
+          exit $code
