@@ -95,7 +95,8 @@ void main() {
   testWidgets('create a business: sends an Idempotency-Key and shows the new business profile', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.scrollUntilVisible(find.byKey(const Key('create-business-button')), 200);
+    await tester.ensureVisible(find.byKey(const Key('create-business-button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-business-button')));
     await tester.pumpAndSettle();
 
@@ -116,7 +117,8 @@ void main() {
   testWidgets('offer my services adds the provider role as waiting for verification', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.scrollUntilVisible(find.byKey(const Key('become-provider-a1')), 200);
+    await tester.ensureVisible(find.byKey(const Key('become-provider-a1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('become-provider-a1')));
     await tester.pumpAndSettle();
 
@@ -128,7 +130,8 @@ void main() {
   testWidgets('an open invitation can be accepted from Home', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await tester.scrollUntilVisible(find.byKey(const Key('accept-m9')), 200);
+    await tester.ensureVisible(find.byKey(const Key('accept-m9')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Silva Steel invited you as Supervisor'), findsOneWidget);
     await tester.tap(find.byKey(const Key('accept-m9')));
     await tester.pumpAndSettle();

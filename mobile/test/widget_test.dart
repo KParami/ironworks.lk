@@ -105,7 +105,8 @@ void main() {
     expect(find.textContaining('Coming soon'), findsWidgets);
     expect(await state.tokens.accessToken(), 'iwa_x');
 
-    await tester.scrollUntilVisible(find.byKey(const Key('sign-out')), 200);
+    await tester.ensureVisible(find.byKey(const Key('sign-out')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-field')), findsOneWidget);
