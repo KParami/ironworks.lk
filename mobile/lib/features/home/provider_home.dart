@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../billing/billing_screen.dart';
 import 'home_sections_view.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
@@ -51,6 +52,20 @@ class ProviderHome extends StatelessWidget {
         _Area(icon: Icons.request_quote_outlined, title: t.providerQuotes),
         _Area(icon: Icons.engineering_outlined, title: t.providerProjects),
         _Area(icon: Icons.map_outlined, title: t.providerAvailability),
+        Card(
+          child: ListTile(
+            key: const Key('provider-billing'),
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(t.billingTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              final id = actor['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BillingScreen(actorId: id)));
+              }
+            },
+          ),
+        ),
         Card(
           child: ListTile(
             key: const Key('provider-help'),

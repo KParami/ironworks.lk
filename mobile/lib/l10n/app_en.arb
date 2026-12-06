@@ -298,5 +298,62 @@
   "supportStatusOpen": "Waiting for our team",
   "supportStatusPending": "Waiting for your reply",
   "supportStatusResolved": "Resolved",
-  "supportStatusClosed": "Closed"
+  "supportStatusClosed": "Closed",
+  "billingTitle": "Invoices and payments",
+  "billingIntro": "Invoices from IRONWORKS.LK for subscriptions, adverts and promotions. Pay by bank transfer and tell us here.",
+  "billingNone": "You have no invoices.",
+  "billingDetails": "Billing details",
+  "billingName": "Name on invoices",
+  "billingEmail": "Email for invoices (optional)",
+  "billingAddress": "Address (optional)",
+  "billingTaxId": "Tax number (optional)",
+  "billingSave": "Save",
+  "billingSaved": "Billing details saved.",
+  "invoiceTotal": "Total",
+  "invoicePaid": "Paid",
+  "invoiceOutstanding": "To pay",
+  "invoiceDue": "Due {date}",
+  "@invoiceDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceOverdue": "Overdue",
+  "invStatusIssued": "Unpaid",
+  "invStatusPaid": "Paid",
+  "invStatusCancelled": "Cancelled",
+  "howToPay": "How to pay",
+  "bankNotSet": "Bank details are not available yet. Please contact support.",
+  "iHavePaid": "I have paid",
+  "payMethod": "How did you pay?",
+  "payBankTransfer": "Bank transfer",
+  "payCashDeposit": "Cash deposit at the bank",
+  "payAmount": "Amount (LKR)",
+  "payDate": "Date paid",
+  "payReference": "Bank reference or slip number",
+  "payAttachSlip": "Attach the payment slip",
+  "paySend": "Send for checking",
+  "paySent": "Thank you. We will check the payment and send a receipt.",
+  "payStatusSubmitted": "Being checked",
+  "payStatusConfirmed": "Confirmed",
+  "payStatusRejected": "Not confirmed",
+  "receiptNo": "Receipt {number}",
+  "@receiptNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "creditNote": "Cancelled with credit note {number}",
+  "@creditNote": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLines": "Items"
 }

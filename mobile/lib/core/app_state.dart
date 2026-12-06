@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'auth_repository.dart';
+import 'billing_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'config.dart';
@@ -19,6 +20,7 @@ class AppState extends ChangeNotifier {
         picker = picker ?? NativeDocumentPicker(),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
+        billing = BillingRepository(api),
         business = BusinessRepository(api),
         privacy = PrivacyRepository(api),
         configRepo = RemoteConfigRepository(api: api, prefs: prefs) {
@@ -43,6 +45,7 @@ class AppState extends ChangeNotifier {
   final PrivacyRepository privacy;
   final VerificationRepository verification;
   final SupportRepository support;
+  final BillingRepository billing;
   final DocumentPicker picker;
   final RemoteConfigRepository configRepo;
 
