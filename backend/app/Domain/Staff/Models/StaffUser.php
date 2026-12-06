@@ -2,6 +2,7 @@
 
 namespace App\Domain\Staff\Models;
 
+use App\Domain\Staff\Support\StaffPermission;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -67,6 +68,16 @@ class StaffUser extends Authenticatable
     public function roles(): array
     {
         return $this->roleAssignments()->orderBy('role')->pluck('role')->all();
+    }
+
+    private ?array $permissionCache = null;
+
+    /** Deny by default: true only when one of the staff member's roles grants it (StaffPermission). */
+    public function hasPermission(StaffPermission $permission): bool
+    {
+        $this->permissionCache ??= array_map(fn ($p) => $p->value, StaffPermission::forRoles($this->roles()));
+
+        return $this->isActive() && in_array($permission->value, $this->permissionCache, true);
     }
 
     public function isActive(): bool

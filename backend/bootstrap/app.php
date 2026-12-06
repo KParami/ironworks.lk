@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminSurface;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceIdempotency;
+use App\Http\Middleware\RequireStaffPermission;
 use App\Http\Middleware\RequireStaffStepUp;
 use App\Http\Middleware\ResolveActorContext;
 use App\Http\Middleware\SecurityHeaders;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'idempotent' => EnforceIdempotency::class,
             'staff' => StaffAuthenticate::class,
             'staff.step-up' => RequireStaffStepUp::class,
+            'staff.can' => RequireStaffPermission::class,
         ]);
         // API callers get a 401 JSON error, never a redirect to a login page.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/');

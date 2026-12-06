@@ -198,6 +198,9 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'FR-ADM-06': 'Partial - in review IW-020 (all staff roles mapped to permissions, deny by default, role changes two-person)',
+ 'CFG3-04': 'Partial - in review IW-020 (maker-checker framework: no self-approval incl. super admin, DB CHECKs, re-validated apply); draft/preview/schedule/rollback per editor in IW-021+',
+ 'CFG3-05': 'Partial - in review IW-020 (permission matrix from 07 §3 implemented and route-enforced; security admin cannot grant self)',
  'SEC-05': 'Partial - in review IW-016 (signed user-bound upload/download links, type allowlist + magic bytes, image re-encode strips EXIF, unsafe PDF refusal, quarantine, scanner adapter fail-closed, never executed); real malware scanner blocked by OD-12',
  'ARC-04': 'Partial - IW-016 private disk + expiring signed links, DB metadata only (S3-compatible storage only after owner approval, C-03); DB-backed queue/cache in use; polling/push with IW-034/040',
  'TECH3-03': 'Partial - in review PR #5/#11 (error envelope, request ID, UTC, UUID, Idempotency-Key middleware); applied per endpoint as built',
@@ -220,7 +223,6 @@ PROGRESS = {
  'FR-ID-01': 'Partial - in review PR #8, CI green + owner Windows QA PASSED 2026-12-06 (110/110 tests @6f8076c; language, E.164, OTP, limits, same account); app screens in review PR #9; real SMS provider blocked by OD-10',
  'SEC-01': 'Partial - in review PR #8, owner Windows QA PASSED 2026-12-06 @6f8076c (hashed OTP, 15-min access, rotating refresh with reuse detection, revoke) + IW-014 (staff password + TOTP MFA, recovery codes, step-up, lockout, idle/absolute timeouts)',
  'SUR-03': 'Partial - in review IW-014 (admin host, separate staff guard, MFA, sign-in pages en/si/ta); console work areas IW-020+',
- 'CFG3-05': 'Partial - in review IW-014 (staff role list + DB no-self-grant CHECK); permissions and maker-checker IW-020',
  'SEC-06': 'Partial - in review PR #8, owner Windows QA PASSED 2026-12-06 (OTP per-number/per-address/daily limits, anti-enumeration); bot controls pending',
  'SEC-07': 'Partial - in review IW-015 (append-only hash-chained audit trail, DB triggers, daily verify + alert, redaction of logs and audit metadata incl. NIC/phone/OTP/tokens); audit of payments/exports/data-viewer reads with those tickets',
  'TRUST5-04': 'Partial - in review IW-015 (audit trail ready for audited staff reads); case-bound data viewer IW-017, files IW-016',

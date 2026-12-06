@@ -9,6 +9,7 @@
     @endforelse
   </p>
   @if ($staff->is_break_glass)<p class="error" role="alert">{{ __('admin.break_glass_notice') }}</p>@endif
+  @if ($pendingForMe > 0)<p><a href="{{ route('admin.approvals.index') }}">{{ __('admin.pending_count', ['count' => $pendingForMe]) }}</a></p>@endif
   <p class="muted">{{ __('admin.coming_soon') }}</p>
 </div>
 <div class="card">
