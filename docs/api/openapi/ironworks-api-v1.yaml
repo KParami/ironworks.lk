@@ -46,6 +46,15 @@ paths:
                 properties:
                   status: {type: string, enum: [ok, degraded]}
                   time: {type: string, format: date-time}
+        '503':
+          description: Degraded (database unreachable); same body with status=degraded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, enum: [degraded]}
+                  time: {type: string, format: date-time}
   /auth/otp/request:
     post:
       tags: [Auth]
@@ -62,7 +71,7 @@ paths:
               type: object
               required: [phone, purpose]
               properties:
-                phone: {type: string, description: 'Sri Lankan mobile, normalized server-side to E.164 (+94…)', example: '0771234567'}
+                phone: {type: string, description: 'Sri Lankan mobile, normalized server-side to E.164 (+94…)', example: '0700000001'}
                 purpose: {type: string, enum: [login, change_phone, step_up]}
       responses:
         '202':
@@ -380,7 +389,7 @@ paths:
               properties:
                 bid_version_id: {type: string, format: uuid}
       responses:
-        '201': {description: Award created, agreement snapshot stored}
+        '201': {description: 'Award created; agreement snapshot stored'}
         '409': {$ref: '#/components/responses/Conflict'}
   /me/alert-preferences:
     get:

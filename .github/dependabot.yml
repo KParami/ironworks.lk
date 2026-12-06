@@ -4,5 +4,8 @@ updates:
     directory: /
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
-  # composer (/backend) and pub (/mobile) entries are added in IW-005 / IW-006,
-  # once those folders exist, so Dependabot does not report missing manifests.
+  # pub (/mobile) entry would be added only if a Flutter app is built (ADD-03).
+  - package-ecosystem: composer
+    directory: /backend
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5

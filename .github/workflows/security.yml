@@ -15,14 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Gitleaks (secret scan of full history)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_CONFIG: .gitleaks.toml
-
-# Dependency scanning: `composer audit` runs in backend.yml; OSV-Scanner for
-# pubspec.lock is added in IW-006 once lock files exist.
+      - name: Gitleaks — scan full Git history (secrets, NIC, real phone numbers)
+        # Scans every commit reachable from this branch/PR (its whole history), with the rules this
+        # branch carries. Other branches are scanned in their own runs; scanning them here with this
+        # branch's config produced false failures (2026-12-06).
+        run: |
+          set +e
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 \
+            git /repo --config /repo/.gitleaks.toml --redact --report-format json --report-path /repo/gitleaks-report.json --no-banner \
+            --log-opts="--full-history HEAD"
+          code=$?
+          if [ "$code" -ne 0 ] && [ -s gitleaks-report.json ]; then
+            # One annotation per finding (secret values are redacted) so the PR shows where to look.
+            jq -r '.[] | "::error file=\(.File),line=\(.StartLine)::gitleaks rule \(.RuleID) in commit \(.Commit[0:7])"' gitleaks-report.json
+          fi
+          exit $code
