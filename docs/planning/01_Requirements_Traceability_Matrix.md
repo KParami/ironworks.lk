@@ -5,7 +5,7 @@ The matrix itself is **`01_Requirements_Traceability_Matrix.csv`** (open in Exce
 ## Coverage
 - **345 retained IDs** from the V5 PDF (all of V5, V4, V3, V2-Mobile and V2-Admin), extracted automatically from the document text and cross-checked so every ID appears exactly once.
 - V2-Mobile and V2-Admin share 63 IDs (BR, ARC, API, INT, SEC, PRIV, NFR, QA, OPS). They describe **one implementation** (V2 cover page), so they are one row each, with source "V2-Mobile + V2-Admin (shared)".
-- **1 placeholder row `ADD-*`** for `docs/IMPLEMENTATION_ADDENDUM.md`. The repository could not be read, so addendum IDs are **blocked** until access is given. When the file is readable, its IDs are added as rows. Nothing is guessed.
+- **13 addendum rows ADD-01…13** from `docs/IMPLEMENTATION_ADDENDUM.md` (post-baseline decisions, which take precedence). Total 358 rows.
 - V3 test bundles (T-WH, T-GEO, T-LOC, T-CFG, T-REV, T-SAFE, T-INF, T-REL) are mapped to the acceptance test groups in doc 09 §4.
 
 ## Columns
@@ -34,7 +34,7 @@ The matrix itself is **`01_Requirements_Traceability_Matrix.csv`** (open in Exce
 - MOB-R04 AdMob blocked by FR-ADS-08 until review.
 
 ## Status at the end of WP-00
-Every row is **Planned (not implemented)**, except WP-00 (this package, awaiting your approval) and the addendum placeholder (blocked). No row is marked done. Status changes only with evidence from a merged ticket.
+Every row is **Planned (not implemented)**, except WP-00 (this package, awaiting your approval) and the addendum decisions (Adopted / owner to confirm). No row is marked done. Status changes only with evidence from a merged ticket.
 
 ## How you verify
 1. Open the CSV in Excel → Data → Filter. Filter **Source = V5**: you should see 30 rows (SUR, UX5, TR5, TRUST5, WORK5, ADM5, REL5).

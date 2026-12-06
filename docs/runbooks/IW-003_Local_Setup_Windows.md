@@ -1,9 +1,10 @@
-# IW-003 — Local setup on Windows + generating the app skeletons
+# IW-003 — Local setup on Windows (to run and check IRONWORKS.LK on your own PC)
 
-Requirement IDs: WP-01, LA-01, TECH3-02, IW-005, IW-006 (generation step).
-Who runs this: **the owner, on the Windows PC.** (Claude's workspace cannot download Composer or Flutter packages, so the official generators must run on your PC. After that, CI on GitHub runs the tests.)
+Requirement IDs: WP-01, LA-01, TECH3-02. Updated 2026-12-06 after ADD-03/ADD-10.
 
-Every command below says **what it does** and **how you check it worked**. Run commands in **VS Code → Terminal → New Terminal (PowerShell)**. If a check fails, stop and send me the output.
+**Do you need this?** Not to let Claude keep building — Claude writes the code and GitHub CI tests it. You need this to **see and try the system on your own PC** before it goes to staging, and to review Pull Requests properly. Flutter and Android Studio are **not** needed while ADD-03 (PWA + Play Store) is in force.
+
+Every command says **what it does** and **how you check it worked**. Use **VS Code → Terminal → New Terminal (PowerShell)**. If a check fails, stop and send me the output.
 
 ---
 
@@ -17,12 +18,8 @@ Every command below says **what it does** and **how you check it worked**. Run c
 | A4 | **Composer** (getcomposer.org → Composer-Setup.exe, choose `C:\php\php.exe`) | PHP package manager | `composer --version` → `Composer version 2.x` |
 | A5 | **PostgreSQL 17** (EDB Windows installer). Remember the `postgres` password — keep it in a password manager, never in Git. Tick "Command Line Tools". Add `C:\Program Files\PostgreSQL\17\bin` to Path | Database | `psql --version` → `psql (PostgreSQL) 17.x` |
 | A6 | **Node.js 24 LTS** (nodejs.org) | Only for building CSS/JS assets and API linting — not a server | `node -v` → `v24.x` |
-| A7 | **Android Studio** (latest stable) → first launch installs Android SDK; then *More Actions → SDK Manager* → install the latest Android SDK Platform, Command-line Tools, Build-Tools; *Virtual Device Manager* → create a Pixel phone emulator | Android builds and emulator | Emulator starts and shows an Android home screen |
-| A8 | **Flutter 3.50.x stable** — docs.flutter.dev → Get started → Windows → Android. Extract to `C:\dev\flutter` (not inside Program Files), add `C:\dev\flutter\bin` to Path | Mobile app SDK | `flutter --version` → `Flutter 3.50.x • channel stable` |
-| A9 | `flutter doctor --android-licenses` → press `y` for each | Accepts Android SDK licences | No error |
-| A10 | `flutter doctor -v` | Full health check | ✓ for Flutter, Windows Version, Android toolchain, Android Studio, VS Code, Connected device. ✗ for Xcode/iOS is **expected on Windows**. |
-| A11 | VS Code extensions: *PHP Intelephense*, *Laravel* (official), *Flutter*, *Dart*, *EditorConfig*, *YAML*, *GitLens* (optional) | Editing support | Extensions panel shows them installed |
-| A12 | Run `tools\wp00\check-env.ps1` (see docs/planning/03 §2) | Confirms everything at once | `tools\wp00\env-report.txt` has no `MISSING` lines |
+| A7 | VS Code extensions: *PHP Intelephense*, *Laravel* (official), *EditorConfig*, *YAML*, *GitLens* (optional) | Editing support | Extensions panel shows them installed |
+| A8 | Run `tools\wp00\check-env.ps1` (see docs/planning/03 §2) | Confirms everything at once | Git, PHP, Composer, psql present (Flutter/Java lines may say MISSING — fine under ADD-03) |
 
 ## Part B — GitHub settings (once, in the browser)
 
@@ -48,14 +45,19 @@ git pull
 - `git clone` downloads the repository. **Check:** a folder `C:\Projects\ironworks.lk` exists.
 - `git switch main` / `git pull` make sure you have the latest `main`. **Check:** "Already up to date" or a list of files.
 
-## Part D — Generate the backend skeleton (IW-005 step 1)
+## Part D — Run the backend locally (after the IW-005 Pull Request exists)
 
 ```powershell
-git switch -c feature/IW-005-backend-skeleton
-composer create-project laravel/laravel backend "^13.0"
+git fetch origin
+git switch feature/IW-005-backend-skeleton
+cd backend
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
-- First line creates the ticket branch. **Check:** VS Code bottom-left shows the branch.
-- Second line downloads the official Laravel 13 starter into `backend\`. **Check:** `backend\artisan` exists and `cd backend; php artisan --version` prints `Laravel Framework 13.x`.
+- `git fetch` / `git switch` download and open the ticket branch. **Check:** VS Code bottom-left shows the branch name.
+- `composer install` downloads the exact library versions listed in `composer.lock`. **Check:** ends with `Generating optimized autoload files` and no red errors.
+- `copy .env.example .env` creates your private settings file (Git ignores it). `key:generate` puts a random encryption key in it. **Check:** `.env` exists; `APP_KEY=base64:...` is filled.
 
 Create a local database (replace `CHOOSE-A-LOCAL-PASSWORD` with your own local-only password):
 ```powershell
@@ -63,55 +65,17 @@ psql -U postgres -c "CREATE USER ironworks WITH PASSWORD 'CHOOSE-A-LOCAL-PASSWOR
 psql -U postgres -c "CREATE DATABASE ironworks_local OWNER ironworks;"
 psql -U postgres -d ironworks_local -c "CREATE EXTENSION IF NOT EXISTS btree_gist; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS citext;"
 ```
-- Creates a database user, a database, and the three extensions our constraints and search use (ADR-002). **Check:** each command prints `CREATE ROLE`, `CREATE DATABASE`, `CREATE EXTENSION`.
+- Creates a database user, a database, and the three extensions our rules and search use (ADR-002). **Check:** `CREATE ROLE`, `CREATE DATABASE`, `CREATE EXTENSION`.
 
-Edit `backend\.env` (this file is ignored by Git — it stays on your PC). Laravel starts with `DB_CONNECTION=sqlite` and the other `DB_` lines commented with `#`: change and un-comment them so they read:
-```
-APP_NAME="IRONWORKS.LK"
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=ironworks_local
-DB_USERNAME=ironworks
-DB_PASSWORD=CHOOSE-A-LOCAL-PASSWORD
-```
-Then:
+Put the same password into `backend\.env` at `DB_PASSWORD=`, then:
 ```powershell
-cd backend
 php artisan migrate
 php artisan test
 php artisan serve
 ```
-- `migrate` creates Laravel's starter tables in PostgreSQL. **Check:** lines ending in `DONE`.
-- `test` runs the starter tests. **Check:** `Tests: 2 passed` (or similar, all green).
-- `serve` starts a local web server. **Check:** open http://127.0.0.1:8000 (Laravel page) and http://127.0.0.1:8000/up (health page). Press `Ctrl+C` to stop.
-
-## Part E — Generate the mobile skeleton (IW-006 step 1)
-
-```powershell
-cd C:\Projects\ironworks.lk
-flutter create --org lk.ironworks --project-name ironworks_app --platforms android,ios mobile
-cd mobile
-flutter test
-flutter run
-```
-- `flutter create` makes the official Flutter starter in `mobile\` with Android package `lk.ironworks.ironworks_app` (final package name is an owner decision before store submission). **Check:** `mobile\pubspec.yaml` exists.
-- `flutter test` runs the starter test. **Check:** `All tests passed!`
-- `flutter run` (with the emulator open) installs the app. **Check:** the counter demo appears on the emulator. Press `q` to quit.
-
-## Part F — Commit and push the skeletons
-
-```powershell
-cd C:\Projects\ironworks.lk
-git status
-git add backend mobile
-git commit -m "IW-005/IW-006: official Laravel 13 and Flutter starters (unmodified)"
-git push -u origin feature/IW-005-backend-skeleton
-```
-- `git status` — **check** that `backend\.env` is **not** listed (it must be ignored). If it is listed, stop and tell me.
-- `git add` / `commit` / `push` upload the starters on the ticket branch. **Check:** GitHub shows the branch; the *Actions* tab starts `backend` and `mobile` workflows.
-
-Tell me when this is pushed. I will then build on top of it: module folders, health/preflight tests, error format, actor-context middleware, localisation files and theme (rest of IW-005/IW-006), and open the Pull Request for your review.
+- `migrate` creates the tables. **Check:** lines ending in `DONE`.
+- `test` runs every automated test. **Check:** all green, `FAIL` count 0.
+- `serve` starts a local server. **Check:** http://127.0.0.1:8000/api/v1/health shows `"status":"ok"`. Stop with `Ctrl+C`.
 
 ## Troubleshooting
 | Symptom | Fix |
@@ -119,5 +83,3 @@ Tell me when this is pushed. I will then build on top of it: module folders, hea
 | `'php' is not recognized` | Path not updated → close and reopen VS Code after editing Path |
 | `could not find driver` on migrate | `extension=pdo_pgsql` not enabled in `C:\php\php.ini` |
 | `password authentication failed` | Password in `.env` differs from the one in `CREATE USER` |
-| `flutter doctor` Android licence errors | Re-run `flutter doctor --android-licenses` |
-| Emulator very slow | Enable virtualization in BIOS; use an x86_64 system image |

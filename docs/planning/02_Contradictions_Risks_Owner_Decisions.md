@@ -3,7 +3,7 @@
 Status: **Draft for owner review** · Prepared 2026-12-06 · Baseline: V5.0 (with retained V4, V3, V2-Mobile, V2-Admin)
 Precedence rule applied: explicit V5 → V4 → V3 → V2 (V5 §01). Nothing below is approved until the owner signs §5.
 
-> **Source gap.** `CLAUDE.md` and `docs/IMPLEMENTATION_ADDENDUM.md` could not be read: the GitHub repository `KParami/ironworks.lk` was not reachable from this session. Everything here is derived from the 71-page V5 PDF. Once access is granted, this register is re-checked against both files and any addendum ID is added (see C-00).
+> **Update 2026-12-06:** the repository was empty, so `CLAUDE.md` and `docs/IMPLEMENTATION_ADDENDUM.md` were created by Claude at the owner's request. Decisions made after this register are in the addendum (ADD-01…13), which takes precedence.
 
 ---
 
@@ -11,7 +11,7 @@ Precedence rule applied: explicit V5 → V4 → V3 → V2 (V5 §01). Nothing bel
 
 | # | Conflict / ambiguity | IDs involved | Proposed resolution (needs owner OK) |
 |---|---|---|---|
-| C-00 | Addendum and CLAUDE.md unread; unknown whether the addendum overrides V5. | — | Grant repo access or attach both files. Until then, the addendum is treated as "pending" and nothing in it is assumed. |
+| C-00 | ~~Addendum and CLAUDE.md unread~~ — resolved: both created (ADD-01, ADD-02). | — | Closed 2026-12-06. |
 | C-01 | Provider bottom tabs (Home / Find Jobs / Bids / Projects / Messages) vs V5 "consistent bottom navigation (Home, Search, Post, Activity, Messages)". | UX-03 vs UX5-02, P3-02 | V5 prevails: one bottom bar for every mode. Provider destinations (Find jobs, Bids, Projects, Inventory) live inside **Home** (mode dashboard) and **Activity** (tabs). |
 | C-02 | Release order: V2 puts property nowhere; V3/V5 put property listings in R1b, leases in R2. Employment new in V5 (R2). | BR-06 vs P3-04, REL5-02 | Use REL5-02: R0 → R1 → R1b → R2 → R3. Already applied in RTM. |
 | C-03 | "Private S3-compatible media storage" vs "Exclusive Hosting is the only authorized hosting" and "no unapproved purchases". The shared plan does not advertise S3 storage. | ARC-04, SEC-05, TRUST5-04 | ADR-007: storage behind a `FileStore` interface. Pilot/dev = private disk **outside the web root** on the host with short-lived signed routes. S3-compatible bucket only after owner approves a vendor. |
@@ -88,8 +88,9 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 | OD-17 | Data retention schedule, age eligibility (18+ proposed) | IW-018 | Counsel |
 | OD-18 | Support staffing and SLA (3 languages) | Pilot | Named support + backup |
 | OD-19 | Monthly operating budget for SMS, maps, translation, storage, email, push | Pilot | See doc 11 |
-| OD-20 | Admin UI approach: custom Blade/Livewire vs Filament | IW-020 | Custom; Filament spike optional |
-| OD-21 | Precedence of IMPLEMENTATION_ADDENDUM.md vs V5 | Now | Provide file |
+| OD-20 | ~~Admin UI approach~~ — decided by Claude under delegation: Blade + light JS (ADD-13) | — | Closed |
+| OD-21 | ~~Addendum precedence~~ — addendum first (ADD-01) | — | Closed |
+| OD-22 ● | Confirm R1 mobile approach: PWA + Google Play (TWA) instead of Flutter (ADD-03) | IW-006 | Recommended: PWA + TWA |
 
 ## 5. Approval
 

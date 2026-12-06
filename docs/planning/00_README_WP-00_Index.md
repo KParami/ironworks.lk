@@ -6,9 +6,9 @@ Prepared 2026-12-06 for the product owner. **Planning only — no application co
 | Source | Read? |
 |---|---|
 | `IRONWORKS_Final_Developer_Launch_v5_1.pdf` (71 pages: V5 + V4 + V3 + V2-Mobile + V2-Admin) | ✅ fully, IDs parsed by script |
-| `docs/IRONWORKS_Final_Developer_Launch_v5.md` (repo) | ❌ repo not accessible. You said the PDF is the reference copy of it. |
-| `CLAUDE.md` (repo) | ❌ not accessible. Rules from V3 DEV3-03 and V4/V5 handoff sections were followed instead. To be re-checked. |
-| `docs/IMPLEMENTATION_ADDENDUM.md` (repo) | ❌ not accessible. Placeholder `ADD-*` in the RTM; contradiction C-00. |
+| `docs/IRONWORKS_Final_Developer_Launch_v5.md` | ✅ created from the PDF (ADD-12) — the repository was empty |
+| `CLAUDE.md` | ✅ created by Claude at the owner's request (the repository was empty) |
+| `docs/IMPLEMENTATION_ADDENDUM.md` | ✅ created by Claude: ADD-01…13 record every change from V5 |
 | Official release/policy pages (Laravel 13, Flutter 3.50, Exclusive Hosting plan, Google Play testing rule) | ✅ checked 2026-12-06 |
 
 ## Deliverables (your 11 items)
@@ -26,7 +26,7 @@ Prepared 2026-12-06 for the product owner. **Planning only — no application co
 | 10 | CI, staging, backup/rollback, Google Play testing, launch | `10_CI_Staging_Backup_Rollback_GooglePlay_Launch.md` |
 | 11 | External API setup/cost/approval register | `11_External_API_Setup_Cost_Approval_Register.md` |
 
-## Putting this package into your repository (you run these; each is explained)
+## Putting this package into your repository (already done by Claude on 2026-12-06 — kept for reference) (you run these; each is explained)
 Open VS Code → Terminal (PowerShell) in your local clone of `ironworks.lk`.
 
 | Step | Command | What it does | How you verify |
@@ -41,7 +41,7 @@ Open VS Code → Terminal (PowerShell) in your local clone of `ironworks.lk`.
 | 8 | Open a Pull Request into `main`; do **not** merge until you have approved WP-00. | Lets you review every file in the browser. | PR page lists the files. |
 
 ## What I need from you to close WP-00
-1. Give this session access to the repository (GitHub → Settings → Applications → Claude → Configure → add `ironworks.lk`) **or** attach `CLAUDE.md` and `docs/IMPLEMENTATION_ADDENDUM.md`. I will then reconcile both against this package.
+1. Read `docs/IMPLEMENTATION_ADDENDUM.md` and confirm or reject ADD-03 (PWA + Play Store instead of Flutter for R1) and ADD-08 (pilot scope).
 2. Run `tools/wp00/check-env.ps1` and `flutter doctor -v`; send the outputs.
 3. Send the hosting support ticket in doc 03 §3.2 and paste the reply.
 4. Decide the blocking owner decisions (● in doc 02 §4) — at minimum OD-02, OD-03, OD-05.
