@@ -32,6 +32,27 @@ return [
         'refresh_ttl_seconds' => 2592000,     // 30 days
     ],
 
+    // Host names for the separate web surfaces (SUR-01..04). Admin is only served on its own host.
+    'hosts' => [
+        'admin' => env('IRONWORKS_ADMIN_HOST', 'admin.localhost'),
+    ],
+
+    // Staff (admin console) sign-in rules: password + TOTP, separate guard (SUR-03, SEC-01, ADR-015).
+    'staff' => [
+        'idle_minutes' => 30,             // signed out after 30 minutes without activity
+        'absolute_hours' => 12,           // signed out 12 hours after sign-in, whatever happens
+        'step_up_minutes' => 10,          // sensitive actions need a fresh code within 10 minutes
+        'pending_minutes' => 5,           // time between correct password and MFA code
+        'max_failed_logins' => 10,        // then the account is locked
+        'lock_minutes' => 15,
+        'per_ip_email_per_minute' => 5,   // throttle on top of the lock
+        'mfa_enrol_days' => 3,            // a new account must enrol MFA within 3 days, then re-issue
+        'totp_window' => 1,               // accept the previous/next 30-second step (clock drift)
+        'recovery_codes' => 10,
+        'min_password_length' => 12,
+        'issuer' => 'IRONWORKS.LK',
+    ],
+
     'sms' => [
         // null = no provider (safe default). A real provider adapter is added after OD-10.
         'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),
