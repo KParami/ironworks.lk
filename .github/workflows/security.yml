@@ -19,10 +19,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: Gitleaks — scan full Git history (secrets, NIC, real phone numbers)
+        # Scans every commit reachable from this branch/PR (its whole history), with the rules this
+        # branch carries. Other branches are scanned in their own runs; scanning them here with this
+        # branch's config produced false failures (2026-12-06).
         run: |
           set +e
           docker run --rm -v "$GITHUB_WORKSPACE:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 \
-            git /repo --config /repo/.gitleaks.toml --redact --report-format json --report-path /repo/gitleaks-report.json --no-banner
+            git /repo --config /repo/.gitleaks.toml --redact --report-format json --report-path /repo/gitleaks-report.json --no-banner \
+            --log-opts="--full-history HEAD"
           code=$?
           if [ "$code" -ne 0 ] && [ -s gitleaks-report.json ]; then
             # One annotation per finding (secret values are redacted) so the PR shows where to look.
