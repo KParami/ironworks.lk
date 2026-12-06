@@ -196,5 +196,61 @@
       }
     }
   },
-  "privacyDeletionHint": "To delete your account, use “Delete my account” on Home."
+  "privacyDeletionHint": "To delete your account, use “Delete my account” on Home.",
+  "verificationTitle": "Get verified",
+  "verificationIntro": "Customers see what we checked and when, never your documents. Only our verification staff can open them, and every view is recorded.",
+  "verificationStart": "Start verification",
+  "verificationAddDocument": "Add a document",
+  "verificationDocumentKind": "What is this document?",
+  "verificationChooseFile": "Choose file",
+  "verificationNote": "Anything we should know? (optional)",
+  "verificationSubmit": "Send for checking",
+  "verificationSubmitted": "Sent. We will let you know when it is checked.",
+  "verificationNoDocuments": "No documents yet. Add a photo or PDF.",
+  "verificationUploadsOff": "Document upload is not open yet. Please try again later.",
+  "verificationFileTooLarge": "This file is too large. Choose one under 20 MB.",
+  "verificationFileRejected": "This file could not be accepted. Use a clear photo (JPEG, PNG, WebP) or a plain PDF.",
+  "verificationPickerUnavailable": "Files cannot be chosen on this device.",
+  "verificationRemove": "Remove",
+  "verificationChecked": "Checked: {items}",
+  "@verificationChecked": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationValidUntil": "Valid until {date}",
+  "@verificationValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationStartAgain": "Start again",
+  "verificationMessageFromTeam": "Message from our team",
+  "vStatusDraft": "Not sent yet",
+  "vStatusSubmitted": "Waiting to be checked",
+  "vStatusUnderReview": "Being checked",
+  "vStatusMoreInfo": "More information needed",
+  "vStatusApproved": "Verified",
+  "vStatusRejected": "Not approved",
+  "vStatusSuspended": "Suspended",
+  "vStatusNone": "Not started",
+  "kindNicFront": "NIC (front)",
+  "kindNicBack": "NIC (back)",
+  "kindBusinessRegistration": "Business registration",
+  "kindAuthorizationLetter": "Authorisation letter",
+  "kindQualification": "Qualification or licence",
+  "kindOther": "Other document",
+  "scopeIdentity": "identity",
+  "scopeBusinessRegistration": "business registration",
+  "scopeAuthorization": "authority to act for the business",
+  "scopeQualification": "qualification or licence",
+  "roleNameToolRental": "Tool rental",
+  "roleNameLabour": "Labour supply",
+  "roleNameMaterials": "Material supply",
+  "roleNameProperty": "Industrial property",
+  "roleNameEmployer": "Employer"
 }

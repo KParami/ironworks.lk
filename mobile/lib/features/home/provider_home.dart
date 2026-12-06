@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import 'home_sections_view.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
-/// work areas are placeholders until their API tickets exist (IW-030/032/037/039, IW-017).
+/// work areas are placeholders until their API tickets exist (IW-030/032/037/039). Verification opens IW-017m.
 class ProviderHome extends StatelessWidget {
   const ProviderHome({super.key, required this.onAction});
 
@@ -36,6 +36,8 @@ class ProviderHome extends StatelessWidget {
               leading: const Icon(Icons.verified_user_outlined),
               title: Text(t.providerPendingTitle),
               subtitle: Text(t.providerPendingBody),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onAction('verification'),
             ),
           ),
         if (status == 'active')
@@ -49,7 +51,15 @@ class ProviderHome extends StatelessWidget {
         _Area(icon: Icons.request_quote_outlined, title: t.providerQuotes),
         _Area(icon: Icons.engineering_outlined, title: t.providerProjects),
         _Area(icon: Icons.map_outlined, title: t.providerAvailability),
-        _Area(icon: Icons.badge_outlined, title: t.providerVerification),
+        Card(
+          child: ListTile(
+            key: const Key('provider-verification'),
+            leading: const Icon(Icons.badge_outlined),
+            title: Text(t.providerVerification),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => onAction('verification'),
+          ),
+        ),
       ],
     );
   }

@@ -68,8 +68,8 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('/verification-cases/{caseId}/documents/{documentId}', [VerificationController::class, 'removeDocument'])->whereUuid('caseId')->whereUuid('documentId')->middleware('actor')->name('api.v1.verification.documents.remove');
     Route::post('/verification-cases/{caseId}/submit', [VerificationController::class, 'submit'])->whereUuid('caseId')->middleware(['actor', 'idempotent'])->name('api.v1.verification.submit');
     Route::post('/files/upload-intents', [FileController::class, 'createIntent'])->middleware(['module:file_uploads', 'actor', 'idempotent'])->name('api.v1.files.intents');
-    Route::put('/files/{fileId}/content', [FileController::class, 'upload'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.content');
+    Route::put('/files/{fileId}/content', [FileController::class, 'upload'])->whereUuid('fileId')->middleware('signed:relative')->name('api.v1.files.content');
     Route::get('/files/{fileId}', [FileController::class, 'show'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.show');
     Route::get('/files/{fileId}/download-url', [FileController::class, 'downloadUrl'])->whereUuid('fileId')->middleware('actor:allow-suspended')->name('api.v1.files.download-url');
-    Route::get('/files/{fileId}/download', [FileController::class, 'download'])->whereUuid('fileId')->middleware('signed')->name('api.v1.files.download');
+    Route::get('/files/{fileId}/download', [FileController::class, 'download'])->whereUuid('fileId')->middleware('signed:relative')->name('api.v1.files.download');
 });

@@ -997,7 +997,7 @@ paths:
       operationId: uploadFileContent
       summary: Step 2 - send the file bytes to the signed upload URL
       description: |
-        Use the exact `upload_url` from the intent (it carries `expires` and `signature`). Body = raw file bytes.
+        Use the exact `upload_url` from the intent (it carries `expires` and `signature`; the signature covers path and query, not the host name). Body = raw file bytes.
         The server checks size, real file type (magic bytes), re-encodes images (removes EXIF/location data),
         refuses PDFs with scripts or embedded files, then quarantines the file for malware scanning.
       parameters:

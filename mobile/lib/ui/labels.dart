@@ -13,6 +13,11 @@ String orgRoleName(AppLocalizations t, String code) => switch (code) {
 String actorRoleName(AppLocalizations t, String code) => switch (code) {
       'CUSTOMER' => t.roleNameCustomer,
       'SERVICE_PROVIDER' => t.roleNameServiceProvider,
+      'TOOL_RENTAL_PROVIDER' => t.roleNameToolRental,
+      'LABOUR_PROVIDER' => t.roleNameLabour,
+      'MATERIAL_SUPPLIER' => t.roleNameMaterials,
+      'PROPERTY_PROVIDER' => t.roleNameProperty,
+      'EMPLOYER' => t.roleNameEmployer,
       _ => code,
     };
 

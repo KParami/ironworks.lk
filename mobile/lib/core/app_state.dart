@@ -6,12 +6,17 @@ import 'auth_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'config.dart';
+import 'document_picker.dart';
 import 'remote_config.dart';
 import 'token_store.dart';
+import 'verification_repository.dart';
 
 /// App-wide state: chosen language and the signed-in user (from GET /me).
 class AppState extends ChangeNotifier {
-  AppState({required this.prefs, required this.tokens, required this.api}) : auth = AuthRepository(api: api, tokens: tokens),
+  AppState({required this.prefs, required this.tokens, required this.api, DocumentPicker? picker})
+      : auth = AuthRepository(api: api, tokens: tokens),
+        picker = picker ?? NativeDocumentPicker(),
+        verification = VerificationRepository(api),
         business = BusinessRepository(api),
         privacy = PrivacyRepository(api),
         configRepo = RemoteConfigRepository(api: api, prefs: prefs) {
@@ -34,6 +39,8 @@ class AppState extends ChangeNotifier {
   final AuthRepository auth;
   final BusinessRepository business;
   final PrivacyRepository privacy;
+  final VerificationRepository verification;
+  final DocumentPicker picker;
   final RemoteConfigRepository configRepo;
 
   /// Published settings (maintenance, minimum version, announcement, flags). Cached on the phone.
@@ -52,11 +59,11 @@ class AppState extends ChangeNotifier {
   /// True when we hold a session but could not reach the server at start-up.
   bool offlineAtStart = false;
 
-  static Future<AppState> create({TokenStore? tokens, ApiClient? api}) async {
+  static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker}) async {
     final prefs = await SharedPreferences.getInstance();
     final store = tokens ?? SecureTokenStore();
     final client = api ?? ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: store);
-    final state = AppState(prefs: prefs, tokens: store, api: client);
+    final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker);
     await state.refreshConfig();
     await state.restoreSession();
     return state;
