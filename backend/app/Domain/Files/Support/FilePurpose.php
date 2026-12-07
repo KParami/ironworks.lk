@@ -14,12 +14,13 @@ enum FilePurpose: string
     case Avatar = 'avatar';
     case SupportAttachment = 'support_attachment';
     case PaymentSlip = 'payment_slip';
+    case AdCreative = 'ad_creative';
 
     /** @return list<string> */
     public function allowedMimes(): array
     {
         return match ($this) {
-            self::Avatar, self::Portfolio => ['image/jpeg', 'image/png', 'image/webp'],
+            self::Avatar, self::Portfolio, self::AdCreative => ['image/jpeg', 'image/png', 'image/webp'],
             default => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
         };
     }
@@ -34,7 +35,7 @@ enum FilePurpose: string
     {
         return match ($this) {
             self::VerificationDocument, self::Avatar, self::Portfolio => OrgAbility::EditProfile,
-            self::PaymentSlip => OrgAbility::ManageBilling,
+            self::PaymentSlip, self::AdCreative => OrgAbility::ManageBilling,
             default => OrgAbility::ViewActivity,
         };
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\BillingController;
@@ -90,6 +91,14 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/support/{ticketId}/escalate', [SupportController::class, 'escalate'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.escalate');
         Route::get('/support/{ticketId}/attachments/{attachmentId}', [SupportController::class, 'attachment'])->whereUuid('ticketId')->whereUuid('attachmentId')->middleware('staff.can:support.cases')->name('support.attachment');
         // Verification queue and case-bound document viewer (IW-017).
+        // Adverts (IW-071).
+        Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
+        Route::post('/ads/placements/{placementId}', [AdController::class, 'placement'])->whereUuid('placementId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement');
+        Route::get('/ads/{campaignId}', [AdController::class, 'show'])->whereUuid('campaignId')->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.show');
+        Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.creative');
+        Route::post('/ads/{campaignId}/decide', [AdController::class, 'decide'])->whereUuid('campaignId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('ads.decide');
+        Route::post('/ads/{campaignId}/approve-free', [AdController::class, 'approveFree'])->whereUuid('campaignId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.approve-free');
+        Route::post('/ads/{campaignId}/pause', [AdController::class, 'pause'])->whereUuid('campaignId')->middleware(['staff.can:content.publish|moderation.act', 'staff.step-up'])->name('ads.pause');
         Route::get('/verification', [VerificationController::class, 'index'])->middleware('staff.can:verification.review')->name('verification.index');
         Route::get('/verification/{caseId}', [VerificationController::class, 'show'])->whereUuid('caseId')->middleware('staff.can:verification.review')->name('verification.show');
         Route::post('/verification/{caseId}/take', [VerificationController::class, 'take'])->whereUuid('caseId')->middleware('staff.can:verification.review')->name('verification.take');

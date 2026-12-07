@@ -31,6 +31,7 @@ tags:
   - {name: Verification}
   - {name: Support}
   - {name: Billing}
+  - {name: Ads}
 security:
   - bearerAuth: []
 paths:
@@ -953,6 +954,227 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '429': {$ref: '#/components/responses/RateLimited'}
+  /ads:
+    get:
+      tags: [Ads]
+      operationId: serveAds
+      security: []
+      description: |
+        Live adverts for one placement (FR-ADS-05). Only campaigns whose content was approved AND whose invoice is paid
+        (or approved free by a second, finance person) and that are running today. Every item is sponsored: clients
+        must show the "Sponsored" label. Targeting is by district only; no personal data is used or returned.
+      parameters:
+        - {name: placement, in: query, required: true, schema: {type: string, pattern: '^[a-z_]+$', maxLength: 40}}
+        - {name: district, in: query, required: false, schema: {type: string, pattern: '^LK-\d{2}$'}}
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+      responses:
+        '200':
+          description: Adverts (at most the placement's slots, random order)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/ServedAd'}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /ads/{campaignId}/creative:
+    get:
+      tags: [Ads]
+      operationId: adCreative
+      security: []
+      description: The advert image, re-drawn by the server as a JPEG at the placement size (FR-ADS-08). Live campaigns only.
+      parameters:
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: JPEG image, content: {image/jpeg: {schema: {type: string, format: binary}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /ads/{campaignId}/events:
+    post:
+      tags: [Ads]
+      operationId: recordAdEvent
+      security: []
+      description: |
+        Count an impression or click (FR-ADS-06). One per viewer, campaign, type and day; the viewer is kept only as a
+        one-way daily key, deleted after 7 days. Always 204, whether counted or not.
+      parameters:
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [impression, click]}
+      responses:
+        '204': {description: Received}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /ad-placements:
+    get:
+      tags: [Ads]
+      operationId: listAdPlacements
+      description: Places where adverts can be bought. price_per_day null = not for sale yet (OD-16).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: Placements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/AdPlacement'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /ad-campaigns:
+    get:
+      tags: [Ads]
+      operationId: listMyAdCampaigns
+      description: Campaigns of the profile in X-Actor-Id (manage_billing), newest first, with counts.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: Campaigns
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/AdCampaign'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Ads]
+      operationId: createAdCampaign
+      description: |
+        Create a draft campaign. The price is placement price per day × days. Placement not for sale → 422
+        ads.placement_unavailable; dates in the past or longer than 365 days → 422 ads.invalid_dates; links must be https.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaignInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /ad-campaigns/{campaignId}:
+    get:
+      tags: [Ads]
+      operationId: showAdCampaign
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Campaign, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Ads]
+      operationId: updateAdCampaign
+      description: Edit a draft or rejected campaign (409 ads.not_editable otherwise).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaignInput'}}}
+      responses:
+        '200': {description: Saved, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /ad-campaigns/{campaignId}/creative:
+    put:
+      tags: [Ads]
+      operationId: setAdCreative
+      description: Attach the advert image, uploaded first through /files with purpose ad_creative (JPEG, PNG or WebP).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id]
+              properties:
+                file_id: {type: string, format: uuid}
+      responses:
+        '200': {description: Saved, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /ad-campaigns/{campaignId}/submit:
+    post:
+      tags: [Ads]
+      operationId: submitAdCampaign
+      description: Send for review (needs an image, 422 ads.creative_required). After approval an invoice is issued; the advert runs only once it is paid.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Submitted, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /ad-campaigns/{campaignId}/cancel:
+    post:
+      tags: [Ads]
+      operationId: cancelAdCampaign
+      description: Cancel before approval (draft, submitted or rejected). After approval, contact support.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Cancelled, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /ad-campaigns/{campaignId}/paused:
+    put:
+      tags: [Ads]
+      operationId: pauseAdCampaign
+      description: Pause or resume a running campaign. A pause made by staff can only be lifted by staff (409 ads.staff_paused).
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: campaignId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paused]
+              properties:
+                paused: {type: boolean}
+      responses:
+        '200': {description: Saved, content: {application/json: {schema: {$ref: '#/components/schemas/AdCampaign'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /support/tickets:
     get:
       tags: [Support]
@@ -1478,6 +1700,70 @@ components:
         paid_total: {$ref: '#/components/schemas/MoneyAmount'}
         issued_on: {type: string, format: date}
         due_on: {type: string, format: date}
+    Localized3:
+      type: object
+      properties:
+        en: {type: [string, 'null']}
+        si: {type: [string, 'null']}
+        ta: {type: [string, 'null']}
+    ServedAd:
+      type: object
+      properties:
+        campaign_id: {type: string, format: uuid}
+        sponsored: {type: boolean, const: true}
+        headline: {type: string}
+        body: {type: string}
+        link_url: {type: [string, 'null']}
+        image_url: {type: string}
+        width: {type: integer}
+        height: {type: integer}
+    AdPlacement:
+      type: object
+      properties:
+        code: {type: string}
+        name: {$ref: '#/components/schemas/Localized3'}
+        surface: {type: string, enum: [app, web, both]}
+        slots: {type: integer}
+        price_per_day: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        image_width: {type: integer}
+        image_height: {type: integer}
+        for_sale: {type: boolean}
+    AdCampaignInput:
+      type: object
+      required: [placement, title, headline, start_on, end_on]
+      properties:
+        placement: {type: string}
+        title: {type: string, minLength: 2, maxLength: 120}
+        headline: {$ref: '#/components/schemas/Localized3'}
+        body: {$ref: '#/components/schemas/Localized3'}
+        link_url: {type: [string, 'null'], maxLength: 300, description: https only}
+        districts: {type: array, maxItems: 25, items: {type: string, pattern: '^LK-\d{2}$'}, description: Empty = whole country}
+        start_on: {type: string, format: date}
+        end_on: {type: string, format: date}
+    AdCampaign:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        placement: {type: string}
+        title: {type: string}
+        headline: {$ref: '#/components/schemas/Localized3'}
+        body: {$ref: '#/components/schemas/Localized3'}
+        link_url: {type: [string, 'null']}
+        districts: {type: array, items: {type: string}}
+        start_on: {type: string, format: date}
+        end_on: {type: string, format: date}
+        price: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        status: {type: string, enum: [draft, submitted, awaiting_payment, rejected, cancelled, scheduled, active, paused, ended]}
+        free: {type: boolean}
+        has_creative: {type: boolean}
+        invoice_id: {type: [string, 'null'], format: uuid}
+        message: {type: [string, 'null'], description: Reviewer message (for example why it was rejected)}
+        stats:
+          type: object
+          properties:
+            impressions: {type: integer}
+            clicks: {type: integer}
     PaymentInfo:
       type: object
       properties:
