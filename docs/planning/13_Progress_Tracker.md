@@ -73,7 +73,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-091w | Website equipment rental for customers (browse, price, book, follow booking, charges, messages) | PR #50 | Merged | backend tests |
 | IW-093 | Building materials part 1 backend + admin: products, stock ledger, atomic reservation, direct orders, partial deliveries, problems | PR #51 | Merged | backend tests |
 | IW-093m | App building materials screens (customer browse/order/problems, supplier products/stock/orders) | PR #52 | Merged | Flutter tests (CI only) |
-| IW-093w | Website building materials for customers (browse, exact total, order, follow, problems, messages) | `feature/IW-093w-materials-site` | In review | backend tests |
+| IW-093w | Website building materials for customers (browse, exact total, order, follow, problems, messages) | PR #53 | Merged | backend tests |
+| IW-092 | Labour supply part 1 backend + admin: workers, requests, offers, no double-booking (DB), attendance with history, timesheets | `feature/IW-092-labour` | In review | backend tests |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

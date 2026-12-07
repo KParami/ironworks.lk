@@ -29,6 +29,7 @@ tags:
   - {name: Content}
   - {name: Rentals}
   - {name: Materials}
+  - {name: Labour}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -3328,6 +3329,415 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /me/labour-workers:
+    get:
+      tags: [Labour]
+      operationId: listLabourWorkers
+      description: "My workers (no NIC or phone is collected)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Labour]
+      operationId: createLabourWorker
+      description: "Add a worker (LABOUR_PROVIDER; module labour provider)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/labour-workers/{workerId}:
+    put:
+      tags: [Labour]
+      operationId: updateLabourWorker
+      description: "Update one of my workers."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: workerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-feed:
+    get:
+      tags: [Labour]
+      operationId: labourFeed
+      description: "Open labour requests that need a skill one of my active workers has. Customer identity is not included."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/as-provider:
+    get:
+      tags: [Labour]
+      operationId: labourRequestAsProvider
+      description: "A request as a provider sees it, with my own offer only."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/offer:
+    put:
+      tags: [Labour]
+      operationId: submitLabourOffer
+      description: "Create or replace my offer naming workers and day rates (verified provider). Workers already committed on overlapping dates are refused."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [workers, valid_until], properties: {workers: {type: array, items: {type: object, properties: {worker_id: {type: string, format: uuid}, skill: {type: string}, day_rate: {type: string}}}}, terms: {type: string}, valid_until: {type: string, format: date}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-offers/{offerId}/withdraw:
+    post:
+      tags: [Labour]
+      operationId: withdrawLabourOffer
+      description: "Withdraw my active offer."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/labour-offers:
+    get:
+      tags: [Labour]
+      operationId: listMyLabourOffers
+      description: "Offers I have sent."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-assignments/{assignmentId}/attendance:
+    post:
+      tags: [Labour]
+      operationId: recordLabourAttendance
+      description: "Record or correct a day (provider). Earlier versions are kept in history; confirmed days are locked."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: assignmentId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [work_date, status], properties: {work_date: {type: string, format: date}, status: {type: string, enum: [present, late, absent, half_day, left_early]}, check_in: {type: string, pattern: '^\\d{2}:\\d{2}$'}, check_out: {type: string}, overtime_hours: {type: string}, note: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests:
+    get:
+      tags: [Labour]
+      operationId: listMyLabourRequests
+      description: "My labour requests (customer)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Labour]
+      operationId: createLabourRequest
+      description: "Request workers by skill and quantity for dates (module labour customer). Never public."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [title, description, positions, district, start_date, end_date, hours], properties: {title: {type: string}, description: {type: string}, positions: {type: array, items: {type: object, properties: {skill: {type: string}, quantity: {type: integer, minimum: 1, maximum: 50}}}}, district: {type: string}, area: {type: string}, start_date: {type: string, format: date}, end_date: {type: string, format: date}, hours: {type: string}, facilities: {type: string}, safety: {type: string}, budget_day_rate: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}:
+    get:
+      tags: [Labour]
+      operationId: showLabourRequest
+      description: "My request with all offers."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/cancel:
+    post:
+      tags: [Labour]
+      operationId: cancelLabourRequest
+      description: "Cancel an open request."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-offers/{offerId}/accept:
+    post:
+      tags: [Labour]
+      operationId: acceptLabourOffer
+      description: "Accept an offer: named workers are committed for the dates (the database refuses overlaps); other offers are declined."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-attendance/{attendanceId}/confirm:
+    post:
+      tags: [Labour]
+      operationId: confirmLabourAttendance
+      description: "Customer confirms a day; overtime counts only when approved here."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: attendanceId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {approve_overtime: {type: boolean}, note: {type: string, description: required to dispute}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-attendance/{attendanceId}/dispute:
+    post:
+      tags: [Labour]
+      operationId: disputeLabourAttendance
+      description: "Customer disputes a day with a reason."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: attendanceId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {approve_overtime: {type: boolean}, note: {type: string, description: required to dispute}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/work:
+    get:
+      tags: [Labour]
+      operationId: labourWork
+      description: "Assignments, attendance and timesheet (confirmed days and approved overtime only), for the customer or the accepted provider."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-offers/{offerId}/messages:
+    get:
+      tags: [Labour]
+      operationId: listLabourMessages
+      description: "Private messages between customer and provider."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Labour]
+      operationId: sendLabourMessage
+      description: "Send a message (module messaging)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
 components:
   securitySchemes:
     bearerAuth:

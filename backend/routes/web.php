@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\LabourController as AdminLabourController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
@@ -113,6 +114,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Building materials (IW-093).
         Route::get('/materials', [AdminMaterialController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('materials.index');
         Route::post('/materials/products/{productId}/hide', [AdminMaterialController::class, 'hide'])->whereUuid('productId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('materials.hide');
+        // Labour supply (IW-092).
+        Route::get('/labour', [AdminLabourController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('labour.index');
+        Route::post('/labour/requests/{requestId}/hide', [AdminLabourController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('labour.hide');
         // Equipment rental (IW-091).
         Route::get('/rentals', [AdminRentalController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('rentals.index');
         Route::post('/rentals/items/{itemId}/hide', [AdminRentalController::class, 'hide'])->whereUuid('itemId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('rentals.hide');
