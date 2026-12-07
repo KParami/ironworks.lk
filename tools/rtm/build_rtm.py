@@ -198,6 +198,15 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'DATA-04': 'Partial - in review IW-093 (products, stock ledger, orders, deliveries, issues, messages)',
+ 'FR-MAT-01': 'Partial - in review IW-093 (supplier role with verification; district/area, collection and delivery fee. Branches and service zones later)',
+ 'FR-MAT-02': 'Partial - in review IW-093 (categories, brand, SKU, unit, size/thickness/grade/colour/length/weight/standard attributes, minimum order, stock status, staff moderation. Images/technical sheets later (OD-12))',
+ 'FR-MAT-03': 'Partial - in review IW-093 (fixed or ask-for-price; exact stock with immutable movement ledger, reservations, low-stock level, adjustment reasons. Tiered/wholesale prices and several stock locations later)',
+ 'FR-MAT-04': 'Partial - in review IW-093 (search by category/district/words/in stock. Compare and multi-product RFQ/BOQ later (part 2))',
+ 'FR-MAT-05': 'Partial - in review IW-093 (later (part 2: supplier quote versions))',
+ 'FR-MAT-06': 'Partial - in review IW-093 (direct order only for fixed price with stock; atomic reservation, no overselling, release on decline/expiry/cancel)',
+ 'FR-MAT-07': 'Partial - in review IW-093 (placed/confirmed/preparing/ready/dispatched/delivered/disputed/completed/cancelled/declined/expired; delivered never above ordered (DB CHECK))',
+ 'FR-MAT-08': 'Partial - in review IW-093 (receipt confirmation, wrong/damaged/missing/quality reports with wish, supplier agree/reject, return stock movement; history kept)',
  'DATA-03': 'Partial - in review IW-091 (items, units, blocks with EXCLUDE no-overlap per unit, bookings, handover/return records, charges, unit logs, messages)',
  'FR-REN-01': 'Partial - in review IW-091 (listing with category, brand/model, specs, condition, units; verified role to publish. Branches, delivery radius, hours, images/manuals later (images need OD-12))',
  'FR-REN-02': 'Partial - in review IW-091 (day/week/month/hour rates, deposit, disclosed charges, operator and delivery shown before request; price saved on booking)',

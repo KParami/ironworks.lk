@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MaterialController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
@@ -44,6 +45,9 @@ Route::get('/help', [ContentController::class, 'help'])->middleware('throttle:12
 Route::get('/providers', [ProviderController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.providers.index');
 Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->whereUuid('providerId')->middleware('throttle:120,1')->name('api.v1.providers.show');
 // Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
+// Building materials (IW-093): public browsing.
+Route::get('/materials', [MaterialController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.materials.index');
+Route::get('/materials/{productId}', [MaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:120,1')->name('api.v1.materials.show');
 // Equipment rental (IW-091): public browsing and price check.
 Route::get('/rentals', [RentalController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.rentals.index');
 Route::get('/rentals/{itemId}', [RentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:120,1')->name('api.v1.rentals.show');
@@ -125,6 +129,30 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/notifications/{notificationId}/read', [ReviewNotificationController::class, 'read'])->whereUuid('notificationId')->middleware('actor:allow-suspended')->name('api.v1.notifications.read');
 
     // Policy acceptance (IW-028): which current versions this person still has to accept, and accepting one.
+    // Building materials (IW-093): supplier products and stock; orders for both sides.
+    Route::get('/me/material-products', [MaterialController::class, 'myProducts'])->middleware('actor:allow-suspended')->name('api.v1.material-products.mine');
+    Route::post('/me/material-products', [MaterialController::class, 'storeProduct'])->middleware(['module:materials,provider', 'actor', 'throttle:60,60'])->name('api.v1.material-products.store');
+    Route::get('/me/material-products/{productId}', [MaterialController::class, 'myProduct'])->whereUuid('productId')->middleware('actor:allow-suspended')->name('api.v1.material-products.show');
+    Route::put('/me/material-products/{productId}', [MaterialController::class, 'updateProduct'])->whereUuid('productId')->middleware('actor')->name('api.v1.material-products.update');
+    Route::post('/me/material-products/{productId}/publish', [MaterialController::class, 'publish'])->whereUuid('productId')->middleware(['module:materials,provider', 'actor'])->name('api.v1.material-products.publish');
+    Route::get('/me/material-products/{productId}/stock', [MaterialController::class, 'stock'])->whereUuid('productId')->middleware('actor:allow-suspended')->name('api.v1.material-products.stock');
+    Route::post('/me/material-products/{productId}/stock', [MaterialController::class, 'stock'])->whereUuid('productId')->middleware('actor')->name('api.v1.material-products.stock.adjust');
+    Route::post('/materials/{productId}/orders', [MaterialController::class, 'placeOrder'])->whereUuid('productId')->middleware(['module:materials,customer', 'actor', 'idempotent', 'throttle:20,60'])->name('api.v1.material-orders.store');
+    Route::get('/material-orders', [MaterialController::class, 'orders'])->middleware('actor:allow-suspended')->name('api.v1.material-orders.index');
+    Route::get('/material-orders/{orderId}', [MaterialController::class, 'showOrder'])->whereUuid('orderId')->middleware('actor:allow-suspended')->name('api.v1.material-orders.show');
+    Route::post('/material-orders/{orderId}/confirm', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'confirm')->middleware(['actor', 'idempotent'])->name('api.v1.material-orders.confirm');
+    Route::post('/material-orders/{orderId}/decline', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'decline')->middleware('actor')->name('api.v1.material-orders.decline');
+    Route::post('/material-orders/{orderId}/cancel', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'cancel')->middleware('actor')->name('api.v1.material-orders.cancel');
+    Route::post('/material-orders/{orderId}/preparing', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'preparing')->middleware('actor')->name('api.v1.material-orders.preparing');
+    Route::post('/material-orders/{orderId}/ready', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'ready')->middleware('actor')->name('api.v1.material-orders.ready');
+    Route::post('/material-orders/{orderId}/dispatched', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'dispatched')->middleware('actor')->name('api.v1.material-orders.dispatched');
+    Route::post('/material-orders/{orderId}/deliveries', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'deliveries')->middleware(['actor', 'idempotent'])->name('api.v1.material-orders.deliveries');
+    Route::post('/material-orders/{orderId}/received', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'received')->middleware('actor')->name('api.v1.material-orders.received');
+    Route::post('/material-orders/{orderId}/issues', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'issues')->middleware('actor')->name('api.v1.material-orders.issues');
+    Route::post('/material-issues/{issueId}/agree', [MaterialController::class, 'answerIssue'])->whereUuid('issueId')->defaults('action', 'agree')->middleware('actor')->name('api.v1.material-issues.agree');
+    Route::post('/material-issues/{issueId}/reject', [MaterialController::class, 'answerIssue'])->whereUuid('issueId')->defaults('action', 'reject')->middleware('actor')->name('api.v1.material-issues.reject');
+    Route::get('/material-orders/{orderId}/messages', [MaterialController::class, 'messages'])->whereUuid('orderId')->middleware('actor:allow-suspended')->name('api.v1.material-orders.messages');
+    Route::post('/material-orders/{orderId}/messages', [MaterialController::class, 'send'])->whereUuid('orderId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.material-orders.messages.send');
     // Equipment rental (IW-091): provider items, units and calendar; bookings for both sides.
     Route::get('/me/rental-items', [RentalController::class, 'myItems'])->middleware('actor:allow-suspended')->name('api.v1.rental-items.mine');
     Route::post('/me/rental-items', [RentalController::class, 'storeItem'])->middleware(['module:rentals,provider', 'actor', 'throttle:30,60'])->name('api.v1.rental-items.store');
