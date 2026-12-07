@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\Site\SiteMaterialController;
 use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
 use Illuminate\Support\Facades\Route;
@@ -167,6 +168,8 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/providers', [SiteController::class, 'providers'])->middleware('throttle:60,1')->name('providers');
     Route::get('/providers/{providerId}', [SiteController::class, 'provider'])->whereUuid('providerId')->name('provider');
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
+    Route::get('/materials', [SiteMaterialController::class, 'index'])->middleware('throttle:60,1')->name('materials.index');
+    Route::get('/materials/{productId}', [SiteMaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:60,1')->name('materials.show');
     Route::get('/rentals', [SiteRentalController::class, 'index'])->middleware('throttle:60,1')->name('rentals.index');
     Route::get('/rentals/{itemId}', [SiteRentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:60,1')->name('rentals.show');
     Route::get('/legal/{kind}', [SiteContentController::class, 'legal'])->where('kind', '[a-z]+')->name('legal');
@@ -182,6 +185,10 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
         // Customer requests on the website (IW-052).
+        Route::post('/materials/{productId}/order', [SiteMaterialController::class, 'order'])->whereUuid('productId')->middleware(['module:materials,customer', 'throttle:20,60'])->name('materials.place');
+        Route::get('/my-orders', [SiteMaterialController::class, 'mine'])->name('materials.mine');
+        Route::get('/my-orders/{orderId}', [SiteMaterialController::class, 'showOrder'])->whereUuid('orderId')->name('materials.order');
+        Route::post('/my-orders/{orderId}/{action}', [SiteMaterialController::class, 'act'])->whereUuid('orderId')->whereIn('action', ['cancel', 'received', 'issue', 'message'])->middleware('throttle:30,1')->name('materials.act');
         Route::post('/rentals/{itemId}/book', [SiteRentalController::class, 'book'])->whereUuid('itemId')->middleware(['module:rentals,customer', 'throttle:10,60'])->name('rentals.book');
         Route::get('/my-rentals', [SiteRentalController::class, 'mine'])->name('rentals.mine');
         Route::get('/my-rentals/{bookingId}', [SiteRentalController::class, 'booking'])->whereUuid('bookingId')->name('rentals.booking');
