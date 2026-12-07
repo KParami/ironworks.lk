@@ -43,19 +43,18 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
   Future<void> _reply(String reviewId) async {
     final t = AppLocalizations.of(context);
     final repo = AppScope.of(context).notifications;
-    final ctrl = TextEditingController();
+    var replyText = ''; // no controller: see request_detail_screen.dart
     final text = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
         title: Text(t.replyToReview),
-        content: TextField(key: const Key('reply-text'), controller: ctrl, maxLength: 1000, maxLines: 3),
+        content: TextField(key: const Key('reply-text'), onChanged: (v) => replyText = v, maxLength: 1000, maxLines: 3),
         actions: [
           TextButton(onPressed: () => Navigator.of(d).pop(), child: Text(t.cancel)),
-          FilledButton(key: const Key('reply-send'), onPressed: () => Navigator.of(d).pop(ctrl.text.trim()), child: Text(t.send)),
+          FilledButton(key: const Key('reply-send'), onPressed: () => Navigator.of(d).pop(replyText.trim()), child: Text(t.send)),
         ],
       ),
     );
-    ctrl.dispose();
     if (text == null || text.length < 2 || !mounted) {
       return;
     }

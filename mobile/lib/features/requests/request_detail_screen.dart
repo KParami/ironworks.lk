@@ -89,7 +89,8 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
   Future<void> _review() async {
     final t = AppLocalizations.of(context);
     final state = AppScope.of(context);
-    final text = TextEditingController();
+    // No TextEditingController: the dialog still animates after closing, so a controller disposed here would crash.
+    var reviewText = '';
     var rating = 5;
     final ok = await showDialog<bool>(
       context: context,
@@ -106,7 +107,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                   icon: Icon(i <= rating ? Icons.star : Icons.star_border),
                 ),
             ]),
-            TextField(key: const Key('review-text'), controller: text, maxLength: 1000, maxLines: 3, decoration: InputDecoration(labelText: t.reviewTextHint)),
+            TextField(key: const Key('review-text'), onChanged: (v) => reviewText = v, maxLength: 1000, maxLines: 3, decoration: InputDecoration(labelText: t.reviewTextHint)),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(t.cancel)),
@@ -115,8 +116,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         ),
       ),
     );
-    final body = text.text.trim();
-    text.dispose();
+    final body = reviewText.trim();
     if (ok == true && mounted) {
       await _act(() => state.notifications.review(widget.actorId, widget.requestId, rating, body.isEmpty ? null : body));
     }
