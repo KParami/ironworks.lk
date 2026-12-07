@@ -93,6 +93,7 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Verification queue and case-bound document viewer (IW-017).
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
+        Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
         Route::post('/ads/placements/{placementId}', [AdController::class, 'placement'])->whereUuid('placementId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement');
         Route::get('/ads/{campaignId}', [AdController::class, 'show'])->whereUuid('campaignId')->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.show');
         Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.creative');

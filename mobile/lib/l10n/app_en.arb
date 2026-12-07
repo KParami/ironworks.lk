@@ -477,5 +477,36 @@
   "adExplainScheduled": "Paid. The advert starts on its start date.",
   "adExplainActive": "The advert is showing now.",
   "adExplainPaused": "The advert is paused. If our team paused it, contact support.",
-  "adExplainEnded": "The advert has ended."
+  "adExplainEnded": "The advert has ended.",
+  "adDaysRule": "Length: {min} to {max} days",
+  "@adDaysRule": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "adDiscountRule": "{percent}% off when the advert runs {days} days or more",
+  "@adDiscountRule": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adDiscountApplied": "Discount: LKR {amount}",
+  "@adDiscountApplied": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adTerms": "Advert terms"
 }

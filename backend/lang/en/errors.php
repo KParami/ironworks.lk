@@ -171,8 +171,9 @@ return [
         'message_required' => 'Write a short message to the payer explaining why.',
     ],
     'ads' => [
+        'too_many_open' => 'You already have the most adverts allowed at the same time. Finish or cancel one first.',
         'placement_unavailable' => 'This advert place is not for sale right now.',
-        'invalid_dates' => 'Choose a start date from today and an end date on or after it (at most 365 days).',
+        'invalid_dates' => 'Choose a start date from today and a length allowed for adverts (see the rules on the form).',
         'invalid_district' => 'Choose districts from the list.',
         'invalid_text' => 'Write a headline (up to 60 characters) and optional text (up to 140). The characters < and > are not allowed.',
         'invalid_link' => 'The link must be a full web address starting with https://.',

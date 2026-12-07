@@ -34,7 +34,7 @@ class AdController extends Controller
         $status = in_array($request->query('status'), self::FILTERS, true) ? $request->query('status') : 'submitted';
         $list = AdCampaign::query()->with(['placement', 'actor.organization', 'actor.user.profile'])->where('status', $status)->oldest('submitted_at')->latest()->paginate(50)->withQueryString();
 
-        return view('admin.ads.index', ['campaigns' => $list, 'status' => $status, 'me' => $this->me(),
+        return view('admin.ads.index', ['campaigns' => $list, 'status' => $status, 'me' => $this->me(), 'rules' => app(AdService::class)->rules(),
             'counts' => AdCampaign::query()->selectRaw('status, count(*) AS n')->groupBy('status')->pluck('n', 'status'),
             'placements' => AdPlacement::query()->orderBy('code')->get()]);
     }
@@ -97,21 +97,62 @@ class AdController extends Controller
             __($data['paused'] ? 'admin.ads.paused' : 'admin.ads.resumed'));
     }
 
-    /** Price per day (OD-16) and on/off per placement. Empty price = not for sale. */
+    /**
+     * Advert places (owner 2026-12-07: prices and places are set in the admin). Finance approvers add places and change
+     * names, sizes, slots, price per day and on/off. Empty price = not for sale. Existing campaigns keep the price they were
+     * saved with; new sizes apply to images approved from now on.
+     */
     public function placement(Request $request, string $placementId, AuditLog $audit): RedirectResponse
     {
-        $data = $request->validate([
+        $p = AdPlacement::query()->find($placementId) ?? abort(404);
+        $data = $request->validate($this->placementRules());
+        $before = $p->only(['name', 'surface', 'image_width', 'image_height', 'slots', 'price_per_day', 'active']);
+        $p->forceFill($this->placementValues($data))->save();
+        $audit->record('ad_placement.updated', $this->me(), $p, ['before' => $before, 'after' => $p->only(array_keys($before))]);
+
+        return back()->with('status', __('admin.ads.placement_saved'));
+    }
+
+    public function createPlacement(Request $request, AuditLog $audit): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', 'unique:ad_placements,code']] + $this->placementRules());
+        $p = new AdPlacement;
+        $p->forceFill(['code' => $data['code']] + $this->placementValues($data))->save();
+        $audit->record('ad_placement.created', $this->me(), $p, ['after' => $p->only(['code', 'name', 'surface', 'image_width', 'image_height', 'slots', 'price_per_day', 'active'])]);
+
+        return back()->with('status', __('admin.ads.placement_created'));
+    }
+
+    /** @return array<string, list<mixed>> */
+    private function placementRules(): array
+    {
+        return [
+            'name' => ['required', 'array:en,si,ta'],
+            'name.en' => ['required', 'string', 'min:2', 'max:80', 'not_regex:/[<>]/'],
+            'name.si' => ['nullable', 'string', 'max:80', 'not_regex:/[<>]/'],
+            'name.ta' => ['nullable', 'string', 'max:80', 'not_regex:/[<>]/'],
+            'surface' => ['required', 'in:app,web,both'],
+            'image_width' => ['required', 'integer', 'min:100', 'max:4000'],
+            'image_height' => ['required', 'integer', 'min:100', 'max:4000'],
             'price_per_day' => ['nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,2})?$/'],
             'slots' => ['required', 'integer', 'min:1', 'max:20'],
             'active' => ['required', 'boolean'],
-        ]);
-        $p = AdPlacement::query()->find($placementId) ?? abort(404);
-        $price = ($data['price_per_day'] ?? '') === '' ? null : Money::fromCents(Money::toCents((string) $data['price_per_day']));
-        $before = ['price_per_day' => $p->price_per_day, 'slots' => $p->slots, 'active' => $p->active];
-        $p->forceFill(['price_per_day' => $price, 'slots' => (int) $data['slots'], 'active' => (bool) $data['active']])->save();
-        $audit->record('ad_placement.updated', $this->me(), $p, ['before' => $before, 'after' => ['price_per_day' => $price, 'slots' => $p->slots, 'active' => $p->active]]);
+        ];
+    }
 
-        return back()->with('status', __('admin.ads.placement_saved'));
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    private function placementValues(array $data): array
+    {
+        $name = [];
+        foreach (['en', 'si', 'ta'] as $l) {
+            $name[$l] = trim((string) ($data['name'][$l] ?? ''));
+        }
+
+        return [
+            'name' => $name, 'surface' => $data['surface'], 'image_width' => (int) $data['image_width'], 'image_height' => (int) $data['image_height'],
+            'price_per_day' => ($data['price_per_day'] ?? '') === '' ? null : Money::fromCents(Money::toCents((string) $data['price_per_day'])),
+            'slots' => (int) $data['slots'], 'active' => (bool) $data['active'],
+        ];
     }
 
     private function me(): StaffUser

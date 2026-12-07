@@ -29,6 +29,7 @@ class _AdEditScreenState extends State<AdEditScreen> {
   final Map<String, TextEditingController> _body = {for (final l in _locales) l: TextEditingController()};
   final _key = IdempotencyKey();
   List<Map<String, dynamic>>? _placements;
+  Map<String, dynamic> _rules = const {};
   String? _placement;
   late DateTime _start;
   late DateTime _end;
@@ -72,10 +73,19 @@ class _AdEditScreenState extends State<AdEditScreen> {
 
   Future<void> _loadPlacements() async {
     try {
-      final list = (await AppScope.of(context).ads.placements(widget.actorId)).where((p) => p['for_sale'] == true).toList();
+      final res = await AppScope.of(context).ads.placements(widget.actorId);
+      final list = res.placements.where((p) => p['for_sale'] == true).toList();
       if (mounted) {
         setState(() {
           _placements = list;
+          _rules = res.rules;
+          // Fit the default dates to the staff rules.
+          if (_days > _maxDays) {
+            _end = _start.add(Duration(days: _maxDays - 1));
+          }
+          if (_days < _minDays) {
+            _end = _start.add(Duration(days: _minDays - 1));
+          }
           if (!list.any((p) => p['code'] == _placement)) {
             _placement = list.isEmpty ? null : list.first['code'] as String;
           }
@@ -90,6 +100,12 @@ class _AdEditScreenState extends State<AdEditScreen> {
 
   int get _days => _end.difference(_start).inDays + 1;
 
+  int _rule(String key, int fallback) => (_rules[key] as num?)?.toInt() ?? fallback;
+
+  int get _minDays => _rule('min_days', 1);
+
+  int get _maxDays => _rule('max_days', 365);
+
   Map<String, dynamic>? get _chosen => _placements?.where((p) => p['code'] == _placement).firstOrNull;
 
   Future<void> _pickDate(bool start) async {
@@ -98,15 +114,15 @@ class _AdEditScreenState extends State<AdEditScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: start ? _start : _end,
-      firstDate: start ? first : _start,
-      lastDate: (start ? first : _start).add(const Duration(days: 364)),
+      firstDate: start ? first : _start.add(Duration(days: _minDays - 1)),
+      lastDate: start ? first.add(const Duration(days: 364)) : _start.add(Duration(days: _maxDays - 1)),
     );
     if (picked != null && mounted) {
       setState(() {
         if (start) {
           _start = picked;
-          if (_end.isBefore(_start) || _days > 365) {
-            _end = _start;
+          if (_days < _minDays || _days > _maxDays) {
+            _end = _start.add(Duration(days: _minDays - 1));
           }
         } else {
           _end = picked;
@@ -117,6 +133,10 @@ class _AdEditScreenState extends State<AdEditScreen> {
 
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false) || _placement == null) {
+      return;
+    }
+    if (_days < _minDays || _days > _maxDays) {
+      setState(() => _error = AppLocalizations.of(context).adDaysRule(_minDays, _maxDays));
       return;
     }
     setState(() {
@@ -156,6 +176,17 @@ class _AdEditScreenState extends State<AdEditScreen> {
         setState(() => _busy = false);
       }
     }
+  }
+
+  Widget _priceLine(AppLocalizations t, String perDay) {
+    final p = adPrice(perDay, _days, discountFromDays: _rule('discount_from_days', 0), discountPercent: _rule('discount_percent', 0));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(t.adPriceEstimate(_days, formatLkr(p.net)), key: const Key('ad-price'), style: Theme.of(context).textTheme.titleMedium),
+        if (p.discount != '0.00') Text(t.adDiscountApplied(formatLkr(p.discount)), key: const Key('ad-discount')),
+      ]),
+    );
   }
 
   String? _validLink(String? v) {
@@ -247,13 +278,17 @@ class _AdEditScreenState extends State<AdEditScreen> {
               ]),
               const SizedBox(height: 8),
               Text(t.adWholeCountry, style: Theme.of(context).textTheme.bodySmall),
-              if (chosen != null && chosen['price_per_day'] != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(t.adPriceEstimate(_days, formatLkr(multiplyMoney(chosen['price_per_day'] as String, _days))),
-                      key: const Key('ad-price'), style: Theme.of(context).textTheme.titleMedium),
-                ),
+              Text(t.adDaysRule(_minDays, _maxDays), key: const Key('ad-days-rule'), style: Theme.of(context).textTheme.bodySmall),
+              if (_rule('discount_from_days', 0) > 0 && _rule('discount_percent', 0) > 0)
+                Text(t.adDiscountRule(_rule('discount_percent', 0), _rule('discount_from_days', 0)),
+                    key: const Key('ad-discount-rule'), style: Theme.of(context).textTheme.bodySmall),
+              if (chosen != null && chosen['price_per_day'] != null) _priceLine(t, chosen['price_per_day'] as String),
               Text(t.adPayFirst, style: Theme.of(context).textTheme.bodySmall),
+              if (localized(_rules['terms'], Localizations.localeOf(context).languageCode).isNotEmpty)
+                Card(
+                  key: const Key('ad-terms'),
+                  child: ListTile(title: Text(t.adTerms), subtitle: Text(localized(_rules['terms'], Localizations.localeOf(context).languageCode))),
+                ),
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('ad-save'),

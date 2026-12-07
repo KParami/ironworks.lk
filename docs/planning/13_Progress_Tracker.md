@@ -59,7 +59,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-072 (backend + admin) | Payment methods for Sri Lanka (bank transfer, cash deposit, LankaQR) switchable per app/website, readiness checks, LankaQR image with maker-checker | PR #36 | Merged | backend tests |
 | IW-072m (app) | Choose payment method, show LankaQR | PR #37 | Merged (CI incl. APK build green; device check by owner pending) | Flutter tests (CI only) |
 | IW-071 (backend + admin) | Adverts: placements with prices, advertiser campaigns, image re-drawn by server, publisher review, invoice on approval, live only after verified payment or free approval by a second finance person (DB CHECK), staff emergency stop, sponsored label, deduplicated counts | PR #38 | Merged; placements not for sale until finance sets prices (OD-16) | backend tests |
-| IW-071m (app) | Sponsored adverts on Home (both modes), advertiser screens (create, image, send for review, pay invoice, pause, counts); new campaigns follow the advertising module switch | `feature/IW-071m-ads-app` | In review | Flutter tests (CI only) + backend tests |
+| IW-071m (app) | Sponsored adverts on Home (both modes), advertiser screens (create, image, send for review, pay invoice, pause, counts); new campaigns follow the advertising module switch | PR #39 | CI green; merge pending | Flutter tests (CI only) + backend tests |
+| IW-071b | Ad places, prices, length rules, open limit, duration discount and terms managed in the admin; price saved on the campaign | `feature/IW-071b-ads-admin-settings` | In review | backend tests + Flutter tests (CI only) |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

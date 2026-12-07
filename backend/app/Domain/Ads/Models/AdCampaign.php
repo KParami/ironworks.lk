@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $start_on
  * @property Carbon $end_on
  * @property string|null $price
+ * @property string|null $price_per_day
+ * @property string|null $discount
  * @property string $status
  * @property bool $paused
  * @property bool $free
@@ -47,7 +49,7 @@ class AdCampaign extends Model
 
     protected function casts(): array
     {
-        return ['headline' => 'array', 'body' => 'array', 'districts' => 'array', 'start_on' => 'date', 'end_on' => 'date', 'price' => 'decimal:2',
+        return ['headline' => 'array', 'body' => 'array', 'districts' => 'array', 'start_on' => 'date', 'end_on' => 'date', 'price' => 'decimal:2', 'price_per_day' => 'decimal:2', 'discount' => 'decimal:2',
             'paused' => 'boolean', 'free' => 'boolean', 'submitted_at' => 'datetime', 'approved_at' => 'datetime', 'paid_at' => 'datetime'];
     }
 
@@ -94,7 +96,7 @@ class AdCampaign extends Model
         return [
             'id' => $this->id, 'number' => $this->number, 'placement' => $this->placement?->code, 'title' => $this->title,
             'headline' => $this->headline, 'body' => $this->body, 'link_url' => $this->link_url, 'districts' => $this->districts,
-            'start_on' => $this->start_on->toDateString(), 'end_on' => $this->end_on->toDateString(), 'price' => $this->price,
+            'start_on' => $this->start_on->toDateString(), 'end_on' => $this->end_on->toDateString(), 'price' => $this->price, 'price_per_day' => $this->price_per_day, 'discount' => $this->discount,
             'status' => $this->displayStatus(), 'free' => $this->free, 'has_creative' => $this->creative_file_id !== null || $this->creative_key !== null,
             'invoice_id' => $this->invoice_id, 'message' => $this->message_to_advertiser,
             'stats' => $stats ?? ['impressions' => 0, 'clicks' => 0],

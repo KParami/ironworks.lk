@@ -94,7 +94,7 @@ class AdsBackend {
             return jsonResponse({'data': [
               {'code': 'home_banner_app', 'name': {'en': 'App home banner', 'si': 'යෙදුම් බැනරය', 'ta': 'App பதாகை'}, 'surface': 'app', 'slots': 3, 'price_per_day': '1000.00', 'image_width': 1200, 'image_height': 400, 'for_sale': true},
               {'code': 'home_banner_web', 'name': {'en': 'Website banner', 'si': '', 'ta': ''}, 'surface': 'web', 'slots': 3, 'price_per_day': null, 'image_width': 1600, 'image_height': 400, 'for_sale': false},
-            ]}, 200);
+            ], 'rules': {'min_days': 3, 'max_days': 30, 'max_open_campaigns': 5, 'discount_from_days': 7, 'discount_percent': 10, 'terms': {'en': 'No false claims.', 'si': '', 'ta': ''}}}, 200);
           case 'GET /api/v1/ad-campaigns':
             return jsonResponse({'data': created == null ? [] : [campaign()]}, 200);
           case 'POST /api/v1/ad-campaigns':
@@ -143,8 +143,12 @@ void seeText(String text) => expect(find.text(text), findsOneWidget);
 
 void main() {
   test('price estimate uses whole cents and only https links are safe', () {
-    expect(multiplyMoney('1000.50', 3), '3001.50');
-    expect(multiplyMoney('0.10', 7), '0.70');
+    expect(adPrice('1000.50', 3).net, '3001.50');
+    expect(adPrice('0.10', 7).net, '0.70');
+    // Same rounding as the server: 10% of 7 × 333.35 = 233.345 → 233.35 off.
+    final d = adPrice('333.35', 7, discountFromDays: 7, discountPercent: 10);
+    expect((d.net, d.discount), ('2100.10', '233.35'));
+    expect(adPrice('1000', 6, discountFromDays: 7, discountPercent: 10).discount, '0.00');
     expect(LinkOpener.isSafe('https://example.test/x'), isTrue);
     expect(LinkOpener.isSafe('http://example.test'), isFalse);
     expect(LinkOpener.isSafe('javascript:alert(1)'), isFalse);
@@ -191,9 +195,13 @@ void main() {
     expect(find.byKey(const Key('ads-empty')), findsOneWidget);
     await tester.tap(find.byKey(const Key('ad-new')));
     await tester.pumpAndSettle();
-    // Only places that are for sale are offered; price estimate = 7 days × LKR 1,000.
+    // Only places that are for sale are offered; 7 days × LKR 1,000 with the staff's 10% discount from 7 days.
     expect(find.text('Website banner'), findsNothing);
-    expect(find.textContaining('7,000.00'), findsOneWidget);
+    expect(find.textContaining('6,300.00'), findsOneWidget);
+    expect(find.textContaining('700.00'), findsOneWidget);
+    expect(find.byKey(const Key('ad-discount-rule')), findsOneWidget);
+    expect(find.text('No false claims.'), findsOneWidget);
+    expect(find.text('Length: 3 to 30 days'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('ad-save')));
     await tester.tap(find.byKey(const Key('ad-save')));

@@ -84,7 +84,7 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 | OD-13 | Google Play account type (organization vs personal) | IW-112 | Organization (D-U-N-S) |
 | OD-14 | Employment module legal review and timing | IW-094 | R2 after counsel |
 | OD-15 | Property listing proof rules and lease process | IW-080 | Counsel + owner |
-| OD-16 | Plan prices, free quotas, boost prices, ad rate card | Live billing | Keep off at pilot |
+| OD-16 | Plan prices, free quotas, boost prices, ad rate card | Live billing | Keep off at pilot. **Owner direction 2026-12-07 (ADD-40):** ad prices, places and rules are entered by staff in the admin (no fixed rate card in code); the amounts themselves are still the owner's to set |
 | OD-17 | Data retention schedule, age eligibility (18+ proposed) | IW-018 | Counsel |
 | OD-18 | Support staffing and SLA (3 languages) | Pilot | Named support + backup |
 | OD-19 | Monthly operating budget for SMS, maps, translation, storage, email, push | Pilot | See doc 11 |
