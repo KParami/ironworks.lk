@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../materials/material_order_screen.dart';
 import '../rentals/rental_booking_screen.dart';
 import '../requests/provider_request_screen.dart';
 import '../requests/quote_thread_screen.dart';
@@ -64,6 +65,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'rental_request' => t.notifRentalRequest(title),
       'rental_update' => t.notifRentalUpdate(title),
       'rental_message' => t.notifRentalMessage(title),
+      'material_order' => t.notifMaterialOrder(title),
+      'material_update' => t.notifMaterialUpdate(title),
+      'material_message' => t.notifMaterialMessage(title),
       _ => '',
     };
   }
@@ -82,6 +86,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'new_review' => MyReviewsScreen(actorId: widget.actorId),
       'rental_request' || 'rental_update' || 'rental_message' when d['booking_id'] != null =>
         RentalBookingScreen(actorId: widget.actorId, bookingId: d['booking_id'] as String),
+      'material_order' || 'material_update' || 'material_message' when d['order_id'] != null =>
+        MaterialOrderScreen(actorId: widget.actorId, orderId: d['order_id'] as String),
       _ => null,
     };
     if (screen != null) {
