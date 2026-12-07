@@ -325,5 +325,9 @@
   "adExplainScheduled": "ගෙවා ඇත. ආරම්භක දිනයේ දැන්වීම ආරම්භ වේ.",
   "adExplainActive": "දැන්වීම දැන් පෙන්වයි.",
   "adExplainPaused": "දැන්වීම නවත්වා ඇත. අපේ කණ්ඩායම නැවැත්තුවා නම් සහාය අමතන්න.",
-  "adExplainEnded": "දැන්වීම අවසන් වී ඇත."
+  "adExplainEnded": "දැන්වීම අවසන් වී ඇත.",
+  "adDaysRule": "කාලය: දින {min} සිට {max} දක්වා",
+  "adDiscountRule": "දින {days} හෝ වැඩි කාලයක් පෙන්වන විට {percent}% අඩු කිරීමක්",
+  "adDiscountApplied": "වට්ටම: රු. {amount}",
+  "adTerms": "දැන්වීම් කොන්දේසි"
 }

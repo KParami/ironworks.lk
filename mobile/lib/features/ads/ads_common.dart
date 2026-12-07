@@ -21,11 +21,19 @@ String localized(Object? map, String locale) {
   return (v == null || v.isEmpty) ? (map['en'] as String? ?? '') : v;
 }
 
-/// price per day × days, on integer cents (no floating point). "1000.50", 3 → "3001.50".
-String multiplyMoney(String perDay, int days) {
-  final p = perDay.split('.');
-  final cents = (int.parse(p[0]) * 100 + int.parse((p.length > 1 ? p[1] : '').padRight(2, '0').substring(0, 2))) * days;
-  return '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+int _cents(String v) {
+  final p = v.split('.');
+  return int.parse(p[0]) * 100 + int.parse((p.length > 1 ? p[1] : '').padRight(2, '0').substring(0, 2));
+}
+
+String _money(int cents) => '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+
+/// Same rule as the server (AdService::price): per day × days, then the duration discount on the whole
+/// campaign when it is long enough, rounded half up to the cent. Whole cents only.
+({String net, String discount}) adPrice(String perDay, int days, {int discountFromDays = 0, int discountPercent = 0}) {
+  final gross = _cents(perDay) * days;
+  final discount = (discountFromDays > 0 && discountPercent > 0 && days >= discountFromDays) ? (gross * discountPercent + 50) ~/ 100 : 0;
+  return (net: _money(gross - discount), discount: _money(discount));
 }
 
 String ymd(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

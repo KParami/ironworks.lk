@@ -149,6 +149,7 @@ class _AdCampaignScreenState extends State<AdCampaignScreen> {
             Text(adStatusName(t, status), key: const Key('ad-status'), style: Theme.of(context).textTheme.titleLarge),
             Text('${c['number']} · ${c['start_on']} – ${c['end_on']}'),
             if (c['price'] != null) Text(c['free'] == true ? t.adFree : 'LKR ${formatLkr(c['price'] as String?)}'),
+            if (c['discount'] != null && c['discount'] != '0.00' && c['free'] != true) Text(t.adDiscountApplied(formatLkr(c['discount'] as String?))),
             const SizedBox(height: 8),
             Text(_explain(t, status)),
             if ((c['message'] as String?)?.isNotEmpty == true)

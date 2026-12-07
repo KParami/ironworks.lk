@@ -77,7 +77,10 @@ class AdController extends Controller
     {
         $this->ctx($request);
 
-        return response()->json(['data' => AdPlacement::query()->where('active', true)->orderBy('code')->get()->map(fn (AdPlacement $p) => $p->toApi())->values()]);
+        return response()->json([
+            'data' => AdPlacement::query()->where('active', true)->orderBy('code')->get()->map(fn (AdPlacement $p) => $p->toApi())->values(),
+            'rules' => $this->ads->rules(), // set by staff in Settings (IW-071b)
+        ]);
     }
 
     public function index(Request $request): JsonResponse

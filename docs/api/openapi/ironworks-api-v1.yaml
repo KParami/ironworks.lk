@@ -1017,7 +1017,7 @@ paths:
     get:
       tags: [Ads]
       operationId: listAdPlacements
-      description: Places where adverts can be bought. price_per_day null = not for sale yet (OD-16).
+      description: Places where adverts can be bought (set by staff in the admin). price_per_day null = not for sale. rules = length limits, duration discount and terms from Settings.
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
       responses:
@@ -1029,6 +1029,7 @@ paths:
                 type: object
                 properties:
                   data: {type: array, items: {$ref: '#/components/schemas/AdPlacement'}}
+                  rules: {$ref: '#/components/schemas/AdRules'}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
   /ad-campaigns:
@@ -1054,7 +1055,9 @@ paths:
       operationId: createAdCampaign
       description: |
         Create a draft campaign (403 feature.disabled when the advertising module is off). The price is placement price per day × days. Placement not for sale → 422
-        ads.placement_unavailable; dates in the past or longer than 365 days → 422 ads.invalid_dates; links must be https.
+        ads.placement_unavailable; dates in the past or a length outside rules.min_days…max_days → 422 ads.invalid_dates;
+        more open adverts than rules.max_open_campaigns → 409 ads.too_many_open; links must be https. The price per day and the
+        duration discount are saved on the campaign and used for the invoice.
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -1728,6 +1731,15 @@ components:
         image_width: {type: integer}
         image_height: {type: integer}
         for_sale: {type: boolean}
+    AdRules:
+      type: object
+      properties:
+        min_days: {type: integer}
+        max_days: {type: integer}
+        max_open_campaigns: {type: integer}
+        discount_from_days: {type: integer, description: 0 = no duration discount}
+        discount_percent: {type: integer, description: Whole-campaign percentage off when the length is at least discount_from_days (rounded half up to the cent)}
+        terms: {$ref: '#/components/schemas/Localized3'}
     AdCampaignInput:
       type: object
       required: [placement, title, headline, start_on, end_on]
@@ -1753,7 +1765,9 @@ components:
         districts: {type: array, items: {type: string}}
         start_on: {type: string, format: date}
         end_on: {type: string, format: date}
-        price: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        price: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}], description: What is invoiced (after any discount)}
+        price_per_day: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        discount: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
         status: {type: string, enum: [draft, submitted, awaiting_payment, rejected, cancelled, scheduled, active, paused, ended]}
         free: {type: boolean}
         has_creative: {type: boolean}

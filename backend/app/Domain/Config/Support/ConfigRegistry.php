@@ -13,7 +13,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 10; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
+    public const SCHEMA_VERSION = 11; // 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -109,6 +109,15 @@ final class ConfigRegistry
         }
         // LankaQR: the bank's merchant QR (image approved in Invoices & payments → Payment methods), then checked by staff.
         $defs[] = new ConfigDefinition('payments.lankaqr.merchant_name', ConfigDefinition::TEXT, '', false, 'payments', ['max_length' => 80]);
+        // Advert rules (IW-071b, owner 2026-12-07: prices and rules are set in the admin). Placement prices are on the
+        // placements themselves; these apply to every campaign. Shown to signed-in advertisers with the placements.
+        $defs[] = new ConfigDefinition('ads.min_days', ConfigDefinition::INT, 1, false, 'ads', ['min' => 1, 'max' => 90]);
+        $defs[] = new ConfigDefinition('ads.max_days', ConfigDefinition::INT, 90, false, 'ads', ['min' => 1, 'max' => 365]);
+        $defs[] = new ConfigDefinition('ads.max_open_campaigns', ConfigDefinition::INT, 5, false, 'ads', ['min' => 1, 'max' => 50]);
+        // Duration discount: from this many days (0 = no discount) the whole campaign gets this percentage off.
+        $defs[] = new ConfigDefinition('ads.discount_from_days', ConfigDefinition::INT, 0, false, 'ads', ['min' => 0, 'max' => 365]);
+        $defs[] = new ConfigDefinition('ads.discount_percent', ConfigDefinition::INT, 0, false, 'ads', ['min' => 0, 'max' => 90]);
+        $defs[] = new ConfigDefinition('ads.terms', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], false, 'ads', ['max_length' => 1500]);
         // Email sender shown to people (OD-24: hosting mailbox). SMTP host/user/password live only in the server .env.
         $defs[] = new ConfigDefinition('mail.from_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', false, 'mail', ['max_length' => 80]);
         $defs[] = new ConfigDefinition('mail.from_address', ConfigDefinition::EMAIL, '', false, 'mail');

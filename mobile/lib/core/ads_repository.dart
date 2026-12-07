@@ -34,9 +34,13 @@ class AdsRepository {
 
   // ------------------------------------------------------------ advertiser
 
-  Future<List<Map<String, dynamic>>> placements(String actorId) async {
+  /// Places for sale plus the rules staff set in the admin (length, open-advert limit, duration discount, terms).
+  Future<({List<Map<String, dynamic>> placements, Map<String, dynamic> rules})> placements(String actorId) async {
     final res = await api.get('/ad-placements', headers: _h(actorId));
-    return (res['data'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    return (
+      placements: (res['data'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>(),
+      rules: (res['rules'] as Map<String, dynamic>?) ?? const <String, dynamic>{},
+    );
   }
 
   Future<List<Map<String, dynamic>>> campaigns(String actorId) async {

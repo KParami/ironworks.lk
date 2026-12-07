@@ -33,29 +33,42 @@
 <div class="card">
   <h2>{{ __('admin.ads.placements_title') }}</h2>
   <p class="muted">{{ __('admin.ads.placements_intro') }}</p>
-  <table>
-    <thead><tr><th>{{ __('admin.ads.placement') }}</th><th>{{ __('admin.ads.surface') }}</th><th>{{ __('admin.ads.size') }}</th><th>{{ __('admin.ads.slots') }}</th><th>{{ __('admin.ads.price_per_day') }}</th><th></th></tr></thead>
-    <tbody>
-    @foreach ($placements as $p)
-      <tr>
-        <td>{{ $p->label() }}</td><td>{{ __('admin.ads.surface_'.$p->surface) }}</td><td>{{ $p->image_width }}×{{ $p->image_height }}</td>
-        @if ($me->hasPermission($P::FinanceApprove))
-          <td colspan="3">
-            <form method="post" action="{{ route('admin.ads.placement', $p->id) }}">@csrf
-              <label for="slots-{{ $p->id }}">{{ __('admin.ads.slots') }}</label><input id="slots-{{ $p->id }}" name="slots" type="number" min="1" max="20" value="{{ $p->slots }}" required>
-              <label for="price-{{ $p->id }}">{{ __('admin.ads.price_per_day') }}</label><input id="price-{{ $p->id }}" name="price_per_day" inputmode="decimal" value="{{ $p->price_per_day }}" placeholder="{{ __('admin.ads.not_for_sale') }}">
-              <label for="active-{{ $p->id }}">{{ __('admin.ads.active') }}</label>
-              <select id="active-{{ $p->id }}" name="active"><option value="1" @selected($p->active)>{{ __('admin.billing.on') }}</option><option value="0" @selected(! $p->active)>{{ __('admin.billing.off') }}</option></select>
-              <button type="submit">{{ __('admin.ads.save') }}</button>
-            </form>
-          </td>
-        @else
-          <td>{{ $p->slots }}</td><td>{{ $p->price_per_day !== null ? $M::format($p->price_per_day) : __('admin.ads.not_for_sale') }}</td><td>{{ $p->active ? __('admin.billing.on') : __('admin.billing.off') }}</td>
-        @endif
-      </tr>
-    @endforeach
-    </tbody>
-  </table>
-  @foreach (['price_per_day', 'slots', 'active'] as $f)@error($f)<p class="error">{{ $message }}</p>@enderror @endforeach
+  @foreach ($placements as $p)
+    <details @if ($errors->any() && old('placement_id') === $p->id) open @endif>
+      <summary><strong>{{ $p->label() }}</strong> <code>{{ $p->code }}</code> · {{ __('admin.ads.surface_'.$p->surface) }} · {{ $p->image_width }}×{{ $p->image_height }} ·
+        {{ $p->price_per_day !== null ? $M::format($p->price_per_day).' / '.__('admin.ads.day') : __('admin.ads.not_for_sale') }} · {{ $p->active ? __('admin.billing.on') : __('admin.billing.off') }}</summary>
+      @if ($me->hasPermission($P::FinanceApprove))
+        <form method="post" action="{{ route('admin.ads.placement', $p->id) }}">@csrf
+          <input type="hidden" name="placement_id" value="{{ $p->id }}">
+          @include('admin.ads.placement_fields', ['p' => $p, 'id' => $p->id])
+          <button type="submit">{{ __('admin.ads.save') }}</button>
+        </form>
+      @endif
+    </details>
+  @endforeach
+  @if ($me->hasPermission($P::FinanceApprove))
+    <details @if ($errors->any() && old('placement_id') === 'new') open @endif>
+      <summary>{{ __('admin.ads.add_placement') }}</summary>
+      <form method="post" action="{{ route('admin.ads.placement.create') }}">@csrf
+        <input type="hidden" name="placement_id" value="new">
+        <label for="code-new">{{ __('admin.ads.code') }}</label><input id="code-new" name="code" value="{{ old('code') }}" pattern="[a-z][a-z0-9_]*" maxlength="40" required>
+        <p class="muted">{{ __('admin.ads.code_help') }}</p>
+        @include('admin.ads.placement_fields', ['p' => null, 'id' => 'new'])
+        <button type="submit">{{ __('admin.ads.add_placement') }}</button>
+      </form>
+    </details>
+  @endif
+  @if ($errors->any())@foreach ($errors->all() as $e)<p class="error">{{ $e }}</p>@endforeach @endif
+</div>
+
+<div class="card">
+  <h2>{{ __('admin.ads.rules_title') }}</h2>
+  <ul>
+    <li>{{ __('admin.ads.rule_days', ['min' => $rules['min_days'], 'max' => $rules['max_days']]) }}</li>
+    <li>{{ __('admin.ads.rule_open', ['n' => $rules['max_open_campaigns']]) }}</li>
+    <li>{{ $rules['discount_from_days'] > 0 && $rules['discount_percent'] > 0 ? __('admin.ads.rule_discount', ['days' => $rules['discount_from_days'], 'pct' => $rules['discount_percent']]) : __('admin.ads.rule_no_discount') }}</li>
+  </ul>
+  <p class="muted">{{ __('admin.ads.rules_how') }}</p>
+  @if ($me->hasPermission($P::ConfigView))<p><a href="{{ route('admin.settings.index') }}">{{ __('admin.billing.open_settings') }}</a></p>@endif
 </div>
 @endsection

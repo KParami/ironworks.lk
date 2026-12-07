@@ -75,10 +75,16 @@ class AdsTest extends TestCase
     private function setPrice(string $code, string $price, int $slots = 3): AdPlacement
     {
         $p = AdPlacement::query()->where('code', $code)->firstOrFail();
-        $this->asStaff($this->appr)->post(self::ADMIN."/ads/placements/{$p->id}", ['price_per_day' => $price, 'slots' => $slots, 'active' => '1'])
+        $this->asStaff($this->appr)->post(self::ADMIN."/ads/placements/{$p->id}", $this->placementForm($p, ['price_per_day' => $price, 'slots' => $slots]))
             ->assertSessionHas('status', __('admin.ads.placement_saved'));
 
         return $p->fresh();
+    }
+
+    private function placementForm(?AdPlacement $p, array $over = []): array
+    {
+        return $over + ['name' => $p?->name ?? ['en' => 'Category banner', 'si' => 'කාණ්ඩ බැනරය', 'ta' => 'வகை பதாகை'], 'surface' => $p?->surface ?? 'both',
+            'image_width' => $p?->image_width ?? 1000, 'image_height' => $p?->image_height ?? 250, 'price_per_day' => $p?->price_per_day ?? '', 'slots' => $p?->slots ?? 2, 'active' => '1'];
     }
 
     private function image(User $u, string $state = StoredFile::CLEAN): StoredFile
@@ -123,8 +129,8 @@ class AdsTest extends TestCase
         $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertStatus(422)->assertJsonPath('error.code', 'ads.placement_unavailable');
         // A publisher may not set prices; a finance approver must step up first.
         $p = AdPlacement::query()->where('code', 'home_banner_app')->firstOrFail();
-        $this->asStaff($this->publisher)->post(self::ADMIN."/ads/placements/{$p->id}", ['price_per_day' => '1000', 'slots' => 3, 'active' => '1'])->assertForbidden();
-        $this->asStaff($this->appr, false)->post(self::ADMIN."/ads/placements/{$p->id}", ['price_per_day' => '1000', 'slots' => 3, 'active' => '1']);
+        $this->asStaff($this->publisher)->post(self::ADMIN."/ads/placements/{$p->id}", $this->placementForm($p, ['price_per_day' => '1000']))->assertForbidden();
+        $this->asStaff($this->appr, false)->post(self::ADMIN."/ads/placements/{$p->id}", $this->placementForm($p, ['price_per_day' => '1000']));
         $this->assertNull($p->fresh()->price_per_day);
         $this->setPrice('home_banner_app', '1000.50');
         $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertCreated()->assertJsonPath('price', '5002.50')->assertJsonPath('status', 'draft');
@@ -313,6 +319,58 @@ class AdsTest extends TestCase
         $this->postJson("/api/v1/ad-campaigns/{$draft}/submit", [], $this->h($u, true))->assertForbidden();
         // Existing work stays visible (CFG-05).
         $this->getJson("/api/v1/ad-campaigns/{$draft}", $this->h($u))->assertOk();
+    }
+
+    public function test_finance_adds_and_edits_advert_places_in_the_admin(): void
+    {
+        $this->asStaff($this->publisher)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'category_banner']))->assertForbidden();
+        $this->asStaff($this->appr)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'Bad Code!']))->assertSessionHasErrors('code');
+        $this->asStaff($this->appr)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'home_banner_app']))->assertSessionHasErrors('code');
+        $this->asStaff($this->appr)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'x_banner', 'image_width' => 50]))->assertSessionHasErrors('image_width');
+        $this->asStaff($this->appr)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'x_banner', 'name' => ['en' => '<b>x</b>']]))->assertSessionHasErrors('name.en');
+        $this->asStaff($this->appr)->post(self::ADMIN.'/ads/placements', $this->placementForm(null, ['code' => 'category_banner', 'price_per_day' => '750.5']))
+            ->assertSessionHas('status', __('admin.ads.placement_created'));
+        $p = AdPlacement::query()->where('code', 'category_banner')->sole();
+        $this->assertSame(['750.50', 1000, 250, 'both', 'කාණ්ඩ බැනරය'], [$p->price_per_day, $p->image_width, $p->image_height, $p->surface, $p->name['si']]);
+        $this->asStaff($this->appr)->post(self::ADMIN."/ads/placements/{$p->id}", $this->placementForm($p, ['image_width' => 1200, 'name' => ['en' => 'Category top banner', 'si' => '', 'ta' => '']]))->assertSessionHas('status');
+        $this->assertSame([1200, 'Category top banner'], [$p->fresh()->image_width, $p->fresh()->name['en']]);
+        $this->assertDatabaseHas('audit_events', ['action' => 'ad_placement.created']);
+        $this->asStaff($this->appr)->get(self::ADMIN.'/ads')->assertOk()->assertSee('Category top banner')->assertSee(__('admin.ads.rules_title'));
+        $u = $this->person('+94700000962');
+        $this->getJson('/api/v1/ad-placements', $this->h($u))->assertOk()->assertJsonPath('rules.max_days', 90)->assertJsonFragment(['code' => 'category_banner', 'for_sale' => true]);
+    }
+
+    public function test_rules_and_duration_discount_from_settings_and_price_is_kept_on_the_campaign(): void
+    {
+        $this->publishConfig(['ads.min_days' => 3, 'ads.max_days' => 10, 'ads.discount_from_days' => 7, 'ads.discount_percent' => 10, 'ads.terms' => ['en' => 'No false claims.', 'si' => '', 'ta' => '']]);
+        $p = $this->setPrice('home_banner_app', '1000');
+        $u = $this->person('+94700000963');
+        $today = now('Asia/Colombo');
+        $this->getJson('/api/v1/ad-placements', $this->h($u))->assertJsonPath('rules.discount_percent', 10)->assertJsonPath('rules.terms.en', 'No false claims.');
+        $this->postJson('/api/v1/ad-campaigns', $this->body(['end_on' => $today->copy()->addDay()->toDateString()]), $this->h($u, true))->assertStatus(422)->assertJsonPath('error.code', 'ads.invalid_dates');
+        $this->postJson('/api/v1/ad-campaigns', $this->body(['end_on' => $today->copy()->addDays(10)->toDateString()]), $this->h($u, true))->assertStatus(422);
+        $short = $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertCreated()->assertJsonPath('price', '5000.00')->assertJsonPath('discount', '0.00');
+        $id = $this->postJson('/api/v1/ad-campaigns', $this->body(['end_on' => $today->copy()->addDays(6)->toDateString()]), $this->h($u, true))
+            ->assertCreated()->assertJsonPath('price', '6300.00')->assertJsonPath('discount', '700.00')->assertJsonPath('price_per_day', '1000.00')->json('id');
+        $this->putJson("/api/v1/ad-campaigns/{$id}/creative", ['file_id' => $this->image($u)->id], $this->h($u))->assertOk();
+        $this->postJson("/api/v1/ad-campaigns/{$id}/submit", [], $this->h($u, true))->assertOk();
+        // Staff raise the price afterwards: the advertiser is still invoiced what they saw.
+        $this->setPrice('home_banner_app', '2000');
+        $this->asStaff($this->publisher)->post(self::ADMIN."/ads/{$id}/decide", ['decision' => 'approve'])->assertSessionHas('status');
+        $inv = Invoice::query()->with('lines')->findOrFail(AdCampaign::query()->find($id)->invoice_id);
+        $this->assertSame(['6300.00', '1000.00', '700.00', 7], [$inv->total, $inv->lines[0]->unit_price, $inv->lines[0]->discount, $inv->lines[0]->quantity]);
+        $this->assertNotNull($short->json('id'));
+    }
+
+    public function test_a_profile_cannot_open_more_adverts_than_allowed(): void
+    {
+        $this->publishConfig(['ads.max_open_campaigns' => 1]);
+        $this->setPrice('home_banner_app', '1000');
+        $u = $this->person('+94700000964');
+        $first = $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertCreated()->json('id');
+        $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertStatus(409)->assertJsonPath('error.code', 'ads.too_many_open');
+        $this->postJson("/api/v1/ad-campaigns/{$first}/cancel", [], $this->h($u))->assertOk();
+        $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertCreated();
     }
 
     public function test_old_viewer_keys_are_deleted(): void
