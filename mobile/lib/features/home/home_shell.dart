@@ -13,6 +13,9 @@ import '../content/help_screen.dart';
 import '../content/policy_acceptance_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../providers/my_provider_profile_screen.dart';
+import '../rentals/my_rental_items_screen.dart';
+import '../rentals/rental_bookings_screen.dart';
+import '../rentals/rentals_screen.dart';
 import '../requests/my_requests_screen.dart';
 import '../requests/request_feed_screen.dart';
 import '../business/create_business_screen.dart';
@@ -229,6 +232,43 @@ class _HomeTab extends StatelessWidget {
             }
           },
         ),
+        // Equipment rental (IW-091m): shown only while staff have switched the rental module on.
+        if (state.config.moduleOn('rentals', 'customer', fallback: false)) ...[
+          ListTile(
+            key: const Key('rentals-link'),
+            leading: const Icon(Icons.construction),
+            title: Text(t.rentEquipment),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalsScreen(actorId: id)));
+              }
+            },
+          ),
+          ListTile(
+            key: const Key('my-rentals-link'),
+            leading: const Icon(Icons.event_note),
+            title: Text(t.myRentals),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalBookingsScreen(actorId: id)));
+              }
+            },
+          ),
+        ],
+        if (state.config.moduleOn('rentals', 'provider', fallback: false))
+          ListTile(
+            key: const Key('rent-out-link'),
+            leading: const Icon(Icons.storefront_outlined),
+            title: Text(t.rentOutEquipment),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRentalItemsScreen(actorId: id)));
+              }
+            },
+          ),
         ListTile(
           key: const Key('services-link'),
           leading: const Icon(Icons.handyman_outlined),
