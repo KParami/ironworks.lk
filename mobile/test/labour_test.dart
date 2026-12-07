@@ -138,15 +138,10 @@ void main() {
     await tester.tap(find.byKey(const Key('lab-new')));
     await tester.pumpAndSettle();
 
-    // Nothing is sent while the form is incomplete.
-    await bringIntoView(tester, const Key('lr-save'));
-    await tester.tap(find.byKey(const Key('lr-save')));
-    await tester.pumpAndSettle();
-    expect(b.calls, isNot(contains('POST /api/v1/labour-requests')));
-
-    await bringIntoView(tester, const Key('lr-title'));
+    // Fill from top to bottom (the list only scrolls down in bringIntoView).
     await tester.enterText(find.byKey(const Key('lr-title')), 'Welders for warehouse roof');
     await tester.enterText(find.byKey(const Key('lr-description')), 'Truss fabrication on site in Ja-Ela.');
+    await bringIntoView(tester, const Key('lr-skill-0'));
     await tester.tap(find.byKey(const Key('lr-skill-0')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Welders').last);
@@ -163,13 +158,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lr-end'));
     await tester.tap(find.byKey(const Key('lr-end')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await bringIntoView(tester, const Key('lr-hours'));
-    await tester.enterText(find.byKey(const Key('lr-hours')), '8.00–17.00');
+
+    // Nothing is sent while the form is incomplete (working hours still empty).
     await bringIntoView(tester, const Key('lr-save'));
+    await tester.tap(find.byKey(const Key('lr-save')));
+    await tester.pumpAndSettle();
+    expect(b.calls, isNot(contains('POST /api/v1/labour-requests')));
+
+    await tester.ensureVisible(find.byKey(const Key('lr-hours')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('lr-hours')), '8.00–17.00');
+    await tester.ensureVisible(find.byKey(const Key('lr-save')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('lr-save')));
     await tester.pumpAndSettle();
 
