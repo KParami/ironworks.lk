@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\ActorRoleController;
 use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -29,6 +30,7 @@ Route::get('/health', HealthController::class)->name('api.v1.health');
 // Public, cacheable settings for the app and website (no personal data).
 Route::get('/config', PublicConfigController::class)->middleware('throttle:120,1')->name('api.v1.config');
 Route::get('/geo/districts', [GeoController::class, 'districts'])->middleware('throttle:120,1')->name('api.v1.geo.districts');
+Route::get('/categories', [CategoryController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.categories');
 // Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
 Route::get('/ads', [AdController::class, 'serve'])->middleware('throttle:120,1')->name('api.v1.ads.serve');
 Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('throttle:240,1')->name('api.v1.ads.creative');

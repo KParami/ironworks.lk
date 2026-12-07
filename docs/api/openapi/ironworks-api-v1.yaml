@@ -581,25 +581,6 @@ paths:
                 properties:
                   version: {type: integer}
                   strings: {type: object, additionalProperties: {type: string}}
-  /categories:
-    get:
-      tags: [Catalogue]
-      operationId: listCategories
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/AcceptLanguage'
-        - {name: parent, in: query, schema: {type: string}}
-      responses:
-        '200':
-          description: Enabled categories with localized labels
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/Category'}
   /providers:
     get:
       tags: [Providers]
@@ -952,6 +933,31 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /categories:
+    get:
+      tags: [Catalogue]
+      operationId: listCategories
+      security: []
+      description: |
+        Service categories (IW-024, CAT-01): enabled families with their enabled leaves, in the reader's language
+        (English when a title is still empty). Codes never change. Sinhala/Tamil titles are drafts until reviewed.
+        Cacheable; send If-None-Match with the ETag to get 304 when nothing changed.
+      parameters:
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+        - {name: module, in: query, required: false, schema: {type: string, enum: [service_request, materials, labour, rental, property]}}
+        - {name: If-None-Match, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Category tree
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/CategoryFamily'}}
+        '304': {description: Not modified}
         '422': {$ref: '#/components/responses/ValidationError'}
         '429': {$ref: '#/components/responses/RateLimited'}
   /ads:
@@ -1703,6 +1709,18 @@ components:
         paid_total: {$ref: '#/components/schemas/MoneyAmount'}
         issued_on: {type: string, format: date}
         due_on: {type: string, format: date}
+    CategoryItem:
+      type: object
+      properties:
+        code: {type: string, pattern: '^[A-Z](\\.[0-9]{2})?$'}
+        title: {type: string}
+        module: {type: string, enum: [service_request, materials, labour, rental, property]}
+    CategoryFamily:
+      allOf:
+        - $ref: '#/components/schemas/CategoryItem'
+        - type: object
+          properties:
+            children: {type: array, items: {$ref: '#/components/schemas/CategoryItem'}}
     Localized3:
       type: object
       properties:

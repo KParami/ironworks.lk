@@ -48,6 +48,9 @@
   .ad img { width:100%; height:auto; display:block; border-radius:10px 10px 0 0; }
   .sponsored { display:inline-block; font-size:.8rem; padding:1px 8px; border-radius:4px; background:var(--bg); color:var(--ink); border:1px solid var(--line); }
   .notice { background:#fff7ed; color:#7c2d12; border:1px solid #fdba74; border-radius:10px; padding:12px 16px; margin-bottom:16px; }
+  .families { columns: 2 320px; column-gap:16px; }
+  .families .card { break-inside: avoid; }
+  .families ul { margin:0; padding-left:20px; }
   footer { border-top:1px solid var(--line); margin-top:40px; }
   footer .bar { color:var(--ink); font-size:.9rem; display:block; }
 </style>
@@ -62,6 +65,7 @@
       @endforeach
     </nav>
     <div class="user">
+      <a href="{{ route('site.services') }}">{{ __('site.services') }}</a>
       @if ($siteUser)
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>

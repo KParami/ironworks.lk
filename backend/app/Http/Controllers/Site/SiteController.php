@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Domain\Ads\Models\AdCampaign;
 use App\Domain\Ads\Services\AdDeliveryService;
+use App\Domain\Catalog\Services\CategoryService;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\ActorAccess;
@@ -38,6 +39,12 @@ class SiteController extends Controller
         }
 
         return view('site.home', ['ads' => $served]);
+    }
+
+    /** All service categories in the chosen language (IW-024, SUR-01). */
+    public function services(CategoryService $categories): View
+    {
+        return view('site.services', ['families' => $categories->tree(App::getLocale())]);
     }
 
     /** Advert click: counted, then sent on to the advertiser's https link. Only live campaigns; nothing else redirects. */

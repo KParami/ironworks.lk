@@ -329,5 +329,8 @@
   "adDaysRule": "කාලය: දින {min} සිට {max} දක්වා",
   "adDiscountRule": "දින {days} හෝ වැඩි කාලයක් පෙන්වන විට {percent}% අඩු කිරීමක්",
   "adDiscountApplied": "වට්ටම: රු. {amount}",
-  "adTerms": "දැන්වීම් කොන්දේසි"
+  "adTerms": "දැන්වීම් කොන්දේසි",
+  "servicesTitle": "සේවා බලන්න",
+  "servicesSearch": "සේවා සොයන්න",
+  "servicesNone": "ගැළපෙන සේවාවක් නැත. වෙනත් වචනයක් උත්සාහ කරන්න."
 }

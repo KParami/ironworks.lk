@@ -508,5 +508,8 @@
       }
     }
   },
-  "adTerms": "Advert terms"
+  "adTerms": "Advert terms",
+  "servicesTitle": "Browse services",
+  "servicesSearch": "Search services",
+  "servicesNone": "No service matches. Try another word."
 }

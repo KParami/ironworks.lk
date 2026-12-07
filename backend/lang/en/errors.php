@@ -189,4 +189,8 @@ return [
         'not_free_request' => 'This advert is not waiting for free approval.',
         'same_person' => 'A second, different finance staff member must approve a free advert.',
     ],
+    'categories' => [
+        'file_missing' => 'The category file was not found.',
+        'invalid_row' => 'The category file has an invalid row. Nothing was imported.',
+    ],
 ];

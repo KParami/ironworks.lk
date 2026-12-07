@@ -329,5 +329,8 @@
   "adDaysRule": "கால அளவு: {min} முதல் {max} நாட்கள்",
   "adDiscountRule": "{days} நாட்கள் அல்லது அதற்கு மேல் இயங்கும்போது {percent}% தள்ளுபடி",
   "adDiscountApplied": "தள்ளுபடி: ரூ. {amount}",
-  "adTerms": "விளம்பர நிபந்தனைகள்"
+  "adTerms": "விளம்பர நிபந்தனைகள்",
+  "servicesTitle": "சேவைகளைப் பார்க்க",
+  "servicesSearch": "சேவைகளைத் தேடு",
+  "servicesNone": "பொருந்தும் சேவை இல்லை. வேறு சொல்லை முயற்சிக்கவும்."
 }
