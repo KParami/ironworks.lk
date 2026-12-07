@@ -746,5 +746,6 @@
   "sellMyMaterials": "கட்டுமானப் பொருட்களை விற்கவும்",
   "notifMaterialOrder": "புதிய ஆர்டர்: {title}",
   "notifMaterialUpdate": "ஆர்டர் புதுப்பிக்கப்பட்டது: {title}",
-  "notifMaterialMessage": "ஆர்டர் பற்றிய புதிய செய்தி: {title}"
+  "notifMaterialMessage": "ஆர்டர் பற்றிய புதிய செய்தி: {title}",
+  "priceEachUnit": "அலகு விலை (LKR)"
 }

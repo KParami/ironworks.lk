@@ -177,7 +177,7 @@ class _MaterialProductFormScreenState extends State<MaterialProductFormScreen> {
               selected: {_pricing},
               onSelectionChanged: (s) => setState(() => _pricing = s.first),
             ),
-            if (_pricing == 'fixed') field('price', t.pricePerUnit, max: 12, required: true, re: _money),
+            if (_pricing == 'fixed') field('price', t.priceEachUnit, max: 12, required: true, re: _money),
             field('min_order', t.minOrder, max: 15, re: _qty),
             field('low_stock_at', t.lowStockAt, max: 15, re: _qty),
             DropdownButtonFormField<String>(

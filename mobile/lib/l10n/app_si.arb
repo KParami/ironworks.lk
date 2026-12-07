@@ -746,5 +746,6 @@
   "sellMyMaterials": "ගොඩනැගිලි ද්‍රව්‍ය විකුණන්න",
   "notifMaterialOrder": "නව ඇණවුමක්: {title}",
   "notifMaterialUpdate": "ඇණවුම යාවත්කාලීන විය: {title}",
-  "notifMaterialMessage": "ඇණවුම ගැන නව පණිවිඩයක්: {title}"
+  "notifMaterialMessage": "ඇණවුම ගැන නව පණිවිඩයක්: {title}",
+  "priceEachUnit": "ඒකකයක මිල (LKR)"
 }
