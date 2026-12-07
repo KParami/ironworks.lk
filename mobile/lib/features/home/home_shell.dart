@@ -13,6 +13,9 @@ import '../content/help_screen.dart';
 import '../content/policy_acceptance_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../providers/my_provider_profile_screen.dart';
+import '../materials/material_orders_screen.dart';
+import '../materials/materials_screen.dart';
+import '../materials/my_material_products_screen.dart';
 import '../rentals/my_rental_items_screen.dart';
 import '../rentals/rental_bookings_screen.dart';
 import '../rentals/rentals_screen.dart';
@@ -232,6 +235,43 @@ class _HomeTab extends StatelessWidget {
             }
           },
         ),
+        // Building materials (IW-093m): shown only while staff have switched the materials module on.
+        if (state.config.moduleOn('materials', 'customer', fallback: false)) ...[
+          ListTile(
+            key: const Key('materials-link'),
+            leading: const Icon(Icons.inventory_2_outlined),
+            title: Text(t.buyMaterials),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialsScreen(actorId: id)));
+              }
+            },
+          ),
+          ListTile(
+            key: const Key('my-material-orders-link'),
+            leading: const Icon(Icons.receipt_long),
+            title: Text(t.myMaterialOrders),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialOrdersScreen(actorId: id)));
+              }
+            },
+          ),
+        ],
+        if (state.config.moduleOn('materials', 'provider', fallback: false))
+          ListTile(
+            key: const Key('sell-materials-link'),
+            leading: const Icon(Icons.store_outlined),
+            title: Text(t.sellMyMaterials),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
+              }
+            },
+          ),
         // Equipment rental (IW-091m): shown only while staff have switched the rental module on.
         if (state.config.moduleOn('rentals', 'customer', fallback: false)) ...[
           ListTile(

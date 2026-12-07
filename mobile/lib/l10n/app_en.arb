@@ -1101,5 +1101,180 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addProduct": "Add product",
+  "agree": "Agree",
+  "askForPrice": "Ask for price",
+  "askForPriceHelp": "This supplier gives prices on request. Send them a message or a request.",
+  "attrColour": "Colour",
+  "attrGrade": "Grade",
+  "attrLength": "Length",
+  "attrSize": "Size",
+  "attrStandard": "Standard",
+  "attrThickness": "Thickness",
+  "attrWeight": "Weight",
+  "availableNow": "Available now: {qty}",
+  "@availableNow": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "buyMaterials": "Buy building materials",
+  "cancelOrder": "Cancel order",
+  "changeStock": "Change stock",
+  "collectMyself": "I will collect",
+  "confirmOrder": "Confirm order",
+  "confirmReceived": "I received everything",
+  "customersCanCollect": "Customers can collect from me",
+  "deliverToSite": "Deliver to my site",
+  "deliveredSoFar": "Handed over so far",
+  "deliveryFee": "Delivery fee",
+  "deliveryFeeHelp": "Delivery fee per order (LKR, 0 = free, empty = no delivery)",
+  "deliveryFeeLine": "Delivery: LKR {amount}",
+  "@deliveryFeeLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNote": "Delivery notes (areas, times)",
+  "editProduct": "Edit product",
+  "fixedPrice": "Fixed price",
+  "goodsAmount": "Goods: LKR {amount}",
+  "@goodsAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goodsLabel": "Goods",
+  "howManyOptional": "How many (optional)",
+  "howReceived": "Collection or delivery",
+  "inStockOnly": "In stock only",
+  "invalidQuantity": "Enter a quantity (up to 3 decimals).",
+  "issueAgreed": "Supplier agreed",
+  "issueDamaged": "Damaged",
+  "issueMissing": "Missing",
+  "issueOpen": "Waiting for the supplier",
+  "issueQuality": "Poor quality",
+  "issueRejected": "Supplier did not agree",
+  "issueWrong": "Wrong item",
+  "lowStockAt": "Warn me when stock is at or below (optional)",
+  "markDispatched": "On the way",
+  "markPreparing": "Preparing",
+  "markReady": "Ready",
+  "matStatusCancelled": "Cancelled",
+  "matStatusCompleted": "Completed",
+  "matStatusConfirmed": "Confirmed",
+  "matStatusDeclined": "Declined",
+  "matStatusDelivered": "Handed over",
+  "matStatusDispatched": "On the way",
+  "matStatusDisputed": "Problem reported",
+  "matStatusExpired": "Expired",
+  "matStatusPlaced": "Waiting for supplier",
+  "matStatusPreparing": "Preparing",
+  "matStatusReady": "Ready",
+  "materialOrder": "Materials order",
+  "minOrder": "Minimum order",
+  "myMaterialOrders": "My materials orders",
+  "myMaterialProducts": "Materials I sell",
+  "neededBy": "Needed by",
+  "noDelivery": "Collection only",
+  "noMaterialsFound": "No products found. Try another district or category.",
+  "noOrdersYet": "No orders yet.",
+  "noProductsYet": "No products yet. Add your first product.",
+  "orderThis": "Order",
+  "orderTotal": "Total: LKR {amount}",
+  "@orderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersForMe": "Orders for my products",
+  "paySupplierDirectly": "You pay the supplier directly. IRONWORKS.LK does not take payment for goods.",
+  "placeOrder": "Place order",
+  "problemType": "What is wrong?",
+  "productName": "Product name",
+  "publishProductHelp": "Customers can find and order it. Needs a verified supplier.",
+  "reasonAdjust": "Correction",
+  "reasonCount": "Stock count",
+  "reasonDamaged": "Damaged / lost",
+  "reasonRelease": "Order released",
+  "reasonReserve": "Reserved by an order",
+  "reasonRestock": "New stock",
+  "reasonReturn": "Returned by a customer",
+  "recordHandedOver": "Record goods handed over",
+  "reject": "Reject",
+  "reportProblem": "Report a problem",
+  "sellMaterialsIntro": "Sell steel, roofing sheets, cement and other materials. Our team verifies your business before customers can see your products.",
+  "sellMaterialsStart": "Start selling materials",
+  "sellingUnit": "Sold per",
+  "skuCode": "Your product code (optional)",
+  "stockHistory": "Stock history",
+  "stockIn": "In stock",
+  "stockInLabel": "Stock in",
+  "stockLine": "Stock: {qty} {unit}",
+  "@stockLine": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockLow": "Low stock",
+  "stockOut": "Out of stock",
+  "stockOutLabel": "Stock out",
+  "supplierLabel": "Supplier",
+  "totalLabel": "Total",
+  "unitBag": "bag",
+  "unitBox": "box",
+  "unitCube": "cube",
+  "unitLength": "length",
+  "unitLitre": "litre",
+  "unitPiece": "piece",
+  "unitRoll": "roll",
+  "unitSet": "set",
+  "unitSheet": "sheet",
+  "unitTon": "ton",
+  "vehicle": "Vehicle (optional)",
+  "wantsRefund": "Refund",
+  "wantsReplacement": "Replacement",
+  "wantsReturn": "Return the goods",
+  "whatHappened": "What happened?",
+  "whatYouWant": "What would you like?",
+  "sellMyMaterials": "Sell building materials",
+  "notifMaterialOrder": "New order: {title}",
+  "@notifMaterialOrder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialUpdate": "Order updated: {title}",
+  "@notifMaterialUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialMessage": "New message about the order: {title}",
+  "@notifMaterialMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "priceEachUnit": "Price per unit (LKR)"
 }
