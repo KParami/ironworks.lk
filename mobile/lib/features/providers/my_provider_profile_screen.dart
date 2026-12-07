@@ -197,7 +197,7 @@ class _MyProviderProfileScreenState extends State<MyProviderProfileScreen> {
                 title: Text(_missingCodes.isEmpty ? t.profileListed : t.profileNotListed),
                 subtitle: _missingCodes.isEmpty
                     ? null
-                    : Text([for (final m in _missingCodes) '• ${_missingText(t, m)}', if (_hiddenReason != null) _hiddenReason!].join('\n')),
+                    : Text([for (final m in _missingCodes) '• ${_missingText(t, m)}', ?_hiddenReason].join('\n')),
               ),
             ),
             Text(t.profileDetails, style: Theme.of(context).textTheme.titleMedium),
