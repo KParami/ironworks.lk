@@ -40,7 +40,8 @@ class AdsTest extends TestCase
         parent::setUp();
         Storage::fake((string) config('ironworks.files.disk'));
         Mail::fake();
-        $this->publishConfig(['billing.invoicing_enabled' => true, 'billing.bank_account_number' => '0001112223', 'billing.bank_name' => 'Example Bank', 'company.legal_name' => 'Example Platform (Pvt) Ltd']);
+        $this->publishConfig(['billing.invoicing_enabled' => true, 'billing.bank_account_number' => '0001112223', 'billing.bank_name' => 'Example Bank', 'company.legal_name' => 'Example Platform (Pvt) Ltd',
+            'module.advertising' => ['customer' => true, 'provider' => true, 'min_app_version' => '0.0.0']]);
         $this->publisher = $this->member('pub@example.test', [StaffRole::Publisher]);
         $this->prep = $this->member('prep@example.test', [StaffRole::FinancePreparer]);
         $this->appr = $this->member('appr@example.test', [StaffRole::FinanceApprover]);
@@ -300,6 +301,18 @@ class AdsTest extends TestCase
         $this->asStaff($agent)->post(self::ADMIN."/ads/{$id}/decide", ['decision' => 'approve'])->assertForbidden();
         $this->asStaff($this->prep)->post(self::ADMIN."/ads/{$id}/decide", ['decision' => 'approve'])->assertForbidden();
         $this->assertSame('submitted', AdCampaign::query()->find($id)->status);
+    }
+
+    public function test_new_campaigns_stop_when_advertising_is_switched_off(): void
+    {
+        $this->setPrice('home_banner_app', '1000');
+        $u = $this->person('+94700000961');
+        $draft = $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertCreated()->json('id');
+        $this->publishConfig(['billing.invoicing_enabled' => true, 'module.advertising' => ['customer' => false, 'provider' => false, 'min_app_version' => '0.0.0']]);
+        $this->postJson('/api/v1/ad-campaigns', $this->body(), $this->h($u, true))->assertForbidden()->assertJsonPath('error.code', 'feature.disabled');
+        $this->postJson("/api/v1/ad-campaigns/{$draft}/submit", [], $this->h($u, true))->assertForbidden();
+        // Existing work stays visible (CFG-05).
+        $this->getJson("/api/v1/ad-campaigns/{$draft}", $this->h($u))->assertOk();
     }
 
     public function test_old_viewer_keys_are_deleted(): void

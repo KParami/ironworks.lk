@@ -198,15 +198,17 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'FR-ADS-01': 'Partial - in review IW-071 (placement registry: app/web home banner, featured provider; image size, slots, price per day set by finance, on/off). Category/search/product placements with those modules',
- 'FR-ADS-02': 'Partial - in review IW-071 (campaign name, image, headline/body en/si/ta, https link, district targeting, dates, price, invoice). Role/category targeting with IW-024',
- 'FR-ADS-03': 'Partial - in review IW-071 (draft/submitted/approved-awaiting payment/paid then scheduled/active/paused/ended, rejected with message, cancelled; publisher review, staff emergency pause). Edit-future-version later',
- 'FR-ADS-04': 'Partial - in review IW-071 (fixed-duration sponsorship, slots reserved under a row lock so a place is never oversold). CPM/CPC disabled (REV3-04)',
- 'FR-ADS-05': 'Partial - in review IW-071 (every served advert carries sponsored=true; district targeting only; no identity data). Client labels with IW-071m/website',
- 'FR-ADS-06': 'Partial - in review IW-071 (impressions/clicks deduplicated per viewer/day with hashed keys purged after 7 days, rate-limited). Spend/budget with CPM/CPC later',
- 'FR-ADS-07': 'Partial - in review IW-071 (admin review queue, preview in en/si/ta with image, approve/reject/pause, linked invoice). Export report with IW-077',
- 'FR-ADS-08': 'Partial - in review IW-071 (no ad SDK; advertiser images re-drawn as JPEG by the server; text without markup; https links only)',
- 'REV3-03': 'Partial - in review IW-071 (campaign and payment status separate; live only after approval AND verified payment, or a free campaign approved by a different finance person - DB CHECK)',
+ 'MOB-R04': 'Partial - in review IW-071m (direct campaign banners on Home only, always marked Sponsored, https links open outside the app, no ads on sign-in/identity/payment/support screens; AdMob not used). Report-ad button and frequency limits later',
+ 'MOB-R03': 'Partial - in review IW-071m (advertiser chooses placement and dates, sees price per day x days, sponsored disclosure, pending/approved/active/paused/ended/rejected and counts; no promise of results). Listing boosts with marketplace listings',
+ 'FR-ADS-01': 'Partial - merged IW-071 PR #38 (placement registry: app/web home banner, featured provider; image size, slots, price per day set by finance, on/off). Category/search/product placements with those modules',
+ 'FR-ADS-02': 'Partial - merged IW-071 PR #38 (campaign name, image, headline/body en/si/ta, https link, district targeting, dates, price, invoice). Role/category targeting with IW-024',
+ 'FR-ADS-03': 'Partial - merged IW-071 PR #38 (draft/submitted/approved-awaiting payment/paid then scheduled/active/paused/ended, rejected with message, cancelled; publisher review, staff emergency pause). Edit-future-version later',
+ 'FR-ADS-04': 'Partial - merged IW-071 PR #38 (fixed-duration sponsorship, slots reserved under a row lock so a place is never oversold). CPM/CPC disabled (REV3-04)',
+ 'FR-ADS-05': 'Partial - merged IW-071 PR #38 (every served advert carries sponsored=true; district targeting only; no identity data); app label in review IW-071m; website with IW-050',
+ 'FR-ADS-06': 'Partial - merged IW-071 PR #38 (impressions/clicks deduplicated per viewer/day with hashed keys purged after 7 days, rate-limited). Spend/budget with CPM/CPC later',
+ 'FR-ADS-07': 'Partial - merged IW-071 PR #38 (admin review queue, preview in en/si/ta with image, approve/reject/pause, linked invoice). Export report with IW-077',
+ 'FR-ADS-08': 'Partial - merged IW-071 PR #38 (no ad SDK; advertiser images re-drawn as JPEG by the server; text without markup; https links only)',
+ 'REV3-03': 'Partial - merged IW-071 PR #38 (campaign and payment status separate; live only after approval AND verified payment, or a free campaign approved by a different finance person - DB CHECK)',
  'FR-PAY-01': 'Partial - owner decision 2026-12-07: Sri Lankan methods only (bank transfer, cash deposit, LankaQR), switchable per app/website, in review IW-072; no card gateway (PayPal/KOKO/PayHere declined); Google Play billing review if in-app digital sales start',
  'MOB-R06': 'Partial - invoices, payments, receipts and billing details in the app in review IW-074m; subscriptions/credits history with IW-070',
  'FR-PAY-05': 'Partial - in review IW-074 (unique invoice/receipt/credit note numbers, seller identity snapshot, line items, tax when enabled, LKR, status; corrections by credit note)',
@@ -336,7 +338,7 @@ for i,summ,mod,tix,st in ADD:
 PROGRESS.update({
  'BOP-03': 'Partial - merged PR #31 + app in review IW-043m (tickets, references, attachments, conversation, reopen, rating, business-hours SLA, queues, escalation, internal notes, case-bound attachments); app screens IW-043m next; FAQ/knowledge base IW-047; notifications IW-035',
  'BOP-07': 'Partial - finance settings merged PR #30; ledger in review IW-073 (categories, append-only entries with DB trigger, reversals, maker-checker, totals, CSV); invoices/payments IW-074; PDF/XLSX reports IW-056/077',
- 'BOP-05': 'Partial - in review IW-071 (placements with prices, self-service campaigns, artwork approval, activation only after approval and verified payment or approved free campaign, invoices, pause, dedup stats, sponsored labels). Renewals, product/warehouse ad types, inquiries later; app screens IW-071m',
+ 'BOP-05': 'Partial - merged IW-071 PR #38 (placements with prices, self-service campaigns, artwork approval, activation only after approval and verified payment or approved free campaign, invoices, pause, dedup stats, sponsored labels). Renewals, product/warehouse ad types, inquiries later; app screens in review IW-071m',
  'BOP-08': 'Partial - merged PR #34 (gap-free numbers, billing profiles, snapshots, immutable documents, receipts, credit notes, email, printable copy, admin pages); app screens in review IW-074m; production needs OD-01/OD-26',
 })
 BOP = [

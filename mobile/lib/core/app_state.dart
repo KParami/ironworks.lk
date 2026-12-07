@@ -3,21 +3,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'auth_repository.dart';
+import 'ads_repository.dart';
 import 'billing_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'config.dart';
 import 'document_picker.dart';
 import 'remote_config.dart';
+import 'link_opener.dart';
 import 'support_repository.dart';
 import 'token_store.dart';
 import 'verification_repository.dart';
 
 /// App-wide state: chosen language and the signed-in user (from GET /me).
 class AppState extends ChangeNotifier {
-  AppState({required this.prefs, required this.tokens, required this.api, DocumentPicker? picker})
+  AppState({required this.prefs, required this.tokens, required this.api, DocumentPicker? picker, LinkOpener? links})
       : auth = AuthRepository(api: api, tokens: tokens),
         picker = picker ?? NativeDocumentPicker(),
+        links = links ?? NativeLinkOpener(),
+        ads = AdsRepository(api),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
         billing = BillingRepository(api),
@@ -46,7 +50,9 @@ class AppState extends ChangeNotifier {
   final VerificationRepository verification;
   final SupportRepository support;
   final BillingRepository billing;
+  final AdsRepository ads;
   final DocumentPicker picker;
+  final LinkOpener links;
   final RemoteConfigRepository configRepo;
 
   /// Published settings (maintenance, minimum version, announcement, flags). Cached on the phone.
@@ -65,11 +71,11 @@ class AppState extends ChangeNotifier {
   /// True when we hold a session but could not reach the server at start-up.
   bool offlineAtStart = false;
 
-  static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker}) async {
+  static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker, LinkOpener? links}) async {
     final prefs = await SharedPreferences.getInstance();
     final store = tokens ?? SecureTokenStore();
     final client = api ?? ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: store);
-    final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker);
+    final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker, links: links);
     await state.refreshConfig();
     await state.restoreSession();
     return state;

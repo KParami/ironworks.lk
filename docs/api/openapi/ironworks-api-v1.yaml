@@ -1053,7 +1053,7 @@ paths:
       tags: [Ads]
       operationId: createAdCampaign
       description: |
-        Create a draft campaign. The price is placement price per day × days. Placement not for sale → 422
+        Create a draft campaign (403 feature.disabled when the advertising module is off). The price is placement price per day × days. Placement not for sale → 422
         ads.placement_unavailable; dates in the past or longer than 365 days → 422 ads.invalid_dates; links must be https.
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
@@ -1125,7 +1125,7 @@ paths:
     post:
       tags: [Ads]
       operationId: submitAdCampaign
-      description: Send for review (needs an image, 422 ads.creative_required). After approval an invoice is issued; the advert runs only once it is paid.
+      description: Send for review (needs an image, 422 ads.creative_required; 403 feature.disabled when advertising is off). After approval an invoice is issued; the advert runs only once it is paid.
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - $ref: '#/components/parameters/IdempotencyKey'

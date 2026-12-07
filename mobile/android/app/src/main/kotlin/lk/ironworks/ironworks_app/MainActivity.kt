@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
  * Document picker for private uploads (IW-017m). Uses the system file chooser (no storage permission needed),
  * returns the chosen file's bytes, type and name to Dart. Only JPEG, PNG, WebP and PDF are offered; the
  * server checks the real type and content again. Files larger than the limit are refused here to save memory.
+ * Also opens https advert links in the browser (IW-071m).
  */
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
@@ -38,6 +39,21 @@ class MainActivity : FlutterActivity() {
                     } catch (e: Exception) {
                         pending = null
                         result.error("unavailable", "No file chooser on this device", null)
+                    }
+                }
+                "openLink" -> {
+                    // Advert links (IW-071m): https only, opened in the person's browser, never inside the app.
+                    val url = call.argument<String>("url")
+                    val uri = url?.let { Uri.parse(it) }
+                    if (uri == null || uri.scheme != "https" || uri.host.isNullOrEmpty()) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
                     }
                 }
                 else -> result.notImplemented()

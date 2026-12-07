@@ -86,11 +86,11 @@ Route::middleware('auth:api')->group(function () {
     // Advertiser campaigns (IW-071): profile in X-Actor-Id, manage_billing.
     Route::get('/ad-placements', [AdController::class, 'placements'])->middleware('actor:allow-suspended')->name('api.v1.ad-placements');
     Route::get('/ad-campaigns', [AdController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.ad-campaigns.index');
-    Route::post('/ad-campaigns', [AdController::class, 'store'])->middleware(['actor', 'idempotent', 'throttle:20,60'])->name('api.v1.ad-campaigns.store');
+    Route::post('/ad-campaigns', [AdController::class, 'store'])->middleware(['module:advertising', 'actor', 'idempotent', 'throttle:20,60'])->name('api.v1.ad-campaigns.store');
     Route::get('/ad-campaigns/{campaignId}', [AdController::class, 'show'])->whereUuid('campaignId')->middleware('actor:allow-suspended')->name('api.v1.ad-campaigns.show');
     Route::put('/ad-campaigns/{campaignId}', [AdController::class, 'update'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.update');
     Route::put('/ad-campaigns/{campaignId}/creative', [AdController::class, 'setCreative'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.creative');
-    Route::post('/ad-campaigns/{campaignId}/submit', [AdController::class, 'submit'])->whereUuid('campaignId')->middleware(['actor', 'idempotent'])->name('api.v1.ad-campaigns.submit');
+    Route::post('/ad-campaigns/{campaignId}/submit', [AdController::class, 'submit'])->whereUuid('campaignId')->middleware(['module:advertising', 'actor', 'idempotent'])->name('api.v1.ad-campaigns.submit');
     Route::post('/ad-campaigns/{campaignId}/cancel', [AdController::class, 'cancel'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.cancel');
     Route::put('/ad-campaigns/{campaignId}/paused', [AdController::class, 'pause'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.pause');
 
