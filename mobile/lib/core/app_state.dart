@@ -8,6 +8,7 @@ import 'billing_repository.dart';
 import 'catalog_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
+import 'content_repository.dart';
 import 'notifications_repository.dart';
 import 'providers_repository.dart';
 import 'requests_repository.dart';
@@ -30,6 +31,7 @@ class AppState extends ChangeNotifier {
         providers = ProvidersRepository(api),
         requests = RequestsRepository(api),
         notifications = NotificationsRepository(api),
+        content = ContentRepository(api),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
         billing = BillingRepository(api),
@@ -63,6 +65,7 @@ class AppState extends ChangeNotifier {
   final ProvidersRepository providers;
   final RequestsRepository requests;
   final NotificationsRepository notifications;
+  final ContentRepository content;
   final DocumentPicker picker;
   final LinkOpener links;
   final RemoteConfigRepository configRepo;

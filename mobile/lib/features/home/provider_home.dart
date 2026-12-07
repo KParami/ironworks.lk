@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../content/help_screen.dart';
 import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
@@ -142,6 +143,15 @@ class ProviderHome extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyProviderProfileScreen(actorId: id)));
               }
             },
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('provider-faq'),
+            leading: const Icon(Icons.help_outline),
+            title: Text(t.helpTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen(audience: 'provider'))),
           ),
         ),
         Card(

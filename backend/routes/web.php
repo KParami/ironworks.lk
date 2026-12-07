@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\Site\SiteRequestController;
 use Illuminate\Support\Facades\Route;
@@ -110,6 +112,14 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Reviews (IW-041).
         Route::get('/reviews', [AdminReviewController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('reviews.index');
         Route::post('/reviews/{reviewId}/hide', [AdminReviewController::class, 'hide'])->whereUuid('reviewId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('reviews.hide');
+        // Legal documents (maker-checker) and help articles (IW-028/047).
+        Route::get('/legal', [AdminContentController::class, 'legal'])->middleware('staff.can:content.draft|content.publish')->name('content.legal');
+        Route::get('/legal/{kind}', [AdminContentController::class, 'editLegal'])->where('kind', '[a-z]+')->middleware('staff.can:content.draft|content.publish')->name('content.legal.edit');
+        Route::post('/legal/{kind}', [AdminContentController::class, 'saveLegal'])->where('kind', '[a-z]+')->middleware(['staff.can:content.draft|content.publish', 'staff.step-up'])->name('content.legal.save');
+        Route::post('/legal/documents/{documentId}/publish', [AdminContentController::class, 'publishLegal'])->whereUuid('documentId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('content.legal.publish');
+        Route::get('/help', [AdminContentController::class, 'help'])->middleware('staff.can:content.publish')->name('content.help');
+        Route::post('/help', [AdminContentController::class, 'saveHelp'])->middleware(['staff.can:content.publish', 'staff.step-up'])->name('content.help.store');
+        Route::post('/help/{articleId}', [AdminContentController::class, 'saveHelp'])->whereUuid('articleId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('content.help.update');
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
         Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
@@ -148,6 +158,8 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/providers', [SiteController::class, 'providers'])->middleware('throttle:60,1')->name('providers');
     Route::get('/providers/{providerId}', [SiteController::class, 'provider'])->whereUuid('providerId')->name('provider');
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
+    Route::get('/legal/{kind}', [SiteContentController::class, 'legal'])->where('kind', '[a-z]+')->name('legal');
+    Route::get('/help', [SiteContentController::class, 'help'])->name('help');
     Route::get('/sign-in', [SiteController::class, 'signIn'])->name('sign-in');
     Route::post('/sign-in', [SiteController::class, 'requestCode'])->middleware('throttle:10,1')->name('sign-in.request');
     Route::get('/sign-in/code', [SiteController::class, 'codeForm'])->name('sign-in.code');
@@ -155,6 +167,8 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::post('/sign-out', [SiteController::class, 'signOut'])->name('sign-out');
     Route::middleware('site.auth')->group(function () {
         Route::get('/account', [SiteController::class, 'account'])->name('account');
+        Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
+        Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
         // Customer requests on the website (IW-052).
         Route::get('/my-requests', [SiteRequestController::class, 'index'])->name('requests.index');

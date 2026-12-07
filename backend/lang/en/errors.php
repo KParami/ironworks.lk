@@ -226,4 +226,10 @@ return [
         'already_reviewed' => 'You already reviewed this job.',
         'already_replied' => 'You already replied to this review.',
     ],
+    'legal' => [
+        'not_draft' => 'Only a draft can be published.',
+        'same_person' => 'A different person must publish the draft you wrote.',
+        'english_required' => 'The English title and text are required before publishing.',
+        'version_changed' => 'This document was updated. Please read the latest version and accept it.',
+    ],
 ];

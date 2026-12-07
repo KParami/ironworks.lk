@@ -93,6 +93,8 @@ return [
     'subject' => 'Subject',
     'details' => 'Details',
     'nav' => [
+        'legal' => 'Legal documents',
+        'help' => 'Help & FAQ',
         'reviews' => 'Reviews',
         'requests' => 'Requests',
         'providers' => 'Providers',
@@ -772,5 +774,18 @@ return [
         'reply' => 'Reply',
         'hidden' => 'Review hidden.',
         'shown' => 'Review shown again.',
+    ],
+    'content' => [
+        'waiting_other' => 'Waiting for a different staff member with publishing permission.', 'save' => 'Save',
+        'legal_intro' => 'Terms, privacy and other policies. One person saves a draft; a different person publishes it. Published versions can never be edited — a change is a new version. The wording must come from the owner and a lawyer.',
+        'legal_edit_help' => 'English is required. Sinhala and Tamil are optional; if empty, people see the English text with a note.',
+        'document' => 'Document', 'current' => 'Published', 'draft' => 'Draft', 'none' => 'Not published', 'edit' => 'Open',
+        'accepted_by' => 'accepted by :n people',
+        'kind_terms' => 'Terms of use', 'kind_privacy' => 'Privacy notice', 'kind_community' => 'Community rules', 'kind_ads' => 'Advertising rules', 'kind_refunds' => 'Payments & refunds', 'kind_cookies' => 'Cookies',
+        'title_in' => 'Title (:lang)', 'body_in' => 'Text (:lang)', 'requires_acceptance' => 'People must accept this version', 'change_note' => 'What changed (internal)',
+        'save_draft' => 'Save draft', 'publish' => 'Publish this version', 'draft_saved' => 'Draft saved. Another person must publish it.', 'published' => 'Published.',
+        'help_intro' => 'Questions and answers shown in the app and on the website. Plain text only.',
+        'new_article' => 'New article', 'slug' => 'Short name (a-z, 0-9, -)', 'audience' => 'Shown to', 'audience_all' => 'Everyone', 'audience_customer' => 'Customers', 'audience_provider' => 'Providers',
+        'sort' => 'Order', 'published_label' => 'Shown', 'hidden_label' => 'Hidden', 'help_saved' => 'Help article saved.',
     ],
 ];

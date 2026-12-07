@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Config\Services\ConfigService;
+use App\Domain\Content\Models\LegalDocument;
+use App\Domain\Content\Services\LegalService;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\TokenService;
 use Closure;
@@ -44,7 +46,11 @@ class PublicSite
 
         $values = $this->config->effectiveValues();
         $nonce = base64_encode(random_bytes(16));
-        View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values]);
+        // Footer legal links and the "please accept the updated terms" banner (IW-028).
+        $legal = LegalDocument::query()->where('status', 'published')->orderBy('kind')->get(['id', 'kind', 'title', 'requires_acceptance']);
+        $pendingPolicies = $user !== null && $legal->where('requires_acceptance', true)->isNotEmpty()
+            && app(LegalService::class)->pending($user)->isNotEmpty();
+        View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values, 'siteLegal' => $legal, 'sitePendingPolicies' => $pendingPolicies]);
         $request->attributes->set(AuthSession::class, $session);
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
