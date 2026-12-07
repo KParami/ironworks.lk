@@ -93,6 +93,7 @@ return [
     'subject' => 'Subject',
     'details' => 'Details',
     'nav' => [
+        'requests' => 'Requests',
         'providers' => 'Providers',
         'categories' => 'Categories',
         'ads' => 'Adverts',
@@ -749,5 +750,18 @@ return [
         'missing_role_not_active' => 'provider role not active',
         'missing_suspended' => 'suspended',
         'missing_hidden_by_staff' => 'hidden by staff',
+    ],
+    'requests' => [
+        'intro' => 'Service requests from customers. Only the district and area are public; providers never see who the customer is. Staff cannot read the private conversations between customers and providers — they reach us through support or reports.',
+        'status_open' => 'Open',
+        'status_awarded' => 'Awarded',
+        'status_expired' => 'Expired',
+        'status_cancelled' => 'Cancelled',
+        'status_closed' => 'Closed',
+        'what' => 'Request',
+        'quotes' => 'Quotes',
+        'hidden_label' => 'Hidden',
+        'hidden' => 'Request hidden.',
+        'shown' => 'Request shown again.',
     ],
 ];

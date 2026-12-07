@@ -623,5 +623,118 @@
   "priceBasis": "How you charge",
   "priceLkr": "Price (LKR)",
   "unitLabel": "Unit",
-  "saved": "Saved"
+  "saved": "Saved",
+  "newRequest": "Post a request",
+  "requestPrivacyNote": "Do not write your phone number or exact address. Providers see only your district and area, and talk to you through Messages.",
+  "requestTitle": "Short title",
+  "requestTitleShort": "Write at least 5 characters.",
+  "requestDescribe": "Describe the job: sizes, materials, anything important",
+  "requestDescribeShort": "Please describe the job in at least 20 characters.",
+  "district": "District",
+  "chooseDistrict": "Choose a district.",
+  "requestArea": "Town or area (optional, no house number)",
+  "requestWhen": "When do you need it?",
+  "budgetFrom": "Budget from (LKR)",
+  "budgetTo": "Budget up to (LKR)",
+  "postRequest": "Post request",
+  "myRequests": "My requests",
+  "requestHidden": "Our team hid this request",
+  "quotesTitle": "Quotes",
+  "noQuotesYet": "No quotes yet. Providers in your district will reply here.",
+  "acceptQuoteTitle": "Accept this quote?",
+  "acceptQuoteBody": "{name}: {price}. The other quotes will be declined.",
+  "@acceptQuoteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptQuote": "Accept",
+  "quoteRevised": "Revised (version {n})",
+  "@quoteRevised": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteValidUntil": "Valid until {date}",
+  "@quoteValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesUnread": "Messages ({n} new)",
+  "@messagesUnread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "messagesTitle": "Messages",
+  "cancelRequest": "Cancel this request",
+  "messagesPrivate": "Only you and the other side can read these messages. Never pay outside an agreed, written job.",
+  "noMessagesYet": "No messages yet.",
+  "writeMessage": "Write a message",
+  "send": "Send",
+  "noRequestsYet": "You have no requests yet. Tap \"Post a request\".",
+  "quotesCount": "{n} quotes",
+  "@quotesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "myQuotes": "My quotes",
+  "requestsForYou": "Requests for you",
+  "noQuotesSent": "You have not sent any quotes yet.",
+  "noRequestsForYou": "No open requests for your services and districts right now.",
+  "yourQuote": "Your quote",
+  "sendQuote": "Send quote",
+  "reviseQuote": "Update quote",
+  "quoteIncludes": "Includes",
+  "includesBoth": "Labour and materials",
+  "includesLabour": "Labour only",
+  "includesMaterial": "Materials only",
+  "quoteMessage": "What is included, how you will do it",
+  "quoteMessageShort": "Please write at least 10 characters.",
+  "startInDays": "Can start in (days)",
+  "durationDays": "Work takes (days)",
+  "quoteSent": "Quote sent",
+  "quoteWithdrawn": "Quote withdrawn",
+  "withdrawQuote": "Withdraw quote",
+  "reqStatusOpen": "Open for quotes",
+  "reqStatusAwarded": "Quote accepted",
+  "reqStatusExpired": "Expired",
+  "reqStatusCancelled": "Cancelled",
+  "reqStatusClosed": "Closed",
+  "quoteStatusActive": "Waiting for a decision",
+  "quoteStatusAccepted": "Accepted",
+  "quoteStatusDeclined": "Not chosen",
+  "quoteStatusWithdrawn": "Withdrawn",
+  "timingUrgent": "Urgent",
+  "timingThisWeek": "This week",
+  "timingThisMonth": "This month",
+  "timingFlexible": "Flexible",
+  "basisEstimate": "Estimate",
+  "budgetNotGiven": "No budget given",
+  "budgetRange": "Budget LKR {min} – {max}",
+  "@budgetRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  }
 }

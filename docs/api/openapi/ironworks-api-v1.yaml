@@ -626,6 +626,184 @@ paths:
         '200': {description: Provider, content: {application/json: {schema: {$ref: '#/components/schemas/ProviderPublic'}}}}
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimited'}
+  /requests:
+    post:
+      tags: [Jobs]
+      operationId: createServiceRequest
+      description: "Post a service request (module jobs; post_requests). District and area name only, no exact address or phone. Max 10 open per profile (409 requests.too_many_open)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ServiceRequestInput'}
+      responses:
+        '201': {description: Request, content: {application/json: {schema: {$ref: '#/components/schemas/ServiceRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /requests/mine:
+    get:
+      tags: [Jobs]
+      operationId: listMyServiceRequests
+      description: "Requests of the profile in X-Actor-Id, newest first, with quote counts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200': {description: List, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/ServiceRequest'}}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /requests/feed:
+    get:
+      tags: [Jobs]
+      operationId: providerRequestFeed
+      description: "Open requests a listed provider can quote on (their services and districts; never their own). Never shows who the customer is. 403 quotes.not_provider, 409 quotes.profile_needed."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: page, in: query, required: false, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {description: Page of requests, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/ServiceRequest'}}, meta: {type: object}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /requests/{requestId}:
+    get:
+      tags: [Jobs]
+      operationId: showMyServiceRequest
+      description: "Own request with all quotes (cheapest first) and unread message counts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Request with quotes, content: {application/json: {schema: {$ref: '#/components/schemas/ServiceRequestWithQuotes'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /requests/{requestId}/as-provider:
+    get:
+      tags: [Jobs]
+      operationId: showRequestAsProvider
+      description: "A request as a matching provider sees it, with their own quote if any."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Request, content: {application/json: {schema: {$ref: '#/components/schemas/ServiceRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /requests/{requestId}/cancel:
+    post:
+      tags: [Jobs]
+      operationId: cancelServiceRequest
+      description: "Cancel an open request; active quotes are declined."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Request, content: {application/json: {schema: {$ref: '#/components/schemas/ServiceRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /requests/{requestId}/quote:
+    put:
+      tags: [Jobs]
+      operationId: submitQuote
+      description: "Send or revise your quote (module quotes; submit_quotes). One quote per provider; each revision raises the version. Amounts are exact decimals."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/QuoteInput'}
+      responses:
+        '200': {description: Quote, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /quotes/mine:
+    get:
+      tags: [Jobs]
+      operationId: listMyQuotes
+      description: "Quotes sent by the profile in X-Actor-Id."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200': {description: List, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/Quote'}}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /quotes/{quoteId}/accept:
+    post:
+      tags: [Jobs]
+      operationId: acceptQuote
+      description: "Accept one quote (confirm_awards). The request is awarded and every other active quote is declined in one step. 409 quotes.not_acceptable or requests.not_open."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200': {description: Quote, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /quotes/{quoteId}/withdraw:
+    post:
+      tags: [Jobs]
+      operationId: withdrawQuote
+      description: "Withdraw your active quote."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Quote, content: {application/json: {schema: {$ref: '#/components/schemas/Quote'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /quotes/{quoteId}/messages:
+    get:
+      tags: [Jobs]
+      operationId: listQuoteMessages
+      description: "Private conversation for one quote. Only the customer and that provider can read it; staff have no access. Marks the other side messages as read."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: List, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/QuoteMessage'}}}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Jobs]
+      operationId: sendQuoteMessage
+      description: "Send a message (module messaging). Plain text, always shown escaped."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
+      responses:
+        '201': {description: Sent, content: {application/json: {schema: {$ref: '#/components/schemas/QuoteMessage'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
   /me/provider-profile:
     get:
       tags: [Providers]
@@ -2213,6 +2391,91 @@ components:
             properties:
               code: {type: string}
               name: {type: string}
+    ServiceRequestInput:
+      type: object
+      required: [category, title, description, district]
+      properties:
+        category: {type: string, pattern: '^[A-Z]\.[0-9]{2}$'}
+        title: {type: string, minLength: 5, maxLength: 120}
+        description: {type: string, minLength: 20, maxLength: 3000}
+        source_locale: {type: string, enum: [en, si, ta]}
+        district: {type: string, pattern: '^LK-[0-9]{2}$'}
+        area: {type: [string, 'null'], maxLength: 60}
+        scope: {type: string, enum: [labour, material, both]}
+        timing: {type: string, enum: [urgent, this_week, this_month, flexible]}
+        budget_min: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        budget_max: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+    ServiceRequest:
+      type: object
+      description: Never contains the customer identity, phone or address.
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        category: {type: string}
+        category_title: {type: string}
+        title: {type: string}
+        description: {type: string}
+        source_locale: {type: string}
+        district: {$ref: '#/components/schemas/DistrictRef'}
+        area: {type: [string, 'null']}
+        scope: {type: string}
+        timing: {type: string}
+        budget_min: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        budget_max: {oneOf: [{$ref: '#/components/schemas/MoneyAmount'}, {type: 'null'}]}
+        status: {type: string, enum: [open, closed, awarded, cancelled, expired]}
+        closes_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        hidden_reason: {type: [string, 'null']}
+        quote_count: {type: integer}
+        my_quote_status: {type: [string, 'null']}
+    ServiceRequestWithQuotes:
+      allOf:
+        - $ref: '#/components/schemas/ServiceRequest'
+        - type: object
+          properties:
+            quotes: {type: array, items: {$ref: '#/components/schemas/Quote'}}
+    QuoteInput:
+      type: object
+      required: [amount, price_basis, message]
+      properties:
+        amount: {$ref: '#/components/schemas/MoneyAmount'}
+        price_basis: {type: string, enum: [fixed, hourly, daily, per_unit, estimate]}
+        unit: {type: [string, 'null'], maxLength: 30}
+        includes: {type: string, enum: [labour, material, both]}
+        message: {type: string, minLength: 10, maxLength: 2000}
+        start_in_days: {type: [integer, 'null'], minimum: 0, maximum: 365}
+        duration_days: {type: [integer, 'null'], minimum: 1, maximum: 730}
+        valid_days: {type: [integer, 'null'], minimum: 1, maximum: 60}
+    Quote:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        request_id: {type: string, format: uuid}
+        version: {type: integer}
+        amount: {$ref: '#/components/schemas/MoneyAmount'}
+        price_basis: {type: string}
+        unit: {type: [string, 'null']}
+        includes: {type: string}
+        message: {type: string}
+        start_in_days: {type: [integer, 'null']}
+        duration_days: {type: [integer, 'null']}
+        valid_until: {type: string, format: date}
+        status: {type: string, enum: [active, accepted, declined, withdrawn]}
+        provider:
+          type: object
+          properties:
+            profile_id: {type: [string, 'null'], format: uuid}
+            name: {type: string}
+        unread: {type: integer}
+        updated_at: {type: string, format: date-time}
+    QuoteMessage:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        mine: {type: boolean}
+        body: {type: string}
+        created_at: {type: string, format: date-time}
+        read: {type: boolean}
     ProviderService:
       type: object
       properties:
