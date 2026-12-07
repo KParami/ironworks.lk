@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../ads/my_ads_screen.dart';
+import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import 'home_sections_view.dart';
 
@@ -48,6 +50,7 @@ class ProviderHome extends StatelessWidget {
           ),
         // Sections published from the admin console for Provider Mode (IW-027).
         HomeSectionsView(sections: state.config.homeProvider, onAction: onAction),
+        const SponsoredBanner(placement: 'home_banner_app', mode: 'provider'),
         _Area(icon: Icons.work_outline, title: t.providerLeads),
         _Area(icon: Icons.request_quote_outlined, title: t.providerQuotes),
         _Area(icon: Icons.engineering_outlined, title: t.providerProjects),
@@ -66,6 +69,21 @@ class ProviderHome extends StatelessWidget {
             },
           ),
         ),
+        if (state.config.moduleOn('advertising', 'provider', fallback: false))
+          Card(
+            child: ListTile(
+              key: const Key('provider-advertise'),
+              leading: const Icon(Icons.campaign_outlined),
+              title: Text(t.advertiseLink),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final id = actor['id'] as String?;
+                if (id != null) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyAdsScreen(actorId: id)));
+                }
+              },
+            ),
+          ),
         Card(
           child: ListTile(
             key: const Key('provider-help'),

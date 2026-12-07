@@ -5,6 +5,8 @@ import '../../core/idempotency.dart';
 import '../../core/remote_config.dart';
 import '../../ui/labels.dart';
 import '../../ui/messages.dart';
+import '../ads/my_ads_screen.dart';
+import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
@@ -118,6 +120,8 @@ class _HomeTab extends StatelessWidget {
         const _DeletionPendingCard(),
         // Sections published from the admin console for Customer Mode (IW-027).
         HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction),
+        // Paid adverts, always labelled Sponsored (IW-071m); hidden while advertising is off.
+        const SponsoredBanner(placement: 'home_banner_app', mode: 'customer'),
         const SizedBox(height: 12),
         if (suspended)
           Card(
@@ -160,6 +164,18 @@ class _HomeTab extends StatelessWidget {
             }
           },
         ),
+        if (state.config.moduleOn('advertising', 'customer', fallback: false))
+          ListTile(
+            key: const Key('advertise-link'),
+            leading: const Icon(Icons.campaign_outlined),
+            title: Text(t.advertiseLink),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyAdsScreen(actorId: id)));
+              }
+            },
+          ),
         ListTile(
           key: const Key('help-support-link'),
           leading: const Icon(Icons.support_agent),

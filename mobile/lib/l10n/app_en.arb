@@ -358,5 +358,124 @@
   "invoiceLines": "Items",
   "payLankaQr": "LankaQR",
   "lankaQrHint": "Scan this code with your bank app, pay, then tap \"I have paid\" and enter the reference.",
-  "noPaymentMethods": "No payment method is available right now. Please contact support."
+  "noPaymentMethods": "No payment method is available right now. Please contact support.",
+  "sponsored": "Sponsored",
+  "advertiseLink": "Advertise with IRONWORKS.LK",
+  "adsTitle": "My adverts",
+  "adsIntro": "Show your business on the app and website. Our team checks every advert. It runs only after the invoice is paid. Adverts are marked \"Sponsored\" — they are not a verification.",
+  "adNew": "New advert",
+  "adsOff": "New adverts are not open right now.",
+  "adsNone": "You have no adverts yet.",
+  "adStatusDraft": "Draft",
+  "adStatusSubmitted": "Waiting for review",
+  "adStatusAwaitingPayment": "Approved – waiting for payment",
+  "adStatusRejected": "Needs changes",
+  "adStatusCancelled": "Cancelled",
+  "adStatusScheduled": "Scheduled",
+  "adStatusActive": "Running",
+  "adStatusPaused": "Paused",
+  "adStatusEnded": "Ended",
+  "adEdit": "Change advert",
+  "adNoPlacements": "No advert places are for sale right now. Please try again later or contact support.",
+  "adPlacement": "Where to show it",
+  "adPlacementInfo": "Image {size} px · LKR {price} per day",
+  "@adPlacementInfo": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "adTitleField": "Name of the advert",
+  "adTitleHelp": "Only you and our team see this name.",
+  "adTitleRequired": "Enter a name.",
+  "adTextHelp": "Write the text in each language you can. People see it in their language (English if empty).",
+  "adHeadline": "Headline – {lang}",
+  "@adHeadline": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "adHeadlineRequired": "Write a headline in at least one language.",
+  "adBody": "Short text – {lang} (optional)",
+  "@adBody": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "adLink": "Web link (optional)",
+  "adLinkInvalid": "Enter a full address starting with https://",
+  "adNoMarkup": "The characters < and > are not allowed.",
+  "adStart": "From {date}",
+  "@adStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adEnd": "Until {date}",
+  "@adEnd": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adWholeCountry": "Shown in the whole country.",
+  "adPriceEstimate": "{days} days · LKR {price}",
+  "@adPriceEstimate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "adPayFirst": "After our team approves the advert you get an invoice. The advert starts only when it is paid and checked.",
+  "adSave": "Save",
+  "adImageType": "Choose a JPEG, PNG or WebP image.",
+  "adImageAdded": "Image added",
+  "adImageMissing": "No image yet",
+  "adImageAdd": "Add image",
+  "adImageChange": "Change image",
+  "adUploadsOff": "Image upload is not open yet. Please contact support.",
+  "adSubmit": "Send for review",
+  "adSubmitted": "Sent. We will check it soon.",
+  "adPayInvoice": "Pay the invoice",
+  "adPause": "Pause advert",
+  "adResume": "Show again",
+  "adCancel": "Cancel advert",
+  "adCancelConfirm": "Cancel this advert? This cannot be undone.",
+  "adFree": "Free (approved by our team)",
+  "adReviewMessage": "Message from our team",
+  "adStats": "{views} views · {clicks} clicks",
+  "@adStats": {
+    "placeholders": {
+      "views": {
+        "type": "int"
+      },
+      "clicks": {
+        "type": "int"
+      }
+    }
+  },
+  "adExplainDraft": "Add an image and send the advert for review.",
+  "adExplainSubmitted": "Our team is checking the advert.",
+  "adExplainPay": "Approved. Pay the invoice; the advert starts once the payment is checked.",
+  "adExplainFree": "Approved as free. Waiting for a final check by our team.",
+  "adExplainRejected": "Please change the advert as our team asked, then send it again.",
+  "adExplainScheduled": "Paid. The advert starts on its start date.",
+  "adExplainActive": "The advert is showing now.",
+  "adExplainPaused": "The advert is paused. If our team paused it, contact support.",
+  "adExplainEnded": "The advert has ended."
 }
