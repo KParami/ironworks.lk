@@ -202,4 +202,22 @@ return [
         'not_provider' => 'Only service-provider profiles have a public profile.',
         'profile_first' => 'Save your profile details first.',
     ],
+    'requests' => [
+        'invalid_category' => 'Choose a service from the list.',
+        'invalid_district' => 'Choose a district from the list.',
+        'invalid_budget' => 'The lowest budget cannot be more than the highest.',
+        'too_many_open' => 'You already have 10 open requests. Close or cancel one first.',
+        'not_open' => 'This request is no longer open.',
+    ],
+    'quotes' => [
+        'not_acceptable' => 'This quote can no longer be accepted (withdrawn, declined or expired).',
+        'unit_required' => 'Give the unit for a per-unit price.',
+        'own_request' => 'You cannot quote on your own request.',
+        'not_editable' => 'This quote can no longer be changed.',
+        'not_provider' => 'Only approved service providers can send quotes.',
+        'profile_needed' => 'Set up your public profile (services and districts) first.',
+    ],
+    'messages' => [
+        'closed' => 'This conversation is closed.',
+    ],
 ];

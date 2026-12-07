@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
+use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -88,6 +89,20 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/billing/invoices/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.print');
     Route::get('/billing/lankaqr.png', [BillingController::class, 'lankaQr'])->middleware('actor:allow-suspended')->name('api.v1.billing.lankaqr');
     Route::post('/billing/invoices/{invoiceId}/payments', [BillingController::class, 'pay'])->whereUuid('invoiceId')->middleware(['actor', 'idempotent', 'throttle:10,60'])->name('api.v1.billing.invoices.pay');
+
+    // Service requests, quotes and the private conversation per quote (IW-032/037/040).
+    Route::post('/requests', [ServiceRequestController::class, 'store'])->middleware(['module:jobs', 'actor', 'idempotent', 'throttle:10,60'])->name('api.v1.requests.store');
+    Route::get('/requests/mine', [ServiceRequestController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.requests.mine');
+    Route::get('/requests/feed', [ServiceRequestController::class, 'feed'])->middleware('actor')->name('api.v1.requests.feed');
+    Route::get('/requests/{requestId}', [ServiceRequestController::class, 'show'])->whereUuid('requestId')->middleware('actor:allow-suspended')->name('api.v1.requests.show');
+    Route::get('/requests/{requestId}/as-provider', [ServiceRequestController::class, 'providerView'])->whereUuid('requestId')->middleware('actor')->name('api.v1.requests.provider-view');
+    Route::post('/requests/{requestId}/cancel', [ServiceRequestController::class, 'cancel'])->whereUuid('requestId')->middleware('actor')->name('api.v1.requests.cancel');
+    Route::put('/requests/{requestId}/quote', [ServiceRequestController::class, 'submitQuote'])->whereUuid('requestId')->middleware(['module:quotes', 'actor', 'throttle:30,60'])->name('api.v1.requests.quote');
+    Route::get('/quotes/mine', [ServiceRequestController::class, 'myQuotes'])->middleware('actor:allow-suspended')->name('api.v1.quotes.mine');
+    Route::post('/quotes/{quoteId}/accept', [ServiceRequestController::class, 'accept'])->whereUuid('quoteId')->middleware(['actor', 'idempotent'])->name('api.v1.quotes.accept');
+    Route::post('/quotes/{quoteId}/withdraw', [ServiceRequestController::class, 'withdraw'])->whereUuid('quoteId')->middleware('actor')->name('api.v1.quotes.withdraw');
+    Route::get('/quotes/{quoteId}/messages', [ServiceRequestController::class, 'messages'])->whereUuid('quoteId')->middleware('actor:allow-suspended')->name('api.v1.quotes.messages');
+    Route::post('/quotes/{quoteId}/messages', [ServiceRequestController::class, 'send'])->whereUuid('quoteId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.quotes.messages.send');
 
     // Own provider profile (IW-030): profile in X-Actor-Id, edit_profile + service-provider role.
     Route::get('/me/provider-profile', [ProviderController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.provider-profile.show');

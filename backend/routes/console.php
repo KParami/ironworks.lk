@@ -25,3 +25,6 @@ Schedule::command('ironworks:support-maintenance')->hourly();
 
 // Delete advert viewer de-duplication keys after 7 days (IW-071). 03:30 Asia/Colombo.
 Schedule::command('ironworks:ads-maintenance')->dailyAt('22:00');
+
+// Requests stop taking quotes when their quoting period ends (IW-032).
+Schedule::command('ironworks:requests-expire')->hourly();

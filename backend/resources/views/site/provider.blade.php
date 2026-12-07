@@ -25,6 +25,7 @@
 </div>
 <div class="card">
   <p>{{ __('site.contact_note') }}</p>
-  @if (! $siteUser)<a class="btn" href="{{ route('site.sign-in') }}">{{ __('site.sign_in') }}</a>@endif
+  @if ($siteUser)<a class="btn" href="{{ route('site.requests.create', ['category' => $p['services'][0]['category'] ?? null]) }}">{{ __('site.new_request') }}</a>
+  @else<a class="btn" href="{{ route('site.sign-in') }}">{{ __('site.sign_in') }}</a>@endif
 </div>
 @endsection

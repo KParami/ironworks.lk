@@ -34,6 +34,7 @@
   h1 { font-size:1.6rem; line-height:1.3; margin:0 0 12px; }
   h2 { font-size:1.2rem; margin:0 0 8px; }
   label { display:block; font-weight:600; margin:14px 0 6px; }
+  textarea { width:100%; padding:12px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
   input, select { width:100%; padding:12px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
   input:focus, button:focus, a:focus, select:focus { outline:3px solid #f2b705; outline-offset:2px; }
   .btn { display:inline-block; margin-top:16px; min-height:48px; padding:12px 22px; background:var(--accent); color:var(--on-accent); border:0; border-radius:8px; font-size:1rem; cursor:pointer; text-decoration:none; font-family:inherit; }
@@ -69,6 +70,7 @@
       <a href="{{ route('site.services') }}">{{ __('site.services') }}</a>
       <a href="{{ route('site.providers') }}">{{ __('site.providers') }}</a>
       @if ($siteUser)
+        <a href="{{ route('site.requests.index') }}">{{ __('site.my_requests') }}</a>
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
       @else

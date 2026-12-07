@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
+use App\Http\Controllers\Admin\RequestController as AdminRequestController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\Site\SiteRequestController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -101,6 +103,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Provider public profiles (IW-030).
         Route::get('/providers', [AdminProviderController::class, 'index'])->middleware('staff.can:moderation.act|verification.review|support.cases')->name('providers.index');
         Route::post('/providers/{profileId}/hide', [AdminProviderController::class, 'hide'])->whereUuid('profileId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('providers.hide');
+        // Service requests (IW-032).
+        Route::get('/requests', [AdminRequestController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('requests.index');
+        Route::post('/requests/{requestId}/hide', [AdminRequestController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('requests.hide');
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
         Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
@@ -147,5 +152,14 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::middleware('site.auth')->group(function () {
         Route::get('/account', [SiteController::class, 'account'])->name('account');
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
+        // Customer requests on the website (IW-052).
+        Route::get('/my-requests', [SiteRequestController::class, 'index'])->name('requests.index');
+        Route::get('/my-requests/new', [SiteRequestController::class, 'create'])->name('requests.create');
+        Route::post('/my-requests', [SiteRequestController::class, 'store'])->middleware(['module:jobs', 'throttle:10,60'])->name('requests.store');
+        Route::get('/my-requests/{requestId}', [SiteRequestController::class, 'show'])->whereUuid('requestId')->name('requests.show');
+        Route::post('/my-requests/{requestId}/cancel', [SiteRequestController::class, 'cancel'])->whereUuid('requestId')->name('requests.cancel');
+        Route::post('/quotes/{quoteId}/accept', [SiteRequestController::class, 'accept'])->whereUuid('quoteId')->name('quotes.accept');
+        Route::get('/quotes/{quoteId}/messages', [SiteRequestController::class, 'thread'])->whereUuid('quoteId')->name('quotes.thread');
+        Route::post('/quotes/{quoteId}/messages', [SiteRequestController::class, 'send'])->whereUuid('quoteId')->middleware(['module:messaging', 'throttle:60,1'])->name('quotes.send');
     });
 });

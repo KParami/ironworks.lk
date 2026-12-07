@@ -9,6 +9,7 @@ import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import '../catalog/services_screen.dart';
+import '../requests/my_requests_screen.dart';
 import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -177,6 +178,17 @@ class _HomeTab extends StatelessWidget {
               }
             },
           ),
+        ListTile(
+          key: const Key('my-requests-link'),
+          leading: const Icon(Icons.assignment_outlined),
+          title: Text(t.myRequests),
+          onTap: () {
+            final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+            if (id != null) {
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRequestsScreen(actorId: id)));
+            }
+          },
+        ),
         ListTile(
           key: const Key('services-link'),
           leading: const Icon(Icons.handyman_outlined),

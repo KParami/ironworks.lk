@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../requests/new_request_screen.dart';
 import 'price_text.dart';
 import 'provider_screen.dart';
 
@@ -89,6 +90,21 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
         ),
       );
     }
-    return Scaffold(appBar: AppBar(title: Text(widget.title)), body: body);
+    final state = AppScope.of(context);
+    final actorId = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: body,
+      // Signed-in customers describe the job once; every matching provider can then send a quote.
+      floatingActionButton: actorId == null || !state.config.moduleOn('jobs', 'customer')
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('post-request'),
+              icon: const Icon(Icons.edit_note),
+              label: Text(t.newRequest),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => NewRequestScreen(actorId: actorId, category: widget.category, categoryTitle: widget.title))),
+            ),
+    );
   }
 }

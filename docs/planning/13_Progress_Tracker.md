@@ -63,7 +63,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-071b | Ad places, prices, length rules, open limit, duration discount and terms managed in the admin; price saved on the campaign | PR #40 | Merged | backend tests + Flutter tests (CI only) |
 | IW-050 part 1 | Website: home in en/si/ta, SMS-code sign-in for people without the app (same account), account page, sign-out, maintenance, sponsored adverts | PR #41 | Merged | backend tests |
 | IW-024 | Service categories: 235 seeded with Sinhala/Tamil drafts, idempotent import, admin edit/on-off/review, public API, app Browse services, website /services | PR #42 | Merged | backend + Flutter tests (CI) |
-| IW-030/031 | Provider public profiles (services with price basis, districts, status), public directory (API, app, website), staff hide | `feature/IW-030-provider-profiles` | In review | backend + Flutter tests (CI) |
+| IW-030/031 | Provider public profiles (services with price basis, districts, status), public directory (API, app, website), staff hide | PR #43 | Merged | backend + Flutter tests (CI) |
+| IW-032/037/040/052 | Requests (district/area only), matching provider feed, quotes with versions, accept one (others declined), private messages per quote; app, website and admin | `feature/IW-032-requests-quotes` | In review | backend + Flutter tests (CI) |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
