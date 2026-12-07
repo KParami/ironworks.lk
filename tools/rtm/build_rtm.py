@@ -198,6 +198,7 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'FR-PAY-01': 'Partial - owner decision 2026-12-07: Sri Lankan methods only (bank transfer, cash deposit, LankaQR), switchable per app/website, in review IW-072; no card gateway (PayPal/KOKO/PayHere declined); Google Play billing review if in-app digital sales start',
  'MOB-R06': 'Partial - invoices, payments, receipts and billing details in the app in review IW-074m; subscriptions/credits history with IW-070',
  'FR-PAY-05': 'Partial - in review IW-074 (unique invoice/receipt/credit note numbers, seller identity snapshot, line items, tax when enabled, LKR, status; corrections by credit note)',
  'FR-PAY-06': 'Partial - in review IW-074 (bank-transfer check against statement, second approval at threshold, duplicate reference blocked, automatic ledger posting); gateway settlement reconciliation with IW-072',

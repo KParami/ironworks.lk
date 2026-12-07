@@ -153,6 +153,10 @@ return [
         'already_reversed' => 'This entry already has a reversal.',
     ],
     'billing' => [
+        'method_unavailable' => 'This payment method is not available right now. Choose another one.',
+        'qr_invalid' => 'Upload a clear PNG or JPEG image of the QR (at least 100 px, at most 2 MB).',
+        'qr_pending_exists' => 'A QR is already waiting for approval.',
+        'qr_not_pending' => 'This QR is not waiting for approval.',
         'invoicing_disabled' => 'Invoicing is switched off in Settings until the company and tax details are confirmed.',
         'invalid_invoice' => 'Check the invoice lines: description, quantity, prices, discount and tax.',
         'not_cancellable' => 'Only an unpaid invoice with no payment waiting can be cancelled.',

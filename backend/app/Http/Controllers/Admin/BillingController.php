@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Billing\Models\Invoice;
 use App\Domain\Billing\Models\Payment;
+use App\Domain\Billing\Models\PaymentQrCode;
 use App\Domain\Billing\Services\BillingService;
+use App\Domain\Billing\Services\PaymentQrService;
+use App\Domain\Billing\Support\PaymentMethods;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Staff\Models\StaffUser;
 use App\Http\Controllers\Admin\Concerns\HandlesDomainErrors;
@@ -36,6 +39,38 @@ class BillingController extends Controller
 
         return view('admin.billing.index', ['invoices' => $q->paginate(50)->withQueryString(), 'me' => $this->me(),
             'toCheck' => Payment::query()->whereIn('status', Payment::OPEN)->count()]);
+    }
+
+    /** Payment methods (IW-072): switches per channel, readiness, and the LankaQR image under maker-checker. */
+    public function methods(PaymentMethods $methods): View
+    {
+        return view('admin.billing.methods', [
+            'rows' => $methods->overview(),
+            'activeQr' => PaymentQrCode::active(),
+            'pendingQr' => PaymentQrCode::query()->with('uploader')->where('status', 'pending')->first(),
+            'me' => $this->me(),
+        ]);
+    }
+
+    public function uploadQr(Request $request, PaymentQrService $qr): RedirectResponse
+    {
+        $data = $request->validate(['qr' => ['required', 'file', 'max:2048', 'mimes:png,jpg,jpeg'], 'note' => ['nullable', 'string', 'max:300']]);
+
+        return $this->attempt(fn () => $qr->upload($this->me(), $request->file('qr'), $data['note'] ?? null), __('admin.billing.qr_uploaded'));
+    }
+
+    public function decideQr(Request $request, string $qrId, PaymentQrService $qr): RedirectResponse
+    {
+        $data = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:300']]);
+
+        return $this->attempt(fn () => $qr->decide($this->me(), $qrId, (bool) $data['approve'], $data['note'] ?? null), __($data['approve'] ? 'admin.billing.qr_approved' : 'admin.billing.qr_rejected'));
+    }
+
+    public function qrImage(string $qrId, PaymentQrService $qr): Response
+    {
+        $code = PaymentQrCode::query()->find($qrId) ?? abort(404);
+
+        return response($qr->png($code), 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'no-store, private', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function create(Request $request): View
@@ -96,7 +131,7 @@ class BillingController extends Controller
     public function recordPayment(Request $request, string $invoiceId, BillingService $billing): RedirectResponse
     {
         $data = $request->validate([
-            'method' => ['required', Rule::in(['bank_transfer', 'cash_deposit', 'cash'])],
+            'method' => ['required', Rule::in(['bank_transfer', 'cash_deposit', 'cash', 'lankaqr'])],
             'amount' => ['required', 'string', 'regex:/^\d{1,12}(\.\d{1,2})?$/'],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'reference' => ['required', 'string', 'min:3', 'max:80'],

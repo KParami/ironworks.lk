@@ -75,6 +75,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/billing/invoices', [BillingController::class, 'invoices'])->middleware('actor:allow-suspended')->name('api.v1.billing.invoices');
     Route::get('/billing/invoices/{invoiceId}', [BillingController::class, 'show'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.show');
     Route::get('/billing/invoices/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.print');
+    Route::get('/billing/lankaqr.png', [BillingController::class, 'lankaQr'])->middleware('actor:allow-suspended')->name('api.v1.billing.lankaqr');
     Route::post('/billing/invoices/{invoiceId}/payments', [BillingController::class, 'pay'])->whereUuid('invoiceId')->middleware(['actor', 'idempotent', 'throttle:10,60'])->name('api.v1.billing.invoices.pay');
 
     // Verification of public-facing roles (IW-017). Documents are uploaded through /files first.

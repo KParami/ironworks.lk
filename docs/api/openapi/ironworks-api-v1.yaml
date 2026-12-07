@@ -882,9 +882,12 @@ paths:
     get:
       tags: [Billing]
       operationId: getInvoice
-      description: One invoice with lines, payments, credit note and — while unpaid — the bank-transfer instructions set by staff. Another profile's invoice returns 404.
+      description: |
+        One invoice with lines, payments, credit note and — while unpaid — the payment methods staff switched on for
+        this channel (bank transfer, cash deposit, LankaQR; IW-072). Another profile's invoice returns 404.
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
+        - {name: channel, in: query, required: false, schema: {type: string, enum: [app, web], default: app}}
         - {name: invoiceId, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '200': {description: Invoice, content: {application/json: {schema: {$ref: '#/components/schemas/InvoiceDetail'}}}}
@@ -901,6 +904,17 @@ paths:
         - {name: invoiceId, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '200': {description: HTML document, content: {text/html: {schema: {type: string}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /billing/lankaqr.png:
+    get:
+      tags: [Billing]
+      operationId: getLankaQr
+      description: The approved LankaQR merchant code (PNG) for signed-in payers. 404 when none is approved. Not public.
+      parameters: [{$ref: '#/components/parameters/ActorHeader'}]
+      responses:
+        '200': {description: QR image, content: {image/png: {schema: {type: string, format: binary}}}}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -925,7 +939,8 @@ paths:
               type: object
               required: [method, amount, paid_on, reference]
               properties:
-                method: {type: string, enum: [bank_transfer, cash_deposit]}
+                method: {type: string, enum: [bank_transfer, cash_deposit, lankaqr], description: 'Must be switched on for the channel and ready (409 billing.method_unavailable)'}
+                channel: {type: string, enum: [app, web], default: app}
                 amount: {$ref: '#/components/schemas/MoneyAmount'}
                 paid_on: {type: string, format: date}
                 reference: {type: string, minLength: 3, maxLength: 80}
@@ -1499,6 +1514,15 @@ components:
                   line_total: {$ref: '#/components/schemas/MoneyAmount'}
             payments: {type: array, items: {$ref: '#/components/schemas/PaymentInfo'}}
             credit_note: {type: [object, 'null']}
+            payment_methods:
+              type: array
+              items:
+                type: object
+                required: [code, instructions, extra]
+                properties:
+                  code: {type: string, enum: [bank_transfer, cash_deposit, lankaqr]}
+                  instructions: {$ref: '#/components/schemas/LocalizedText'}
+                  extra: {type: object, description: 'bank details for transfers/deposits; merchant_name and qr_version for LankaQR (image at /billing/lankaqr.png)'}
             payment_instructions:
               type: [object, 'null']
               description: Bank-transfer details set by staff (OD-25); only while unpaid.

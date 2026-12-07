@@ -7,6 +7,7 @@
 <p class="muted">{{ __('admin.billing.intro') }}</p>
 <p>
   @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinancePrepare))<a href="{{ route('admin.billing.create') }}">{{ __('admin.billing.new_invoice') }}</a> · @endif
+  <a href="{{ route('admin.billing.methods') }}">{{ __('admin.billing.methods_title') }}</a> ·
   <a href="{{ route('admin.billing.payments') }}">{{ __('admin.billing.payments_to_check', ['n' => $toCheck]) }}</a> ·
   <a href="{{ route('admin.billing.index') }}">{{ __('admin.finance.all') }}</a> ·
   @foreach (['issued', 'paid', 'cancelled'] as $st)<a href="{{ route('admin.billing.index', ['status' => $st]) }}">{{ __('admin.billing.status_'.$st) }}</a> · @endforeach

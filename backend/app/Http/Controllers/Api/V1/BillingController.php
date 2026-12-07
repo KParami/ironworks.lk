@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Billing\Models\Invoice;
+use App\Domain\Billing\Models\PaymentQrCode;
 use App\Domain\Billing\Services\BillingService;
+use App\Domain\Billing\Services\PaymentQrService;
+use App\Domain\Billing\Support\PaymentMethods;
 use App\Domain\Identity\Enums\OrgAbility;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Http\Controllers\Controller;
@@ -60,7 +63,13 @@ class BillingController extends Controller
     {
         $invoice = $this->find($request, $invoiceId);
 
-        return response()->json($invoice->toApi(true) + ['payment_instructions' => $invoice->status === 'issued' ? $this->billing->paymentInstructions() : null]);
+        $channel = $request->query('channel') === 'web' ? 'web' : 'app';
+
+        return response()->json($invoice->toApi(true) + [
+            'payment_instructions' => $invoice->status === 'issued' ? $this->billing->paymentInstructions() : null,
+            // Methods switched on by staff for this channel and ready to use (IW-072).
+            'payment_methods' => $invoice->status === 'issued' ? app(PaymentMethods::class)->available($channel) : [],
+        ]);
     }
 
     /** Printable copy (HTML) for the website and "save as PDF" in a browser. */
@@ -77,15 +86,27 @@ class BillingController extends Controller
     {
         $ctx = $this->ctx($request, true);
         $data = $request->validate([
-            'method' => ['required', Rule::in(['bank_transfer', 'cash_deposit'])],
+            'method' => ['required', Rule::in(PaymentMethods::CODES)],
+            'channel' => ['sometimes', Rule::in(['app', 'web'])],
             'amount' => ['required', 'string', 'regex:/^\d{1,12}(\.\d{1,2})?$/'],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:-1 year'],
             'reference' => ['required', 'string', 'min:3', 'max:80', 'regex:/^[A-Za-z0-9 ._\/#-]+$/'],
             'slip_file_id' => ['nullable', 'uuid'],
         ]);
-        $p = $this->billing->submitPayment($ctx->user, $ctx->actor, $invoiceId, $data['method'], $data['amount'], $data['paid_on'], $data['reference'], $data['slip_file_id'] ?? null);
+        $p = $this->billing->submitPayment($ctx->user, $ctx->actor, $invoiceId, $data['method'], $data['amount'], $data['paid_on'], $data['reference'], $data['slip_file_id'] ?? null, $data['channel'] ?? 'app');
 
         return response()->json($p->toApi(), 201);
+    }
+
+    /** The approved LankaQR image, for signed-in payers only (not public, not cached by shared caches). */
+    public function lankaQr(Request $request, PaymentQrService $qr): Response
+    {
+        $this->ctx($request);
+        $active = PaymentQrCode::active() ?? throw new DomainException('not_found', 404);
+
+        return response($qr->png($active), 200, [
+            'Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=300', 'X-Content-Type-Options' => 'nosniff', 'ETag' => '"'.$active->sha256.'"',
+        ]);
     }
 
     private function find(Request $request, string $invoiceId): Invoice
