@@ -52,7 +52,8 @@ class PublicSite
         $pendingPolicies = $user !== null && $legal->where('requires_acceptance', true)->isNotEmpty()
             && app(LegalService::class)->pending($user)->isNotEmpty();
         View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values, 'siteLegal' => $legal, 'sitePendingPolicies' => $pendingPolicies,
-            'siteRentals' => app(FeatureGate::class)->enabled('rentals', 'customer')]);
+            'siteRentals' => app(FeatureGate::class)->enabled('rentals', 'customer'),
+            'siteMaterials' => app(FeatureGate::class)->enabled('materials', 'customer')]);
         $request->attributes->set(AuthSession::class, $session);
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
