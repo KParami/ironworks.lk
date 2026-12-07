@@ -85,7 +85,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
           const SizedBox(height: 8),
           if (shown.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t.servicesNone, key: const Key('services-empty'))),
           for (final f in shown)
-            Card(
+            // New state when the search starts or ends, so matching families open while searching.
+            KeyedSubtree(
+              key: ValueKey('${f['code']}-${q.isNotEmpty}'),
+              child: Card(
               child: ExpansionTile(
                 key: Key('family-${f['code']}'),
                 initiallyExpanded: q.isNotEmpty,
@@ -95,6 +98,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     ListTile(key: Key('category-${c['code']}'), dense: true, title: Text(c['title'] as String? ?? '')),
                 ],
               ),
+            ),
             ),
         ],
       );

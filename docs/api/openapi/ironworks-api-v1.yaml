@@ -32,7 +32,6 @@ tags:
   - {name: Support}
   - {name: Billing}
   - {name: Ads}
-  - {name: Catalog}
 security:
   - bearerAuth: []
 paths:
@@ -582,25 +581,6 @@ paths:
                 properties:
                   version: {type: integer}
                   strings: {type: object, additionalProperties: {type: string}}
-  /categories:
-    get:
-      tags: [Catalogue]
-      operationId: listCategories
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/AcceptLanguage'
-        - {name: parent, in: query, schema: {type: string}}
-      responses:
-        '200':
-          description: Enabled categories with localized labels
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: {$ref: '#/components/schemas/Category'}
   /providers:
     get:
       tags: [Providers]
@@ -957,7 +937,7 @@ paths:
         '429': {$ref: '#/components/responses/RateLimited'}
   /categories:
     get:
-      tags: [Catalog]
+      tags: [Catalogue]
       operationId: listCategories
       security: []
       description: |
