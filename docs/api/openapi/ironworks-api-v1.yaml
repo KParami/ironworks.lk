@@ -27,6 +27,7 @@ tags:
   - {name: Bids}
   - {name: Notifications}
   - {name: Content}
+  - {name: Rentals}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -1270,6 +1271,795 @@ paths:
       responses:
         '204': {description: Recorded}
         '401': {$ref: '#/components/responses/Unauthenticated'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rentals:
+    get:
+      tags: [Rentals]
+      operationId: listRentals
+      description: "Public equipment rental search. With start/end each item includes available_units. Never serial numbers, phone or exact address."
+      security: []
+      parameters:
+        - {name: category, in: query, required: false, schema: {type: string}}
+        - {name: district, in: query, required: false, schema: {type: string}}
+        - {name: q, in: query, required: false, schema: {type: string}}
+        - {name: start, in: query, required: false, schema: {type: string, format: date}}
+        - {name: end, in: query, required: false, schema: {type: string, format: date}}
+        - {name: page, in: query, required: false, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/RentalItemPublic'}}, meta: {type: object}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rentals/{itemId}:
+    get:
+      tags: [Rentals]
+      operationId: getRental
+      description: "One listed rental item (public fields)."
+      security: []
+      parameters:
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalItemPublic'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rentals/{itemId}/price:
+    get:
+      tags: [Rentals]
+      operationId: priceRental
+      description: "Price (cheapest mix of day/week/month rates, whole cents), deposit and free units for the dates, before sending a request."
+      security: []
+      parameters:
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: start, in: query, required: true, schema: {type: string, format: date}}
+        - {name: end, in: query, required: true, schema: {type: string, format: date}}
+        - {name: quantity, in: query, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {days: {type: integer}, unit_amount: {type: string}, rental_amount: {type: string}, deposit_amount: {type: [string, 'null']}, available_units: {type: integer}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rentals/{itemId}/bookings:
+    post:
+      tags: [Rentals]
+      operationId: requestRental
+      description: "Customer sends a booking request (module rentals, customer). Price and deposit are saved with it. Refused for own item, too many units or too many open requests."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalBookingRequest'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/rental-items:
+    get:
+      tags: [Rentals]
+      operationId: listMyRentalItems
+      description: "Items of this rental provider profile, with units (serials are private to the owner)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/RentalItemOwner'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Rentals]
+      operationId: createRentalItem
+      description: "Create an unpublished item (needs the TOOL_RENTAL_PROVIDER role, pending or active; module rentals, provider)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalItemInput'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalItemOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/rental-items/{itemId}:
+    get:
+      tags: [Rentals]
+      operationId: getMyRentalItem
+      description: "Own item with units and coming calendar blocks."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalItemOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    put:
+      tags: [Rentals]
+      operationId: updateRentalItem
+      description: "Update an own item. Saved bookings keep their price."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalItemInput'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalItemOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/rental-items/{itemId}/publish:
+    post:
+      tags: [Rentals]
+      operationId: publishRentalItem
+      description: "Publish (verified rental provider, at least one unit) or unpublish."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [published], properties: {published: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalItemOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/rental-items/{itemId}/units:
+    post:
+      tags: [Rentals]
+      operationId: addRentalUnit
+      description: "Add a physical unit (internal code unique per item; serial private)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [code], properties: {code: {type: string, maxLength: 30}, serial: {type: string, maxLength: 60}, condition_note: {type: string, maxLength: 500}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalUnit'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-units/{unitId}:
+    patch:
+      tags: [Rentals]
+      operationId: updateRentalUnit
+      description: "Change status (maintenance/retired; available only via clear), serial or notes. A unit with coming bookings cannot be retired or sent to maintenance."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: unitId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {status: {type: string, enum: [available, maintenance, retired]}, serial: {type: [string, 'null']}, condition_note: {type: [string, 'null']}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalUnit'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-units/{unitId}/clear:
+    post:
+      tags: [Rentals]
+      operationId: clearRentalUnit
+      description: "Record the safety/condition check; the unit becomes available again (FR-REN-08)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: unitId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [note], properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalUnit'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-units/{unitId}/log:
+    get:
+      tags: [Rentals]
+      operationId: getRentalUnitLog
+      description: "Check and maintenance history."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: unitId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {type: object}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Rentals]
+      operationId: addRentalUnitLog
+      description: "Add a maintenance or repair note."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: unitId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, note], properties: {kind: {type: string, enum: [maintenance, repair]}, note: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {type: object}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-units/{unitId}/blocks:
+    post:
+      tags: [Rentals]
+      operationId: blockRentalUnit
+      description: "Block days for maintenance or manually. 409 rentals.dates_taken if it overlaps (database EXCLUDE constraint)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: unitId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, start_date, end_date], properties: {kind: {type: string, enum: [manual, maintenance]}, start_date: {type: string, format: date}, end_date: {type: string, format: date}, note: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBlock'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-blocks/{blockId}:
+    delete:
+      tags: [Rentals]
+      operationId: releaseRentalBlock
+      description: "Remove a manual or maintenance block."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: blockId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Done}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings:
+    get:
+      tags: [Rentals]
+      operationId: listRentalBookings
+      description: "Bookings of this profile as customer (default) or provider."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: as, in: query, required: false, schema: {type: string, enum: [customer, provider]}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/RentalBooking'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}:
+    get:
+      tags: [Rentals]
+      operationId: getRentalBooking
+      description: "One booking with units, handover/return records and charges (either side only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/accept:
+    post:
+      tags: [Rentals]
+      operationId: acceptRentalBooking
+      description: "Provider accepts: free units are reserved atomically; 409 rentals.not_available if they are gone."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/decline:
+    post:
+      tags: [Rentals]
+      operationId: declineRentalBooking
+      description: "Provider declines with an optional reason."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, maxLength: 300}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/propose:
+    post:
+      tags: [Rentals]
+      operationId: proposeRentalDates
+      description: "Provider proposes other dates; the customer may accept them."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [start_date, end_date], properties: {start_date: {type: string, format: date}, end_date: {type: string, format: date}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/accept-proposal:
+    post:
+      tags: [Rentals]
+      operationId: acceptRentalProposal
+      description: "Customer accepts the proposed dates; units are reserved and the price recalculated."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/cancel:
+    post:
+      tags: [Rentals]
+      operationId: cancelRentalBooking
+      description: "Customer (before handover) or provider (confirmed only) cancels; units are released."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, maxLength: 300}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/handover:
+    post:
+      tags: [Rentals]
+      operationId: handoverRental
+      description: "Provider records handover: units, condition, accessories, meter, fuel and deposit received (recorded only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalRecordInput'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/acknowledge:
+    post:
+      tags: [Rentals]
+      operationId: acknowledgeRentalHandover
+      description: "Customer acknowledges the handover record, with an optional note."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/extension:
+    post:
+      tags: [Rentals]
+      operationId: requestRentalExtension
+      description: "Customer asks to keep the equipment longer."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [end_date], properties: {end_date: {type: string, format: date}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/extension-approve:
+    post:
+      tags: [Rentals]
+      operationId: approveRentalExtension
+      description: "Provider approves; 409 rentals.extension_not_available if the units are booked on those days."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/extension-decline:
+    post:
+      tags: [Rentals]
+      operationId: declineRentalExtension
+      description: "Provider declines the extension."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/return:
+    post:
+      tags: [Rentals]
+      operationId: returnRental
+      description: "Provider records the return inspection; units wait for a check before being rented again."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RentalRecordInput'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/charges:
+    post:
+      tags: [Rentals]
+      operationId: addRentalCharge
+      description: "Provider adds an itemised extra charge (late, damage, fuel, cleaning, delivery, other)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, description, amount], properties: {kind: {type: string, enum: [late, damage, fuel, cleaning, delivery, other]}, description: {type: string}, amount: {type: string, pattern: '^[0-9]+(\\.[0-9]{1,2})?$'}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/complete:
+    post:
+      tags: [Rentals]
+      operationId: completeRental
+      description: "Provider closes the rental after every charge is answered and states the deposit returned (never more than received)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {deposit_returned: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalBooking'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-charges/{chargeId}/accept:
+    post:
+      tags: [Rentals]
+      operationId: acceptRentalCharge
+      description: "Customer accepts a charge."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: chargeId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalCharge'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-charges/{chargeId}/dispute:
+    post:
+      tags: [Rentals]
+      operationId: disputeRentalCharge
+      description: "Customer disputes a charge (note required)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: chargeId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalCharge'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-charges/{chargeId}/withdraw:
+    post:
+      tags: [Rentals]
+      operationId: withdrawRentalCharge
+      description: "Provider withdraws a charge."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: chargeId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RentalCharge'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /rental-bookings/{bookingId}/messages:
+    get:
+      tags: [Rentals]
+      operationId: listRentalMessages
+      description: "Private messages between the two sides of a booking (staff cannot read them here)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {type: object}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Rentals]
+      operationId: sendRentalMessage
+      description: "Send a message (module messaging)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: bookingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
   /geo/districts:
@@ -2597,11 +3387,148 @@ components:
         audience: {type: string, enum: [all, customer, provider]}
         title: {type: string}
         body: {type: string, description: Plain text.}
+    RentalItemPublic:
+      type: object
+      description: Public fields only — never serial numbers, phone or exact address.
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        description: {type: string}
+        source_locale: {type: string, enum: [en, si, ta]}
+        category: {type: object, properties: {code: {type: string}, title: {type: string}}}
+        brand: {type: [string, 'null']}
+        model: {type: [string, 'null']}
+        specs: {type: [string, 'null']}
+        condition: {type: string, enum: [new, good, fair]}
+        district: {type: object, properties: {code: {type: string}, name: {type: string}}}
+        area: {type: [string, 'null']}
+        delivery: {type: boolean}
+        operator: {type: string, enum: [none, optional, required]}
+        rates: {type: object, properties: {day: {type: string}, week: {type: [string, 'null']}, month: {type: [string, 'null']}, hour: {type: [string, 'null']}}}
+        deposit: {type: [string, 'null']}
+        charges_note: {type: [string, 'null']}
+        min_days: {type: integer}
+        provider: {type: object, properties: {actor_id: {type: string, format: uuid}, name: {type: string}, verification: {type: [object, 'null']}}}
+        available_units: {type: integer}
+    RentalItemOwner:
+      allOf:
+        - $ref: '#/components/schemas/RentalItemPublic'
+        - type: object
+          properties:
+            published: {type: boolean}
+            hidden_reason: {type: [string, 'null']}
+            units: {type: array, items: {$ref: '#/components/schemas/RentalUnit'}}
+    RentalItemInput:
+      type: object
+      required: [category, title, description, district, rate_day]
+      properties:
+        category: {type: string, pattern: '^[A-Z]\.[0-9]{2}$'}
+        title: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 3000}
+        source_locale: {type: string, enum: [en, si, ta]}
+        brand: {type: string}
+        model: {type: string}
+        specs: {type: string}
+        condition: {type: string, enum: [new, good, fair]}
+        district: {type: string, pattern: '^LK-[0-9]{2}$'}
+        area: {type: string}
+        delivery: {type: boolean}
+        operator: {type: string, enum: [none, optional, required]}
+        rate_day: {type: string}
+        rate_week: {type: [string, 'null']}
+        rate_month: {type: [string, 'null']}
+        rate_hour: {type: [string, 'null']}
+        deposit: {type: [string, 'null']}
+        charges_note: {type: string, maxLength: 1000}
+        min_days: {type: integer, minimum: 1, maximum: 90}
+    RentalUnit:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        serial: {type: [string, 'null'], description: Owner only.}
+        condition_note: {type: [string, 'null']}
+        status: {type: string, enum: [available, needs_check, maintenance, retired]}
+        blocks: {type: array, items: {$ref: '#/components/schemas/RentalBlock'}}
+    RentalBlock:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [booking, maintenance, manual]}
+        start_date: {type: string, format: date}
+        end_date: {type: string, format: date}
+        booking_id: {type: [string, 'null'], format: uuid}
+        note: {type: [string, 'null']}
+    RentalBookingRequest:
+      type: object
+      required: [start_date, end_date, quantity, site_district, purpose]
+      properties:
+        start_date: {type: string, format: date}
+        end_date: {type: string, format: date}
+        quantity: {type: integer, minimum: 1, maximum: 50}
+        delivery: {type: boolean}
+        with_operator: {type: boolean}
+        site_district: {type: string, pattern: '^LK-[0-9]{2}$'}
+        site_area: {type: string, maxLength: 60}
+        purpose: {type: string, maxLength: 500}
+        site_access: {type: string, maxLength: 500}
+    RentalRecordInput:
+      type: object
+      required: [condition_note]
+      properties:
+        condition_note: {type: string, maxLength: 1000}
+        accessories: {type: string, maxLength: 500}
+        meter_reading: {type: string, maxLength: 30}
+        fuel_level: {type: string, maxLength: 30}
+        deposit_received: {type: string, description: Handover only. Recorded; the platform never holds deposits.}
+    RentalCharge:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [late, damage, fuel, cleaning, delivery, other]}
+        description: {type: string}
+        amount: {type: string}
+        status: {type: string, enum: [proposed, accepted, disputed, withdrawn]}
+        customer_note: {type: [string, 'null']}
+    RentalBooking:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        side: {type: string, enum: [customer, provider]}
+        status: {type: string, enum: [requested, proposed, confirmed, active, returned, completed, declined, cancelled, expired]}
+        item: {type: object, properties: {id: {type: string, format: uuid}, title: {type: string}}}
+        provider_name: {type: string}
+        quantity: {type: integer}
+        start_date: {type: string, format: date}
+        end_date: {type: string, format: date}
+        proposed_start: {type: [string, 'null'], format: date}
+        proposed_end: {type: [string, 'null'], format: date}
+        extension_end: {type: [string, 'null'], format: date}
+        delivery: {type: boolean}
+        with_operator: {type: boolean}
+        site_district: {type: object}
+        site_area: {type: [string, 'null']}
+        purpose: {type: string}
+        site_access: {type: [string, 'null']}
+        rates: {type: object}
+        rental_amount: {type: string}
+        deposit_amount: {type: [string, 'null']}
+        charges_note: {type: [string, 'null']}
+        deposit_received: {type: [string, 'null']}
+        deposit_returned: {type: [string, 'null']}
+        decline_reason: {type: [string, 'null']}
+        cancelled_by: {type: [string, 'null'], enum: [customer, provider, null]}
+        expires_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: string, format: date-time}
+        units: {type: array, items: {type: string}}
+        records: {type: array, items: {type: object}}
+        charges: {type: array, items: {$ref: '#/components/schemas/RentalCharge'}}
     Notification:
       type: object
       properties:
         id: {type: string, format: uuid}
-        kind: {type: string, enum: [new_request, new_quote, quote_accepted, quote_declined, new_message, new_review, review_reply]}
+        kind: {type: string, enum: [new_request, new_quote, quote_accepted, quote_declined, new_message, new_review, review_reply, rental_request, rental_update, rental_message]}
         data: {type: object, description: 'IDs and short labels (request_id, quote_id, title, rating, version). Render text by kind.'}
         read: {type: boolean}
         created_at: {type: string, format: date-time}

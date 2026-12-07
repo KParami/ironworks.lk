@@ -22,6 +22,8 @@ class RouteContractTest extends TestCase
         'GET /legal', 'GET /legal/{kind}', 'GET /help',
         // Provider directory (IW-031): listed profiles, public fields only.
         'GET /providers', 'GET /providers/{providerId}',
+        // Equipment rental (IW-091): listed items, price check; public fields only.
+        'GET /rentals', 'GET /rentals/{itemId}', 'GET /rentals/{itemId}/price',
     ];
 
     /** @return array<string, true> "METHOD /path" from the OpenAPI file (simple line parser for our layout). */

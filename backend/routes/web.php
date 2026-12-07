@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
+use App\Http\Controllers\Admin\RentalController as AdminRentalController;
 use App\Http\Controllers\Admin\RequestController as AdminRequestController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SecurityController;
@@ -106,6 +107,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Provider public profiles (IW-030).
         Route::get('/providers', [AdminProviderController::class, 'index'])->middleware('staff.can:moderation.act|verification.review|support.cases')->name('providers.index');
         Route::post('/providers/{profileId}/hide', [AdminProviderController::class, 'hide'])->whereUuid('profileId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('providers.hide');
+        // Equipment rental (IW-091).
+        Route::get('/rentals', [AdminRentalController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('rentals.index');
+        Route::post('/rentals/items/{itemId}/hide', [AdminRentalController::class, 'hide'])->whereUuid('itemId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('rentals.hide');
         // Service requests (IW-032).
         Route::get('/requests', [AdminRequestController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('requests.index');
         Route::post('/requests/{requestId}/hide', [AdminRequestController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('requests.hide');

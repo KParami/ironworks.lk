@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
+use App\Http\Controllers\Api\V1\RentalController;
 use App\Http\Controllers\Api\V1\ReviewNotificationController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SupportController;
@@ -43,6 +44,10 @@ Route::get('/help', [ContentController::class, 'help'])->middleware('throttle:12
 Route::get('/providers', [ProviderController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.providers.index');
 Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->whereUuid('providerId')->middleware('throttle:120,1')->name('api.v1.providers.show');
 // Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
+// Equipment rental (IW-091): public browsing and price check.
+Route::get('/rentals', [RentalController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.rentals.index');
+Route::get('/rentals/{itemId}', [RentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:120,1')->name('api.v1.rentals.show');
+Route::get('/rentals/{itemId}/price', [RentalController::class, 'price'])->whereUuid('itemId')->middleware('throttle:60,1')->name('api.v1.rentals.price');
 Route::get('/ads', [AdController::class, 'serve'])->middleware('throttle:120,1')->name('api.v1.ads.serve');
 Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('throttle:240,1')->name('api.v1.ads.creative');
 Route::post('/ads/{campaignId}/events', [AdController::class, 'event'])->whereUuid('campaignId')->middleware('throttle:120,1')->name('api.v1.ads.events');
@@ -120,6 +125,40 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/notifications/{notificationId}/read', [ReviewNotificationController::class, 'read'])->whereUuid('notificationId')->middleware('actor:allow-suspended')->name('api.v1.notifications.read');
 
     // Policy acceptance (IW-028): which current versions this person still has to accept, and accepting one.
+    // Equipment rental (IW-091): provider items, units and calendar; bookings for both sides.
+    Route::get('/me/rental-items', [RentalController::class, 'myItems'])->middleware('actor:allow-suspended')->name('api.v1.rental-items.mine');
+    Route::post('/me/rental-items', [RentalController::class, 'storeItem'])->middleware(['module:rentals,provider', 'actor', 'throttle:30,60'])->name('api.v1.rental-items.store');
+    Route::get('/me/rental-items/{itemId}', [RentalController::class, 'myItem'])->whereUuid('itemId')->middleware('actor:allow-suspended')->name('api.v1.rental-items.show');
+    Route::put('/me/rental-items/{itemId}', [RentalController::class, 'updateItem'])->whereUuid('itemId')->middleware('actor')->name('api.v1.rental-items.update');
+    Route::post('/me/rental-items/{itemId}/publish', [RentalController::class, 'publish'])->whereUuid('itemId')->middleware(['module:rentals,provider', 'actor'])->name('api.v1.rental-items.publish');
+    Route::post('/me/rental-items/{itemId}/units', [RentalController::class, 'addUnit'])->whereUuid('itemId')->middleware('actor')->name('api.v1.rental-units.store');
+    Route::patch('/rental-units/{unitId}', [RentalController::class, 'updateUnit'])->whereUuid('unitId')->middleware('actor')->name('api.v1.rental-units.update');
+    Route::post('/rental-units/{unitId}/clear', [RentalController::class, 'clearUnit'])->whereUuid('unitId')->middleware('actor')->name('api.v1.rental-units.clear');
+    Route::get('/rental-units/{unitId}/log', [RentalController::class, 'unitLog'])->whereUuid('unitId')->middleware('actor:allow-suspended')->name('api.v1.rental-units.log');
+    Route::post('/rental-units/{unitId}/log', [RentalController::class, 'unitLog'])->whereUuid('unitId')->middleware('actor')->name('api.v1.rental-units.log.store');
+    Route::post('/rental-units/{unitId}/blocks', [RentalController::class, 'block'])->whereUuid('unitId')->middleware('actor')->name('api.v1.rental-units.block');
+    Route::delete('/rental-blocks/{blockId}', [RentalController::class, 'releaseBlock'])->whereUuid('blockId')->middleware('actor')->name('api.v1.rental-blocks.release');
+    Route::post('/rentals/{itemId}/bookings', [RentalController::class, 'requestBooking'])->whereUuid('itemId')->middleware(['module:rentals,customer', 'actor', 'idempotent', 'throttle:10,60'])->name('api.v1.rental-bookings.store');
+    Route::get('/rental-bookings', [RentalController::class, 'bookings'])->middleware('actor:allow-suspended')->name('api.v1.rental-bookings.index');
+    Route::get('/rental-bookings/{bookingId}', [RentalController::class, 'showBooking'])->whereUuid('bookingId')->middleware('actor:allow-suspended')->name('api.v1.rental-bookings.show');
+    Route::post('/rental-bookings/{bookingId}/accept', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'accept')->middleware(['actor', 'idempotent'])->name('api.v1.rental-bookings.accept');
+    Route::post('/rental-bookings/{bookingId}/decline', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'decline')->middleware('actor')->name('api.v1.rental-bookings.decline');
+    Route::post('/rental-bookings/{bookingId}/propose', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'propose')->middleware('actor')->name('api.v1.rental-bookings.propose');
+    Route::post('/rental-bookings/{bookingId}/accept-proposal', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'accept-proposal')->middleware(['actor', 'idempotent'])->name('api.v1.rental-bookings.accept-proposal');
+    Route::post('/rental-bookings/{bookingId}/cancel', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'cancel')->middleware('actor')->name('api.v1.rental-bookings.cancel');
+    Route::post('/rental-bookings/{bookingId}/handover', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'handover')->middleware('actor')->name('api.v1.rental-bookings.handover');
+    Route::post('/rental-bookings/{bookingId}/acknowledge', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'acknowledge')->middleware('actor')->name('api.v1.rental-bookings.acknowledge');
+    Route::post('/rental-bookings/{bookingId}/extension', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'extension')->middleware('actor')->name('api.v1.rental-bookings.extension');
+    Route::post('/rental-bookings/{bookingId}/extension-approve', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'extension-approve')->middleware('actor')->name('api.v1.rental-bookings.extension-approve');
+    Route::post('/rental-bookings/{bookingId}/extension-decline', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'extension-decline')->middleware('actor')->name('api.v1.rental-bookings.extension-decline');
+    Route::post('/rental-bookings/{bookingId}/return', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'return')->middleware('actor')->name('api.v1.rental-bookings.return');
+    Route::post('/rental-bookings/{bookingId}/charges', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'charges')->middleware('actor')->name('api.v1.rental-bookings.charges');
+    Route::post('/rental-bookings/{bookingId}/complete', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'complete')->middleware('actor')->name('api.v1.rental-bookings.complete');
+    Route::post('/rental-charges/{chargeId}/accept', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'accept')->middleware('actor')->name('api.v1.rental-charges.accept');
+    Route::post('/rental-charges/{chargeId}/dispute', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'dispute')->middleware('actor')->name('api.v1.rental-charges.dispute');
+    Route::post('/rental-charges/{chargeId}/withdraw', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'withdraw')->middleware('actor')->name('api.v1.rental-charges.withdraw');
+    Route::get('/rental-bookings/{bookingId}/messages', [RentalController::class, 'messages'])->whereUuid('bookingId')->middleware('actor:allow-suspended')->name('api.v1.rental-bookings.messages');
+    Route::post('/rental-bookings/{bookingId}/messages', [RentalController::class, 'send'])->whereUuid('bookingId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.rental-bookings.messages.send');
     Route::get('/me/policies/pending', [ContentController::class, 'pending'])->name('api.v1.policies.pending');
     Route::post('/me/policies/accept', [ContentController::class, 'accept'])->middleware('throttle:30,1')->name('api.v1.policies.accept');
 

@@ -198,6 +198,15 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'DATA-03': 'Partial - in review IW-091 (items, units, blocks with EXCLUDE no-overlap per unit, bookings, handover/return records, charges, unit logs, messages)',
+ 'FR-REN-01': 'Partial - in review IW-091 (listing with category, brand/model, specs, condition, units; verified role to publish. Branches, delivery radius, hours, images/manuals later (images need OD-12))',
+ 'FR-REN-02': 'Partial - in review IW-091 (day/week/month/hour rates, deposit, disclosed charges, operator and delivery shown before request; price saved on booking)',
+ 'FR-REN-03': 'Partial - in review IW-091 (units with internal code, private serial, condition, status and check/maintenance log; calendar blocks for bookings, maintenance and manual)',
+ 'FR-REN-04': 'Partial - in review IW-091 (search by category/district/dates with free units; request with quantity, delivery, operator, site district/area, purpose, access; price and deposit summary. Private documents later (OD-12))',
+ 'FR-REN-05': 'Partial - in review IW-091 (accept (atomic reservation, DB EXCLUDE), decline, propose dates; unanswered requests expire; stale confirmed bookings released)',
+ 'FR-REN-06': 'Partial - in review IW-091 (handover record (units, condition, accessories, meter, fuel, deposit) with customer acknowledgement; extension subject to availability. Photos and issue reports later)',
+ 'FR-REN-07': 'Partial - in review IW-091 (return inspection, itemised late/damage/other charges accepted or disputed; deposit recorded only, returned amount stated, never more than received)',
+ 'FR-REN-08': 'Partial - in review IW-091 (complete; returned units need a recorded check before rentable again. Reviews of rentals later)',
  'FR-TRU-01': 'Partial - in review IW-041 (review only by the customer who accepted the quote, after marking the job completed; one per job; rating 1-5 + text; DB CHECKs)',
  'FR-TRU-02': 'Partial - in review IW-041 (provider replies once; public average and recent reviews without customer identity; staff hide with reason, never edit; app, website)',
  'FR-COM-05': 'Partial - in review IW-035 (in-app notification centre: new request to matching providers, new quote, accepted/declined, new message (one unread per conversation), review, reply; IDs and short labels only; read-all; purge after 90 days). Push (FCM) and SMS need owner-approved accounts',

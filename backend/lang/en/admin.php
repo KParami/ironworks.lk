@@ -93,6 +93,7 @@ return [
     'subject' => 'Subject',
     'details' => 'Details',
     'nav' => [
+        'rentals' => 'Equipment rental',
         'legal' => 'Legal documents',
         'help' => 'Help & FAQ',
         'reviews' => 'Reviews',
@@ -296,6 +297,9 @@ return [
             'ads_discount_from_days' => 'Adverts: discount from (days, 0 = no discount)',
             'ads_discount_percent' => 'Adverts: discount (%)',
             'ads_terms' => 'Adverts: terms shown to advertisers',
+            'rental_response_hours' => 'Rental: hours a provider has to answer a booking request',
+            'rental_max_days' => 'Rental: longest booking (days)',
+            'rental_max_open_bookings' => 'Rental: open booking requests per customer profile',
             'module_business_accounts' => 'Business accounts',
             'module_file_uploads' => 'File uploads',
             'module_jobs' => 'Jobs and service requests',
@@ -790,5 +794,14 @@ return [
         'help_intro' => 'Questions and answers shown in the app and on the website. Plain text only.',
         'new_article' => 'New article', 'slug' => 'Short name (a-z, 0-9, -)', 'audience' => 'Shown to', 'audience_all' => 'Everyone', 'audience_customer' => 'Customers', 'audience_provider' => 'Providers',
         'sort' => 'Order', 'published_label' => 'Shown', 'hidden_label' => 'Hidden', 'help_saved' => 'Help article saved.',
+    ],
+    'rentals' => [
+        'intro' => 'Equipment for rent and bookings. Serial numbers and the private messages of a booking are never shown here. Deposits and rental payments are between customer and provider; the platform only records them.',
+        'items' => 'Items', 'bookings' => 'Bookings', 'disputes' => 'Disputed charges', 'item' => 'Item', 'rate_day' => 'Per day', 'units' => 'Units',
+        'published' => 'Published', 'draft' => 'Not published', 'dates' => 'Dates', 'amount' => 'Amount', 'deposit' => 'Deposit', 'charge' => 'Charge',
+        'customer_says' => 'Customer says', 'disputes_help' => 'Extra charges the customer disputed. Help both sides through Support; the platform does not hold or pay the money.',
+        'hidden' => 'Item hidden.', 'shown' => 'Item shown again.',
+        'status_requested' => 'Requested', 'status_confirmed' => 'Confirmed', 'status_active' => 'With customer', 'status_returned' => 'Returned',
+        'status_completed' => 'Completed', 'status_cancelled' => 'Cancelled', 'status_expired' => 'Expired', 'status_declined' => 'Declined',
     ],
 ];
