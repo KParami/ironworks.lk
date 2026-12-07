@@ -138,12 +138,8 @@ Future<void> type(WidgetTester tester, String key, String text) async {
   await tester.enterText(find.byKey(Key(key)), text);
 }
 
-/// The form list builds lazily: drag towards the top until the message is built and visible.
-Future<void> seeText(WidgetTester tester, String text) async {
-  await tester.dragUntilVisible(find.text(text), find.byKey(const Key('ad-edit')), const Offset(0, 250));
-  await tester.pumpAndSettle();
-  expect(find.text(text), findsOneWidget);
-}
+/// The whole form stays built, so every message can be found even when scrolled away.
+void seeText(String text) => expect(find.text(text), findsOneWidget);
 
 void main() {
   test('price estimate uses whole cents and only https links are safe', () {
@@ -197,22 +193,21 @@ void main() {
     await tester.pumpAndSettle();
     // Only places that are for sale are offered; price estimate = 7 days × LKR 1,000.
     expect(find.text('Website banner'), findsNothing);
-    await bringIntoView(tester, const Key('ad-price')); // the list builds lazily; the price is near the end
     expect(find.textContaining('7,000.00'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('ad-save')));
     await tester.tap(find.byKey(const Key('ad-save')));
     await tester.pumpAndSettle();
     expect(backend.created, isNull);
-    await seeText(tester, 'Enter a name.');
+    seeText('Enter a name.');
     await type(tester, 'ad-title', 'Gate promo');
     await type(tester, 'ad-headline-en', 'Strong <b>gates</b>');
     await type(tester, 'ad-link', 'http://example.test');
     await tester.ensureVisible(find.byKey(const Key('ad-save')));
     await tester.tap(find.byKey(const Key('ad-save')));
     await tester.pumpAndSettle();
-    await seeText(tester, 'Enter a full address starting with https://');
-    await seeText(tester, 'The characters < and > are not allowed.');
+    seeText('Enter a full address starting with https://');
+    seeText('The characters < and > are not allowed.');
     expect(backend.created, isNull);
 
     await type(tester, 'ad-headline-en', 'Strong gates');

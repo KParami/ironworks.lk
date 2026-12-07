@@ -182,82 +182,86 @@ class _AdEditScreenState extends State<AdEditScreen> {
       final chosen = _chosen;
       body = Form(
         key: _form,
-        child: ListView(
+        // Not a lazy ListView: every field must stay built so the whole form is validated on Save.
+        child: SingleChildScrollView(
           key: const Key('ad-edit'),
           padding: const EdgeInsets.all(16),
-          children: [
-            if (_error != null) ErrorBanner(message: _error!),
-            if (_placements != null)
-              DropdownButtonFormField<String>(
-                key: const Key('ad-placement'),
-                initialValue: _placement,
-                decoration: InputDecoration(labelText: t.adPlacement),
-                items: [
-                  for (final p in _placements!)
-                    DropdownMenuItem(value: p['code'] as String, child: Text(localized(p['name'], Localizations.localeOf(context).languageCode))),
-                ],
-                onChanged: (v) => setState(() => _placement = v),
-              ),
-            if (chosen != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(t.adPlacementInfo('${chosen['image_width']}×${chosen['image_height']}', formatLkr(chosen['price_per_day'] as String?)),
-                    style: Theme.of(context).textTheme.bodySmall),
-              ),
-            TextFormField(
-              key: const Key('ad-title'),
-              controller: _title,
-              maxLength: 120,
-              decoration: InputDecoration(labelText: t.adTitleField, helperText: t.adTitleHelp),
-              validator: (v) => (v ?? '').trim().length < 2 ? t.adTitleRequired : null,
-            ),
-            Text(t.adTextHelp, style: Theme.of(context).textTheme.bodySmall),
-            for (final l in _locales) ...[
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_error != null) ErrorBanner(message: _error!),
+              if (_placements != null)
+                DropdownButtonFormField<String>(
+                  key: const Key('ad-placement'),
+                  initialValue: _placement,
+                  decoration: InputDecoration(labelText: t.adPlacement),
+                  items: [
+                    for (final p in _placements!)
+                      DropdownMenuItem(value: p['code'] as String, child: Text(localized(p['name'], Localizations.localeOf(context).languageCode))),
+                  ],
+                  onChanged: (v) => setState(() => _placement = v),
+                ),
+              if (chosen != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(t.adPlacementInfo('${chosen['image_width']}×${chosen['image_height']}', formatLkr(chosen['price_per_day'] as String?)),
+                      style: Theme.of(context).textTheme.bodySmall),
+                ),
               TextFormField(
-                key: Key('ad-headline-$l'),
-                controller: _headline[l],
-                maxLength: 60,
-                decoration: InputDecoration(labelText: t.adHeadline(names[l]!)),
-                validator: (v) => _noMarkup(v) ?? (l == 'en' && _headline.values.every((c) => c.text.trim().isEmpty) ? t.adHeadlineRequired : null),
+                key: const Key('ad-title'),
+                controller: _title,
+                maxLength: 120,
+                decoration: InputDecoration(labelText: t.adTitleField, helperText: t.adTitleHelp),
+                validator: (v) => (v ?? '').trim().length < 2 ? t.adTitleRequired : null,
               ),
+              Text(t.adTextHelp, style: Theme.of(context).textTheme.bodySmall),
+              for (final l in _locales) ...[
+                TextFormField(
+                  key: Key('ad-headline-$l'),
+                  controller: _headline[l],
+                  maxLength: 60,
+                  decoration: InputDecoration(labelText: t.adHeadline(names[l]!)),
+                  validator: (v) => _noMarkup(v) ?? (l == 'en' && _headline.values.every((c) => c.text.trim().isEmpty) ? t.adHeadlineRequired : null),
+                ),
+                TextFormField(
+                  key: Key('ad-body-$l'),
+                  controller: _body[l],
+                  maxLength: 140,
+                  maxLines: 2,
+                  decoration: InputDecoration(labelText: t.adBody(names[l]!)),
+                  validator: _noMarkup,
+                ),
+              ],
               TextFormField(
-                key: Key('ad-body-$l'),
-                controller: _body[l],
-                maxLength: 140,
-                maxLines: 2,
-                decoration: InputDecoration(labelText: t.adBody(names[l]!)),
-                validator: _noMarkup,
+                key: const Key('ad-link'),
+                controller: _link,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(labelText: t.adLink, hintText: 'https://'),
+                validator: _validLink,
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: OutlinedButton(key: const Key('ad-start'), onPressed: () => _pickDate(true), child: Text(t.adStart(ymd(_start))))),
+                const SizedBox(width: 8),
+                Expanded(child: OutlinedButton(key: const Key('ad-end'), onPressed: () => _pickDate(false), child: Text(t.adEnd(ymd(_end))))),
+              ]),
+              const SizedBox(height: 8),
+              Text(t.adWholeCountry, style: Theme.of(context).textTheme.bodySmall),
+              if (chosen != null && chosen['price_per_day'] != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(t.adPriceEstimate(_days, formatLkr(multiplyMoney(chosen['price_per_day'] as String, _days))),
+                      key: const Key('ad-price'), style: Theme.of(context).textTheme.titleMedium),
+                ),
+              Text(t.adPayFirst, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('ad-save'),
+                onPressed: _busy ? null : _save,
+                child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.adSave),
               ),
             ],
-            TextFormField(
-              key: const Key('ad-link'),
-              controller: _link,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(labelText: t.adLink, hintText: 'https://'),
-              validator: _validLink,
-            ),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(child: OutlinedButton(key: const Key('ad-start'), onPressed: () => _pickDate(true), child: Text(t.adStart(ymd(_start))))),
-              const SizedBox(width: 8),
-              Expanded(child: OutlinedButton(key: const Key('ad-end'), onPressed: () => _pickDate(false), child: Text(t.adEnd(ymd(_end))))),
-            ]),
-            const SizedBox(height: 8),
-            Text(t.adWholeCountry, style: Theme.of(context).textTheme.bodySmall),
-            if (chosen != null && chosen['price_per_day'] != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(t.adPriceEstimate(_days, formatLkr(multiplyMoney(chosen['price_per_day'] as String, _days))),
-                    key: const Key('ad-price'), style: Theme.of(context).textTheme.titleMedium),
-              ),
-            Text(t.adPayFirst, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('ad-save'),
-              onPressed: _busy ? null : _save,
-              child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.adSave),
-            ),
-          ],
+          ),
         ),
       );
     }
