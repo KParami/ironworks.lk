@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Config\Services\ConfigService;
+use App\Domain\Config\Services\FeatureGate;
 use App\Domain\Content\Models\LegalDocument;
 use App\Domain\Content\Services\LegalService;
 use App\Domain\Identity\Models\AuthSession;
@@ -50,7 +51,8 @@ class PublicSite
         $legal = LegalDocument::query()->where('status', 'published')->orderBy('kind')->get(['id', 'kind', 'title', 'requires_acceptance']);
         $pendingPolicies = $user !== null && $legal->where('requires_acceptance', true)->isNotEmpty()
             && app(LegalService::class)->pending($user)->isNotEmpty();
-        View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values, 'siteLegal' => $legal, 'sitePendingPolicies' => $pendingPolicies]);
+        View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values, 'siteLegal' => $legal, 'sitePendingPolicies' => $pendingPolicies,
+            'siteRentals' => app(FeatureGate::class)->enabled('rentals', 'customer')]);
         $request->attributes->set(AuthSession::class, $session);
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {

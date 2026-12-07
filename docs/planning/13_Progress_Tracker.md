@@ -69,7 +69,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-028/047 | Legal documents (maker-checker publish, frozen versions, acceptance per version on app and website), help articles (FAQ) in admin, app and website | PR #46 | Merged | backend + Flutter tests (CI) |
 | IW-028b | Starter legal drafts (6 documents, en/si/ta) and 8 FAQ articles, loaded as drafts/hidden by `ironworks:content-drafts`; settings placeholders filled at publish | PR #47 | Merged (drafts; lawyer + native review needed before publishing) | backend tests |
 | IW-091 | Equipment rental backend + admin: items, units (private serials), no-double-booking EXCLUDE constraint, request/propose/accept, handover/return, extension, itemised charges, deposit recorded only, unit check after return | PR #48 | Merged | backend tests |
-| IW-091m | App equipment rental screens (customer browse/book, provider items/units/bookings, handover/return/charges, messages) | `feature/IW-091m-rentals-app` | In review | Flutter tests (CI only) |
+| IW-091m | App equipment rental screens (customer browse/book, provider items/units/bookings, handover/return/charges, messages) | PR #49 | Merged | Flutter tests (CI only) |
+| IW-091w | Website equipment rental for customers (browse, price, book, follow booking, charges, messages) | `feature/IW-091w-rentals-web` | In review | backend tests |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

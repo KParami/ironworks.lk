@@ -69,8 +69,10 @@
     <div class="user">
       <a href="{{ route('site.services') }}">{{ __('site.services') }}</a>
       <a href="{{ route('site.providers') }}">{{ __('site.providers') }}</a>
+      @if ($siteRentals)<a href="{{ route('site.rentals.index') }}">{{ __('site.rentals') }}</a>@endif
       @if ($siteUser)
         <a href="{{ route('site.requests.index') }}">{{ __('site.my_requests') }}</a>
+        @if ($siteRentals)<a href="{{ route('site.rentals.mine') }}">{{ __('site.my_rentals') }}</a>@endif
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
       @else
