@@ -1,0 +1,18 @@
+Cookies and Similar Technologies
+
+1. Website
+The IRONWORKS.LK website uses only cookies that are necessary for it to work:
+- a session cookie that keeps you signed in and remembers the language you chose during your visit;
+- a security cookie that protects forms against misuse (cross-site request forgery).
+These cookies are first-party, are not used for advertising or tracking, and expire when you sign out or after a period of inactivity. We do not use analytics, social media or advertising cookies, and we do not show third-party content that sets cookies.
+
+2. App
+The app stores on your phone: your sign-in keys (in the phone's secure storage), your chosen language and the latest app settings, so it can start quickly and work offline. Uninstalling the app removes them.
+
+3. Advert statistics
+To count advert views and clicks once per day, we use a daily key calculated on our server that cannot identify you and is deleted after 7 days. No cookie is used for this.
+
+4. Changes
+If we ever want to use cookies that are not necessary, we will update this notice and ask for your consent first.
+
+Contact: {{company.email}}

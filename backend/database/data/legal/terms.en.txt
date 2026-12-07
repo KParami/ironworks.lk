@@ -1,0 +1,68 @@
+Terms of Use
+
+These Terms of Use ("Terms") apply when you use the IRONWORKS.LK mobile app or website (together, the "Platform"). The Platform is operated by {{company.legal_name}} (company registration number {{company.registration_no}}), {{company.address}} ("we", "us"). By creating an account or using the Platform you agree to these Terms. If you do not agree, please do not use the Platform.
+
+1. What IRONWORKS.LK is
+1.1 IRONWORKS.LK is an online marketplace that helps people and businesses in Sri Lanka find providers of ironwork, steel, construction and related services, and helps providers find work.
+1.2 We are not a party to any agreement between a customer and a provider. The provider, not IRONWORKS.LK, is responsible for the work, its price, quality, safety, permits and warranties. The customer is responsible for describing the job honestly and paying the provider as agreed.
+1.3 We do not receive, hold or transfer money paid between customers and providers. Payments for jobs are made directly between them. We only receive payments for our own services (for example advertising or subscriptions), as described in our Payments and Refunds Policy.
+
+2. Who can use the Platform
+2.1 You must be at least 18 years old and able to enter into a binding contract under the laws of Sri Lanka.
+2.2 You sign in with your own mobile number and a one-time SMS code. Keep your phone and codes safe; you are responsible for activity on your account. Tell us at once at {{company.email}} if you think someone else has used your account.
+2.3 If you act for a business, you confirm that you are authorised to do so. The business is then also bound by these Terms.
+
+3. Your account and profiles
+3.1 The information you give us must be true, current and complete. Do not create accounts in another person's name or a fake business.
+3.2 One account can have a personal profile and business profiles. Business owners decide who may act for the business on the Platform.
+3.3 You may delete your account at any time from the app. Deletion takes effect after a recovery period of {{retention.account_recovery_days}} days, during which you may cancel it. Some records must be kept longer by law or for safety, as explained in our Privacy Notice.
+
+4. Verification
+4.1 Providers may ask us to check documents such as a National Identity Card or a business registration. When a check is completed we show what was checked (for example "identity" or "business registration") and the date of the check.
+4.2 A verification badge only means that we checked the listed documents on that date. It is not a guarantee, recommendation or certificate of a provider's skill, quality, licences or conduct. Always use your own judgement.
+4.3 Verification can never be bought. Sponsored (paid) placement does not mean that a provider is verified or recommended.
+
+5. Requests, quotes and messages
+5.1 Customers may post job requests. Providers may send quotes. A customer may accept one quote; the job agreement is then between the customer and that provider.
+5.2 Quotes are offers by the provider. Before work starts, agree in writing on the scope, price, materials, timing, payment stages and warranty. Do not pay large advance amounts to someone you have not met or checked.
+5.3 Messages on the Platform are private between the people in the conversation. Our staff may read them only when needed to handle a report, a support request, a safety issue or a legal requirement, and such access is recorded.
+
+6. Reviews
+6.1 Only a customer who accepted a provider's quote and marked the job completed may review that provider, once per job. Reviews must be honest and based on your own experience.
+6.2 You must not write fake reviews, pay or reward anyone for reviews without saying so, or pressure anyone to change a review. Providers may reply once.
+6.3 We do not edit reviews. We may hide a review that breaks these Terms or the Community Rules, and we record the reason.
+
+7. Your content
+7.1 You keep ownership of text, photos and documents you upload. You give us a non-exclusive, royalty-free licence to store, display and process them in Sri Lanka and elsewhere only to operate, secure and promote the Platform.
+7.2 You confirm that you have the right to upload your content and that it does not break any law or anyone else's rights.
+7.3 Content written by users is shown in the language it was written in. Any translation is for convenience only.
+
+8. Rules of conduct
+You must follow our Community Rules. In particular, you must not: break any law of Sri Lanka; mislead or defraud anyone; post false, harmful or offensive content; harass or threaten anyone; collect other users' personal data; copy or scrape the Platform; interfere with its security; or use it to send spam.
+
+9. Fees and advertising
+9.1 Using the Platform as a customer is free unless we clearly tell you otherwise before you are charged.
+9.2 Advertising, promotion and other paid services are described, with their prices, before you buy them. They are governed by our Advertising Rules and our Payments and Refunds Policy, which form part of these Terms.
+
+10. Suspension and removal
+10.1 We may hide content, limit features, or suspend or close an account if we reasonably believe that these Terms, the Community Rules or the law were broken, or to protect users or the Platform. Where safe and lawful, we will tell you why and how you can ask us to review the decision.
+10.2 You may contact us to appeal a decision at {{company.email}}.
+
+11. Availability and changes
+11.1 We try to keep the Platform available and secure, but we cannot promise that it will always be available or free of errors. We may change, add or remove features.
+11.2 We may update these Terms. If a change is important, we will show the new version in the app and on the website and ask you to accept it before you continue. The version number and publication date are shown at the top of each document.
+
+12. Liability
+12.1 Nothing in these Terms limits any right you have as a consumer under the laws of Sri Lanka that cannot be limited by contract, or our liability for fraud or for death or personal injury caused by our negligence.
+12.2 Subject to clause 12.1, we are not responsible for the acts, omissions, work, products or payments of customers or providers, or for losses caused by events outside our reasonable control.
+12.3 Subject to clause 12.1, our total liability to you in connection with the Platform is limited to the amount you paid us for our services in the twelve months before the claim.
+
+13. Complaints and disputes
+13.1 If you have a complaint about the Platform, please use Help and Support in the app or website, or write to {{company.email}}. We aim to reply within the time shown in the app.
+13.2 If you have a dispute with another user, please first try to resolve it with them. You may report the matter to us so that we can review it under the Community Rules. You may also contact the Consumer Affairs Authority or other authorities.
+13.3 These Terms are governed by the laws of the Democratic Socialist Republic of Sri Lanka. The courts of Sri Lanka have jurisdiction.
+
+14. Contact
+{{company.legal_name}} ({{company.trading_name}})
+{{company.address}}
+Email: {{company.email}} · Phone: {{company.phone}}

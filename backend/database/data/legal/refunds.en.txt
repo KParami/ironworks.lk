@@ -1,0 +1,23 @@
+Payments and Refunds Policy
+
+This policy applies to payments made to {{company.legal_name}} for our own services on IRONWORKS.LK, such as advertising and subscriptions. It does not apply to payments between customers and providers for jobs: those are agreed and settled directly between them, and we do not hold or refund that money.
+
+1. How to pay
+1.1 We accept bank transfer, cash deposit at the bank and LankaQR, when they are shown as available on the invoice. We never ask for card numbers, passwords or one-time codes.
+1.2 After paying, report the payment in the app or website with the amount, date and bank reference, and attach the slip if you have one.
+1.3 Our team checks each payment against our bank statement. A receipt is issued when the payment is confirmed. Services start only after confirmation.
+1.4 Pay only to the bank account shown in your invoice in the app or website. If anyone asks you to pay a different account, do not pay and contact us at {{company.email}}.
+
+2. Invoices
+Invoices show our details, the service, the period, the price and any taxes. Invoice numbers are never reused. An invoice can be cancelled only by a credit note.
+
+3. Refunds
+3.1 If we reject an advert after you paid, or we cannot provide a paid service, we refund the full amount paid.
+3.2 If you cancel an advert before its start date, we refund the full amount paid.
+3.3 After an advert has started, the days already shown are not refunded. If we stop it early because of a fault on our side, we refund the unused days in proportion.
+3.4 If we stop an advert because it broke our Advertising Rules or the law, no refund is due for the days shown. Any refund for the remaining days is at our discretion.
+3.5 If you paid more than the invoice amount or paid twice, we refund the extra amount.
+3.6 Refunds are made by bank transfer to the account that made the payment, or to another account in the payer's name after we verify it, normally within 14 working days after we approve the refund.
+
+4. Questions and complaints
+Contact us through Help and Support or at {{company.email}}. This policy does not limit your rights under the Consumer Affairs Authority Act, No. 9 of 2003 or other laws of Sri Lanka.

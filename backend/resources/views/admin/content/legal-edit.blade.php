@@ -11,6 +11,8 @@
 @if ($draft)
   <div class="card">
     <p><strong>{{ __('admin.content.draft') }} v{{ $draft->version }}</strong>@if ($draft->change_note) — {{ $draft->change_note }}@endif</p>
+    @if ($unknown !== [])<p class="error">{{ __('admin.content.unknown_placeholders', ['list' => implode(', ', $unknown)]) }}</p>@endif
+    @if ($missing !== [])<p class="error">{{ __('admin.content.missing_settings', ['list' => implode(', ', $missing)]) }}</p>@endif
     @if ($me->hasPermission($P::ContentPublish) && $draft->drafted_by_staff_id !== $me->id)
       <form method="post" action="{{ route('admin.content.legal.publish', $draft->id) }}">@csrf <button class="primary" type="submit">{{ __('admin.content.publish') }}</button></form>
     @else
@@ -18,6 +20,7 @@
     @endif
   </div>
 @endif
+<p class="muted">{{ __('admin.content.placeholders_help') }} <code>{{ $placeholderList }}</code></p>
 <form method="post" action="{{ route('admin.content.legal.save', $kind) }}">@csrf
   @foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $l => $name)
     <label for="t-{{ $l }}">{{ __('admin.content.title_in', ['lang' => $name]) }}</label>
