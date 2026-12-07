@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
 use App\Http\Controllers\Admin\RequestController as AdminRequestController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -106,6 +107,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Service requests (IW-032).
         Route::get('/requests', [AdminRequestController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('requests.index');
         Route::post('/requests/{requestId}/hide', [AdminRequestController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('requests.hide');
+        // Reviews (IW-041).
+        Route::get('/reviews', [AdminReviewController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('reviews.index');
+        Route::post('/reviews/{reviewId}/hide', [AdminReviewController::class, 'hide'])->whereUuid('reviewId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('reviews.hide');
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
         Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
@@ -160,6 +164,8 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::post('/my-requests/{requestId}/cancel', [SiteRequestController::class, 'cancel'])->whereUuid('requestId')->name('requests.cancel');
         Route::post('/quotes/{quoteId}/accept', [SiteRequestController::class, 'accept'])->whereUuid('quoteId')->name('quotes.accept');
         Route::get('/quotes/{quoteId}/messages', [SiteRequestController::class, 'thread'])->whereUuid('quoteId')->name('quotes.thread');
+        Route::post('/my-requests/{requestId}/complete', [SiteRequestController::class, 'complete'])->whereUuid('requestId')->name('requests.complete');
+        Route::post('/my-requests/{requestId}/review', [SiteRequestController::class, 'review'])->whereUuid('requestId')->middleware('module:reviews')->name('requests.review');
         Route::post('/quotes/{quoteId}/messages', [SiteRequestController::class, 'send'])->whereUuid('quoteId')->middleware(['module:messaging', 'throttle:60,1'])->name('quotes.send');
     });
 });

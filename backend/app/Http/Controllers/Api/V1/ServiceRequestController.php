@@ -7,6 +7,7 @@ use App\Domain\Jobs\Models\QuoteMessage;
 use App\Domain\Jobs\Models\ServiceRequest;
 use App\Domain\Jobs\Services\RequestPresenter;
 use App\Domain\Jobs\Services\RequestService;
+use App\Domain\Reviews\Models\Review;
 use App\Http\Controllers\Controller;
 use App\Support\ActorContext;
 use Illuminate\Http\JsonResponse;
@@ -67,6 +68,7 @@ class ServiceRequestController extends Controller
 
         return response()->json($this->present->request($r, $this->locale()) + [
             'quotes' => $r->quotes->map(fn (Quote $q) => $this->present->quote($q, $ctx->actor->id))->values(),
+            'review' => Review::query()->where('request_id', $r->id)->first()?->toPublic(),
         ]);
     }
 

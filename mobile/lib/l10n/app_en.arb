@@ -736,5 +736,87 @@
         "type": "String"
       }
     }
-  }
+  },
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "noNotifications": "Nothing new yet.",
+  "notifNewRequest": "New request for you: {title}",
+  "@notifNewRequest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNewQuote": "New quote for \"{title}\"",
+  "@notifNewQuote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifQuoteAccepted": "Your quote was accepted: {title}",
+  "@notifQuoteAccepted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifQuoteDeclined": "Another quote was chosen: {title}",
+  "@notifQuoteDeclined": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNewMessage": "New message about \"{title}\"",
+  "@notifNewMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNewReview": "New {rating}-star review: {title}",
+  "@notifNewReview": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "notifReviewReply": "The provider replied to your review.",
+  "myReviews": "My reviews",
+  "noReviewsYet": "No reviews yet.",
+  "reviewsCount": "{n} reviews",
+  "@reviewsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "replyToReview": "Reply",
+  "yourReply": "Your reply",
+  "reviewHidden": "Hidden by our team: {reason}",
+  "@reviewHidden": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "markCompleted": "The job is done — mark as completed",
+  "writeReview": "Write a review",
+  "yourReview": "Your review",
+  "providerReply": "Provider reply",
+  "reviewTextHint": "What went well or badly? (optional)",
+  "reviewsTitle": "Reviews",
+  "reviewsOnlyReal": "Only customers who accepted this provider's quote and completed the job can review."
 }

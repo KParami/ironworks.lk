@@ -7,6 +7,8 @@ use App\Domain\Identity\Enums\Role;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Providers\Models\ProviderProfile;
+use App\Domain\Reviews\Models\Review;
+use App\Domain\Reviews\Services\ReviewService;
 use App\Domain\Verification\Services\VerificationService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,6 +47,13 @@ class DirectoryService
         return $query->orderByDesc('updated_at')->paginate($perPage);
     }
 
+    /** @return list<array<string, mixed>> recent visible reviews, no customer identity */
+    public function reviews(ProviderProfile $p): array
+    {
+        return Review::query()->where('provider_actor_id', $p->actor_id)->whereNull('hidden_at')->latest()->limit(20)->get()
+            ->map(fn (Review $r) => $r->toPublic())->values()->all();
+    }
+
     public function find(string $id): ?ProviderProfile
     {
         return $this->listed()->with(['services.category', 'areas'])->find($id);
@@ -67,6 +76,8 @@ class DirectoryService
             'services' => $p->services->map(fn ($s) => $s->toApi($locale))->values()->all(),
             // What our team checked and when — never the documents (TRUST5-01/03). Sponsored ≠ verified.
             'verification' => VerificationService::publicScope($p->actor_id, Role::ServiceProvider->value),
+            // Reviews come only from customers who accepted this provider's quote and completed the job (FR-TRU-01).
+            'rating' => ReviewService::summary($p->actor_id),
         ];
     }
 }

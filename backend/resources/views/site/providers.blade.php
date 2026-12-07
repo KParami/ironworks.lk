@@ -29,6 +29,7 @@
     <article class="card">
       <h2><a href="{{ route('site.provider', $p['id']) }}">{{ $p['name'] }}</a></h2>
       @if ($p['verification'])<p><span class="sponsored">✓ {{ __('site.checked_by_team') }}</span></p>@endif
+      @if ($p['rating']['count'] > 0)<p>★ {{ $p['rating']['average'] }} · {{ __('site.reviews_count', ['n' => $p['rating']['count']]) }}</p>@endif
       <p class="muted">{{ collect($p['districts'])->pluck('name')->take(4)->implode(', ') }}@if (count($p['districts']) > 4) …@endif</p>
       <ul>@foreach (array_slice($p['services'], 0, 3) as $s)<li>{{ $s['title'] }} — @include('site._price', ['s' => $s])</li>@endforeach</ul>
     </article>

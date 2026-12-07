@@ -86,6 +86,42 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     }
   }
 
+  Future<void> _review() async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final text = TextEditingController();
+    var rating = 5;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => StatefulBuilder(
+        builder: (d, setD) => AlertDialog(
+          title: Text(t.writeReview),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Wrap(children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  key: Key('star-$i'),
+                  tooltip: '$i',
+                  onPressed: () => setD(() => rating = i),
+                  icon: Icon(i <= rating ? Icons.star : Icons.star_border),
+                ),
+            ]),
+            TextField(key: const Key('review-text'), controller: text, maxLength: 1000, maxLines: 3, decoration: InputDecoration(labelText: t.reviewTextHint)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(t.cancel)),
+            FilledButton(key: const Key('review-send'), onPressed: () => Navigator.of(d).pop(true), child: Text(t.send)),
+          ],
+        ),
+      ),
+    );
+    final body = text.text.trim();
+    text.dispose();
+    if (ok == true && mounted) {
+      await _act(() => state.notifications.review(widget.actorId, widget.requestId, rating, body.isEmpty ? null : body));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -147,6 +183,22 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                         FilledButton(key: Key('quote-accept-${q['id']}'), onPressed: _busy ? null : () => _accept(q), child: Text(t.acceptQuote)),
                     ]),
                   ]),
+                ),
+              ),
+            if (status == 'awarded' && r['completed_at'] == null)
+              FilledButton.tonal(
+                key: const Key('request-complete'),
+                onPressed: _busy ? null : () => _act(() => state.notifications.complete(widget.actorId, widget.requestId)),
+                child: Text(t.markCompleted),
+              ),
+            if (r['completed_at'] != null && r['review'] == null)
+              FilledButton(key: const Key('request-review'), onPressed: _busy ? null : _review, child: Text(t.writeReview)),
+            if (r['review'] != null)
+              Card(
+                key: const Key('request-my-review'),
+                child: ListTile(
+                  title: Text('${'★' * ((r['review'] as Map)['rating'] as int? ?? 0)} ${t.yourReview}'),
+                  subtitle: Text([(r['review'] as Map)['body'] as String? ?? '', if ((r['review'] as Map)['reply'] != null) '${t.providerReply}: ${(r['review'] as Map)['reply']}'].join('\n')),
                 ),
               ),
             if (canDecide)

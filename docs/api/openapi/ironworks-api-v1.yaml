@@ -32,6 +32,7 @@ tags:
   - {name: Support}
   - {name: Billing}
   - {name: Ads}
+  - {name: Reviews}
 security:
   - bearerAuth: []
 paths:
@@ -804,6 +805,88 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
         '429': {$ref: '#/components/responses/RateLimited'}
+  /requests/{requestId}/complete:
+    post:
+      tags: [Reviews]
+      operationId: completeServiceRequest
+      description: "The customer marks an awarded job as done (confirm_awards). Needed before a review. 409 reviews.not_awarded."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Request, content: {application/json: {schema: {$ref: '#/components/schemas/ServiceRequest'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /requests/{requestId}/review:
+    post:
+      tags: [Reviews]
+      operationId: reviewServiceRequest
+      description: "One review per completed job, by the customer who accepted the quote only (module reviews). 409 reviews.not_completed or reviews.already_reviewed."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: {type: integer, minimum: 1, maximum: 5}
+                body: {type: [string, 'null'], maxLength: 1000}
+      responses:
+        '201': {description: Review, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewPublic'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /reviews/{reviewId}/reply:
+    post:
+      tags: [Reviews]
+      operationId: replyToReview
+      description: "The reviewed provider replies once (edit_profile). 409 reviews.already_replied."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: reviewId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties:
+                reply: {type: string, minLength: 2, maxLength: 1000}
+      responses:
+        '200': {description: Review, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewPublic'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/reviews:
+    get:
+      tags: [Reviews]
+      operationId: listReceivedReviews
+      description: "Reviews this provider profile received, with summary; hidden ones include the reason."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/ReviewPublic'}}
+                  summary: {$ref: '#/components/schemas/RatingSummary'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /me/provider-profile:
     get:
       tags: [Providers]
@@ -1070,19 +1153,44 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
+      description: "In-app notification centre for the profile in X-Actor-Id (newest 100, unread count). Data holds IDs and short labels only; never phone, address or message text."
       parameters:
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ActorHeader'
       responses:
-        '200': {description: In-app notification centre (authoritative)}
+        '200':
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Notification'}}
+                  unread: {type: integer}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      description: Mark every notification of this profile read.
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '204': {description: Done}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /notifications/{notificationId}/read:
     post:
       tags: [Notifications]
       operationId: markNotificationRead
+      description: Mark one notification read (another profile's notification is silently ignored).
       parameters:
+        - $ref: '#/components/parameters/ActorHeader'
         - {name: notificationId, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '204': {description: Marked read}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /geo/districts:
     get:
       tags: [Geo]
@@ -2391,6 +2499,29 @@ components:
             properties:
               code: {type: string}
               name: {type: string}
+    Notification:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [new_request, new_quote, quote_accepted, quote_declined, new_message, new_review, review_reply]}
+        data: {type: object, description: 'IDs and short labels (request_id, quote_id, title, rating, version). Render text by kind.'}
+        read: {type: boolean}
+        created_at: {type: string, format: date-time}
+    ReviewPublic:
+      type: object
+      description: Never contains the customer identity.
+      properties:
+        id: {type: string, format: uuid}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        body: {type: [string, 'null']}
+        reply: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
+        hidden_reason: {type: [string, 'null']}
+    RatingSummary:
+      type: object
+      properties:
+        average: {type: [string, 'null'], description: One decimal, e.g. 4.5}
+        count: {type: integer}
     ServiceRequestInput:
       type: object
       required: [category, title, description, district]
@@ -2426,6 +2557,7 @@ components:
         closes_at: {type: string, format: date-time}
         created_at: {type: string, format: date-time}
         hidden_reason: {type: [string, 'null']}
+        completed_at: {type: [string, 'null'], format: date-time}
         quote_count: {type: integer}
         my_quote_status: {type: [string, 'null']}
     ServiceRequestWithQuotes:
@@ -2434,6 +2566,7 @@ components:
         - type: object
           properties:
             quotes: {type: array, items: {$ref: '#/components/schemas/Quote'}}
+            review: {oneOf: [{$ref: '#/components/schemas/ReviewPublic'}, {type: 'null'}]}
     QuoteInput:
       type: object
       required: [amount, price_basis, message]
@@ -2503,6 +2636,8 @@ components:
         base_district: {oneOf: [{$ref: '#/components/schemas/DistrictRef'}, {type: 'null'}]}
         districts: {type: array, items: {$ref: '#/components/schemas/DistrictRef'}}
         services: {type: array, items: {$ref: '#/components/schemas/ProviderService'}}
+        rating: {$ref: '#/components/schemas/RatingSummary'}
+        reviews: {type: array, items: {$ref: '#/components/schemas/ReviewPublic'}, description: 'Only on GET /providers/{providerId}; recent visible reviews'}
         verification:
           description: What our team checked and when (never documents); null when not checked. Not a quality guarantee.
           oneOf:

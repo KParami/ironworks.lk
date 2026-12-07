@@ -12,7 +12,29 @@
   @if (in_array($r['status'], ['open', 'closed'], true))
     <form method="post" action="{{ route('site.requests.cancel', $r['id']) }}">@csrf <button class="link" type="submit">{{ __('site.cancel_request') }}</button></form>
   @endif
+  @if ($r['status'] === 'awarded' && $r['completed_at'] === null)
+    <form method="post" action="{{ route('site.requests.complete', $r['id']) }}">@csrf <button class="btn secondary" type="submit">{{ __('site.mark_completed') }}</button></form>
+  @endif
 </div>
+@if ($r['completed_at'] !== null)
+  <div class="card">
+    <h2>{{ __('site.your_review') }}</h2>
+    @if ($review)
+      <p>{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</p>
+      @if ($review['body'])<p class="prewrap">{{ $review['body'] }}</p>@endif
+      @if ($review['reply'])<p class="muted prewrap">{{ __('site.provider_reply') }}: {{ $review['reply'] }}</p>@endif
+    @else
+      <form method="post" action="{{ route('site.requests.review', $r['id']) }}">@csrf
+        <label for="rating">{{ __('site.rating') }}</label>
+        <select id="rating" name="rating" required>@for ($i = 5; $i >= 1; $i--)<option value="{{ $i }}">{{ str_repeat('★', $i) }} ({{ $i }})</option>@endfor</select>
+        <label for="rbody">{{ __('site.review_text') }}</label>
+        <textarea id="rbody" name="body" rows="3" maxlength="1000"></textarea>
+        @error('body')<p class="error">{{ $message }}</p>@enderror
+        <button class="btn" type="submit">{{ __('site.send_review') }}</button>
+      </form>
+    @endif
+  </div>
+@endif
 <h2>{{ __('site.quotes_title') }}</h2>
 @if ($quotes === [])
   <p class="card">{{ __('site.no_quotes_yet') }}</p>

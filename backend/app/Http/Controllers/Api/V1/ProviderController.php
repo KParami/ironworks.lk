@@ -44,7 +44,7 @@ class ProviderController extends Controller
         $locale = in_array($request->query('locale'), ['en', 'si', 'ta'], true) ? (string) $request->query('locale') : app()->getLocale();
         $p = $this->directory->find($providerId) ?? throw new DomainException('not_found', 404);
 
-        return response()->json($this->directory->toPublic($p, $locale))->header('Cache-Control', 'public, max-age=60');
+        return response()->json($this->directory->toPublic($p, $locale) + ['reviews' => $this->directory->reviews($p)])->header('Cache-Control', 'public, max-age=60');
     }
 
     // ---------------------------------------------------------------- own profile

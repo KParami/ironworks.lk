@@ -73,6 +73,7 @@
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
       <a href="{{ route('admin.requests.index') }}" @if (request()->routeIs('admin.requests.*')) aria-current="page" @endif>{{ __('admin.nav.requests') }}</a>
+      <a href="{{ route('admin.reviews.index') }}" @if (request()->routeIs('admin.reviews.*')) aria-current="page" @endif>{{ __('admin.nav.reviews') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
       <a href="{{ route('admin.providers.index') }}" @if (request()->routeIs('admin.providers.*')) aria-current="page" @endif>{{ __('admin.nav.providers') }}</a>

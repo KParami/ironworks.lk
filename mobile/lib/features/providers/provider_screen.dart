@@ -74,6 +74,8 @@ class _ProviderScreenState extends State<ProviderScreen> {
           const SizedBox(height: 8),
           Text(v == null ? t.notCheckedYet : '✓ ${t.checkedByTeam}', key: const Key('provider-check')),
           if (v != null) Text(t.checkMeaning, style: Theme.of(context).textTheme.bodySmall),
+          if (((p['rating'] as Map?)?['count'] as int? ?? 0) > 0)
+            Text('★ ${(p['rating'] as Map)['average']} · ${t.reviewsCount((p['rating'] as Map)['count'] as int)}', key: const Key('provider-rating')),
           if (facts.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(facts.join(' · '))),
           if ((p['bio'] as String?)?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 12), child: Text(p['bio'] as String)),
           const Divider(height: 32),
@@ -87,6 +89,17 @@ class _ProviderScreenState extends State<ProviderScreen> {
           const Divider(height: 32),
           Text(t.districtsServed, style: Theme.of(context).textTheme.titleMedium),
           Text((p['districts'] as List<dynamic>? ?? const []).map((d) => (d as Map)['name']).join(', ')),
+          if ((p['reviews'] as List<dynamic>? ?? const []).isNotEmpty) ...[
+            const Divider(height: 32),
+            Text(t.reviewsTitle, style: Theme.of(context).textTheme.titleMedium),
+            Text(t.reviewsOnlyReal, style: Theme.of(context).textTheme.bodySmall),
+            for (final rv in (p['reviews'] as List<dynamic>).cast<Map<String, dynamic>>())
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('★' * (rv['rating'] as int? ?? 0)),
+                subtitle: Text([rv['body'] as String? ?? '', if (rv['reply'] != null) '${t.providerReply}: ${rv['reply']}'].join('\n')),
+              ),
+          ],
           const SizedBox(height: 16),
           Card(child: ListTile(leading: const Icon(Icons.lock_outline), title: Text(t.contactThroughApp))),
         ],

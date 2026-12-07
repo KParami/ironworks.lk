@@ -13,7 +13,9 @@ use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Jobs\Models\Quote;
 use App\Domain\Jobs\Models\QuoteMessage;
 use App\Domain\Jobs\Models\ServiceRequest;
+use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Providers\Models\ProviderProfile;
+use App\Domain\Providers\Services\DirectoryService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
 use App\Support\Api\DomainException;
@@ -36,7 +38,12 @@ class RequestService
 
     public const MAX_OPEN_PER_PROFILE = 10;
 
-    public function __construct(private readonly ActorAccess $access, private readonly AuditLog $audit) {}
+    public function __construct(
+        private readonly ActorAccess $access,
+        private readonly AuditLog $audit,
+        private readonly NotificationService $notifications,
+        private readonly DirectoryService $directory,
+    ) {}
 
     // ------------------------------------------------------------ customer
 
@@ -71,6 +78,10 @@ class RequestService
                 'closes_at' => now()->addDays(self::OPEN_DAYS),
             ])->save();
             $this->audit->record('request.created', $user, $r, ['category' => $category->code, 'district' => $r->district]);
+            // Tell every listed provider who offers this service in this district (not the customer themself).
+            $providers = $this->directory->listed()->whereHas('services', fn ($q) => $q->where('category_id', $category->id))
+                ->whereHas('areas', fn ($q) => $q->where('district', $r->district))->where('actor_id', '!=', $actor->id)->limit(500)->pluck('actor_id')->all();
+            $this->notifications->notifyMany($providers, 'new_request', ['request_id' => $r->id, 'title' => mb_substr($r->title, 0, 80)]);
 
             return $r->load('category');
         });
@@ -103,7 +114,9 @@ class RequestService
                 throw new DomainException('requests.not_open', 409);
             }
             $r->forceFill(['status' => 'cancelled'])->save();
+            $declined = Quote::query()->where('request_id', $r->id)->where('status', 'active')->pluck('provider_actor_id')->all();
             Quote::query()->where('request_id', $r->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
+            $this->notifications->notifyMany($declined, 'quote_declined', ['request_id' => $r->id, 'title' => mb_substr($r->title, 0, 80)]);
             $this->audit->record('request.cancelled', $user, $r, []);
 
             return $r;
@@ -126,7 +139,11 @@ class RequestService
                 throw new DomainException('quotes.not_acceptable', 409);
             }
             $q->forceFill(['status' => 'accepted'])->save();
+            $declined = Quote::query()->where('request_id', $r->id)->where('id', '!=', $q->id)->where('status', 'active')->pluck('provider_actor_id')->all();
             Quote::query()->where('request_id', $r->id)->where('id', '!=', $q->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
+            $label = ['request_id' => $r->id, 'title' => mb_substr($r->title, 0, 80)];
+            $this->notifications->notify($q->provider_actor_id, 'quote_accepted', $label + ['quote_id' => $q->id]);
+            $this->notifications->notifyMany($declined, 'quote_declined', $label);
             $r->forceFill(['status' => 'awarded', 'awarded_quote_id' => $q->id, 'awarded_at' => now()])->save();
             $this->audit->record('quote.accepted', $user, $q, ['request' => $r->number, 'version' => $q->version]);
 
@@ -186,6 +203,7 @@ class RequestService
                 'valid_until' => now('Asia/Colombo')->addDays((int) ($data['valid_days'] ?? 14))->toDateString(),
             ])->save();
             $this->audit->record($q->version === 1 ? 'quote.submitted' : 'quote.revised', $user, $q, ['request' => $r->number, 'version' => $q->version]);
+            $this->notifications->notify($r->customer_actor_id, 'new_quote', ['request_id' => $r->id, 'quote_id' => $q->id, 'title' => mb_substr($r->title, 0, 80), 'version' => $q->version]);
 
             return $q;
         });
@@ -246,6 +264,8 @@ class RequestService
         }
         $m = new QuoteMessage;
         $m->forceFill(['quote_id' => $q->id, 'sender_actor_id' => $actor->id, 'sender_user_id' => $user->id, 'body' => trim($body)])->save();
+        $other = $actor->id === $q->provider_actor_id ? $q->request->customer_actor_id : $q->provider_actor_id;
+        $this->notifications->notify($other, 'new_message', ['request_id' => $q->request_id, 'quote_id' => $q->id, 'title' => mb_substr($q->request->title, 0, 80)], 'q:'.$q->id);
 
         return $m;
     }

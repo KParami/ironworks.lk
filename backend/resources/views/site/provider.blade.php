@@ -10,6 +10,7 @@
   @else
     <p class="muted">{{ __('site.not_checked') }}</p>
   @endif
+  @if ($p['rating']['count'] > 0)<p><strong>★ {{ $p['rating']['average'] }}</strong> · {{ __('site.reviews_count', ['n' => $p['rating']['count']]) }}</p>@endif
   @if ($p['bio'])<p class="prewrap" lang="{{ $p['bio_locale'] }}">{{ $p['bio'] }}</p>@endif
   <p>
     @if ($p['years_experience'] !== null){{ __('site.years', ['n' => $p['years_experience']]) }} · @endif
@@ -23,6 +24,17 @@
   <h2>{{ __('site.areas') }}</h2>
   <p>{{ collect($p['districts'])->pluck('name')->implode(', ') }}</p>
 </div>
+@if (($p['reviews'] ?? []) !== [])
+<div class="card">
+  <h2>{{ __('site.reviews') }}</h2>
+  <p class="muted">{{ __('site.reviews_note') }}</p>
+  @foreach ($p['reviews'] as $rv)
+    <p>{{ str_repeat('★', $rv['rating']) }}{{ str_repeat('☆', 5 - $rv['rating']) }} · {{ \Illuminate\Support\Carbon::parse($rv['created_at'])->timezone('Asia/Colombo')->format('Y-m-d') }}
+      @if ($rv['body'])<br><span class="prewrap">{{ $rv['body'] }}</span>@endif
+      @if ($rv['reply'])<br><span class="muted prewrap">{{ __('site.provider_reply') }}: {{ $rv['reply'] }}</span>@endif</p>
+  @endforeach
+</div>
+@endif
 <div class="card">
   <p>{{ __('site.contact_note') }}</p>
   @if ($siteUser)<a class="btn" href="{{ route('site.requests.create', ['category' => $p['services'][0]['category'] ?? null]) }}">{{ __('site.new_request') }}</a>
