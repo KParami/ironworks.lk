@@ -13,7 +13,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 11; // 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
+    public const SCHEMA_VERSION = 12; // 12: equipment rental (IW-091); 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -118,6 +118,10 @@ final class ConfigRegistry
         $defs[] = new ConfigDefinition('ads.discount_from_days', ConfigDefinition::INT, 0, false, 'ads', ['min' => 0, 'max' => 365]);
         $defs[] = new ConfigDefinition('ads.discount_percent', ConfigDefinition::INT, 0, false, 'ads', ['min' => 0, 'max' => 90]);
         $defs[] = new ConfigDefinition('ads.terms', ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], false, 'ads', ['max_length' => 1500]);
+        // Equipment rental (IW-091): how long a provider has to answer, longest booking, open bookings per customer profile.
+        $defs[] = new ConfigDefinition('rental.response_hours', ConfigDefinition::INT, 48, false, 'rental', ['min' => 6, 'max' => 168]);
+        $defs[] = new ConfigDefinition('rental.max_days', ConfigDefinition::INT, 90, false, 'rental', ['min' => 1, 'max' => 365]);
+        $defs[] = new ConfigDefinition('rental.max_open_bookings', ConfigDefinition::INT, 10, false, 'rental', ['min' => 1, 'max' => 50]);
         // Email sender shown to people (OD-24: hosting mailbox). SMTP host/user/password live only in the server .env.
         $defs[] = new ConfigDefinition('mail.from_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', false, 'mail', ['max_length' => 80]);
         $defs[] = new ConfigDefinition('mail.from_address', ConfigDefinition::EMAIL, '', false, 'mail');
