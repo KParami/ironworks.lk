@@ -1276,5 +1276,314 @@
       }
     }
   },
-  "priceEachUnit": "Price per unit (LKR)"
+  "priceEachUnit": "Price per unit (LKR)",
+  "labAbsent": "Absent",
+  "labAcceptBody": "Accept this offer for LKR {amount}? The named workers are booked for your dates and the other offers are declined. You pay the provider directly.",
+  "@labAcceptBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labAcceptTitle": "Accept offer",
+  "labActive": "Available for work",
+  "labAddDay": "Record a day",
+  "labAddSkill": "Add another skill",
+  "labAddWorker": "Add worker",
+  "labApproveOvertime": "Approve {hours} h overtime",
+  "@labApproveOvertime": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "labAttendance": "Attendance",
+  "labBudget": "Budget per worker per day (LKR, optional)",
+  "labBudgetLine": "Budget: LKR {amount} per worker per day",
+  "@labBudgetLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labChangeOffer": "Update my offer",
+  "labCheckIn": "Check-in (HH:MM)",
+  "labCheckOut": "Check-out (HH:MM)",
+  "labChooseFor": "{skill}: choose up to {count}",
+  "@labChooseFor": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labConfirm": "Confirm",
+  "labConfirmDay": "Confirm {date}",
+  "@labConfirmDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labConfirmed": "Confirmed by customer",
+  "labCorrect": "Correct this day",
+  "labCustomerReviewHelp": "Check each day the provider records. Confirm it, or dispute it with a reason. Overtime counts only if you approve it.",
+  "labCustomerSaid": "Customer: {note}",
+  "@labCustomerSaid": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "labDatesInvalid": "Choose a start date and an end date on or after it.",
+  "labDay": "Day",
+  "labDayRate": "Day rate (LKR)",
+  "labDayRateFor": "Day rate for {name} (LKR)",
+  "@labDayRateFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labDescription": "What is the work? (no phone numbers or exact address)",
+  "labDispute": "Dispute",
+  "labDisputeDay": "Dispute {date}",
+  "@labDisputeDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labDisputed": "Disputed by customer",
+  "labEditWorker": "Edit worker",
+  "labExperience": "Years of experience",
+  "labFacilities": "Facilities on site (meals, water, rest area…)",
+  "labFacilitiesLine": "Facilities: {text}",
+  "@labFacilitiesLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "labFewer": "Fewer",
+  "labHalfDay": "Half day",
+  "labHiddenByStaff": "Hidden by our team: {reason}",
+  "@labHiddenByStaff": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "labHireWorkers": "Hire workers",
+  "labHours": "Working hours (e.g. 8.00–17.00)",
+  "labInactive": "Not available",
+  "labIntro": "Ask labour providers for skilled workers for your dates. Providers in your district send offers; you choose one.",
+  "labLate": "Late",
+  "labLeftEarly": "Left early",
+  "labMore": "More",
+  "labMyOffers": "My offers",
+  "labMyRequests": "My labour requests",
+  "labMyWorkers": "My workers",
+  "labNewRequest": "Request workers",
+  "labNoFeed": "No open requests need your workers right now. Add workers and their skills to see more.",
+  "labNoOffers": "No offers yet. Providers usually answer within a few days.",
+  "labNoOffersSent": "You have not sent any offers yet.",
+  "labNoRequests": "You have no labour requests yet.",
+  "labNoWorkers": "No workers yet. Add your workers first.",
+  "labNote": "Note (optional)",
+  "labOfferCount": "{count} offers",
+  "@labOfferCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labOfferTotal": "Total for all days: LKR {amount}",
+  "@labOfferTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labOfferValidUntil": "Offer valid until",
+  "labOffers": "Offers",
+  "labOt": "OT {hours} h",
+  "@labOt": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "labOvertimeHours": "Overtime hours (0–12)",
+  "labOvertimeInvalid": "Overtime: 0 to 12 hours, in quarter hours.",
+  "labOvertimeRate": "overtime LKR {amount}/h",
+  "@labOvertimeRate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labOvertimeRateField": "Overtime rate per hour (LKR, optional)",
+  "labPaymentNote": "Wages are paid directly between you and the provider. IRONWORKS.LK does not hold or pay wages.",
+  "labPendingReview": "Waiting for customer",
+  "labPerDay": "Per day: LKR {amount}",
+  "@labPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labPickSkill": "Choose at least one skill.",
+  "labPickWorkers": "Choose at least one worker.",
+  "labPresent": "Present",
+  "labProviderRecordHelp": "Record each worker's day. The customer confirms or disputes it. You can correct a day until it is confirmed; earlier versions are kept.",
+  "labRecordDay": "Day for {name}",
+  "@labRecordDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labRemoveSkill": "Remove",
+  "labRequestsForMe": "Requests",
+  "labRevision": "changed (version {n})",
+  "@labRevision": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "labSafety": "Safety rules and equipment provided",
+  "labSafetyLine": "Safety: {text}",
+  "@labSafetyLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "labSendOffer": "Send offer",
+  "labSheetLine": "{days} days, {hours} h overtime",
+  "@labSheetLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "labSheetOpen": "Not counted yet: {pending} waiting, {disputed} disputed",
+  "@labSheetOpen": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "disputed": {
+        "type": "int"
+      }
+    }
+  },
+  "labSheetTotal": "Total confirmed: LKR {amount}",
+  "@labSheetTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labSkill": "Skill",
+  "labSkills": "Skills",
+  "labSkillsInvalid": "Choose a skill for each line, each skill only once.",
+  "labSupply": "Supply workers",
+  "labTerms": "Terms (transport, meals, payment schedule…)",
+  "labTimeInvalid": "Enter times as HH:MM, for example 08:00.",
+  "labTimesheet": "Timesheet",
+  "labTimesheetHelp": "Counts confirmed days only (half day = 0.5) and overtime the customer approved.",
+  "labValidUntil": "Valid until {date}",
+  "@labValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labVerifiedProvider": "Business checked by our team",
+  "labWithdraw": "Withdraw offer",
+  "labWorkAttendance": "Work and attendance",
+  "labWorkerName": "Worker name",
+  "labWorkerNotes": "Notes (only you see these)",
+  "labWorkerTaken": "Already chosen for another skill",
+  "labWorkersNeeded": "Workers needed",
+  "labWorkersPrivacy": "Customers see a worker's name, skills and experience only. Do not enter NIC numbers, phone numbers or home addresses.",
+  "labYears": "{n} yrs",
+  "@labYears": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "labYearsInvalid": "Enter 0 to 60 years.",
+  "labYourOffer": "Your offer: {status}",
+  "@labYourOffer": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLabourMessage": "New message about labour request: {title}",
+  "@notifLabourMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLabourOffer": "New offer for your labour request: {title}",
+  "@notifLabourOffer": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLabourRequest": "New labour request for your workers: {title}",
+  "@notifLabourRequest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLabourUpdate": "Update on labour work: {title}",
+  "@notifLabourUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "labStatusAwarded": "Workers booked"
 }
