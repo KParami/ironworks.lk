@@ -168,6 +168,9 @@ void main() {
     ]);
     expect(find.byKey(const Key('pp-service-C.12')), findsOneWidget);
 
+    // Let the "Saved" message go away so it does not cover the buttons at the bottom.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('pp-district-LK-11')));
     await tester.tap(find.byKey(const Key('pp-district-LK-11')));
     await tester.pumpAndSettle();
