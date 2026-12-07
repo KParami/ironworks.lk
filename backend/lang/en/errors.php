@@ -227,6 +227,8 @@ return [
         'already_replied' => 'You already replied to this review.',
     ],
     'legal' => [
+        'unknown_placeholder' => 'The text contains an unknown {{…}} placeholder. Remove or correct it before publishing.',
+        'company_details_missing' => 'Fill in the company details used by this text in Settings (and have them approved) before publishing.',
         'not_draft' => 'Only a draft can be published.',
         'same_person' => 'A different person must publish the draft you wrote.',
         'english_required' => 'The English title and text are required before publishing.',

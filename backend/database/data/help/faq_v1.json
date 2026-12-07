@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "what-is-ironworks",
+    "audience": "all",
+    "sort_order": 10,
+    "title": {
+      "en": "What is IRONWORKS.LK?",
+      "si": "IRONWORKS.LK යනු කුමක්ද?",
+      "ta": "IRONWORKS.LK என்றால் என்ன?"
+    },
+    "body": {
+      "en": "IRONWORKS.LK helps you find people for ironwork, steel, welding, roofing, gates and building work in Sri Lanka, and helps providers find jobs. You can use the app or the website in English, Sinhala or Tamil.",
+      "si": "IRONWORKS.LK ශ්‍රී ලංකාවේ යකඩ වැඩ, වානේ, වෑල්ඩින්, වහල, ගේට්ටු සහ ගොඩනැගිලි වැඩ සඳහා අය සොයා ගැනීමට ඔබට උදව් කරන අතර, සේවා සපයන්නන්ට වැඩ සොයා ගැනීමට උදව් කරයි. ඔබට යෙදුම හෝ වෙබ් අඩවිය ඉංග්‍රීසි, සිංහල හෝ දෙමළෙන් භාවිත කළ හැක.",
+      "ta": "இலங்கையில் இரும்பு வேலை, உருக்கு, வெல்டிங், கூரை, வாயில்கள் மற்றும் கட்டட வேலைகளுக்கு ஆட்களைக் கண்டறிய IRONWORKS.LK உதவுகிறது; சேவை வழங்குநர்களுக்கு வேலைகளைக் கண்டறிய உதவுகிறது. செயலியையோ இணையதளத்தையோ ஆங்கிலம், சிங்களம் அல்லது தமிழில் பயன்படுத்தலாம்."
+    }
+  },
+  {
+    "slug": "sign-in",
+    "audience": "all",
+    "sort_order": 20,
+    "title": {
+      "en": "How do I sign in?",
+      "si": "මම ඇතුළු වන්නේ කෙසේද?",
+      "ta": "நான் எவ்வாறு உள்நுழைவது?"
+    },
+    "body": {
+      "en": "Enter your mobile number and we send you a 6-digit code by SMS. There is no password. The same account works in the app and on the website. Never share your code with anyone — our staff will never ask for it.",
+      "si": "ඔබේ ජංගම අංකය ඇතුළත් කරන්න; අපි ඔබට SMS මගින් ඉලක්කම් 6ක කේතයක් එවන්නෙමු. මුරපදයක් නැත. එකම ගිණුම යෙදුමේ සහ වෙබ් අඩවියේ ක්‍රියා කරයි. ඔබේ කේතය කිසිවෙකුට දෙන්න එපා — අපගේ කාර්ය මණ්ඩලය කිසි විටෙකත් එය ඉල්ලන්නේ නැත.",
+      "ta": "உங்கள் கைபேசி எண்ணை உள்ளிடுங்கள்; SMS மூலம் 6 இலக்கக் குறியீட்டை அனுப்புவோம். கடவுச்சொல் இல்லை. ஒரே கணக்கு செயலியிலும் இணையதளத்திலும் செயல்படும். உங்கள் குறியீட்டை யாருடனும் பகிர வேண்டாம் — எங்கள் ஊழியர்கள் ஒருபோதும் அதைக் கேட்க மாட்டார்கள்."
+    }
+  },
+  {
+    "slug": "post-a-job",
+    "audience": "customer",
+    "sort_order": 30,
+    "title": {
+      "en": "How do I find someone for a job?",
+      "si": "වැඩකට කෙනෙකු සොයා ගන්නේ කෙසේද?",
+      "ta": "ஒரு வேலைக்கு ஆளை எவ்வாறு கண்டறிவது?"
+    },
+    "body": {
+      "en": "Choose the service, describe the job, pick your district and send the request. Providers who offer that service in your district can send you quotes. Compare them, ask questions in the messages, and accept the one you like. Your phone number is not shown to providers.",
+      "si": "සේවාව තෝරා, වැඩය විස්තර කර, ඔබේ දිස්ත්‍රික්කය තෝරා ඉල්ලීම යවන්න. ඔබේ දිස්ත්‍රික්කයේ එම සේවාව සපයන සේවා සපයන්නන්ට ඔබට මිල ගණන් එවිය හැක. ඒවා සසඳා, පණිවිඩවලින් ප්‍රශ්න අසා, ඔබ කැමති එක පිළිගන්න. ඔබේ දුරකථන අංකය සේවා සපයන්නන්ට පෙන්වන්නේ නැත.",
+      "ta": "சேவையைத் தேர்ந்தெடுத்து, வேலையை விவரித்து, உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்துக் கோரிக்கையை அனுப்புங்கள். உங்கள் மாவட்டத்தில் அந்தச் சேவையை வழங்குவோர் விலைமனுக்களை அனுப்பலாம். அவற்றை ஒப்பிட்டு, செய்திகளில் கேள்விகள் கேட்டு, விரும்பியதை ஏற்றுக்கொள்ளுங்கள். உங்கள் தொலைபேசி எண் சேவை வழங்குநர்களுக்குக் காட்டப்படாது."
+    }
+  },
+  {
+    "slug": "safe-hiring",
+    "audience": "customer",
+    "sort_order": 40,
+    "title": {
+      "en": "How can I hire safely?",
+      "si": "ආරක්ෂිතව සේවකයෙකු තෝරා ගන්නේ කෙසේද?",
+      "ta": "பாதுகாப்பாக எவ்வாறு வேலைக்கு அமர்த்துவது?"
+    },
+    "body": {
+      "en": "Check the provider's reviews and what was verified. Agree the work, price, materials, timing and payment stages in writing before work starts. Avoid paying large advances to someone you have not met. Pay in stages as work is completed. A \"Sponsored\" label means a paid advert, not a recommendation.",
+      "si": "සේවා සපයන්නාගේ සමාලෝචන සහ සත්‍යාපනය කළ දේ පරීක්ෂා කරන්න. වැඩ ආරම්භ කිරීමට පෙර වැඩය, මිල, ද්‍රව්‍ය, කාලය සහ ගෙවීම් අදියර ලිඛිතව එකඟ වන්න. ඔබ හමු නොවූ අයෙකුට විශාල අත්තිකාරම් ගෙවීමෙන් වළකින්න. වැඩ අවසන් වන පරිදි අදියර වශයෙන් ගෙවන්න. \"අනුග්‍රාහක\" ලේබලයක් යනු ගෙවූ දැන්වීමක් මිස නිර්දේශයක් නොවේ.",
+      "ta": "சேவை வழங்குநரின் மதிப்புரைகளையும் சரிபார்க்கப்பட்டவற்றையும் பாருங்கள். வேலை தொடங்கும் முன் வேலை, விலை, பொருட்கள், நேரம் மற்றும் கொடுப்பனவுக் கட்டங்களை எழுத்து மூலம் ஒப்புக்கொள்ளுங்கள். நீங்கள் சந்திக்காதவருக்குப் பெரிய முற்பணம் செலுத்துவதைத் தவிருங்கள். வேலை முடிய முடியக் கட்டங்களாகச் செலுத்துங்கள். \"அனுசரணை\" என்ற குறி கட்டண விளம்பரம் என்பதைக் குறிக்கும், பரிந்துரையை அல்ல."
+    }
+  },
+  {
+    "slug": "become-provider",
+    "audience": "provider",
+    "sort_order": 50,
+    "title": {
+      "en": "How do I offer my services?",
+      "si": "මගේ සේවා පිරිනමන්නේ කෙසේද?",
+      "ta": "என் சேவைகளை எவ்வாறு வழங்குவது?"
+    },
+    "body": {
+      "en": "Switch to Provider Mode, set up your public profile with the services you offer, your districts and a short description, and publish it. You will then see matching job requests and can send quotes. You can also ask us to verify your identity or business.",
+      "si": "සේවා සපයන්නා ප්‍රකාරයට මාරු වී, ඔබ සපයන සේවා, ඔබේ දිස්ත්‍රික්ක සහ කෙටි විස්තරයක් සමඟ ඔබේ පොදු පැතිකඩ සකසා එය ප්‍රකාශ කරන්න. එවිට ඔබට ගැලපෙන වැඩ ඉල්ලීම් පෙනෙන අතර මිල ගණන් යැවිය හැක. ඔබේ අනන්‍යතාව හෝ ව්‍යාපාරය සත්‍යාපනය කරන ලෙසද ඔබට අපෙන් ඉල්ලිය හැක.",
+      "ta": "சேவை வழங்குநர் முறைக்கு மாறி, நீங்கள் வழங்கும் சேவைகள், உங்கள் மாவட்டங்கள் மற்றும் சுருக்கமான விவரத்துடன் உங்கள் பொதுச் சுயவிவரத்தை அமைத்து வெளியிடுங்கள். அதன்பின் பொருத்தமான வேலைக் கோரிக்கைகளைப் பார்த்து விலைமனுக்களை அனுப்பலாம். உங்கள் அடையாளத்தை அல்லது வணிகத்தைச் சரிபார்க்குமாறும் எங்களிடம் கேட்கலாம்."
+    }
+  },
+  {
+    "slug": "verification",
+    "audience": "provider",
+    "sort_order": 60,
+    "title": {
+      "en": "What does \"verified\" mean?",
+      "si": "\"සත්‍යාපිත\" යනු කුමක්ද?",
+      "ta": "\"சரிபார்க்கப்பட்டது\" என்றால் என்ன?"
+    },
+    "body": {
+      "en": "Verified means our team checked the listed documents (for example identity or business registration) on the date shown. It is not a guarantee of quality. Verification is free and can never be bought; paid adverts do not make anyone verified.",
+      "si": "සත්‍යාපිත යනු පෙන්වා ඇති දිනයේ ලැයිස්තුගත ලේඛන (උදා: අනන්‍යතාව හෝ ව්‍යාපාර ලියාපදිංචිය) අපගේ කණ්ඩායම පරීක්ෂා කළ බවයි. එය ගුණාත්මකභාවය පිළිබඳ සහතිකයක් නොවේ. සත්‍යාපනය නොමිලේ වන අතර කිසි විටෙකත් මිලට ගත නොහැක; ගෙවූ දැන්වීම් කිසිවෙකු සත්‍යාපිත කරන්නේ නැත.",
+      "ta": "சரிபார்க்கப்பட்டது என்றால், காட்டப்பட்ட தேதியில் பட்டியலிடப்பட்ட ஆவணங்களை (உதாரணமாக அடையாளம் அல்லது வணிகப் பதிவு) எங்கள் குழு சரிபார்த்தது என்று பொருள். இது தரத்திற்கான உத்தரவாதம் அல்ல. சரிபார்ப்பு இலவசம், ஒருபோதும் விலைக்கு வாங்க முடியாது; கட்டண விளம்பரங்கள் யாரையும் சரிபார்க்கப்பட்டவராக்காது."
+    }
+  },
+  {
+    "slug": "paying-us",
+    "audience": "all",
+    "sort_order": 70,
+    "title": {
+      "en": "How do I pay an invoice from IRONWORKS.LK?",
+      "si": "IRONWORKS.LK ඉන්වොයිසියක් ගෙවන්නේ කෙසේද?",
+      "ta": "IRONWORKS.LK விலைப்பட்டியலை எவ்வாறு செலுத்துவது?"
+    },
+    "body": {
+      "en": "Open the invoice in the app (Home → Invoices and payments). Pay by bank transfer, cash deposit or LankaQR to the account shown there, then press \"I have paid\" and enter the amount, date and bank reference. Our team checks it and sends you a receipt. We never ask for card numbers or codes.",
+      "si": "යෙදුමේ ඉන්වොයිසිය විවෘත කරන්න. එහි පෙන්වා ඇති ගිණුමට බැංකු මාරුවෙන්, මුදල් තැන්පතුවෙන් හෝ LankaQR මගින් ගෙවා, \"මම ගෙව්වා\" ඔබා මුදල, දිනය සහ බැංකු යොමු අංකය ඇතුළත් කරන්න. අපගේ කණ්ඩායම එය පරීක්ෂා කර ඔබට රිසිට්පතක් එවයි. අපි කිසි විටෙකත් කාඩ්පත් අංක හෝ කේත ඉල්ලන්නේ නැත.",
+      "ta": "செயலியில் விலைப்பட்டியலைத் திறக்கவும். அங்கு காட்டப்படும் கணக்கிற்கு வங்கிப் பரிமாற்றம், பண வைப்பு அல்லது LankaQR மூலம் செலுத்தி, \"நான் செலுத்திவிட்டேன்\" என்பதை அழுத்தித் தொகை, தேதி மற்றும் வங்கிக் குறிப்பு எண்ணை உள்ளிடுங்கள். எங்கள் குழு சரிபார்த்துப் பற்றுச்சீட்டை அனுப்பும். அட்டை எண்களையோ குறியீடுகளையோ நாங்கள் ஒருபோதும் கேட்பதில்லை."
+    }
+  },
+  {
+    "slug": "delete-account",
+    "audience": "all",
+    "sort_order": 80,
+    "title": {
+      "en": "How do I delete my account?",
+      "si": "මගේ ගිණුම මකා දමන්නේ කෙසේද?",
+      "ta": "என் கணக்கை எவ்வாறு நீக்குவது?"
+    },
+    "body": {
+      "en": "In the app, open Home, scroll to your account and tap \"Delete my account\". You can change your mind during the recovery period by signing in again and cancelling. After that your personal data is removed as described in the Privacy Notice.",
+      "si": "යෙදුමේ මුල් පිටුව විවෘත කර, ඔබේ ගිණුම දක්වා පහළට ගොස් ගිණුම මකන්න ඔබන්න. ප්‍රතිසාධන කාලය තුළ නැවත ඇතුළු වී අවලංගු කිරීමෙන් ඔබට අදහස වෙනස් කළ හැක. ඉන් පසු රහස්‍යතා දැන්වීමේ විස්තර කර ඇති පරිදි ඔබේ පුද්ගලික දත්ත ඉවත් කෙරේ.",
+      "ta": "செயலியில் முகப்பைத் திறந்து, உங்கள் கணக்கு வரை கீழே சென்று கணக்கை நீக்கு என்பதைத் தட்டுங்கள். மீட்புக் காலத்தில் மீண்டும் உள்நுழைந்து ரத்து செய்வதன் மூலம் உங்கள் முடிவை மாற்றலாம். அதன்பின் தனியுரிமை அறிவிப்பில் விவரிக்கப்பட்டபடி உங்கள் தனிப்பட்ட தரவு நீக்கப்படும்."
+    }
+  }
+]

@@ -776,6 +776,9 @@ return [
         'shown' => 'Review shown again.',
     ],
     'content' => [
+        'placeholders_help' => 'You can use these placeholders; they are filled from approved Settings when the version is published and then frozen:',
+        'unknown_placeholders' => 'Unknown placeholders: :list',
+        'missing_settings' => 'Settings still empty (publishing will be refused): :list',
         'waiting_other' => 'Waiting for a different staff member with publishing permission.', 'save' => 'Save',
         'legal_intro' => 'Terms, privacy and other policies. One person saves a draft; a different person publishes it. Published versions can never be edited — a change is a new version. The wording must come from the owner and a lawyer.',
         'legal_edit_help' => 'English is required. Sinhala and Tamil are optional; if empty, people see the English text with a note.',

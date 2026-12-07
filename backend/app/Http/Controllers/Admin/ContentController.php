@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Audit\Services\AuditLog;
+use App\Domain\Config\Services\ConfigService;
 use App\Domain\Content\Models\HelpArticle;
 use App\Domain\Content\Models\LegalDocument;
 use App\Domain\Content\Models\PolicyAcceptance;
 use App\Domain\Content\Services\LegalService;
+use App\Domain\Content\Support\LegalPlaceholders;
 use App\Http\Controllers\Admin\Concerns\HandlesDomainErrors;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +29,16 @@ class ContentController extends Controller
             'accepted' => PolicyAcceptance::query()->selectRaw('document_id, count(*) AS n')->groupBy('document_id')->pluck('n', 'document_id')]);
     }
 
-    public function editLegal(string $kind): View
+    public function editLegal(string $kind, ConfigService $config): View
     {
         abort_unless(in_array($kind, LegalDocument::KINDS, true), 404);
         $draft = LegalDocument::query()->where('kind', $kind)->where('status', 'draft')->first();
         $current = LegalDocument::query()->where('kind', $kind)->where('status', 'published')->first();
+        $used = $draft === null ? [] : LegalPlaceholders::used([...array_values($draft->title), ...array_values($draft->body)]);
 
-        return view('admin.content.legal-edit', ['kind' => $kind, 'draft' => $draft, 'current' => $current, 'me' => Auth::guard('staff')->user()]);
+        return view('admin.content.legal-edit', ['kind' => $kind, 'draft' => $draft, 'current' => $current, 'me' => Auth::guard('staff')->user(),
+            'placeholderList' => implode(' ', array_map(fn (string $k) => '{'.'{'.$k.'}'.'}', LegalPlaceholders::KEYS)), 'unknown' => LegalPlaceholders::unknown($used),
+            'missing' => LegalPlaceholders::missing($used, $config->effectiveValues())]);
     }
 
     public function saveLegal(Request $request, string $kind, LegalService $legal): RedirectResponse

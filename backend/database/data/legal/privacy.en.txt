@@ -1,0 +1,52 @@
+Privacy Notice
+
+This Privacy Notice explains how {{company.legal_name}} ("we", "us"), operator of IRONWORKS.LK, collects and uses personal data when you use our app and website. We act as the data controller under the Personal Data Protection Act, No. 9 of 2022 of Sri Lanka, as amended.
+
+1. Data we collect
+- Account: mobile number, name you choose, preferred language, account status and settings.
+- Profiles: business name and details, the services and districts you offer, a short description, years of experience and team size. Providers' public profiles show only what is meant to be public.
+- Verification (providers who ask for it): documents such as National Identity Card images, business registration and authorisation letters, and the result of the check.
+- Marketplace activity: job requests (category, district, description, timing, budget), quotes, private messages linked to a quote, reviews and replies.
+- Support and requests: support tickets, attachments you send, privacy requests.
+- Billing: billing name and address, invoices, payments you report (method, amount, reference, payment slip).
+- Technical and security data: sign-in sessions, device type, app version, error reports, and security logs. IP addresses in our audit records are stored only in a protected (hashed) form.
+- Advertising statistics: we count views and clicks of adverts using a daily key that cannot identify you and is deleted after 7 days.
+We do not collect your precise GPS location, contacts or photos from your phone unless you choose a file to upload.
+
+2. Why we use your data, and on what basis
+- To create your account, sign you in with SMS codes and keep it secure (to perform our contract with you).
+- To run the marketplace: show requests to suitable providers, deliver quotes and messages, show public profiles and reviews (contract).
+- To verify providers who ask for it (your request and our legitimate interest in a trustworthy marketplace).
+- To invoice and receive payments for our services and keep accounting records (contract and legal obligation).
+- To provide support, handle reports, prevent fraud and abuse, and protect users (legitimate interests and legal obligations).
+- To send service messages about your account, jobs and payments (contract).
+- To send marketing messages only if you switched them on; you can switch them off at any time (consent).
+- To comply with law and lawful requests from authorities (legal obligation).
+
+3. What others can see
+- Your mobile number, National Identity Card number, exact address and verification documents are never shown publicly.
+- Providers' public profiles show business name, services, districts, description, verification scope and date, and reviews.
+- Job requests are shown to matching providers without your phone number. Your contact details are shared only in the conversation with a provider after you choose to.
+- Reviews are shown without the customer's name.
+
+4. Who we share data with
+We do not sell personal data. We share it only with:
+- service providers who work for us under contract: hosting and storage, SMS delivery, email delivery, and (when used) app notification services;
+- professional advisers, auditors and banks where needed;
+- authorities when required by law or to protect someone's safety.
+Some service providers may process data outside Sri Lanka. We do this only as allowed by the Personal Data Protection Act and with appropriate safeguards.
+
+5. How long we keep data
+We keep personal data only as long as needed for the purposes above. For example: sign-in codes up to 24 hours; ended sessions 30 days; deleted accounts can be restored for {{retention.account_recovery_days}} days, after which phone number, name, personal files and memberships are removed; security audit records {{retention.audit_months}} months; invoices and accounting records for the period required by tax and company law. Information needed to resolve a dispute or legal claim may be kept until it is resolved.
+
+6. Security
+We use encryption in transit, access controls with two-step sign-in for staff, private storage for documents, malware checks for uploads, and audit logs. Staff may open verification documents or private messages only when handling a specific case, and each access is recorded. If a personal data breach happens, we will notify the Data Protection Authority and affected persons as the law requires.
+
+7. Your rights
+Subject to the law, you can: ask for access to your personal data; ask us to correct or complete it; ask us to delete it; withdraw consent (for example to marketing); object to processing based on our legitimate interests; and ask for a review of decisions made only by automated means. Use the Privacy Centre in the app, or write to {{company.email}}. We answer within {{privacy.request_due_days}} days. You may also complain to the Data Protection Authority of Sri Lanka.
+
+8. Children
+The Platform is for people aged 18 or over. We do not knowingly collect data of children. If you believe a child has created an account, please tell us.
+
+9. Changes and contact
+We will publish any update with a new version number and, where required, ask you to accept it. Data protection contact: {{company.legal_name}}, {{company.address}}, {{company.email}}, {{company.phone}}.

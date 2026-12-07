@@ -3,8 +3,10 @@
 namespace App\Domain\Content\Services;
 
 use App\Domain\Audit\Services\AuditLog;
+use App\Domain\Config\Services\ConfigService;
 use App\Domain\Content\Models\LegalDocument;
 use App\Domain\Content\Models\PolicyAcceptance;
+use App\Domain\Content\Support\LegalPlaceholders;
 use App\Domain\Identity\Models\User;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class LegalService
 {
-    public function __construct(private readonly AuditLog $audit) {}
+    public function __construct(private readonly AuditLog $audit, private readonly ConfigService $config) {}
 
     public function current(string $kind): ?LegalDocument
     {
@@ -73,8 +75,18 @@ class LegalService
             if (trim($d->title['en'] ?? '') === '' || trim($d->body['en'] ?? '') === '') {
                 throw new DomainException('legal.english_required', 422);
             }
+            // Placeholders such as {{company.legal_name}} are filled from approved Settings and frozen with this version.
+            $used = LegalPlaceholders::used([...array_values($d->title), ...array_values($d->body)]);
+            if (LegalPlaceholders::unknown($used) !== []) {
+                throw new DomainException('legal.unknown_placeholder', 422);
+            }
+            $values = $this->config->effectiveValues();
+            if (LegalPlaceholders::missing($used, $values) !== []) {
+                throw new DomainException('legal.company_details_missing', 422);
+            }
+            $fill = fn (array $texts) => collect($texts)->map(fn ($t, $l) => LegalPlaceholders::fill((string) $t, (string) $l, $values))->all();
             LegalDocument::query()->where('kind', $d->kind)->where('status', 'published')->update(['status' => 'retired', 'updated_at' => now()]);
-            $d->forceFill(['status' => 'published', 'published_at' => now(), 'published_by_staff_id' => $staff->id])->save();
+            $d->forceFill(['title' => $fill($d->title), 'body' => $fill($d->body), 'status' => 'published', 'published_at' => now(), 'published_by_staff_id' => $staff->id])->save();
             $this->audit->record('legal.published', $staff, $d, ['kind' => $d->kind, 'version' => $d->version]);
 
             return $d;
