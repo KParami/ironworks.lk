@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\SiteController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -122,6 +123,17 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
     });
 });
 
-Route::get('/', function () {
-    return view('welcome');
+// Public website (IW-050, SUR-01): every host except the admin host. Sign-in with an SMS code for people without the app.
+Route::middleware('site')->name('site.')->group(function () {
+    Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
+    Route::get('/sign-in', [SiteController::class, 'signIn'])->name('sign-in');
+    Route::post('/sign-in', [SiteController::class, 'requestCode'])->middleware('throttle:10,1')->name('sign-in.request');
+    Route::get('/sign-in/code', [SiteController::class, 'codeForm'])->name('sign-in.code');
+    Route::post('/sign-in/code', [SiteController::class, 'verify'])->middleware('throttle:20,1')->name('sign-in.verify');
+    Route::post('/sign-out', [SiteController::class, 'signOut'])->name('sign-out');
+    Route::middleware('site.auth')->group(function () {
+        Route::get('/account', [SiteController::class, 'account'])->name('account');
+        Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
+    });
 });

@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Domain\Ads\Models\AdCampaign;
+use App\Domain\Ads\Services\AdDeliveryService;
+use App\Domain\Identity\Models\AuthSession;
+use App\Domain\Identity\Services\AccountService;
+use App\Domain\Identity\Services\ActorAccess;
+use App\Domain\Identity\Services\OtpService;
+use App\Domain\Identity\Services\TokenService;
+use App\Http\Controllers\Controller;
+use App\Http\Middleware\PublicSite;
+use App\Support\Api\DomainException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\View\View;
+
+/**
+ * Public website, first part (IW-050): home page in en/si/ta, sign-in with an SMS code for people who do not use the
+ * app, and a small account page. Same rules as the app: the code check, limits and account states come from the
+ * identity services; the website gets a server-side session instead of tokens.
+ */
+class SiteController extends Controller
+{
+    private const CHALLENGE_KEY = 'site.otp_challenge';
+
+    private const PHONE_KEY = 'site.otp_phone';
+
+    public function home(Request $request, AdDeliveryService $ads): View
+    {
+        $served = $ads->serve('home_banner_web', null, App::getLocale());
+        // Count a view once per visitor per day (same de-duplication as the app; no personal data kept).
+        foreach ($served as $ad) {
+            $ads->record($ad['campaign_id'], 'impression', $request->ip().'|'.substr((string) $request->userAgent(), 0, 200));
+        }
+
+        return view('site.home', ['ads' => $served]);
+    }
+
+    /** Advert click: counted, then sent on to the advertiser's https link. Only live campaigns; nothing else redirects. */
+    public function adClick(Request $request, string $campaignId, AdDeliveryService $ads): RedirectResponse
+    {
+        $c = AdCampaign::query()->live()->find($campaignId);
+        if ($c === null || $c->link_url === null || ! str_starts_with($c->link_url, 'https://')) {
+            return redirect()->route('site.home');
+        }
+        $ads->record($c->id, 'click', $request->ip().'|'.substr((string) $request->userAgent(), 0, 200));
+
+        return redirect()->away($c->link_url);
+    }
+
+    public function signIn(Request $request): View|RedirectResponse
+    {
+        if ($this->current($request) !== null) {
+            return redirect()->route('site.account');
+        }
+
+        return view('site.sign-in');
+    }
+
+    public function requestCode(Request $request, OtpService $otp): RedirectResponse
+    {
+        $data = $request->validate(['phone' => ['required', 'string', 'max:20']]);
+        try {
+            $res = $otp->request($data['phone'], App::getLocale(), $request->ip());
+        } catch (DomainException $e) {
+            return back()->withInput()->withErrors(['phone' => __('errors.'.$e->errorCode)]);
+        } catch (ThrottleRequestsException) {
+            return back()->withInput()->withErrors(['phone' => __('errors.rate_limited')]);
+        }
+        $request->session()->put(self::CHALLENGE_KEY, $res['challenge_id']);
+        $request->session()->put(self::PHONE_KEY, $data['phone']);
+
+        return redirect()->route('site.sign-in.code');
+    }
+
+    public function codeForm(Request $request): View|RedirectResponse
+    {
+        if (! is_string($request->session()->get(self::CHALLENGE_KEY))) {
+            return redirect()->route('site.sign-in');
+        }
+
+        return view('site.sign-in-code', ['phone' => (string) $request->session()->get(self::PHONE_KEY)]);
+    }
+
+    public function verify(Request $request, OtpService $otp): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'regex:/^\d{6}$/']]);
+        $challenge = $request->session()->get(self::CHALLENGE_KEY);
+        if (! is_string($challenge)) {
+            return redirect()->route('site.sign-in');
+        }
+        try {
+            $res = $otp->verifyForWeb($challenge, $data['code'], App::getLocale(), $request->ip());
+        } catch (DomainException $e) {
+            return back()->withErrors(['code' => __('errors.'.$e->errorCode)]);
+        }
+        // New session ID after sign-in (no session fixation); the code can never be used twice.
+        $request->session()->regenerate();
+        $request->session()->forget([self::CHALLENGE_KEY, self::PHONE_KEY]);
+        $request->session()->put(PublicSite::SESSION_KEY, $res['session']->id);
+        if ($request->session()->get(PublicSite::LOCALE_KEY) === null) {
+            $request->session()->put(PublicSite::LOCALE_KEY, $res['user']->preferred_locale);
+        }
+
+        return redirect()->intended(route('site.account'));
+    }
+
+    public function account(Request $request, ActorAccess $access): View
+    {
+        $user = $this->current($request)->user;
+
+        return view('site.account', ['user' => $user->load('profile'), 'actors' => $access->actorsFor($user)->load('organization')]);
+    }
+
+    public function updateAccount(Request $request, AccountService $accounts): RedirectResponse
+    {
+        $user = $this->current($request)->user;
+        $data = $request->validate([
+            'display_name' => ['nullable', 'string', 'min:2', 'max:80', 'not_regex:/[<>]/'],
+            'preferred_locale' => ['required', 'in:en,si,ta'],
+        ]);
+        if (! $user->isActive()) {
+            return back()->withErrors(['display_name' => __('errors.'.$user->inactiveErrorCode())]);
+        }
+        if (($data['display_name'] ?? '') !== '') {
+            $accounts->setDisplayName($user, $data['display_name']);
+        }
+        $accounts->setPreferredLocale($user, $data['preferred_locale']);
+        $request->session()->put(PublicSite::LOCALE_KEY, $data['preferred_locale']);
+        App::setLocale($data['preferred_locale']);
+
+        return redirect()->route('site.account')->with('status', __('site.saved'));
+    }
+
+    public function signOut(Request $request, TokenService $tokens): RedirectResponse
+    {
+        $session = $this->current($request);
+        if ($session !== null) {
+            $tokens->revokeSession($session, 'logout');
+        }
+        $locale = $request->session()->get(PublicSite::LOCALE_KEY);
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        if (is_string($locale)) {
+            $request->session()->put(PublicSite::LOCALE_KEY, $locale);
+        }
+
+        return redirect()->route('site.home')->with('status', __('site.signed_out'));
+    }
+
+    private function current(Request $request): ?AuthSession
+    {
+        $s = $request->attributes->get(AuthSession::class);
+
+        return $s instanceof AuthSession ? $s : null;
+    }
+}

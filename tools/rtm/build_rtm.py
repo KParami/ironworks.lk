@@ -198,13 +198,14 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'SUR-01': 'Partial - in review IW-050 part 1 (responsive home in en/si/ta with remembered language, SMS-code sign-in for people without the app sharing the app account, account page with name and language, maintenance page, company footer from Settings, sponsored adverts with counted links, strict CSP). Category/district browse, listings, requests, invoices, support and SEO pages follow',
  'MOB-R04': 'Partial - in review IW-071m (direct campaign banners on Home only, always marked Sponsored, https links open outside the app, no ads on sign-in/identity/payment/support screens; AdMob not used). Report-ad button and frequency limits later',
  'MOB-R03': 'Partial - in review IW-071m (advertiser chooses placement and dates, sees price per day x days, sponsored disclosure, pending/approved/active/paused/ended/rejected and counts; no promise of results). Listing boosts with marketplace listings',
  'FR-ADS-01': 'Partial - merged IW-071 PR #38 (placement registry: app/web home banner, featured provider; image size, slots, price per day set by finance, on/off). Category/search/product placements with those modules',
  'FR-ADS-02': 'Partial - merged IW-071 PR #38 (campaign name, image, headline/body en/si/ta, https link, district targeting, dates, price, invoice). Role/category targeting with IW-024',
  'FR-ADS-03': 'Partial - merged IW-071 PR #38 (draft/submitted/approved-awaiting payment/paid then scheduled/active/paused/ended, rejected with message, cancelled; publisher review, staff emergency pause). Edit-future-version later',
  'FR-ADS-04': 'Partial - merged IW-071 PR #38 (fixed-duration sponsorship, slots reserved under a row lock so a place is never oversold). CPM/CPC disabled (REV3-04)',
- 'FR-ADS-05': 'Partial - merged IW-071 PR #38 (every served advert carries sponsored=true; district targeting only; no identity data); app label in review IW-071m; website with IW-050',
+ 'FR-ADS-05': 'Partial - merged IW-071 PR #38 (every served advert carries sponsored=true; district targeting only; no identity data); app label merged IW-071m PR #39; website label in review IW-050',
  'FR-ADS-06': 'Partial - merged IW-071 PR #38 (impressions/clicks deduplicated per viewer/day with hashed keys purged after 7 days, rate-limited). Spend/budget with CPM/CPC later',
  'FR-ADS-07': 'Partial - merged IW-071 PR #38 (admin review queue, preview in en/si/ta with image, approve/reject/pause, linked invoice). Export report with IW-077',
  'FR-ADS-08': 'Partial - merged IW-071 PR #38 (no ad SDK; advertiser images re-drawn as JPEG by the server; text without markup; https links only)',

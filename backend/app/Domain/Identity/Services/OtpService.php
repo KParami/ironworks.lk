@@ -2,6 +2,7 @@
 
 namespace App\Domain\Identity\Services;
 
+use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\Device;
 use App\Domain\Identity\Models\OtpChallenge;
 use App\Domain\Identity\Models\User;
@@ -104,6 +105,30 @@ class OtpService
      */
     public function verify(string $challengeId, string $code, array $device, ?string $ip): array
     {
+        [$user, $isNew] = $this->verifiedUser($challengeId, $code, $device['locale'] ?? null);
+        $deviceModel = $this->registerDevice($user, $device);
+
+        return $this->tokens->startSession($user, $deviceModel, $ip) + ['is_new_user' => $isNew];
+    }
+
+    /**
+     * Website sign-in (IW-050): same code check and limits as the app, but the browser gets a server-side session
+     * (cookie) instead of tokens. The session is an ordinary auth session, so it shows in /me/sessions and can be
+     * signed out from the app.
+     *
+     * @return array{user: User, session: AuthSession, is_new_user: bool}
+     */
+    public function verifyForWeb(string $challengeId, string $code, ?string $locale, ?string $ip): array
+    {
+        [$user, $isNew] = $this->verifiedUser($challengeId, $code, $locale);
+        $device = $this->registerDevice($user, ['platform' => 'web', 'app_version' => 'web', 'locale' => $locale]);
+
+        return ['user' => $user, 'session' => $this->tokens->startWebSession($user, $device, $ip), 'is_new_user' => $isNew];
+    }
+
+    /** @return array{0: User, 1: bool} */
+    private function verifiedUser(string $challengeId, string $code, ?string $locale): array
+    {
         $maxAttempts = (int) config('ironworks.otp.max_attempts');
 
         $phone = DB::transaction(function () use ($challengeId, $code, $maxAttempts) {
@@ -126,17 +151,15 @@ class OtpService
         if ($phone === null) {
             throw new DomainException('auth.otp_invalid', 401);
         }
-        [$e164, $locale] = $phone;
+        [$e164, $challengeLocale] = $phone;
 
         $isNew = ! User::where('phone_hash', PhoneHasher::hash($e164))->exists();
-        $user = $this->accounts->findOrCreateByPhone($e164, $device['locale'] ?? $locale);
+        $user = $this->accounts->findOrCreateByPhone($e164, $locale ?? $challengeLocale);
         if (! $this->tokens->userMaySignIn($user)) {
             throw new DomainException('account.closed', 403);
         }
 
-        $deviceModel = $this->registerDevice($user, $device);
-
-        return $this->tokens->startSession($user, $deviceModel, $ip) + ['is_new_user' => $isNew];
+        return [$user, $isNew];
     }
 
     private function registerDevice(User $user, array $device): Device

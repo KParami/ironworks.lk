@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Domain\Config\Services\ConfigService;
+use App\Domain\Identity\Models\AuthSession;
+use App\Domain\Identity\Services\TokenService;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\View;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Public website (IW-050, SUR-01). Never served on the admin host. Chooses the language (?lang= is remembered for the
+ * visit; otherwise the signed-in person's saved language; otherwise the browser's), resolves the website sign-in
+ * (an auth session that the app can also sign out), shows maintenance when switched on, and sends a strict CSP.
+ */
+class PublicSite
+{
+    public const SESSION_KEY = 'site.auth_session_id';
+
+    public const LOCALE_KEY = 'site.locale';
+
+    public function __construct(private readonly TokenService $tokens, private readonly ConfigService $config) {}
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (AdminSurface::isAdminHost($request)) {
+            abort(404);
+        }
+
+        $session = $this->resolveSession($request);
+        $user = $session?->user;
+
+        $lang = strtolower((string) $request->query('lang', ''));
+        if (in_array($lang, SetLocaleFromRequest::SUPPORTED, true)) {
+            $request->session()->put(self::LOCALE_KEY, $lang);
+        }
+        $locale = $request->session()->get(self::LOCALE_KEY) ?? $user?->preferred_locale;
+        if (in_array($locale, SetLocaleFromRequest::SUPPORTED, true)) {
+            App::setLocale($locale);
+        }
+
+        $values = $this->config->effectiveValues();
+        $nonce = base64_encode(random_bytes(16));
+        View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values]);
+        $request->attributes->set(AuthSession::class, $session);
+
+        if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
+            $response = response()->view('site.maintenance', [], 503)->header('Retry-After', '600');
+        } else {
+            $response = $next($request);
+        }
+
+        $response->headers->set('Content-Security-Policy', "default-src 'none'; style-src 'nonce-{$nonce}'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+        $response->headers->set('Content-Language', App::getLocale());
+        if ($user !== null) {
+            $response->headers->set('Cache-Control', 'no-store, private');
+        }
+
+        return $response;
+    }
+
+    /** The website session, or null. Ends it when it was signed out elsewhere, idle too long, too old, or the account is closed. */
+    private function resolveSession(Request $request): ?AuthSession
+    {
+        $id = $request->session()->get(self::SESSION_KEY);
+        if (! is_string($id)) {
+            return null;
+        }
+        $s = AuthSession::with('user')->find($id);
+        $cfg = config('ironworks.web');
+        $valid = $s !== null && ! $s->isRevoked() && $this->tokens->userMaySignIn($s->user)
+            && $s->created_at->gt(now()->subDays((int) $cfg['absolute_days']))
+            && ($s->last_seen_at === null || $s->last_seen_at->gt(now()->subDays((int) $cfg['idle_days'])));
+        if (! $valid) {
+            if ($s !== null && ! $s->isRevoked()) {
+                $this->tokens->revokeSession($s, 'web_expired');
+            }
+            $request->session()->forget(self::SESSION_KEY);
+
+            return null;
+        }
+        if ($s->last_seen_at === null || $s->last_seen_at->lt(now()->subMinutes(5))) {
+            $s->forceFill(['last_seen_at' => now()])->saveQuietly();
+        }
+
+        return $s;
+    }
+}

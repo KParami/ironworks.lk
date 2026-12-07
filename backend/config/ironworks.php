@@ -39,6 +39,12 @@ return [
         'admin' => env('IRONWORKS_ADMIN_HOST', 'admin.localhost'),
     ],
 
+    // Public website sign-in (IW-050): server-side session cookie bound to an auth session (revocable from the app).
+    'web' => [
+        'idle_days' => 14,                // signed out after 14 days without a visit
+        'absolute_days' => 30,            // and always 30 days after sign-in (same as the app's refresh token)
+    ],
+
     // Staff (admin console) sign-in rules: password + TOTP, separate guard (SUR-03, SEC-01, ADR-015).
     'staff' => [
         'idle_minutes' => 30,             // signed out after 30 minutes without activity
