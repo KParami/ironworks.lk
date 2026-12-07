@@ -2,6 +2,7 @@
 
 namespace App\Domain\Billing\Services;
 
+use App\Domain\Ads\Services\AdService;
 use App\Domain\Audit\Services\AuditLog;
 use App\Domain\Billing\Mail\BillingDocumentMail;
 use App\Domain\Billing\Models\BillingProfile;
@@ -313,6 +314,9 @@ class BillingService
         ])->save();
         $full = $paid === Money::toCents($invoice->total);
         $invoice->forceFill(['paid_total' => Money::fromCents($paid), 'status' => $full ? 'paid' : 'issued', 'paid_at' => $full ? now() : null])->save();
+        if ($full) {
+            app(AdService::class)->onInvoicePaid($invoice); // an advert goes live only after its invoice is paid (IW-071)
+        }
         $this->audit->record('payment.confirmed', $approver ?? $checker, $p, ['invoice' => $invoice->number, 'receipt' => $p->receipt_number, 'amount' => $p->amount]);
 
         return $p;

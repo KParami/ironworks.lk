@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActorRoleController;
+use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\FileController;
@@ -28,6 +29,10 @@ Route::get('/health', HealthController::class)->name('api.v1.health');
 // Public, cacheable settings for the app and website (no personal data).
 Route::get('/config', PublicConfigController::class)->middleware('throttle:120,1')->name('api.v1.config');
 Route::get('/geo/districts', [GeoController::class, 'districts'])->middleware('throttle:120,1')->name('api.v1.geo.districts');
+// Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
+Route::get('/ads', [AdController::class, 'serve'])->middleware('throttle:120,1')->name('api.v1.ads.serve');
+Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('throttle:240,1')->name('api.v1.ads.creative');
+Route::post('/ads/{campaignId}/events', [AdController::class, 'event'])->whereUuid('campaignId')->middleware('throttle:120,1')->name('api.v1.ads.events');
 
 Route::middleware('throttle:30,1')->group(function () {
     Route::post('/auth/otp/request', [AuthController::class, 'requestOtp'])->name('api.v1.auth.otp.request');
@@ -77,6 +82,17 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/billing/invoices/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.print');
     Route::get('/billing/lankaqr.png', [BillingController::class, 'lankaQr'])->middleware('actor:allow-suspended')->name('api.v1.billing.lankaqr');
     Route::post('/billing/invoices/{invoiceId}/payments', [BillingController::class, 'pay'])->whereUuid('invoiceId')->middleware(['actor', 'idempotent', 'throttle:10,60'])->name('api.v1.billing.invoices.pay');
+
+    // Advertiser campaigns (IW-071): profile in X-Actor-Id, manage_billing.
+    Route::get('/ad-placements', [AdController::class, 'placements'])->middleware('actor:allow-suspended')->name('api.v1.ad-placements');
+    Route::get('/ad-campaigns', [AdController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.ad-campaigns.index');
+    Route::post('/ad-campaigns', [AdController::class, 'store'])->middleware(['actor', 'idempotent', 'throttle:20,60'])->name('api.v1.ad-campaigns.store');
+    Route::get('/ad-campaigns/{campaignId}', [AdController::class, 'show'])->whereUuid('campaignId')->middleware('actor:allow-suspended')->name('api.v1.ad-campaigns.show');
+    Route::put('/ad-campaigns/{campaignId}', [AdController::class, 'update'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.update');
+    Route::put('/ad-campaigns/{campaignId}/creative', [AdController::class, 'setCreative'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.creative');
+    Route::post('/ad-campaigns/{campaignId}/submit', [AdController::class, 'submit'])->whereUuid('campaignId')->middleware(['actor', 'idempotent'])->name('api.v1.ad-campaigns.submit');
+    Route::post('/ad-campaigns/{campaignId}/cancel', [AdController::class, 'cancel'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.cancel');
+    Route::put('/ad-campaigns/{campaignId}/paused', [AdController::class, 'pause'])->whereUuid('campaignId')->middleware('actor')->name('api.v1.ad-campaigns.pause');
 
     // Verification of public-facing roles (IW-017). Documents are uploaded through /files first.
     Route::get('/verification-cases', [VerificationController::class, 'index'])->middleware('actor:allow-suspended')->name('api.v1.verification.index');

@@ -22,3 +22,6 @@ Schedule::command('ironworks:verification-expiry')->dailyAt('21:45');
 
 // Close resolved support tickets after the reopen window (IW-043).
 Schedule::command('ironworks:support-maintenance')->hourly();
+
+// Delete advert viewer de-duplication keys after 7 days (IW-071). 03:30 Asia/Colombo.
+Schedule::command('ironworks:ads-maintenance')->dailyAt('22:00');

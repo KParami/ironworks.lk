@@ -14,6 +14,8 @@ class RouteContractTest extends TestCase
 {
     private const PUBLIC = [
         'GET /health', 'GET /config', 'GET /geo/districts', 'POST /auth/otp/request', 'POST /auth/otp/verify', 'POST /auth/refresh',
+        // Adverts (IW-071): live, sponsored-labelled campaigns only; counting is rate-limited and de-duplicated.
+        'GET /ads', 'GET /ads/{campaignId}/creative', 'POST /ads/{campaignId}/events',
     ];
 
     /** @return array<string, true> "METHOD /path" from the OpenAPI file (simple line parser for our layout). */
