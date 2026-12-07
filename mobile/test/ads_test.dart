@@ -190,6 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     // Only places that are for sale are offered; price estimate = 7 days × LKR 1,000.
     expect(find.text('Website banner'), findsNothing);
+    await bringIntoView(tester, const Key('ad-price')); // the list builds lazily; the price is near the end
     expect(find.textContaining('7,000.00'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('ad-save')));
