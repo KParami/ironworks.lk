@@ -28,6 +28,7 @@ tags:
   - {name: Notifications}
   - {name: Content}
   - {name: Rentals}
+  - {name: Materials}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -2062,6 +2063,538 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /materials:
+    get:
+      tags: [Materials]
+      operationId: listMaterials
+      description: "Public building materials search. Never phone or exact address."
+      security: []
+      parameters:
+        - {name: category, in: query, required: false, schema: {type: string}}
+        - {name: district, in: query, required: false, schema: {type: string}}
+        - {name: q, in: query, required: false, schema: {type: string}}
+        - {name: in_stock, in: query, required: false, schema: {type: boolean}}
+        - {name: page, in: query, required: false, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/MaterialProductPublic'}}, meta: {type: object}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /materials/{productId}:
+    get:
+      tags: [Materials]
+      operationId: getMaterial
+      description: "One listed product (public fields)."
+      security: []
+      parameters:
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialProductPublic'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /materials/{productId}/orders:
+    post:
+      tags: [Materials]
+      operationId: orderMaterial
+      description: "Direct order of a fixed-price product (module materials, customer). The quantity is reserved atomically; 409 materials.out_of_stock if not enough. Total = goods + delivery fee, saved on the order."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialOrderInput'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-products:
+    get:
+      tags: [Materials]
+      operationId: listMyMaterialProducts
+      description: "Products of this supplier profile with exact stock."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/MaterialProductOwner'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Materials]
+      operationId: createMaterialProduct
+      description: "Create an unpublished product (MATERIAL_SUPPLIER role, pending or active; module materials, provider). Stock starts at 0."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialProductInput'}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialProductOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-products/{productId}:
+    get:
+      tags: [Materials]
+      operationId: getMyMaterialProduct
+      description: "Own product."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialProductOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    put:
+      tags: [Materials]
+      operationId: updateMaterialProduct
+      description: "Update an own product. Saved orders keep their price."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialProductInput'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialProductOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-products/{productId}/publish:
+    post:
+      tags: [Materials]
+      operationId: publishMaterialProduct
+      description: "Publish (verified supplier) or unpublish."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [published], properties: {published: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialProductOwner'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-products/{productId}/stock:
+    get:
+      tags: [Materials]
+      operationId: getMaterialStockLedger
+      description: "Stock movement ledger (newest first). Rows are never changed or deleted."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/MaterialStockMove'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Materials]
+      operationId: adjustMaterialStock
+      description: "Stock in (+) or out (-) with a reason; 409 materials.stock_negative if it would go below zero."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [change, reason], properties: {change: {type: string, pattern: '^-?[0-9]+(\\.[0-9]{1,3})?$'}, reason: {type: string, enum: [restock, adjust, return, damaged, count]}, note: {type: string, maxLength: 300}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/MaterialStockMove'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders:
+    get:
+      tags: [Materials]
+      operationId: listMaterialOrders
+      description: "Orders of this profile as customer (default) or supplier."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: as, in: query, required: false, schema: {type: string, enum: [customer, supplier]}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/MaterialOrder'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}:
+    get:
+      tags: [Materials]
+      operationId: getMaterialOrder
+      description: "One order with deliveries and problem reports (either side only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/confirm:
+    post:
+      tags: [Materials]
+      operationId: confirmMaterialOrder
+      description: "Supplier confirms (verified supplier) before the order expires."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/decline:
+    post:
+      tags: [Materials]
+      operationId: declineMaterialOrder
+      description: "Supplier declines; reserved stock is released."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, maxLength: 300}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/cancel:
+    post:
+      tags: [Materials]
+      operationId: cancelMaterialOrder
+      description: "Customer (placed/confirmed) or supplier (confirmed/preparing/ready, reason required) cancels; the undelivered part returns to stock."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, maxLength: 300}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/preparing:
+    post:
+      tags: [Materials]
+      operationId: markMaterialPreparing
+      description: "Supplier: preparing."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/ready:
+    post:
+      tags: [Materials]
+      operationId: markMaterialReady
+      description: "Supplier: ready for collection or dispatch."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/dispatched:
+    post:
+      tags: [Materials]
+      operationId: markMaterialDispatched
+      description: "Supplier: on the way (delivery orders only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/deliveries:
+    post:
+      tags: [Materials]
+      operationId: recordMaterialDelivery
+      description: "Supplier records goods handed over (partial allowed). 422 materials.over_delivery beyond the ordered quantity (also a DB CHECK)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [quantity], properties: {quantity: {type: string}, vehicle: {type: string, maxLength: 30}, note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/received:
+    post:
+      tags: [Materials]
+      operationId: confirmMaterialReceived
+      description: "Customer confirms receipt; completes the order (no open problems)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/issues:
+    post:
+      tags: [Materials]
+      operationId: reportMaterialIssue
+      description: "Customer reports wrong, damaged, missing or poor-quality goods and what they want."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, description, wants], properties: {kind: {type: string, enum: [wrong, damaged, missing, quality, other]}, quantity: {type: string}, description: {type: string, maxLength: 1000}, wants: {type: string, enum: [replacement, refund, return, other]}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialOrder'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-issues/{issueId}/agree:
+    post:
+      tags: [Materials]
+      operationId: agreeMaterialIssue
+      description: "Supplier agrees to the customer request."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: issueId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialIssue'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-issues/{issueId}/reject:
+    post:
+      tags: [Materials]
+      operationId: rejectMaterialIssue
+      description: "Supplier rejects with a reason."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: issueId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string, maxLength: 500}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MaterialIssue'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /material-orders/{orderId}/messages:
+    get:
+      tags: [Materials]
+      operationId: listMaterialMessages
+      description: "Private messages between customer and supplier."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {type: object}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Materials]
+      operationId: sendMaterialMessage
+      description: "Send a message (module messaging)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /geo/districts:
     get:
       tags: [Geo]
@@ -3524,11 +4057,121 @@ components:
         units: {type: array, items: {type: string}}
         records: {type: array, items: {type: object}}
         charges: {type: array, items: {$ref: '#/components/schemas/RentalCharge'}}
+    MaterialProductPublic:
+      type: object
+      description: Public fields only — never phone or exact address.
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        source_locale: {type: string, enum: [en, si, ta]}
+        category: {type: object, properties: {code: {type: string}, title: {type: string}}}
+        brand: {type: [string, 'null']}
+        sku: {type: [string, 'null']}
+        attributes: {type: object, additionalProperties: {type: string}}
+        unit: {type: string, enum: [piece, kg, ton, bag, sheet, length, m, m2, m3, litre, box, roll, set, cube]}
+        pricing: {type: string, enum: [fixed, quote]}
+        price: {type: [string, 'null']}
+        min_order: {type: string}
+        stock_status: {type: string, enum: [in_stock, low, out, ask]}
+        available: {type: [string, 'null']}
+        district: {type: object}
+        area: {type: [string, 'null']}
+        collect: {type: boolean}
+        delivery_fee: {type: [string, 'null']}
+        delivery_note: {type: [string, 'null']}
+        supplier: {type: object, properties: {actor_id: {type: string, format: uuid}, name: {type: string}, verification: {type: [object, 'null']}}}
+    MaterialProductOwner:
+      allOf:
+        - $ref: '#/components/schemas/MaterialProductPublic'
+        - type: object
+          properties:
+            stock: {type: string}
+            low_stock_at: {type: [string, 'null']}
+            published: {type: boolean}
+            hidden_reason: {type: [string, 'null']}
+    MaterialProductInput:
+      type: object
+      required: [category, name, description, unit, pricing, district]
+      properties:
+        category: {type: string}
+        name: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 3000}
+        source_locale: {type: string, enum: [en, si, ta]}
+        brand: {type: string}
+        sku: {type: string}
+        attributes: {type: object, properties: {size: {type: string}, thickness: {type: string}, grade: {type: string}, colour: {type: string}, length: {type: string}, weight: {type: string}, standard: {type: string}}}
+        unit: {type: string}
+        pricing: {type: string, enum: [fixed, quote]}
+        price: {type: [string, 'null']}
+        min_order: {type: string}
+        low_stock_at: {type: [string, 'null']}
+        district: {type: string}
+        area: {type: string}
+        collect: {type: boolean}
+        delivery_fee: {type: [string, 'null'], description: Null = no delivery; 0 = free delivery.}
+        delivery_note: {type: string}
+    MaterialStockMove:
+      type: object
+      properties:
+        change: {type: string}
+        balance: {type: string}
+        reason: {type: string, enum: [restock, adjust, reserve, release, return, damaged, count]}
+        order_id: {type: [string, 'null'], format: uuid}
+        note: {type: [string, 'null']}
+        at: {type: string, format: date-time}
+    MaterialOrderInput:
+      type: object
+      required: [quantity, fulfilment, site_district]
+      properties:
+        quantity: {type: string, pattern: '^[0-9]+(\.[0-9]{1,3})?$'}
+        fulfilment: {type: string, enum: [collect, deliver]}
+        site_district: {type: string}
+        site_area: {type: string}
+        needed_by: {type: string, format: date}
+        note: {type: string, maxLength: 500}
+    MaterialIssue:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [wrong, damaged, missing, quality, other]}
+        quantity: {type: [string, 'null']}
+        description: {type: string}
+        wants: {type: string, enum: [replacement, refund, return, other]}
+        status: {type: string, enum: [open, agreed, rejected]}
+        supplier_note: {type: [string, 'null']}
+    MaterialOrder:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        side: {type: string, enum: [customer, supplier]}
+        status: {type: string, enum: [placed, confirmed, preparing, ready, dispatched, delivered, disputed, completed, cancelled, declined, expired]}
+        product: {type: object, properties: {id: {type: string, format: uuid}, name: {type: string}}}
+        supplier_name: {type: string}
+        unit: {type: string}
+        quantity: {type: string}
+        delivered_qty: {type: string}
+        unit_price: {type: string}
+        goods_amount: {type: string}
+        fulfilment: {type: string, enum: [collect, deliver]}
+        delivery_fee: {type: string}
+        total: {type: string}
+        site_district: {type: object}
+        site_area: {type: [string, 'null']}
+        needed_by: {type: [string, 'null'], format: date}
+        note: {type: [string, 'null']}
+        reason: {type: [string, 'null']}
+        cancelled_by: {type: [string, 'null']}
+        expires_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: string, format: date-time}
+        deliveries: {type: array, items: {type: object}}
+        issues: {type: array, items: {$ref: '#/components/schemas/MaterialIssue'}}
     Notification:
       type: object
       properties:
         id: {type: string, format: uuid}
-        kind: {type: string, enum: [new_request, new_quote, quote_accepted, quote_declined, new_message, new_review, review_reply, rental_request, rental_update, rental_message]}
+        kind: {type: string, enum: [new_request, new_quote, quote_accepted, quote_declined, new_message, new_review, review_reply, rental_request, rental_update, rental_message, material_order, material_update, material_message]}
         data: {type: object, description: 'IDs and short labels (request_id, quote_id, title, rating, version). Render text by kind.'}
         read: {type: boolean}
         created_at: {type: string, format: date-time}

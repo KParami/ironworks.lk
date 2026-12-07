@@ -75,6 +75,7 @@
       <a href="{{ route('admin.requests.index') }}" @if (request()->routeIs('admin.requests.*')) aria-current="page" @endif>{{ __('admin.nav.requests') }}</a>
       <a href="{{ route('admin.reviews.index') }}" @if (request()->routeIs('admin.reviews.*')) aria-current="page" @endif>{{ __('admin.nav.reviews') }}</a>
       <a href="{{ route('admin.rentals.index') }}" @if (request()->routeIs('admin.rentals.*')) aria-current="page" @endif>{{ __('admin.nav.rentals') }}</a>
+      <a href="{{ route('admin.materials.index') }}" @if (request()->routeIs('admin.materials.*')) aria-current="page" @endif>{{ __('admin.nav.materials') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
       <a href="{{ route('admin.providers.index') }}" @if (request()->routeIs('admin.providers.*')) aria-current="page" @endif>{{ __('admin.nav.providers') }}</a>
