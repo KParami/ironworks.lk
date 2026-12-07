@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../content/help_screen.dart';
+import '../rentals/my_rental_items_screen.dart';
 import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
@@ -145,6 +146,21 @@ class ProviderHome extends StatelessWidget {
             },
           ),
         ),
+        if (state.config.moduleOn('rentals', 'provider', fallback: false))
+          Card(
+            child: ListTile(
+              key: const Key('provider-rentals'),
+              leading: const Icon(Icons.construction),
+              title: Text(t.myRentalItems),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final id = actor['id'] as String?;
+                if (id != null) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRentalItemsScreen(actorId: id)));
+                }
+              },
+            ),
+          ),
         Card(
           child: ListTile(
             key: const Key('provider-faq'),

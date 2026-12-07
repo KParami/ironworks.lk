@@ -835,5 +835,271 @@
         "type": "String"
       }
     }
+  },
+  "acceptBooking": "Accept booking",
+  "acceptCharge": "Accept charge",
+  "acceptNewDates": "Accept the new dates",
+  "accessories": "Accessories",
+  "acknowledgeHandover": "Confirm what I received",
+  "addCharge": "Add a charge",
+  "addRentalItem": "Add equipment",
+  "addUnit": "Add unit",
+  "all": "All",
+  "approveExtension": "Approve extension",
+  "askExtension": "Keep it longer",
+  "blockBooking": "booked",
+  "blockDays": "Block days",
+  "blockMaintenance": "blocked",
+  "bookThis": "Book this equipment",
+  "brand": "Brand",
+  "brandModel": "Brand / model",
+  "cancelBooking": "Cancel booking",
+  "category": "Category",
+  "chargeAccepted": "Accepted",
+  "chargeCleaning": "Cleaning",
+  "chargeDamage": "Damage",
+  "chargeDelivery": "Delivery",
+  "chargeDisputed": "Disputed",
+  "chargeFuel": "Fuel",
+  "chargeLate": "Late return",
+  "chargeOther": "Other",
+  "chargeProposed": "Waiting for your answer",
+  "chargeType": "Type of charge",
+  "chargeWhat": "What is it for?",
+  "chargeWithdrawn": "Withdrawn",
+  "charges": "Extra charges",
+  "chooseDates": "Choose the start and end dates.",
+  "completeRental": "Close the rental",
+  "condition": "Condition",
+  "conditionFair": "Fair",
+  "conditionGood": "Good",
+  "conditionNew": "New",
+  "conditionNote": "Condition",
+  "customerAcknowledged": "Customer confirmed. {note}",
+  "@customerAcknowledged": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dates": "Dates",
+  "declineBooking": "Decline",
+  "declineExtension": "Decline extension",
+  "deposit": "Deposit",
+  "depositReceived": "Deposit received",
+  "depositRecordedOnly": "IRONWORKS.LK only records the deposit; it is paid and returned between you and the customer.",
+  "depositReturned": "Deposit returned",
+  "depositReturnedAsk": "How much of the deposit did you return? (0 if none)",
+  "depositToProvider": "Deposit (to the provider): LKR {amount}",
+  "@depositToProvider": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeCharge": "Dispute charge",
+  "editRentalItem": "Edit equipment",
+  "endDate": "End date",
+  "extensionAsked": "Customer asks to keep it until {date}",
+  "@extensionAsked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "extraCharges": "Other charges",
+  "extraChargesHelp": "Other charges (fuel, delivery, late return, damage)",
+  "fieldRequired": "Please fill this in.",
+  "fuelLevel": "Fuel level",
+  "handoverRecord": "Handover",
+  "hiddenByStaff": "Hidden by our team: {reason}",
+  "@hiddenByStaff": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDescription": "Description",
+  "itemName": "Name of the equipment",
+  "meterReading": "Meter / hours",
+  "minDays": "Shortest rental (days)",
+  "model": "Model",
+  "myRentalItems": "My equipment for rent",
+  "myRentals": "My rentals",
+  "needDelivery": "Deliver to my site",
+  "needOperator": "I need an operator",
+  "noRentalItems": "No equipment yet. Add your first item.",
+  "noRentalsYet": "No rentals yet.",
+  "noUnitsYet": "Add each machine as a unit so bookings can be tracked.",
+  "notPublishedLabel": "Not published",
+  "noteOptional": "Note (optional)",
+  "offersDelivery": "I can deliver",
+  "operator": "Operator",
+  "operatorIncluded": "An operator comes with this equipment",
+  "operatorNone": "No operator",
+  "operatorOptional": "Operator if asked",
+  "operatorRequired": "Always with operator",
+  "payProviderDirectly": "You pay the provider directly. IRONWORKS.LK does not take rental payments or deposits.",
+  "perDay": "LKR {amount} / day",
+  "@perDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "perHour": "LKR {amount} / hour",
+  "@perHour": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "perMonth": "LKR {amount} / month",
+  "@perMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "perWeek": "LKR {amount} / week",
+  "@perWeek": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "proposeOtherDates": "Propose other dates",
+  "proposedDates": "Provider proposes {start} → {end}",
+  "@proposedDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "providerLabel": "Provider",
+  "publishHelp": "Customers can find it and book. Needs a verified rental business and at least one unit.",
+  "publishedLabel": "Published",
+  "quantity": "Quantity",
+  "rateDay": "Price per day (LKR)",
+  "rateHour": "Price per hour (LKR, optional)",
+  "rateMonth": "Price per month (LKR, optional)",
+  "rateWeek": "Price per week (LKR, optional)",
+  "reason": "Reason",
+  "reasonOptional": "Reason (optional)",
+  "reasonRequired": "Reason",
+  "recordHandover": "Record handover",
+  "recordReturn": "Record return",
+  "removeBlock": "Remove block",
+  "rentEquipment": "Rent equipment",
+  "rentNothingFound": "No equipment found. Try another district or category.",
+  "rentOutIntro": "Rent out your machines, tools and scaffolding. Our team verifies your business before customers can see your equipment.",
+  "rentOutStart": "Start renting out equipment",
+  "rentPendingVerification": "Waiting for verification. You can add equipment now; it can be published after verification.",
+  "rentPurpose": "What is it for?",
+  "rentPurposeShort": "Tell the provider what you will use it for (at least 5 letters).",
+  "rentStatusActive": "With customer",
+  "rentStatusCancelled": "Cancelled",
+  "rentStatusCompleted": "Completed",
+  "rentStatusConfirmed": "Confirmed",
+  "rentStatusDeclined": "Declined",
+  "rentStatusExpired": "Expired",
+  "rentStatusProposed": "New dates proposed",
+  "rentStatusRequested": "Waiting for provider",
+  "rentStatusReturned": "Returned",
+  "rentalAmount": "Rental price",
+  "rentalBooking": "Rental booking",
+  "rentalBookingsProvider": "Bookings of my equipment",
+  "rentalTotal": "LKR {amount} for {days} days",
+  "@rentalTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "retireUnit": "Retire",
+  "returnRecord": "Return",
+  "save": "Save",
+  "searchWord": "Search",
+  "sendBookingRequest": "Send booking request",
+  "serialPrivate": "Serial number (only you see it)",
+  "serialShown": "Serial: {serial} (private)",
+  "@serialShown": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "siteAccess": "Site access notes",
+  "siteDistrict": "Site district",
+  "specs": "Specifications",
+  "startDate": "Start date",
+  "unitAvailable": "Available",
+  "unitCheckDone": "Check done",
+  "unitCheckHint": "What did you check or fix?",
+  "unitCode": "Unit code",
+  "unitMaintenance": "In maintenance",
+  "unitNeedsCheck": "Needs a check",
+  "unitRetired": "Retired",
+  "unitSerial": "Serial number",
+  "unitsCount": "{count} units",
+  "@unitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsFree": "{count} free on these dates",
+  "@unitsFree": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsLabel": "Units",
+  "verifiedLabel": "Verified",
+  "withdrawCharge": "Withdraw charge",
+  "rentOutEquipment": "Rent out my equipment",
+  "notifRentalRequest": "New rental request: {title}",
+  "@notifRentalRequest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRentalUpdate": "Rental updated: {title}",
+  "@notifRentalUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRentalMessage": "New message about the rental: {title}",
+  "@notifRentalMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

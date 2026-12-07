@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../rentals/rental_booking_screen.dart';
 import '../requests/provider_request_screen.dart';
 import '../requests/quote_thread_screen.dart';
 import '../requests/request_detail_screen.dart';
@@ -60,6 +61,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'new_message' => t.notifNewMessage(title),
       'new_review' => t.notifNewReview(title, (d['rating'] as int? ?? 0)),
       'review_reply' => t.notifReviewReply,
+      'rental_request' => t.notifRentalRequest(title),
+      'rental_update' => t.notifRentalUpdate(title),
+      'rental_message' => t.notifRentalMessage(title),
       _ => '',
     };
   }
@@ -76,6 +80,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'new_quote' || 'review_reply' when requestId != null => RequestDetailScreen(actorId: widget.actorId, requestId: requestId),
       'new_message' when quoteId != null => QuoteThreadScreen(actorId: widget.actorId, quoteId: quoteId, title: d['title'] as String? ?? ''),
       'new_review' => MyReviewsScreen(actorId: widget.actorId),
+      'rental_request' || 'rental_update' || 'rental_message' when d['booking_id'] != null =>
+        RentalBookingScreen(actorId: widget.actorId, bookingId: d['booking_id'] as String),
       _ => null,
     };
     if (screen != null) {

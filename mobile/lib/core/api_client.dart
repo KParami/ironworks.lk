@@ -61,7 +61,7 @@ class ApiClient {
   Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true, Map<String, String>? headers}) =>
       _send('POST', path, body: body, auth: auth, extraHeaders: headers);
 
-  Future<Map<String, dynamic>> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
+  Future<Map<String, dynamic>> patch(String path, {Object? body, Map<String, String>? headers}) => _send('PATCH', path, body: body, extraHeaders: headers);
 
   Future<Map<String, dynamic>> put(String path, {Object? body, Map<String, String>? headers}) => _send('PUT', path, body: body, extraHeaders: headers);
 
