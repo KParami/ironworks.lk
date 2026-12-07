@@ -1,0 +1,91 @@
+@php
+  $loc = app()->getLocale();
+  $theme = $site['theme']['light'] ?? [];
+  // Theme colours are validated as #RRGGBB in Settings (IW-027); anything else falls back to the defaults.
+  $c = fn (string $k, string $d) => preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($theme[$k] ?? '')) === 1 ? $theme[$k] : $d;
+  $loc3 = fn ($v) => is_array($v) ? (($v[$loc] ?? '') !== '' ? $v[$loc] : ($v['en'] ?? '')) : '';
+@endphp
+<!DOCTYPE html>
+<html lang="{{ $loc }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@yield('title', __('site.tagline')) · {{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}</title>
+<meta name="description" content="{{ __('site.meta_description') }}">
+@hasSection('noindex')<meta name="robots" content="noindex, nofollow">@endif
+<style nonce="{{ $cspNonce }}">
+  :root { --primary:{{ $c('primary', '#2B2D31') }}; --on-primary:{{ $c('on_primary', '#FFFFFF') }}; --accent:{{ $c('secondary', '#C2410C') }}; --on-accent:{{ $c('on_secondary', '#FFFFFF') }};
+          --bg:{{ $c('background', '#F3F4F6') }}; --ink:{{ $c('on_background', '#2B2D31') }}; --card:{{ $c('surface', '#FFFFFF') }}; --on-card:{{ $c('on_surface', '#2B2D31') }};
+          --line:#d1d5db; --danger:#a1271b; --ok:#1f6f3f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--accent); }
+  header { background:var(--primary); color:var(--on-primary); }
+  .bar { max-width:1100px; margin:0 auto; padding:12px 16px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  header a, header button { color:var(--on-primary); }
+  .brand { font-weight:800; letter-spacing:.5px; text-decoration:none; font-size:1.15rem; }
+  nav.langs a { margin-left:10px; }
+  nav.langs a[aria-current="true"] { font-weight:700; text-decoration:none; border-bottom:2px solid var(--accent); }
+  .user { display:flex; gap:10px; align-items:center; }
+  form.inline { display:inline; }
+  main { max-width:1100px; margin:24px auto; padding:0 16px; }
+  .narrow { max-width:520px; margin:0 auto; }
+  .card { background:var(--card); color:var(--on-card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:16px; }
+  h1 { font-size:1.6rem; line-height:1.3; margin:0 0 12px; }
+  h2 { font-size:1.2rem; margin:0 0 8px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  input, select { width:100%; padding:12px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
+  input:focus, button:focus, a:focus, select:focus { outline:3px solid #f2b705; outline-offset:2px; }
+  .btn { display:inline-block; margin-top:16px; min-height:48px; padding:12px 22px; background:var(--accent); color:var(--on-accent); border:0; border-radius:8px; font-size:1rem; cursor:pointer; text-decoration:none; font-family:inherit; }
+  .btn.secondary { background:var(--primary); color:var(--on-primary); }
+  button.link { background:none; border:0; text-decoration:underline; cursor:pointer; font:inherit; padding:0; }
+  .error { color:var(--danger); margin-top:8px; }
+  .status { color:var(--ok); }
+  .muted { opacity:.8; }
+  .hero { background:var(--card); border-radius:16px; padding:32px 24px; margin-bottom:20px; border:1px solid var(--line); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  .ad { position:relative; display:block; text-decoration:none; color:inherit; }
+  .ad img { width:100%; height:auto; display:block; border-radius:10px 10px 0 0; }
+  .sponsored { display:inline-block; font-size:.8rem; padding:1px 8px; border-radius:4px; background:var(--bg); color:var(--ink); border:1px solid var(--line); }
+  .notice { background:#fff7ed; color:#7c2d12; border:1px solid #fdba74; border-radius:10px; padding:12px 16px; margin-bottom:16px; }
+  footer { border-top:1px solid var(--line); margin-top:40px; }
+  footer .bar { color:var(--ink); font-size:.9rem; display:block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="{{ route('site.home') }}">{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}</a>
+    <nav class="langs" aria-label="{{ __('site.language') }}">
+      @foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $code => $name)
+        <a href="?lang={{ $code }}" lang="{{ $code }}" @if ($loc === $code) aria-current="true" @endif>{{ $name }}</a>
+      @endforeach
+    </nav>
+    <div class="user">
+      @if ($siteUser)
+        <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
+        <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
+      @else
+        <a href="{{ route('site.sign-in') }}">{{ __('site.sign_in') }}</a>
+      @endif
+    </div>
+  </div>
+</header>
+<main>
+  @if (($site['announcement.enabled'] ?? false) && $loc3($site['announcement.text'] ?? null) !== '')
+    <div class="notice" role="status">{{ $loc3($site['announcement.text']) }}</div>
+  @endif
+  @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
+  @yield('content')
+</main>
+<footer>
+  <div class="bar">
+    <p><strong>{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}</strong>@if (($site['company.legal_name'] ?? '') !== '') · {{ $site['company.legal_name'] }}@endif
+      @if (($site['company.registration_no'] ?? '') !== '') · {{ __('site.reg_no') }} {{ $site['company.registration_no'] }}@endif</p>
+    @if ($loc3($site['company.address'] ?? null) !== '')<p>{{ $loc3($site['company.address']) }}</p>@endif
+    <p>@if (($site['company.phone'] ?? '') !== ''){{ $site['company.phone'] }} · @endif @if (($site['company.email'] ?? '') !== '')<a href="mailto:{{ $site['company.email'] }}">{{ $site['company.email'] }}</a>@endif</p>
+    <p class="muted">{{ __('site.sponsored_note') }}</p>
+  </div>
+</footer>
+</body>
+</html>

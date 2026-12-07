@@ -41,6 +41,22 @@ class TokenService
         });
     }
 
+    /** Website session (IW-050): no tokens; the session ID is kept server-side in the browser's cookie session. */
+    public function startWebSession(User $user, ?Device $device, ?string $ip): AuthSession
+    {
+        return DB::transaction(function () use ($user, $device, $ip) {
+            $session = AuthSession::create([
+                'user_id' => $user->id,
+                'device_id' => $device?->id,
+                'ip_hash' => $ip !== null ? Secrets::keyedHash('ip', $ip) : null,
+                'last_seen_at' => now(),
+            ]);
+            $this->audit->record('auth.signed_in', $user, $session, ['device' => $device !== null, 'web' => true]);
+
+            return $session;
+        });
+    }
+
     public function refresh(string $plainRefreshToken): array
     {
         $hash = Secrets::keyedHash('refresh', $plainRefreshToken);
