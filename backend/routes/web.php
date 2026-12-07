@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
@@ -92,6 +93,10 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/support/{ticketId}/escalate', [SupportController::class, 'escalate'])->whereUuid('ticketId')->middleware('staff.can:support.cases')->name('support.escalate');
         Route::get('/support/{ticketId}/attachments/{attachmentId}', [SupportController::class, 'attachment'])->whereUuid('ticketId')->whereUuid('attachmentId')->middleware('staff.can:support.cases')->name('support.attachment');
         // Verification queue and case-bound document viewer (IW-017).
+        // Service categories (IW-024).
+        Route::get('/categories', [CategoryController::class, 'index'])->middleware('staff.can:content.publish|content.draft')->name('categories.index');
+        Route::get('/categories/{categoryId}', [CategoryController::class, 'edit'])->whereUuid('categoryId')->middleware('staff.can:content.publish|content.draft')->name('categories.edit');
+        Route::post('/categories/{categoryId}', [CategoryController::class, 'update'])->whereUuid('categoryId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('categories.update');
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
         Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
@@ -126,6 +131,7 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
 // Public website (IW-050, SUR-01): every host except the admin host. Sign-in with an SMS code for people without the app.
 Route::middleware('site')->name('site.')->group(function () {
     Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::get('/services', [SiteController::class, 'services'])->name('services');
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
     Route::get('/sign-in', [SiteController::class, 'signIn'])->name('sign-in');
     Route::post('/sign-in', [SiteController::class, 'requestCode'])->middleware('throttle:10,1')->name('sign-in.request');

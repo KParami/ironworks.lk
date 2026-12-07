@@ -5,6 +5,7 @@ import 'api_client.dart';
 import 'auth_repository.dart';
 import 'ads_repository.dart';
 import 'billing_repository.dart';
+import 'catalog_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'config.dart';
@@ -22,6 +23,7 @@ class AppState extends ChangeNotifier {
         picker = picker ?? NativeDocumentPicker(),
         links = links ?? NativeLinkOpener(),
         ads = AdsRepository(api),
+        catalog = CatalogRepository(api),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
         billing = BillingRepository(api),
@@ -51,6 +53,7 @@ class AppState extends ChangeNotifier {
   final SupportRepository support;
   final BillingRepository billing;
   final AdsRepository ads;
+  final CatalogRepository catalog;
   final DocumentPicker picker;
   final LinkOpener links;
   final RemoteConfigRepository configRepo;

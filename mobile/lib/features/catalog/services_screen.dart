@@ -1,0 +1,104 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/messages.dart';
+
+/// Browse service categories in the chosen language (IW-024). Requests for a chosen service follow (IW-032).
+class ServicesScreen extends StatefulWidget {
+  const ServicesScreen({super.key});
+
+  @override
+  State<ServicesScreen> createState() => _ServicesScreenState();
+}
+
+class _ServicesScreenState extends State<ServicesScreen> {
+  List<Map<String, dynamic>>? _families;
+  String? _error;
+  String? _locale;
+  String _query = '';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context).languageCode;
+    if (locale != _locale) {
+      _locale = locale;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final repo = AppScope.of(context).catalog;
+    final locale = _locale!;
+    _error = null; // no setState here: this also runs from didChangeDependencies (during build)
+    try {
+      final list = await repo.categories(locale);
+      if (mounted) {
+        setState(() => _families = list);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final Widget body;
+    if (_error != null) {
+      body = ListView(padding: const EdgeInsets.all(16), children: [
+        ErrorBanner(message: _error!),
+        OutlinedButton(
+          key: const Key('services-retry'),
+          onPressed: () {
+            setState(() => _error = null);
+            _load();
+          },
+          child: Text(t.retry),
+        ),
+      ]);
+    } else if (_families == null) {
+      body = const Center(child: CircularProgressIndicator());
+    } else {
+      final q = _query.trim().toLowerCase();
+      final shown = <Map<String, dynamic>>[];
+      for (final f in _families!) {
+        final children = (f['children'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+        final familyHit = q.isEmpty || (f['title'] as String? ?? '').toLowerCase().contains(q);
+        final hits = familyHit ? children : children.where((c) => (c['title'] as String? ?? '').toLowerCase().contains(q)).toList();
+        if (hits.isNotEmpty) {
+          shown.add({...f, 'children': hits});
+        }
+      }
+      body = ListView(
+        key: const Key('services-list'),
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            key: const Key('services-search'),
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: t.servicesSearch),
+            onChanged: (v) => setState(() => _query = v),
+          ),
+          const SizedBox(height: 8),
+          if (shown.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t.servicesNone, key: const Key('services-empty'))),
+          for (final f in shown)
+            Card(
+              child: ExpansionTile(
+                key: Key('family-${f['code']}'),
+                initiallyExpanded: q.isNotEmpty,
+                title: Text(f['title'] as String? ?? ''),
+                children: [
+                  for (final c in (f['children'] as List<dynamic>).cast<Map<String, dynamic>>())
+                    ListTile(key: Key('category-${c['code']}'), dense: true, title: Text(c['title'] as String? ?? '')),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
+    return Scaffold(appBar: AppBar(title: Text(t.servicesTitle)), body: body);
+  }
+}

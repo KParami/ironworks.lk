@@ -40,6 +40,8 @@ return [
     'profiles' => 'Your profiles',
     'personal_profile' => 'Personal profile',
     'more_coming' => 'Requests, quotes, invoices and help will be added to the website step by step. Everything is already in the app.',
+    'services' => 'Services',
+    'services_intro' => 'Everything people can ask for on IRONWORKS.LK. Choose a service in the app, or sign in here, to describe your job.',
     'maintenance_title' => 'We are updating the website',
     'maintenance_body' => 'Please try again shortly.',
 ];

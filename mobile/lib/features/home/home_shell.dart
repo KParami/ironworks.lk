@@ -8,6 +8,7 @@ import '../../ui/messages.dart';
 import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
+import '../catalog/services_screen.dart';
 import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -176,6 +177,12 @@ class _HomeTab extends StatelessWidget {
               }
             },
           ),
+        ListTile(
+          key: const Key('services-link'),
+          leading: const Icon(Icons.handyman_outlined),
+          title: Text(t.servicesTitle),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServicesScreen())),
+        ),
         ListTile(
           key: const Key('help-support-link'),
           leading: const Icon(Icons.support_agent),
