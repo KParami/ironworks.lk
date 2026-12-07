@@ -9,7 +9,10 @@ import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import '../catalog/services_screen.dart';
+import '../notifications/notifications_screen.dart';
+import '../providers/my_provider_profile_screen.dart';
 import '../requests/my_requests_screen.dart';
+import '../requests/request_feed_screen.dart';
 import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -70,12 +73,26 @@ class _HomeShellState extends State<HomeShell> {
     final state = AppScope.of(context);
     final provider = state.providerMode;
     // Same five slots in both modes (UX5-02, ADR-017 P-1); what is behind them depends on the mode.
+    final actorId = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+    // Search · Post · Activity · Messages now open the real screens (IW-024…041); without a profile they say so.
     final pages = <Widget>[
       provider ? ProviderHome(onAction: _onAction) : _HomeTab(onAction: _onAction),
-      _ComingSoon(hint: provider ? t.tabHintProviderSearch : t.tabHintCustomerSearch),
-      _ComingSoon(hint: provider ? t.tabHintProviderPost : t.tabHintCustomerPost),
-      _ComingSoon(hint: provider ? t.tabHintProviderActivity : t.tabHintCustomerActivity),
-      const _ComingSoon(),
+      actorId == null
+          ? _ComingSoon(hint: provider ? t.tabHintProviderSearch : t.tabHintCustomerSearch)
+          : provider
+              ? RequestFeedScreen(key: const Key('tab-feed'), actorId: actorId)
+              : const ServicesScreen(key: Key('tab-services')),
+      actorId == null
+          ? _ComingSoon(hint: provider ? t.tabHintProviderPost : t.tabHintCustomerPost)
+          : provider
+              ? MyProviderProfileScreen(key: const Key('tab-profile'), actorId: actorId)
+              : const ServicesScreen(key: Key('tab-post')),
+      actorId == null
+          ? _ComingSoon(hint: provider ? t.tabHintProviderActivity : t.tabHintCustomerActivity)
+          : provider
+              ? RequestFeedScreen(key: const Key('tab-quotes'), actorId: actorId, quotesOnly: true)
+              : MyRequestsScreen(key: const Key('tab-requests'), actorId: actorId),
+      actorId == null ? const _ComingSoon() : NotificationsScreen(key: Key('tab-inbox-$actorId'), actorId: actorId, embedded: true),
     ];
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(

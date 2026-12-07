@@ -22,6 +22,7 @@ class RequestPresenter
             'status' => $r->status === 'open' && ! $r->closes_at->isFuture() ? 'expired' : $r->status,
             'closes_at' => $r->closes_at->utc()->toIso8601ZuluString(), 'created_at' => $r->created_at->utc()->toIso8601ZuluString(),
             'hidden_reason' => $r->hidden_reason,
+            'completed_at' => $r->completed_at?->utc()->toIso8601ZuluString(),
         ];
     }
 

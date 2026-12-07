@@ -9,6 +9,8 @@ use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\User;
 use App\Domain\Jobs\Services\RequestPresenter;
 use App\Domain\Jobs\Services\RequestService;
+use App\Domain\Reviews\Models\Review;
+use App\Domain\Reviews\Services\ReviewService;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -80,7 +82,8 @@ class SiteRequestController extends Controller
         }
 
         return view('site.requests.show', ['r' => $this->present->request($r, App::getLocale()),
-            'quotes' => $r->quotes->map(fn ($q) => $this->present->quote($q, $actor->id))->all()]);
+            'quotes' => $r->quotes->map(fn ($q) => $this->present->quote($q, $actor->id))->all(),
+            'review' => Review::query()->where('request_id', $r->id)->first()?->toPublic()]);
     }
 
     public function cancel(Request $request, string $requestId): RedirectResponse
@@ -95,6 +98,21 @@ class SiteRequestController extends Controller
         [$user, $actor] = $this->me($request);
 
         return $this->attempt(fn () => $this->requests->accept($user, $actor, $quoteId), __('site.quote_accepted'));
+    }
+
+    public function complete(Request $request, string $requestId, ReviewService $reviews): RedirectResponse
+    {
+        [$user, $actor] = $this->me($request);
+
+        return $this->attempt(fn () => $reviews->complete($user, $actor, $requestId), __('site.job_completed'));
+    }
+
+    public function review(Request $request, string $requestId, ReviewService $reviews): RedirectResponse
+    {
+        [$user, $actor] = $this->me($request);
+        $data = $request->validate(['rating' => ['required', 'integer', 'min:1', 'max:5'], 'body' => ['nullable', 'string', 'max:1000', 'not_regex:/[<>]/']]);
+
+        return $this->attempt(fn () => $reviews->create($user, $actor, $requestId, (int) $data['rating'], $data['body'] ?? null), __('site.review_thanks'));
     }
 
     public function thread(Request $request, string $quoteId): View

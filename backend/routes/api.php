@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
+use App\Http\Controllers\Api\V1\ReviewNotificationController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\VerificationController;
@@ -103,6 +104,15 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/quotes/{quoteId}/withdraw', [ServiceRequestController::class, 'withdraw'])->whereUuid('quoteId')->middleware('actor')->name('api.v1.quotes.withdraw');
     Route::get('/quotes/{quoteId}/messages', [ServiceRequestController::class, 'messages'])->whereUuid('quoteId')->middleware('actor:allow-suspended')->name('api.v1.quotes.messages');
     Route::post('/quotes/{quoteId}/messages', [ServiceRequestController::class, 'send'])->whereUuid('quoteId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.quotes.messages.send');
+
+    // Job completion and reviews (IW-041); in-app notification centre (IW-035).
+    Route::post('/requests/{requestId}/complete', [ReviewNotificationController::class, 'complete'])->whereUuid('requestId')->middleware('actor')->name('api.v1.requests.complete');
+    Route::post('/requests/{requestId}/review', [ReviewNotificationController::class, 'review'])->whereUuid('requestId')->middleware(['module:reviews', 'actor'])->name('api.v1.requests.review');
+    Route::post('/reviews/{reviewId}/reply', [ReviewNotificationController::class, 'reply'])->whereUuid('reviewId')->middleware(['module:reviews', 'actor'])->name('api.v1.reviews.reply');
+    Route::get('/me/reviews', [ReviewNotificationController::class, 'received'])->middleware('actor:allow-suspended')->name('api.v1.me.reviews');
+    Route::get('/notifications', [ReviewNotificationController::class, 'notifications'])->middleware('actor:allow-suspended')->name('api.v1.notifications.index');
+    Route::post('/notifications/read-all', [ReviewNotificationController::class, 'readAll'])->middleware('actor:allow-suspended')->name('api.v1.notifications.read-all');
+    Route::post('/notifications/{notificationId}/read', [ReviewNotificationController::class, 'read'])->whereUuid('notificationId')->middleware('actor:allow-suspended')->name('api.v1.notifications.read');
 
     // Own provider profile (IW-030): profile in X-Actor-Id, edit_profile + service-provider role.
     Route::get('/me/provider-profile', [ProviderController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.provider-profile.show');

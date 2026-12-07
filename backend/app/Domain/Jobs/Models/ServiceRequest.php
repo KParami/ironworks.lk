@@ -40,7 +40,7 @@ class ServiceRequest extends Model
 
     protected $attributes = ['status' => 'open', 'scope' => 'both', 'timing' => 'flexible'];
 
-    protected $casts = ['closes_at' => 'datetime', 'awarded_at' => 'datetime', 'hidden_at' => 'datetime', 'budget_min' => 'decimal:2', 'budget_max' => 'decimal:2'];
+    protected $casts = ['closes_at' => 'datetime', 'awarded_at' => 'datetime', 'completed_at' => 'datetime', 'hidden_at' => 'datetime', 'budget_min' => 'decimal:2', 'budget_max' => 'decimal:2'];
 
     public function category(): BelongsTo
     {

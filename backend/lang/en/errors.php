@@ -220,4 +220,10 @@ return [
     'messages' => [
         'closed' => 'This conversation is closed.',
     ],
+    'reviews' => [
+        'not_awarded' => 'Only a job with an accepted quote can be marked completed.',
+        'not_completed' => 'Mark the job completed before writing a review.',
+        'already_reviewed' => 'You already reviewed this job.',
+        'already_replied' => 'You already replied to this review.',
+    ],
 ];

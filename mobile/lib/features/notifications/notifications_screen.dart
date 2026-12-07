@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/app_state.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/messages.dart';
+import '../requests/provider_request_screen.dart';
+import '../requests/quote_thread_screen.dart';
+import '../requests/request_detail_screen.dart';
+import '../reviews/my_reviews_screen.dart';
+
+/// In-app notification centre (IW-035): new requests, quotes, decisions, messages and reviews. Tapping opens the item.
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({super.key, required this.actorId, this.embedded = false});
+
+  final String actorId;
+
+  /// Shown inside the bottom-bar tab (no own app bar).
+  final bool embedded;
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<Map<String, dynamic>>? _items;
+  int _unread = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final res = await AppScope.of(context).notifications.list(widget.actorId);
+      if (mounted) {
+        setState(() {
+          _items = (res['data'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+          _unread = res['unread'] as int? ?? 0;
+          _error = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    }
+  }
+
+  String _text(AppLocalizations t, Map<String, dynamic> n) {
+    final d = (n['data'] as Map<String, dynamic>?) ?? const {};
+    final title = d['title'] as String? ?? '';
+    return switch (n['kind'] as String?) {
+      'new_request' => t.notifNewRequest(title),
+      'new_quote' => t.notifNewQuote(title),
+      'quote_accepted' => t.notifQuoteAccepted(title),
+      'quote_declined' => t.notifQuoteDeclined(title),
+      'new_message' => t.notifNewMessage(title),
+      'new_review' => t.notifNewReview(title, (d['rating'] as int? ?? 0)),
+      'review_reply' => t.notifReviewReply,
+      _ => '',
+    };
+  }
+
+  Future<void> _open(Map<String, dynamic> n) async {
+    final state = AppScope.of(context);
+    final nav = Navigator.of(context);
+    final d = (n['data'] as Map<String, dynamic>?) ?? const {};
+    await state.notifications.read(widget.actorId, n['id'] as String);
+    final requestId = d['request_id'] as String?;
+    final quoteId = d['quote_id'] as String?;
+    final Widget? screen = switch (n['kind'] as String?) {
+      'new_request' || 'quote_accepted' || 'quote_declined' when requestId != null => ProviderRequestScreen(actorId: widget.actorId, requestId: requestId),
+      'new_quote' || 'review_reply' when requestId != null => RequestDetailScreen(actorId: widget.actorId, requestId: requestId),
+      'new_message' when quoteId != null => QuoteThreadScreen(actorId: widget.actorId, quoteId: quoteId, title: d['title'] as String? ?? ''),
+      'new_review' => MyReviewsScreen(actorId: widget.actorId),
+      _ => null,
+    };
+    if (screen != null) {
+      await nav.push(MaterialPageRoute<void>(builder: (_) => screen));
+    }
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final items = _items;
+    final body = _error != null
+        ? ListView(padding: const EdgeInsets.all(16), children: [ErrorBanner(message: _error!), OutlinedButton(onPressed: _load, child: Text(t.retry))])
+        : items == null
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(
+                  key: const Key('notifications'),
+                  padding: const EdgeInsets.all(8),
+                  children: [
+                    if (_unread > 0)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          key: const Key('notif-read-all'),
+                          onPressed: () async {
+                            await AppScope.of(context).notifications.readAll(widget.actorId);
+                            await _load();
+                          },
+                          child: Text(t.markAllRead),
+                        ),
+                      ),
+                    if (items.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(t.noNotifications, key: const Key('notif-empty'))),
+                    for (final n in items)
+                      ListTile(
+                        key: Key('notif-${n['id']}'),
+                        leading: Icon(n['read'] == true ? Icons.notifications_none : Icons.notifications_active, color: n['read'] == true ? null : Theme.of(context).colorScheme.primary),
+                        title: Text(_text(t, n), style: n['read'] == true ? null : const TextStyle(fontWeight: FontWeight.w600)),
+                        onTap: () => _open(n),
+                      ),
+                  ],
+                ),
+              );
+    return widget.embedded ? body : Scaffold(appBar: AppBar(title: Text(t.notificationsTitle)), body: body);
+  }
+}

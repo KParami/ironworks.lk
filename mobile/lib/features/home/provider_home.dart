@@ -7,6 +7,7 @@ import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import '../providers/my_provider_profile_screen.dart';
 import '../requests/request_feed_screen.dart';
+import '../reviews/my_reviews_screen.dart';
 import 'home_sections_view.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
@@ -110,6 +111,20 @@ class ProviderHome extends StatelessWidget {
               final id = actor['id'] as String?;
               if (id != null) {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RequestFeedScreen(actorId: id, quotesOnly: true)));
+              }
+            },
+          ),
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('provider-reviews'),
+            leading: const Icon(Icons.star_outline),
+            title: Text(t.myReviews),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              final id = actor['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyReviewsScreen(actorId: id)));
               }
             },
           ),

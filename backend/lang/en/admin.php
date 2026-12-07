@@ -93,6 +93,7 @@ return [
     'subject' => 'Subject',
     'details' => 'Details',
     'nav' => [
+        'reviews' => 'Reviews',
         'requests' => 'Requests',
         'providers' => 'Providers',
         'categories' => 'Categories',
@@ -763,5 +764,13 @@ return [
         'hidden_label' => 'Hidden',
         'hidden' => 'Request hidden.',
         'shown' => 'Request shown again.',
+    ],
+    'reviews' => [
+        'intro' => 'Reviews come only from customers who accepted a quote and completed the job. Staff never edit a review and nothing can be paid to change one; hide only abuse, personal data or proven fakes, with a reason.',
+        'rating' => 'Rating',
+        'text' => 'Review',
+        'reply' => 'Reply',
+        'hidden' => 'Review hidden.',
+        'shown' => 'Review shown again.',
     ],
 ];
