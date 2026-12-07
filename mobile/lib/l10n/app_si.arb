@@ -261,5 +261,8 @@
   "payStatusRejected": "තහවුරු නොවීය",
   "receiptNo": "රිසිට්පත {number}",
   "creditNote": "Credit note {number} මගින් අවලංගු කළා",
-  "invoiceLines": "අයිතම"
+  "invoiceLines": "අයිතම",
+  "payLankaQr": "LankaQR",
+  "lankaQrHint": "ඔබේ බැංකු app එකෙන් මෙම කේතය scan කර ගෙවා, ඉන්පසු \"මම ගෙව්වා\" ඔබා යොමු අංකය ඇතුළත් කරන්න.",
+  "noPaymentMethods": "දැන් ගෙවීම් ක්‍රමයක් ලබා ගත නොහැක. කරුණාකර සහාය අමතන්න."
 }

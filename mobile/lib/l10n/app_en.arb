@@ -355,5 +355,8 @@
       }
     }
   },
-  "invoiceLines": "Items"
+  "invoiceLines": "Items",
+  "payLankaQr": "LankaQR",
+  "lankaQrHint": "Scan this code with your bank app, pay, then tap \"I have paid\" and enter the reference.",
+  "noPaymentMethods": "No payment method is available right now. Please contact support."
 }

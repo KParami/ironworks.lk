@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -92,6 +93,30 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> delete(String path, {Map<String, String>? headers}) => _send('DELETE', path, extraHeaders: headers);
+
+  /// Downloads bytes (e.g. the LankaQR image) from an authenticated API path.
+  Future<Uint8List> getBytes(String path, {Map<String, String>? headers}) async {
+    final token = await tokens.accessToken();
+    final http.Response res;
+    try {
+      res = await _http.get(Uri.parse('$baseUrl$path'), headers: {
+        'Accept-Language': localeCode,
+        'X-App-Version': AppConfig.appVersion,
+        if (token != null) 'Authorization': 'Bearer $token',
+        ...?headers,
+      }).timeout(const Duration(seconds: 30));
+    } on SocketException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    } on http.ClientException {
+      throw ApiException(status: 0, code: 'offline', message: '');
+    }
+    if (res.statusCode == 200) {
+      return res.bodyBytes;
+    }
+    throw ApiException(status: res.statusCode, code: res.statusCode == 404 ? 'not_found' : 'http_${res.statusCode}', message: '');
+  }
 
   /// Sends raw file bytes to a signed upload link from POST /files/upload-intents (IW-016).
   /// The link is absolute; it is only ever one returned by our own API.

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'api_client.dart';
 import 'document_picker.dart';
 import 'file_uploader.dart';
@@ -17,6 +19,8 @@ class BillingRepository {
   }
 
   Future<Map<String, dynamic>> invoice(String actorId, String id) => api.get('/billing/invoices/$id', headers: _h(actorId));
+
+  Future<Uint8List> lankaQr(String actorId) => api.getBytes('/billing/lankaqr.png', headers: _h(actorId));
 
   Future<Map<String, dynamic>> profile(String actorId) => api.get('/billing/profile', headers: _h(actorId));
 

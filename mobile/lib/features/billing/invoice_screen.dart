@@ -1,3 +1,4 @@
+// Uint8List comes through material_ui (Flutter foundation re-exports it).
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -52,7 +53,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _PaySheet(actorId: widget.actorId, invoiceId: widget.invoiceId, owed: outstanding(inv['total'] as String, inv['paid_total'] as String)),
+      builder: (_) => _PaySheet(
+        actorId: widget.actorId,
+        invoiceId: widget.invoiceId,
+        owed: outstanding(inv['total'] as String, inv['paid_total'] as String),
+        methods: [for (final m in (inv['payment_methods'] as List<dynamic>? ?? const [])) (m as Map<String, dynamic>)['code'] as String],
+      ),
     );
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).paySent)));
@@ -78,9 +84,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     }
     final lines = (inv['lines'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
     final payments = (inv['payments'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
-    final instr = inv['payment_instructions'] as Map<String, dynamic>?;
+    final methods = (inv['payment_methods'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
     final hasOpen = payments.any((p) => p['status'] == 'submitted');
-    final canPay = inv['status'] == 'issued' && !hasOpen;
+    final canPay = inv['status'] == 'issued' && !hasOpen && methods.isNotEmpty;
     final loc = Localizations.localeOf(context).languageCode;
     final cn = inv['credit_note'] as Map<String, dynamic>?;
     return Scaffold(
@@ -118,19 +124,77 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 if (p['message'] != null) p['message'] as String,
               ].join('\n')),
             ),
-          if (instr != null) ...[
+          if (inv['status'] == 'issued') ...[
             const Divider(),
             Text(t.howToPay, style: Theme.of(context).textTheme.titleSmall),
-            if ((instr['account_number'] as String? ?? '').isEmpty)
-              Text(t.bankNotSet, key: const Key('bank-not-set'))
-            else ...[
-              SelectableText('${instr['account_name']}\n${instr['bank']} ${instr['branch']}\n${instr['account_number']}', key: const Key('bank-details')),
-              if (((instr['instructions'] as Map<String, dynamic>?)?[loc] as String? ?? '').isNotEmpty) Text((instr['instructions'] as Map<String, dynamic>)[loc] as String),
-            ],
+            if (methods.isEmpty) Text(t.noPaymentMethods, key: const Key('no-methods')),
+            for (final m in methods) _MethodCard(actorId: widget.actorId, method: m, locale: loc),
           ],
           const SizedBox(height: 12),
           if (canPay) FilledButton.icon(key: const Key('i-have-paid'), icon: const Icon(Icons.receipt_long), label: Text(t.iHavePaid), onPressed: _pay),
         ],
+      ),
+    );
+  }
+}
+
+String paymentMethodName(AppLocalizations t, String code) => switch (code) {
+      'cash_deposit' => t.payCashDeposit,
+      'lankaqr' => t.payLankaQr,
+      _ => t.payBankTransfer,
+    };
+
+/// One payment method staff switched on: bank details, or the LankaQR code (fetched with the payer's sign-in).
+class _MethodCard extends StatefulWidget {
+  const _MethodCard({required this.actorId, required this.method, required this.locale});
+
+  final String actorId;
+  final Map<String, dynamic> method;
+  final String locale;
+
+  @override
+  State<_MethodCard> createState() => _MethodCardState();
+}
+
+class _MethodCardState extends State<_MethodCard> {
+  Future<Uint8List>? _qr;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.method['code'] == 'lankaqr' && _qr == null) {
+      _qr = AppScope.of(context).billing.lankaQr(widget.actorId);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final code = widget.method['code'] as String? ?? '';
+    final extra = (widget.method['extra'] as Map<String, dynamic>?) ?? const {};
+    final instructions = ((widget.method['instructions'] as Map<String, dynamic>?)?[widget.locale] as String?) ?? '';
+    return Card(
+      key: Key('method-$code'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(paymentMethodName(t, code), style: Theme.of(context).textTheme.titleSmall),
+            if (code == 'lankaqr') ...[
+              if ((extra['merchant_name'] as String? ?? '').isNotEmpty) Text(extra['merchant_name'] as String),
+              FutureBuilder<Uint8List>(
+                future: _qr,
+                builder: (context, snap) => snap.hasData
+                    ? Center(child: Image.memory(snap.data!, key: const Key('lankaqr-image'), width: 220, height: 220, gaplessPlayback: true))
+                    : (snap.hasError ? Text(t.genericError) : const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))),
+              ),
+              Text(t.lankaQrHint),
+            ] else
+              SelectableText('${extra['account_name'] ?? ''}\n${extra['bank'] ?? ''} ${extra['branch'] ?? ''}\n${extra['account_number'] ?? ''}', key: Key('bank-details-$code')),
+            if (instructions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(instructions)),
+          ],
+        ),
       ),
     );
   }
@@ -154,11 +218,12 @@ class _Row extends StatelessWidget {
 }
 
 class _PaySheet extends StatefulWidget {
-  const _PaySheet({required this.actorId, required this.invoiceId, required this.owed});
+  const _PaySheet({required this.actorId, required this.invoiceId, required this.owed, required this.methods});
 
   final String actorId;
   final String invoiceId;
   final String owed;
+  final List<String> methods;
 
   @override
   State<_PaySheet> createState() => _PaySheetState();
@@ -168,7 +233,7 @@ class _PaySheetState extends State<_PaySheet> {
   final _form = GlobalKey<FormState>();
   late final _amount = TextEditingController(text: widget.owed);
   final _reference = TextEditingController();
-  String _method = 'bank_transfer';
+  late String _method = widget.methods.first;
   DateTime _date = DateTime.now();
   String? _slipId;
   String? _slipName;
@@ -262,10 +327,7 @@ class _PaySheetState extends State<_PaySheet> {
                 key: const Key('pay-method'),
                 initialValue: _method,
                 decoration: InputDecoration(labelText: t.payMethod),
-                items: [
-                  DropdownMenuItem(value: 'bank_transfer', child: Text(t.payBankTransfer)),
-                  DropdownMenuItem(value: 'cash_deposit', child: Text(t.payCashDeposit)),
-                ],
+                items: [for (final m in widget.methods) DropdownMenuItem(value: m, child: Text(paymentMethodName(t, m)))],
                 onChanged: _busy ? null : (v) => setState(() => _method = v ?? _method),
               ),
               TextFormField(

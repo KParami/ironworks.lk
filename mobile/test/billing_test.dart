@@ -30,6 +30,7 @@ class BillingBackend {
   String status = 'issued';
   List<Map<String, dynamic>> payments = [];
   bool bankSet = true;
+  bool qrOn = false;
 
   Map<String, dynamic> invoice() => {
         'id': 'i1',
@@ -53,6 +54,12 @@ class BillingBackend {
         ],
         'payments': payments,
         'credit_note': null,
+        'payment_methods': status == 'issued' && bankSet
+            ? [
+                {'code': 'bank_transfer', 'instructions': {'en': 'Use the invoice number as reference.', 'si': '', 'ta': ''}, 'extra': {'account_name': 'IRONWORKS', 'bank': 'Example Bank', 'branch': 'Colombo', 'account_number': '0001112223'}},
+                if (qrOn) {'code': 'lankaqr', 'instructions': {'en': '', 'si': '', 'ta': ''}, 'extra': {'merchant_name': 'IRONWORKS LK', 'qr_version': 'q1'}},
+              ]
+            : <Map<String, dynamic>>[],
         'payment_instructions': status == 'issued'
             ? {'account_name': 'IRONWORKS', 'bank': 'Example Bank', 'branch': 'Colombo', 'account_number': bankSet ? '0001112223' : '', 'instructions': {'en': 'Use the invoice number as reference.', 'si': '', 'ta': ''}}
             : null,
@@ -80,6 +87,9 @@ class BillingBackend {
             return jsonResponse({'data': [Map.of(invoice())..removeWhere((k, _) => !['id', 'number', 'purpose', 'status', 'overdue', 'currency', 'total', 'paid_total', 'issued_on', 'due_on'].contains(k))]}, 200);
           case 'GET /api/v1/billing/invoices/i1':
             return jsonResponse(invoice(), 200);
+          case 'GET /api/v1/billing/lankaqr.png':
+            // 1×1 transparent PNG
+            return http.Response.bytes(base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 200, headers: {'content-type': 'image/png'});
           case 'POST /api/v1/files/upload-intents':
             return jsonResponse({'file': {'id': 'f9', 'state': 'pending_upload'}, 'upload_url': 'http://test/api/v1/files/f9/content?signature=x', 'method': 'PUT', 'expires_at': '2026-12-07T10:00:00Z'}, 201);
           case 'PUT /api/v1/files/f9/content':
@@ -123,7 +133,7 @@ void main() {
     await openInvoice(tester, backend);
     expect(find.text('Home banner, 7 days'), findsOneWidget);
     expect(find.textContaining('3,499.50'), findsOneWidget);
-    expect(find.byKey(const Key('bank-details')), findsOneWidget);
+    expect(find.byKey(const Key('bank-details-bank_transfer')), findsOneWidget);
 
     await bringIntoView(tester, const Key('i-have-paid'));
     await tester.tap(find.byKey(const Key('i-have-paid')));
@@ -144,10 +154,36 @@ void main() {
     expect(find.byKey(const Key('i-have-paid')), findsNothing); // one open payment at a time
   });
 
-  testWidgets('bad amount is not sent; missing bank details are explained', (tester) async {
+  testWidgets('no payment method switched on: explained, and no pay button', (tester) async {
     final backend = BillingBackend()..bankSet = false;
     await openInvoice(tester, backend);
-    expect(find.byKey(const Key('bank-not-set')), findsOneWidget);
+    expect(find.byKey(const Key('no-methods')), findsOneWidget);
+    expect(find.byKey(const Key('i-have-paid')), findsNothing);
+  });
+
+  testWidgets('LankaQR is shown and can be chosen when paying', (tester) async {
+    final backend = BillingBackend()..qrOn = true;
+    await openInvoice(tester, backend);
+    await bringIntoView(tester, const Key('lankaqr-image'));
+    expect(find.byKey(const Key('lankaqr-image')), findsOneWidget);
+    expect(find.text('IRONWORKS LK'), findsOneWidget);
+    await bringIntoView(tester, const Key('i-have-paid'));
+    await tester.tap(find.byKey(const Key('i-have-paid')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-method')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LankaQR').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('pay-reference')), 'QR-55621');
+    await tester.tap(find.byKey(const Key('pay-send')));
+    await tester.pumpAndSettle();
+    expect(backend.payBodies.single['method'], 'lankaqr');
+    expect(backend.payBodies.single['reference'], 'QR-55621');
+  });
+
+  testWidgets('bad amount is not sent', (tester) async {
+    final backend = BillingBackend();
+    await openInvoice(tester, backend);
     await bringIntoView(tester, const Key('i-have-paid'));
     await tester.tap(find.byKey(const Key('i-have-paid')));
     await tester.pumpAndSettle();
