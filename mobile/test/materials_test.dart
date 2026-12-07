@@ -149,7 +149,7 @@ void main() {
     expect(b.idemKeys['POST /api/v1/material-orders/o1/confirm'], isNotNull);
     expect(find.text('Confirmed'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('mat-deliver')));
+    await bringIntoView(tester, const Key('mat-deliver'));
     await tester.tap(find.byKey(const Key('mat-deliver')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('del-qty')), 'x');
