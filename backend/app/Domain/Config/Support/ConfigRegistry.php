@@ -2,6 +2,7 @@
 
 namespace App\Domain\Config\Support;
 
+use App\Domain\Billing\Support\PaymentMethods;
 use App\Domain\Geo\Support\SriLankaGeo;
 
 /**
@@ -12,7 +13,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 9; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043)
+    public const SCHEMA_VERSION = 10; // 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -99,6 +100,15 @@ final class ConfigRegistry
         // Off until the legal entity and tax position are confirmed (OD-01, OD-26).
         $defs[] = new ConfigDefinition('billing.invoicing_enabled', ConfigDefinition::BOOL, false, false, 'billing');
         $defs[] = new ConfigDefinition('billing.tax_enabled', ConfigDefinition::BOOL, false, false, 'billing');
+        // Payment methods (IW-072, owner 2026-12-07: only methods that work for people in Sri Lanka —
+        // bank transfer, cash deposit, LankaQR; no card/foreign gateways). Each switch is separate for app and website.
+        foreach (PaymentMethods::CODES as $code) {
+            $defs[] = new ConfigDefinition("payments.{$code}.app", ConfigDefinition::BOOL, in_array($code, ['bank_transfer', 'cash_deposit'], true), false, 'payments');
+            $defs[] = new ConfigDefinition("payments.{$code}.web", ConfigDefinition::BOOL, in_array($code, ['bank_transfer', 'cash_deposit'], true), false, 'payments');
+            $defs[] = new ConfigDefinition("payments.{$code}.instructions", ConfigDefinition::LOCALIZED, ['en' => '', 'si' => '', 'ta' => ''], false, 'payments', ['max_length' => 600]);
+        }
+        // LankaQR: the bank's merchant QR (image approved in Invoices & payments → Payment methods), then checked by staff.
+        $defs[] = new ConfigDefinition('payments.lankaqr.merchant_name', ConfigDefinition::TEXT, '', false, 'payments', ['max_length' => 80]);
         // Email sender shown to people (OD-24: hosting mailbox). SMTP host/user/password live only in the server .env.
         $defs[] = new ConfigDefinition('mail.from_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', false, 'mail', ['max_length' => 80]);
         $defs[] = new ConfigDefinition('mail.from_address', ConfigDefinition::EMAIL, '', false, 'mail');

@@ -134,3 +134,5 @@ Scale: L = likelihood, I = impact (1 low – 3 high).
 | OD-27 | Named support staff, finance checker and finance approver (two different people) | Separation of duties in production | At least two staff accounts before paid features go live |
 
 Owner direction 2026-12-07: put as much as possible into admin-editable settings so it can be changed later without a developer (secrets and credentials excepted — they stay in the server `.env`).
+
+Owner decision 2026-12-07 (payments): offer only methods useful in Sri Lanka — bank transfer, cash deposit, LankaQR, each switchable for app and website from the admin. **No PayPal, KOKO or PayHere.** Any future gateway needs a new owner decision.

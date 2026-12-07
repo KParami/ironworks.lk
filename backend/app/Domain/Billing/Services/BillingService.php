@@ -8,6 +8,7 @@ use App\Domain\Billing\Models\BillingProfile;
 use App\Domain\Billing\Models\CreditNote;
 use App\Domain\Billing\Models\Invoice;
 use App\Domain\Billing\Models\Payment;
+use App\Domain\Billing\Support\PaymentMethods;
 use App\Domain\Config\Services\ConfigService;
 use App\Domain\Files\Models\StoredFile;
 use App\Domain\Files\Support\FilePurpose;
@@ -157,11 +158,15 @@ class BillingService
 
     // ---------------------------------------------------------------- payments
 
-    public function submitPayment(User $user, Actor $actor, string $invoiceId, string $method, string $amount, string $paidOn, string $reference, ?string $slipFileId): Payment
+    public function submitPayment(User $user, Actor $actor, string $invoiceId, string $method, string $amount, string $paidOn, string $reference, ?string $slipFileId, string $channel = 'app'): Payment
     {
         $this->access->authorize($user, $actor, OrgAbility::ManageBilling);
-        if (! in_array($method, ['bank_transfer', 'cash_deposit'], true)) {
+        if (! in_array($method, PaymentMethods::CODES, true)) {
             throw new DomainException('billing.invalid_payment', 422);
+        }
+        // Only methods staff switched on for this channel (app/website) and that are ready (IW-072).
+        if (! app(PaymentMethods::class)->isAvailable($method, $channel)) {
+            throw new DomainException('billing.method_unavailable', 409);
         }
         $cents = $this->positive($amount);
 
@@ -196,7 +201,7 @@ class BillingService
     /** Staff record a payment received directly (cash at the office, transfer without a slip). */
     public function recordPayment(StaffUser $staff, string $invoiceId, string $method, string $amount, string $paidOn, string $reference): Payment
     {
-        if (! $staff->hasPermission(StaffPermission::FinancePrepare) || ! in_array($method, ['bank_transfer', 'cash_deposit', 'cash'], true)) {
+        if (! $staff->hasPermission(StaffPermission::FinancePrepare) || ! in_array($method, ['bank_transfer', 'cash_deposit', 'cash', 'lankaqr'], true)) {
             throw new DomainException('auth.forbidden', 403);
         }
         $cents = $this->positive($amount);

@@ -64,6 +64,11 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/finance/{entryId}', [FinanceController::class, 'show'])->whereUuid('entryId')->middleware('staff.can:finance.prepare|finance.approve')->name('finance.show');
         Route::post('/finance/{entryId}/decide', [FinanceController::class, 'decide'])->whereUuid('entryId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('finance.decide');
         Route::post('/finance/{entryId}/reverse', [FinanceController::class, 'reverse'])->whereUuid('entryId')->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('finance.reverse');
+        // Payment methods and the LankaQR image (IW-072).
+        Route::get('/billing/methods', [BillingController::class, 'methods'])->middleware('staff.can:finance.prepare|finance.approve|config.view')->name('billing.methods');
+        Route::post('/billing/methods/qr', [BillingController::class, 'uploadQr'])->middleware(['staff.can:finance.prepare', 'staff.step-up'])->name('billing.methods.qr.upload');
+        Route::post('/billing/methods/qr/{qrId}/decide', [BillingController::class, 'decideQr'])->whereUuid('qrId')->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('billing.methods.qr.decide');
+        Route::get('/billing/methods/qr/{qrId}', [BillingController::class, 'qrImage'])->whereUuid('qrId')->middleware('staff.can:finance.prepare|finance.approve')->name('billing.methods.qr.image');
         // Invoices and payment checks (IW-074).
         Route::get('/billing', [BillingController::class, 'index'])->middleware('staff.can:finance.prepare|finance.approve')->name('billing.index');
         Route::get('/billing/new', [BillingController::class, 'create'])->middleware('staff.can:finance.prepare')->name('billing.create');
