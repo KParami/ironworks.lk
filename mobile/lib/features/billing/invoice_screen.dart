@@ -1,4 +1,5 @@
-// Uint8List comes through material_ui (Flutter foundation re-exports it).
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
