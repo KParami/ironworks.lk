@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -34,6 +35,10 @@ Route::get('/health', HealthController::class)->name('api.v1.health');
 Route::get('/config', PublicConfigController::class)->middleware('throttle:120,1')->name('api.v1.config');
 Route::get('/geo/districts', [GeoController::class, 'districts'])->middleware('throttle:120,1')->name('api.v1.geo.districts');
 Route::get('/categories', [CategoryController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.categories');
+// Legal documents and help (IW-028/047): published versions only.
+Route::get('/legal', [ContentController::class, 'legalIndex'])->middleware('throttle:120,1')->name('api.v1.legal.index');
+Route::get('/legal/{kind}', [ContentController::class, 'legalShow'])->where('kind', '[a-z]+')->middleware('throttle:120,1')->name('api.v1.legal.show');
+Route::get('/help', [ContentController::class, 'help'])->middleware('throttle:120,1')->name('api.v1.help');
 // Public provider directory (IW-031): listed profiles only, public fields only.
 Route::get('/providers', [ProviderController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.providers.index');
 Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->whereUuid('providerId')->middleware('throttle:120,1')->name('api.v1.providers.show');
@@ -113,6 +118,10 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/notifications', [ReviewNotificationController::class, 'notifications'])->middleware('actor:allow-suspended')->name('api.v1.notifications.index');
     Route::post('/notifications/read-all', [ReviewNotificationController::class, 'readAll'])->middleware('actor:allow-suspended')->name('api.v1.notifications.read-all');
     Route::post('/notifications/{notificationId}/read', [ReviewNotificationController::class, 'read'])->whereUuid('notificationId')->middleware('actor:allow-suspended')->name('api.v1.notifications.read');
+
+    // Policy acceptance (IW-028): which current versions this person still has to accept, and accepting one.
+    Route::get('/me/policies/pending', [ContentController::class, 'pending'])->name('api.v1.policies.pending');
+    Route::post('/me/policies/accept', [ContentController::class, 'accept'])->middleware('throttle:30,1')->name('api.v1.policies.accept');
 
     // Own provider profile (IW-030): profile in X-Actor-Id, edit_profile + service-provider role.
     Route::get('/me/provider-profile', [ProviderController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.provider-profile.show');

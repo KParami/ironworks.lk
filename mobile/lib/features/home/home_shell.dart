@@ -9,6 +9,8 @@ import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
 import '../catalog/services_screen.dart';
+import '../content/help_screen.dart';
+import '../content/policy_acceptance_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../providers/my_provider_profile_screen.dart';
 import '../requests/my_requests_screen.dart';
@@ -35,6 +37,27 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkPolicies());
+  }
+
+  /// Updated terms that need acceptance are shown once after sign-in (IW-028). If the check fails (offline,
+  /// older server) the app carries on; the server still records only versions that were really accepted.
+  Future<void> _checkPolicies() async {
+    final state = AppScope.of(context);
+    final nav = Navigator.of(context);
+    try {
+      final pending = await state.content.pending();
+      if (pending.isNotEmpty && mounted) {
+        await nav.push(MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => PolicyAcceptanceScreen(documents: pending)));
+      }
+    } catch (_) {
+      // Not blocking: see above.
+    }
+  }
 
   /// In-app destinations for configured Home buttons (allowlisted; no URLs).
   void _onAction(String action) {
@@ -211,6 +234,12 @@ class _HomeTab extends StatelessWidget {
           leading: const Icon(Icons.handyman_outlined),
           title: Text(t.servicesTitle),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServicesScreen())),
+        ),
+        ListTile(
+          key: const Key('help-faq-link'),
+          leading: const Icon(Icons.help_outline),
+          title: Text(t.helpTitle),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen(audience: 'customer'))),
         ),
         ListTile(
           key: const Key('help-support-link'),

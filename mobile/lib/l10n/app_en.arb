@@ -818,5 +818,22 @@
   "providerReply": "Provider reply",
   "reviewTextHint": "What went well or badly? (optional)",
   "reviewsTitle": "Reviews",
-  "reviewsOnlyReal": "Only customers who accepted this provider's quote and completed the job can review."
+  "reviewsOnlyReal": "Only customers who accepted this provider's quote and completed the job can review.",
+  "helpTitle": "Help and questions",
+  "helpEmpty": "Help articles will appear here soon.",
+  "helpContact": "Still need help? Contact us",
+  "legalTitle": "Terms and policies",
+  "legalVersion": "Version {version}",
+  "legalEnglishOnly": "This document is not yet available in your language. The English text is shown.",
+  "policiesTitle": "Updated terms",
+  "policiesIntro": "To keep using IRONWORKS.LK, please read and accept these documents.",
+  "policyRead": "Read the full text",
+  "policyAccept": "I have read and accept this",
+  "@legalVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

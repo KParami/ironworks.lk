@@ -18,6 +18,8 @@ class RouteContractTest extends TestCase
         'GET /ads', 'GET /ads/{campaignId}/creative', 'POST /ads/{campaignId}/events',
         // Service categories (IW-024): enabled titles only.
         'GET /categories',
+        // Legal documents and help (IW-028/047): published texts only.
+        'GET /legal', 'GET /legal/{kind}', 'GET /help',
         // Provider directory (IW-031): listed profiles, public fields only.
         'GET /providers', 'GET /providers/{providerId}',
     ];

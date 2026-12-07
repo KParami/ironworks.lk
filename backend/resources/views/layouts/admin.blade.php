@@ -80,6 +80,10 @@
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentDraft))
       <a href="{{ route('admin.categories.index') }}" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>{{ __('admin.nav.categories') }}</a>
+      <a href="{{ route('admin.content.legal') }}" @if (request()->routeIs('admin.content.legal*')) aria-current="page" @endif>{{ __('admin.nav.legal') }}</a>
+      @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish))
+        <a href="{{ route('admin.content.help') }}" @if (request()->routeIs('admin.content.help*')) aria-current="page" @endif>{{ __('admin.nav.help') }}</a>
+      @endif
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinanceApprove) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct))
       <a href="{{ route('admin.ads.index') }}" @if (request()->routeIs('admin.ads.*')) aria-current="page" @endif>{{ __('admin.nav.ads') }}</a>

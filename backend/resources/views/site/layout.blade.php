@@ -83,6 +83,9 @@
   @if (($site['announcement.enabled'] ?? false) && $loc3($site['announcement.text'] ?? null) !== '')
     <div class="notice" role="status">{{ $loc3($site['announcement.text']) }}</div>
   @endif
+  @if ($sitePendingPolicies && ! request()->routeIs('site.policies*'))
+    <div class="notice" role="status">{{ __('site.policies_banner') }} <a href="{{ route('site.policies') }}">{{ __('site.policies_review') }}</a></div>
+  @endif
   @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
   @yield('content')
 </main>
@@ -92,6 +95,7 @@
       @if (($site['company.registration_no'] ?? '') !== '') · {{ __('site.reg_no') }} {{ $site['company.registration_no'] }}@endif</p>
     @if ($loc3($site['company.address'] ?? null) !== '')<p>{{ $loc3($site['company.address']) }}</p>@endif
     <p>@if (($site['company.phone'] ?? '') !== ''){{ $site['company.phone'] }} · @endif @if (($site['company.email'] ?? '') !== '')<a href="mailto:{{ $site['company.email'] }}">{{ $site['company.email'] }}</a>@endif</p>
+    <p><a href="{{ route('site.help') }}">{{ __('site.help') }}</a>@foreach ($siteLegal as $ld) · <a href="{{ route('site.legal', $ld->kind) }}">{{ $ld->text('title', $loc) }}</a>@endforeach</p>
     <p class="muted">{{ __('site.sponsored_note') }}</p>
   </div>
 </footer>

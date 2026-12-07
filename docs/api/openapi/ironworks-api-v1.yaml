@@ -26,6 +26,7 @@ tags:
   - {name: Jobs}
   - {name: Bids}
   - {name: Notifications}
+  - {name: Content}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -1191,6 +1192,86 @@ paths:
         '204': {description: Marked read}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /legal:
+    get:
+      tags: [Content]
+      operationId: listLegalDocuments
+      description: "Current published legal documents (titles only). Wording comes from the owner and a lawyer; publishing needs two different staff members (LEG-07)."
+      security: []
+      parameters:
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+      responses:
+        '200':
+          description: Documents
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/LegalDocument'}}}}
+  /legal/{kind}:
+    get:
+      tags: [Content]
+      operationId: getLegalDocument
+      description: "Current published version with its text (plain text; clients must escape it). translated=false means the English text is shown."
+      security: []
+      parameters:
+        - {name: kind, in: path, required: true, schema: {type: string, enum: [terms, privacy, community, ads, refunds, cookies]}}
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+      responses:
+        '200':
+          description: Document
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LegalDocument'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /help:
+    get:
+      tags: [Content]
+      operationId: listHelpArticles
+      description: Published help articles (FAQ), plain text, in display order.
+      security: []
+      parameters:
+        - {name: audience, in: query, required: false, schema: {type: string, enum: [customer, provider]}}
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+      responses:
+        '200':
+          description: Articles
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/HelpArticle'}}}}
+  /me/policies/pending:
+    get:
+      tags: [Content]
+      operationId: listPendingPolicies
+      description: Current documents that need acceptance and that this person has not accepted yet. Show them before continuing.
+      parameters:
+        - {name: locale, in: query, required: false, schema: {type: string, enum: [en, si, ta]}}
+      responses:
+        '200':
+          description: Pending documents
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/LegalDocument'}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /me/policies/accept:
+    post:
+      tags: [Content]
+      operationId: acceptPolicy
+      description: "Record acceptance of the exact version and language shown. 409 legal.version_changed if a newer version was published meanwhile. Repeating is harmless."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, version, locale]
+              properties:
+                kind: {type: string, enum: [terms, privacy, community, ads, refunds, cookies]}
+                version: {type: integer, minimum: 1}
+                locale: {type: string, enum: [en, si, ta]}
+      responses:
+        '204': {description: Recorded}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /geo/districts:
     get:
       tags: [Geo]
@@ -2499,6 +2580,23 @@ components:
             properties:
               code: {type: string}
               name: {type: string}
+    LegalDocument:
+      type: object
+      properties:
+        kind: {type: string, enum: [terms, privacy, community, ads, refunds, cookies]}
+        version: {type: integer}
+        title: {type: string}
+        body: {type: string, description: Plain text. Only on the single-document endpoint.}
+        requires_acceptance: {type: boolean}
+        translated: {type: boolean}
+        published_at: {type: string, format: date-time}
+    HelpArticle:
+      type: object
+      properties:
+        slug: {type: string}
+        audience: {type: string, enum: [all, customer, provider]}
+        title: {type: string}
+        body: {type: string, description: Plain text.}
     Notification:
       type: object
       properties:
