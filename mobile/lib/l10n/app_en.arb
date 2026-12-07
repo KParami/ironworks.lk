@@ -511,5 +511,117 @@
   "adTerms": "Advert terms",
   "servicesTitle": "Browse services",
   "servicesSearch": "Search services",
-  "servicesNone": "No service matches. Try another word."
+  "servicesNone": "No service matches. Try another word.",
+  "providersNone": "No provider offers this here yet. Try again later.",
+  "checkedByTeam": "Checked by our team",
+  "notCheckedYet": "Not yet checked by our team",
+  "checkMeaning": "This shows what our team checked. It is not a guarantee of work quality.",
+  "yearsExperience": "{n} years of experience",
+  "@yearsExperience": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSize": "team of {n}",
+  "@teamSize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "basedIn": "based in {district}",
+  "@basedIn": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesOffered": "Services offered",
+  "districtsServed": "Districts served",
+  "contactThroughApp": "Phone numbers are not shown. Contact providers by sending a request in IRONWORKS.LK.",
+  "priceFixed": "fixed price {amount}",
+  "@priceFixed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceStarting": "from {amount}",
+  "@priceStarting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceHourly": "{amount} per hour",
+  "@priceHourly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceDaily": "{amount} per day",
+  "@priceDaily": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerUnit": "{amount} per {unit}",
+  "@pricePerUnit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "priceQuote": "price on request",
+  "basisFixed": "Fixed price",
+  "basisStarting": "Starting price",
+  "basisHourly": "Per hour",
+  "basisDaily": "Per day",
+  "basisPerUnit": "Per unit (e.g. sq ft)",
+  "myPublicProfile": "My public profile",
+  "myPublicProfileHint": "What customers see: services, prices, districts",
+  "profileListed": "Customers can find your profile.",
+  "profileNotListed": "Customers cannot find your profile yet:",
+  "missingProfile": "add your details",
+  "missingNotPublished": "switch on \"Show in the directory\"",
+  "missingNoServices": "add at least one service",
+  "missingNoAreas": "choose the districts you serve",
+  "missingRoleNotActive": "wait until our team approves your verification",
+  "missingSuspended": "your profile is suspended — contact support",
+  "missingHidden": "our team hid your profile:",
+  "profileDetails": "Details",
+  "publicName": "Name customers see",
+  "publicNameHelp": "Your business or trade name. No phone numbers.",
+  "publicNameRequired": "Enter a name.",
+  "aboutYourWork": "About your work (optional)",
+  "yearsLabel": "Years of experience",
+  "teamLabel": "Team size",
+  "baseDistrict": "Main district",
+  "showInDirectory": "Show in the directory",
+  "saveDetails": "Save details",
+  "noServicesYet": "No services yet.",
+  "addService": "Add service",
+  "saveDetailsFirst": "Save your details first.",
+  "saveDistricts": "Save districts",
+  "chooseService": "Choose a service",
+  "enterPrice": "Enter the price in LKR (numbers only).",
+  "enterUnit": "Enter the unit, e.g. sq ft.",
+  "priceBasis": "How you charge",
+  "priceLkr": "Price (LKR)",
+  "unitLabel": "Unit",
+  "saved": "Saved"
 }

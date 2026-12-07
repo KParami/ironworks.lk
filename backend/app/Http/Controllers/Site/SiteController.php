@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Site;
 use App\Domain\Ads\Models\AdCampaign;
 use App\Domain\Ads\Services\AdDeliveryService;
 use App\Domain\Catalog\Services\CategoryService;
+use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Identity\Services\OtpService;
 use App\Domain\Identity\Services\TokenService;
+use App\Domain\Providers\Services\DirectoryService;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\PublicSite;
 use App\Support\Api\DomainException;
@@ -45,6 +47,30 @@ class SiteController extends Controller
     public function services(CategoryService $categories): View
     {
         return view('site.services', ['families' => $categories->tree(App::getLocale())]);
+    }
+
+    /** Provider directory (IW-031): listed profiles, public fields only, in the chosen language. */
+    public function providers(Request $request, DirectoryService $directory, CategoryService $categories): View
+    {
+        $data = $request->validate([
+            'category' => ['nullable', 'string', 'regex:/^[A-Z](\.[0-9]{2})?$/'],
+            'district' => ['nullable', 'string', 'regex:/^LK-[0-9]{2}$/'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $page = $directory->search($data['category'] ?? null, $data['district'] ?? null, $data['q'] ?? null)->withQueryString();
+        $locale = App::getLocale();
+
+        return view('site.providers', [
+            'page' => $page, 'items' => collect($page->items())->map(fn ($p) => $directory->toPublic($p, $locale))->all(),
+            'families' => $categories->tree($locale, 'service_request'), 'districts' => SriLankaGeo::DISTRICTS, 'filters' => $data,
+        ]);
+    }
+
+    public function provider(string $providerId, DirectoryService $directory): View
+    {
+        $p = $directory->find($providerId) ?? abort(404);
+
+        return view('site.provider', ['p' => $directory->toPublic($p, App::getLocale())]);
     }
 
     /** Advert click: counted, then sent on to the advertiser's https link. Only live campaigns; nothing else redirects. */

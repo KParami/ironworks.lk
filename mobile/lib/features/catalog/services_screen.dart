@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../providers/providers_screen.dart';
 
 /// Browse service categories in the chosen language (IW-024). Requests for a chosen service follow (IW-032).
 class ServicesScreen extends StatefulWidget {
@@ -95,7 +96,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 title: Text(f['title'] as String? ?? ''),
                 children: [
                   for (final c in (f['children'] as List<dynamic>).cast<Map<String, dynamic>>())
-                    ListTile(key: Key('category-${c['code']}'), dense: true, title: Text(c['title'] as String? ?? '')),
+                    ListTile(
+                      key: Key('category-${c['code']}'),
+                      dense: true,
+                      title: Text(c['title'] as String? ?? ''),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => ProvidersScreen(category: c['code'] as String, title: c['title'] as String? ?? ''))),
+                    ),
                 ],
               ),
             ),

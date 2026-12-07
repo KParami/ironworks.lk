@@ -71,6 +71,9 @@
       <a href="{{ route('admin.billing.index') }}" @if (request()->routeIs('admin.billing.*')) aria-current="page" @endif>{{ __('admin.nav.billing') }}</a>
       <a href="{{ route('admin.finance.index') }}" @if (request()->routeIs('admin.finance.*')) aria-current="page" @endif>{{ __('admin.nav.finance') }}</a>
     @endif
+    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
+      <a href="{{ route('admin.providers.index') }}" @if (request()->routeIs('admin.providers.*')) aria-current="page" @endif>{{ __('admin.nav.providers') }}</a>
+    @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentDraft))
       <a href="{{ route('admin.categories.index') }}" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>{{ __('admin.nav.categories') }}</a>
     @endif

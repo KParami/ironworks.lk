@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
+use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -97,6 +98,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/categories', [CategoryController::class, 'index'])->middleware('staff.can:content.publish|content.draft')->name('categories.index');
         Route::get('/categories/{categoryId}', [CategoryController::class, 'edit'])->whereUuid('categoryId')->middleware('staff.can:content.publish|content.draft')->name('categories.edit');
         Route::post('/categories/{categoryId}', [CategoryController::class, 'update'])->whereUuid('categoryId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('categories.update');
+        // Provider public profiles (IW-030).
+        Route::get('/providers', [AdminProviderController::class, 'index'])->middleware('staff.can:moderation.act|verification.review|support.cases')->name('providers.index');
+        Route::post('/providers/{profileId}/hide', [AdminProviderController::class, 'hide'])->whereUuid('profileId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('providers.hide');
         // Adverts (IW-071).
         Route::get('/ads', [AdController::class, 'index'])->middleware('staff.can:content.publish|finance.approve|moderation.act')->name('ads.index');
         Route::post('/ads/placements', [AdController::class, 'createPlacement'])->middleware(['staff.can:finance.approve', 'staff.step-up'])->name('ads.placement.create');
@@ -132,6 +136,8 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
 Route::middleware('site')->name('site.')->group(function () {
     Route::get('/', [SiteController::class, 'home'])->name('home');
     Route::get('/services', [SiteController::class, 'services'])->name('services');
+    Route::get('/providers', [SiteController::class, 'providers'])->middleware('throttle:60,1')->name('providers');
+    Route::get('/providers/{providerId}', [SiteController::class, 'provider'])->whereUuid('providerId')->name('provider');
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
     Route::get('/sign-in', [SiteController::class, 'signIn'])->name('sign-in');
     Route::post('/sign-in', [SiteController::class, 'requestCode'])->middleware('throttle:10,1')->name('sign-in.request');

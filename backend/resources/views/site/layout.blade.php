@@ -51,6 +51,7 @@
   .families { columns: 2 320px; column-gap:16px; }
   .families .card { break-inside: avoid; }
   .families ul { margin:0; padding-left:20px; }
+  .prewrap { white-space:pre-wrap; }
   footer { border-top:1px solid var(--line); margin-top:40px; }
   footer .bar { color:var(--ink); font-size:.9rem; display:block; }
 </style>
@@ -66,6 +67,7 @@
     </nav>
     <div class="user">
       <a href="{{ route('site.services') }}">{{ __('site.services') }}</a>
+      <a href="{{ route('site.providers') }}">{{ __('site.providers') }}</a>
       @if ($siteUser)
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>

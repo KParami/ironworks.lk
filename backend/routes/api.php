@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
+use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
 use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\VerificationController;
@@ -31,6 +32,9 @@ Route::get('/health', HealthController::class)->name('api.v1.health');
 Route::get('/config', PublicConfigController::class)->middleware('throttle:120,1')->name('api.v1.config');
 Route::get('/geo/districts', [GeoController::class, 'districts'])->middleware('throttle:120,1')->name('api.v1.geo.districts');
 Route::get('/categories', [CategoryController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.categories');
+// Public provider directory (IW-031): listed profiles only, public fields only.
+Route::get('/providers', [ProviderController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.providers.index');
+Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->whereUuid('providerId')->middleware('throttle:120,1')->name('api.v1.providers.show');
 // Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
 Route::get('/ads', [AdController::class, 'serve'])->middleware('throttle:120,1')->name('api.v1.ads.serve');
 Route::get('/ads/{campaignId}/creative', [AdController::class, 'creative'])->whereUuid('campaignId')->middleware('throttle:240,1')->name('api.v1.ads.creative');
@@ -84,6 +88,12 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/billing/invoices/{invoiceId}/print', [BillingController::class, 'print'])->whereUuid('invoiceId')->middleware('actor:allow-suspended')->name('api.v1.billing.invoices.print');
     Route::get('/billing/lankaqr.png', [BillingController::class, 'lankaQr'])->middleware('actor:allow-suspended')->name('api.v1.billing.lankaqr');
     Route::post('/billing/invoices/{invoiceId}/payments', [BillingController::class, 'pay'])->whereUuid('invoiceId')->middleware(['actor', 'idempotent', 'throttle:10,60'])->name('api.v1.billing.invoices.pay');
+
+    // Own provider profile (IW-030): profile in X-Actor-Id, edit_profile + service-provider role.
+    Route::get('/me/provider-profile', [ProviderController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.provider-profile.show');
+    Route::put('/me/provider-profile', [ProviderController::class, 'saveProfile'])->middleware('actor')->name('api.v1.provider-profile.update');
+    Route::put('/me/provider-profile/services', [ProviderController::class, 'saveServices'])->middleware('actor')->name('api.v1.provider-profile.services');
+    Route::put('/me/provider-profile/areas', [ProviderController::class, 'saveAreas'])->middleware('actor')->name('api.v1.provider-profile.areas');
 
     // Advertiser campaigns (IW-071): profile in X-Actor-Id, manage_billing.
     Route::get('/ad-placements', [AdController::class, 'placements'])->middleware('actor:allow-suspended')->name('api.v1.ad-placements');
