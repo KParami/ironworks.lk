@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../labour/labour_provider_request_screen.dart';
+import '../labour/labour_request_screen.dart';
+import '../labour/labour_work_screen.dart';
 import '../materials/material_order_screen.dart';
 import '../rentals/rental_booking_screen.dart';
 import '../requests/provider_request_screen.dart';
@@ -68,6 +71,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'material_order' => t.notifMaterialOrder(title),
       'material_update' => t.notifMaterialUpdate(title),
       'material_message' => t.notifMaterialMessage(title),
+      'labour_request' => t.notifLabourRequest(title),
+      'labour_offer' => t.notifLabourOffer(title),
+      'labour_update' => t.notifLabourUpdate(title),
+      'labour_message' => t.notifLabourMessage(title),
       _ => '',
     };
   }
@@ -88,6 +95,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         RentalBookingScreen(actorId: widget.actorId, bookingId: d['booking_id'] as String),
       'material_order' || 'material_update' || 'material_message' when d['order_id'] != null =>
         MaterialOrderScreen(actorId: widget.actorId, orderId: d['order_id'] as String),
+      'labour_request' when requestId != null => LabourProviderRequestScreen(actorId: widget.actorId, requestId: requestId),
+      'labour_offer' when requestId != null => LabourRequestScreen(actorId: widget.actorId, requestId: requestId),
+      'labour_update' when requestId != null => LabourWorkScreen(actorId: widget.actorId, requestId: requestId),
+      'labour_message' when requestId != null => state.providerMode
+          ? LabourProviderRequestScreen(actorId: widget.actorId, requestId: requestId)
+          : LabourRequestScreen(actorId: widget.actorId, requestId: requestId),
       _ => null,
     };
     if (screen != null) {

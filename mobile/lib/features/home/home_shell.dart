@@ -13,6 +13,8 @@ import '../content/help_screen.dart';
 import '../content/policy_acceptance_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../providers/my_provider_profile_screen.dart';
+import '../labour/labour_feed_screen.dart';
+import '../labour/labour_requests_screen.dart';
 import '../materials/material_orders_screen.dart';
 import '../materials/materials_screen.dart';
 import '../materials/my_material_products_screen.dart';
@@ -269,6 +271,31 @@ class _HomeTab extends StatelessWidget {
               final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
               if (id != null) {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
+              }
+            },
+          ),
+        // Labour supply (IW-092m): shown only while staff have switched the labour module on.
+        if (state.config.moduleOn('labour', 'customer', fallback: false))
+          ListTile(
+            key: const Key('labour-link'),
+            leading: const Icon(Icons.engineering_outlined),
+            title: Text(t.labHireWorkers),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabourRequestsScreen(actorId: id)));
+              }
+            },
+          ),
+        if (state.config.moduleOn('labour', 'provider', fallback: false))
+          ListTile(
+            key: const Key('supply-labour-link'),
+            leading: const Icon(Icons.groups_outlined),
+            title: Text(t.labSupply),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabourFeedScreen(actorId: id)));
               }
             },
           ),

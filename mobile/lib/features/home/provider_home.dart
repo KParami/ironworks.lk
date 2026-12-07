@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../content/help_screen.dart';
+import '../labour/labour_feed_screen.dart';
 import '../materials/my_material_products_screen.dart';
 import '../rentals/my_rental_items_screen.dart';
 import '../ads/my_ads_screen.dart';
@@ -158,6 +159,21 @@ class ProviderHome extends StatelessWidget {
                 final id = actor['id'] as String?;
                 if (id != null) {
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
+                }
+              },
+            ),
+          ),
+        if (state.config.moduleOn('labour', 'provider', fallback: false))
+          Card(
+            child: ListTile(
+              key: const Key('provider-labour'),
+              leading: const Icon(Icons.groups_outlined),
+              title: Text(t.labSupply),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final id = actor['id'] as String?;
+                if (id != null) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabourFeedScreen(actorId: id)));
                 }
               },
             ),
