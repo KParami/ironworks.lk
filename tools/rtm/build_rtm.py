@@ -198,7 +198,14 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'DATA-04': 'Partial - in review IW-093 (products, stock ledger, orders, deliveries, issues, messages)',
+ 'DATA-04': 'Partial - IW-093 merged (materials); in review IW-092 (labour workers, requests, offers, offer workers, assignments with EXCLUDE no-overlap, attendance with history, messages)',
+ 'FR-LAB-01': 'Partial - in review IW-092 (labour provider role with verification; worker records without own login; no NIC/phone collected. Teams/agencies and documents later)',
+ 'FR-LAB-02': 'Partial - in review IW-092 (skills, experience, district, day and overtime rate. Certificates, radius, availability, shifts, extras later)',
+ 'FR-LAB-03': 'Partial - in review IW-092 (several skills x quantity, district/area, dates, hours, facilities, safety, budget day rate)',
+ 'FR-LAB-04': 'Partial - in review IW-092 (offers naming own workers and rates, compare, accept with DB no-overlap; partial fulfilment later)',
+ 'FR-LAB-05': 'Partial - in review IW-092 (provider records check-in/out; OTP/QR, GPS and offline queue later)',
+ 'FR-LAB-06': 'Partial - in review IW-092 (five attendance states, edits keep history and return for review, customer confirms/disputes, overtime approved separately, confirmed days locked)',
+ 'FR-LAB-08': 'Partial - in review IW-092 (timesheet from confirmed days and approved overtime; legal review of labour obligations before switch-on)',
  'FR-MAT-01': 'Partial - in review IW-093 (supplier role with verification; district/area, collection and delivery fee. Branches and service zones later)',
  'FR-MAT-02': 'Partial - in review IW-093 (categories, brand, SKU, unit, size/thickness/grade/colour/length/weight/standard attributes, minimum order, stock status, staff moderation. Images/technical sheets later (OD-12))',
  'FR-MAT-03': 'Partial - in review IW-093 (fixed or ask-for-price; exact stock with immutable movement ledger, reservations, low-stock level, adjustment reasons. Tiered/wholesale prices and several stock locations later)',
