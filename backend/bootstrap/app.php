@@ -14,10 +14,13 @@ use App\Http\Middleware\SetLocaleFromRequest;
 use App\Http\Middleware\SiteAuthenticate;
 use App\Http\Middleware\StaffAuthenticate;
 use App\Support\Api\ApiExceptionRenderer;
+use App\Support\Api\DomainException;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -56,6 +59,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (Throwable $e, Request $request) {
             if ($request->is('api', 'api/*') || $request->expectsJson()) {
                 return ApiExceptionRenderer::render($e, $request);
+            }
+
+            if ($e instanceof DomainException) {
+                // A business rule reached a web page outside a controller's own handling (e.g. a module switched off
+                // in route middleware): show the normal error page with that status instead of a 500.
+                return app(ExceptionHandler::class)->render($request, new HttpException($e->status, __('errors.'.$e->errorCode)));
             }
 
             return null; // web pages keep Laravel's normal error pages

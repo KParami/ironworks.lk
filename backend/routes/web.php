@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\Site\SiteLabourController;
 use App\Http\Controllers\Site\SiteMaterialController;
 use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
@@ -193,6 +194,15 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/my-orders', [SiteMaterialController::class, 'mine'])->name('materials.mine');
         Route::get('/my-orders/{orderId}', [SiteMaterialController::class, 'showOrder'])->whereUuid('orderId')->name('materials.order');
         Route::post('/my-orders/{orderId}/{action}', [SiteMaterialController::class, 'act'])->whereUuid('orderId')->whereIn('action', ['cancel', 'received', 'issue', 'message'])->middleware('throttle:30,1')->name('materials.act');
+        // Labour supply, customer side (IW-092w).
+        Route::get('/labour', [SiteLabourController::class, 'mine'])->name('labour.mine');
+        Route::get('/labour/new', [SiteLabourController::class, 'create'])->name('labour.create');
+        Route::post('/labour', [SiteLabourController::class, 'store'])->middleware(['module:labour,customer', 'throttle:10,60'])->name('labour.store');
+        Route::get('/labour/{requestId}', [SiteLabourController::class, 'show'])->whereUuid('requestId')->name('labour.show');
+        Route::post('/labour/{requestId}/cancel', [SiteLabourController::class, 'cancel'])->whereUuid('requestId')->middleware('throttle:30,1')->name('labour.cancel');
+        Route::get('/labour/{requestId}/work', [SiteLabourController::class, 'work'])->whereUuid('requestId')->name('labour.work');
+        Route::post('/labour-offers/{offerId}/{action}', [SiteLabourController::class, 'offer'])->whereUuid('offerId')->whereIn('action', ['accept', 'message'])->middleware('throttle:30,1')->name('labour.offer');
+        Route::post('/labour-days/{attendanceId}/{action}', [SiteLabourController::class, 'review'])->whereUuid('attendanceId')->whereIn('action', ['confirm', 'dispute'])->middleware('throttle:60,1')->name('labour.review');
         Route::post('/rentals/{itemId}/book', [SiteRentalController::class, 'book'])->whereUuid('itemId')->middleware(['module:rentals,customer', 'throttle:10,60'])->name('rentals.book');
         Route::get('/my-rentals', [SiteRentalController::class, 'mine'])->name('rentals.mine');
         Route::get('/my-rentals/{bookingId}', [SiteRentalController::class, 'booking'])->whereUuid('bookingId')->name('rentals.booking');
