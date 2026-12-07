@@ -7,7 +7,7 @@
   @foreach ($families as $f)
     <section class="card" id="cat-{{ $f['code'] }}">
       <h2>{{ $f['title'] }}</h2>
-      <ul>@foreach ($f['children'] as $c)<li>{{ $c['title'] }}</li>@endforeach</ul>
+      <ul>@foreach ($f['children'] as $c)<li><a href="{{ route('site.providers', ['category' => $c['code']]) }}">{{ $c['title'] }}</a></li>@endforeach</ul>
     </section>
   @endforeach
 </div>

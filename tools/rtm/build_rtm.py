@@ -198,8 +198,15 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'CAT-01': 'Partial - in review IW-024 (11 families / 224 leaves from the reviewed seed; immutable codes; never deleted, switched off instead; public tree in en/si/ta with ETag; app Browse services and website /services). Forms (IW-025) and synonym search (IW-031) follow',
- 'CAT-06': 'Partial - in review IW-024 (idempotent import with dry run; whole file validated first; staff-edited titles and switched-off categories kept on re-import). Admin upload preview/rollback later',
+ 'FR-DIS-01': 'Partial - in review IW-031 (public directory by service/family, district and words over names, category titles and search words; app list and website /providers). Radius search and ranking later',
+ 'FR-DIS-02': 'Partial - in review IW-031 (public projection only: name, bio, experience, team, districts, services and prices, verification scope/date; never phone, NIC, address, documents or internal IDs - tested)',
+ 'FR-DIS-03': 'Partial - in review IW-031 (listed only when published, active provider role, not suspended, not hidden by staff, with services and districts)',
+ 'FR-DIS-04': 'Partial - in review IW-030 (own public profile in app: details, published switch, status with reasons; staff hide with reason)',
+ 'FR-DIS-05': 'Partial - in review IW-030 (services per enabled leaf, max 30)',
+ 'FR-DIS-06': 'Partial - in review IW-030 (price basis fixed/starting/hourly/daily/per_unit/quote_only with DB CHECKs; never mixed)',
+ 'FR-DIS-07': 'Partial - in review IW-030 (districts served, max 25). Availability calendar and portfolio photos later',
+ 'CAT-01': 'Partial - merged IW-024 PR #42 (11 families / 224 leaves from the reviewed seed; immutable codes; never deleted, switched off instead; public tree in en/si/ta with ETag; app Browse services and website /services). Forms (IW-025) and synonym search (IW-031) follow',
+ 'CAT-06': 'Partial - merged IW-024 PR #42 (idempotent import with dry run; whole file validated first; staff-edited titles and switched-off categories kept on re-import). Admin upload preview/rollback later',
  'SUR-01': 'Partial - merged IW-050 part 1 PR #41; services page in review IW-024 (responsive home in en/si/ta with remembered language, SMS-code sign-in for people without the app sharing the app account, account page with name and language, maintenance page, company footer from Settings, sponsored adverts with counted links, strict CSP). Category/district browse, listings, requests, invoices, support and SEO pages follow',
  'MOB-R04': 'Partial - in review IW-071m (direct campaign banners on Home only, always marked Sponsored, https links open outside the app, no ads on sign-in/identity/payment/support screens; AdMob not used). Report-ad button and frequency limits later',
  'MOB-R03': 'Partial - in review IW-071m (advertiser chooses placement and dates, sees price per day x days, sponsored disclosure, pending/approved/active/paused/ended/rejected and counts; no promise of results). Listing boosts with marketplace listings',

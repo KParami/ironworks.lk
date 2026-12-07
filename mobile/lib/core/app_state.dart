@@ -8,6 +8,7 @@ import 'billing_repository.dart';
 import 'catalog_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
+import 'providers_repository.dart';
 import 'config.dart';
 import 'document_picker.dart';
 import 'remote_config.dart';
@@ -24,6 +25,7 @@ class AppState extends ChangeNotifier {
         links = links ?? NativeLinkOpener(),
         ads = AdsRepository(api),
         catalog = CatalogRepository(api),
+        providers = ProvidersRepository(api),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
         billing = BillingRepository(api),
@@ -54,6 +56,7 @@ class AppState extends ChangeNotifier {
   final BillingRepository billing;
   final AdsRepository ads;
   final CatalogRepository catalog;
+  final ProvidersRepository providers;
   final DocumentPicker picker;
   final LinkOpener links;
   final RemoteConfigRepository configRepo;

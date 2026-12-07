@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
 import '../billing/billing_screen.dart';
+import '../providers/my_provider_profile_screen.dart';
 import 'home_sections_view.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
@@ -84,6 +85,21 @@ class ProviderHome extends StatelessWidget {
               },
             ),
           ),
+        Card(
+          child: ListTile(
+            key: const Key('provider-public-profile'),
+            leading: const Icon(Icons.storefront_outlined),
+            title: Text(t.myPublicProfile),
+            subtitle: Text(t.myPublicProfileHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              final id = actor['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyProviderProfileScreen(actorId: id)));
+              }
+            },
+          ),
+        ),
         Card(
           child: ListTile(
             key: const Key('provider-help'),

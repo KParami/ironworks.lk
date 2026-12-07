@@ -193,4 +193,13 @@ return [
         'file_missing' => 'The category file was not found.',
         'invalid_row' => 'The category file has an invalid row. Nothing was imported.',
     ],
+    'providers' => [
+        'invalid_district' => 'Choose districts from the list.',
+        'too_many_services' => 'You can list at most 30 services.',
+        'duplicate_service' => 'Each service can be listed only once.',
+        'invalid_category' => 'Choose services from the list.',
+        'invalid_price' => 'Give a price for this service (or choose "price on request"); "per unit" also needs the unit.',
+        'not_provider' => 'Only service-provider profiles have a public profile.',
+        'profile_first' => 'Save your profile details first.',
+    ],
 ];
