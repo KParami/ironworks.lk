@@ -41,7 +41,7 @@ jobs:
       DB_USERNAME: ironworks
       DB_PASSWORD: ci-only-not-a-secret
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Skip until backend skeleton exists
         id: guard
         working-directory: .
