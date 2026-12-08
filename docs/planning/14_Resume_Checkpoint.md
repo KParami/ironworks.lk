@@ -1,0 +1,31 @@
+# Resume checkpoint (read this first after a usage break)
+
+Updated: 2026-12-08. Keep this short; update it in every PR.
+
+## Where we are
+- `main` has everything merged up to the labour module (PR #54–#56), the dependency updates (PR #57) and the PHP 8.4 / PHPUnit 13 change (this PR).
+- Backend suite: 350 tests passing (CI, PHP 8.4). Flutter: CI green incl. APK build. No device testing by Claude.
+- All business modules ship **switched off**; staff switch them on in the admin (two staff for maker-checker).
+- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-57).
+
+## Owner decisions (2026-12-08)
+- Build the remaining modules first ("structure"), **visual design last**. Logo draft: `docs/brand/` (temporary).
+- PHP 8.4 minimum is fine.
+- CI optimisation plan (A–F) and the self-hosted runner were **proposed, not approved** — do not change workflows or settings without written approval.
+- Payments: bank transfer, cash deposit, LankaQR only.
+
+## Next tickets, in order
+1. **Property listings** (J.xx, PROPERTY_PROVIDER, module `property`, default off): backend + admin → app → website.
+2. **Lease**: own switch (default off), fill-in draft terms; needs counsel before switch-on.
+3. **Employment** (EMPLOYER/WORKER): new module switch, default off; OD-14 open.
+4. **Report / Block** (trust & safety) across all modules.
+5. Later: materials part 2 (RFQ/BOQ), labour part 2 (certificates, QR check-in), photos for rentals/materials (OD-12), SEO/sitemap, push/SMS adapters, deploy/backup, design pass.
+
+## How each ticket runs (unchanged)
+Branch `feature/IW-0xx-name` → contract (OpenAPI) → migration with `down()` → domain service → thin controllers → en/si/ta strings
+→ tests (incl. negative authorization) → `php artisan test`, `vendor/bin/pint --test`, gitleaks → PR → CI green → merge → verify
+`git diff <merge> <head>` is empty → update tracker, addendum, RTM and this file.
+
+## Open owner items
+Hosting (OD-03, PHP 8.4), SMS provider, Firebase, lawyer review of legal drafts, native si/ta review, company legal details,
+two staff accounts, OD-14 (employment), counsel for lease, brand final (OD-04), GitHub Pro decision (branch protection is not available on the free private plan).
