@@ -6,6 +6,7 @@ import '../../ui/messages.dart';
 import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
 import 'job_common.dart';
+import '../safety/safety_menu.dart';
 
 /// One application, for the worker or the employer (WORK5-01/02): shared details, timeline, next steps and messages.
 class ApplicationScreen extends StatefulWidget {
@@ -144,6 +145,7 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                     title: (a['vacancy'] as Map?)?['title'] as String? ?? t.messagesTitle,
                     load: () => state.employment.messages(widget.actorId, widget.applicationId),
                     send: (body) => state.employment.send(widget.actorId, widget.applicationId, body),
+                    actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'job_application', id: widget.applicationId)],
                   ),
                 )),
               ),

@@ -8,6 +8,7 @@ import '../../ui/messages.dart';
 import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
 import 'material_common.dart';
+import '../safety/safety_menu.dart';
 
 /// One materials order for either side (IW-093m). Buttons depend on side and status; the server decides again.
 class MaterialOrderScreen extends StatefulWidget {
@@ -208,6 +209,7 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
                   title: o['number'] as String? ?? '',
                   load: () => repo.messages(widget.actorId, widget.orderId),
                   send: (b) => repo.send(widget.actorId, widget.orderId, b),
+                  actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'material_order', id: widget.orderId)],
                 )))),
       ],
     );

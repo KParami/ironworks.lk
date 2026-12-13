@@ -1172,5 +1172,7 @@
   "notifJobApplication": "නව අයදුම්පතක්: {title}",
   "notifJobUpdate": "අයදුම්පත යාවත්කාලීනයි: {title}",
   "notifJobMessage": "නව පණිවිඩයක්: {title}",
-  "notifReportUpdate": "ඔබේ {number} වාර්තාව සලකා බැලුවා. ස්තූතියි."
+  "notifReportUpdate": "ඔබේ {number} වාර්තාව සලකා බැලුවා. ස්තූතියි.",
+  "sfIncludeMessages": "අපේ කණ්ඩායමට පරීක්ෂා කිරීමට මෙම සංවාදයේ අලුත්ම පණිවිඩ (20 දක්වා) අමුණන්න",
+  "sfBlockOther": "මෙම පුද්ගලයා අවහිර කරන්නද?"
 }

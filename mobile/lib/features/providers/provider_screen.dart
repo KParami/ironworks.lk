@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'price_text.dart';
+import '../safety/safety_menu.dart';
 
 /// One provider's public profile (IW-031). No phone number: contact goes through IRONWORKS.LK requests.
 class ProviderScreen extends StatefulWidget {
@@ -16,6 +17,12 @@ class ProviderScreen extends StatefulWidget {
 }
 
 class _ProviderScreenState extends State<ProviderScreen> {
+  /// The signed-in profile, if any (for report/block).
+  String? _me(BuildContext context) {
+    final state = AppScope.of(context);
+    return (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+  }
+
   Map<String, dynamic>? _p;
   String? _error;
   String? _locale;
@@ -65,7 +72,9 @@ class _ProviderScreenState extends State<ProviderScreen> {
       if (p['base_district'] != null) t.basedIn((p['base_district'] as Map)['name'] as String? ?? ''),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(p['name'] as String? ?? '')),
+      appBar: AppBar(title: Text(p['name'] as String? ?? ''), actions: [
+        if (_me(context) case final me?) SafetyMenu(actorId: me, targetType: 'provider_profile', targetId: widget.providerId, ownerName: p['name'] as String?),
+      ]),
       body: ListView(
         key: const Key('provider-profile'),
         padding: const EdgeInsets.all(16),

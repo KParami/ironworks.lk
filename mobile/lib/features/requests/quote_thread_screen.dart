@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../safety/safety_menu.dart';
 
 /// Private conversation for one quote (IW-040). Only the customer and that provider can read it. Pull to refresh.
 class QuoteThreadScreen extends StatefulWidget {
@@ -78,7 +79,7 @@ class _QuoteThreadScreenState extends State<QuoteThreadScreen> {
     final scheme = Theme.of(context).colorScheme;
     final list = _messages;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title), actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'quote', id: widget.quoteId)]),
       body: Column(children: [
         if (_error != null) Padding(padding: const EdgeInsets.all(8), child: ErrorBanner(message: _error!)),
         Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(t.messagesPrivate, style: Theme.of(context).textTheme.bodySmall)),

@@ -5,11 +5,14 @@ import 'messages.dart';
 
 /// Private two-party conversation (orders, bookings). Loading and sending are given by the caller. Pull to refresh.
 class ThreadScreen extends StatefulWidget {
-  const ThreadScreen({super.key, required this.title, required this.load, required this.send});
+  const ThreadScreen({super.key, required this.title, required this.load, required this.send, this.actions = const []});
 
   final String title;
   final Future<List<Map<String, dynamic>>> Function() load;
   final Future<Object?> Function(String body) send;
+
+  /// App bar actions, e.g. the report/block menu for this conversation.
+  final List<Widget> actions;
 
   @override
   State<ThreadScreen> createState() => _ThreadScreenState();
@@ -76,7 +79,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
     final scheme = Theme.of(context).colorScheme;
     final list = _messages;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title), actions: widget.actions),
       body: Column(children: [
         if (_error != null) Padding(padding: const EdgeInsets.all(8), child: ErrorBanner(message: _error!)),
         Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(t.messagesPrivate, style: Theme.of(context).textTheme.bodySmall)),

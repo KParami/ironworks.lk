@@ -8,6 +8,7 @@ import '../../ui/messages.dart';
 import '../../ui/thread_screen.dart';
 import 'labour_common.dart';
 import 'labour_work_screen.dart';
+import '../safety/safety_menu.dart';
 
 /// Customer view of one labour request: compare offers, accept one, talk to a provider, cancel, follow the work (FR-LAB-04).
 class LabourRequestScreen extends StatefulWidget {
@@ -151,6 +152,7 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
                               title: (o['provider'] as Map?)?['name'] as String? ?? t.messagesTitle,
                               load: () => state.labour.messages(widget.actorId, o['id'] as String),
                               send: (body) => state.labour.send(widget.actorId, o['id'] as String, body),
+                              actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'labour_offer', id: o['id'] as String, ownerName: (o['provider'] as Map?)?['name'] as String?)],
                             ),
                           )),
                           child: Text(t.messagesTitle),
