@@ -162,6 +162,10 @@ Future<LabourBackend> start(WidgetTester tester) async {
 
 void main() {
   testWidgets('customer requests workers with district and dates only', (tester) async {
+    // Tall view: the form now has more fields, so the whole form stays built.
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final b = await start(tester);
     await bringIntoView(tester, const Key('labour-link'));
     await tester.tap(find.byKey(const Key('labour-link')));
@@ -205,8 +209,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('lr-hours')), '8.00–17.00');
     for (final k in const ['lr-shift-night', 'lr-prov-meals', 'lr-prov-transport', 'lr-urgent']) {
-      await tester.ensureVisible(find.byKey(Key(k)));
-      await tester.pumpAndSettle();
+      await bringIntoView(tester, Key(k));
       await tester.tap(find.byKey(Key(k)));
       await tester.pumpAndSettle();
     }
@@ -230,6 +233,10 @@ void main() {
   });
 
   testWidgets('customer compares, accepts and confirms a day with overtime', (tester) async {
+    // Tall view: the offer card now also lists stated certificates, so the whole page stays built.
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final b = await start(tester);
     await bringIntoView(tester, const Key('labour-link'));
     await tester.tap(find.byKey(const Key('labour-link')));
