@@ -13,6 +13,8 @@
     <li>@foreach ($r['positions'] as $p){{ $p['title'] }} × {{ $p['quantity'] }}@if (! $loop->last) · @endif @endforeach</li>
     <li>{{ $r['start_date'] }} → {{ $r['end_date'] }} · {{ $r['hours'] }}</li>
     <li>{{ $r['district']['name'] }}@if ($r['area']) · {{ $r['area'] }}@endif</li>
+    <li id="extras">@if ($r['urgent'])<strong>{{ __('site.lab_urgent') }}</strong> · @endif{{ __('site.lab_shift_'.$r['shift']) }}@if ($r['long_term']) · {{ __('site.lab_long_term') }}@endif @foreach ($r['provides'] as $p) · {{ __('site.lab_prov_'.$p) }}@endforeach</li>
+    @if ($r['qualifications'])<li>{{ __('site.lab_qualifications') }}: {{ $r['qualifications'] }}</li>@endif
   </ul>
   <p class="prewrap">{{ $r['description'] }}</p>
   @php($hired = collect($offers)->contains('status', 'accepted'))
@@ -37,7 +39,11 @@
     <p><strong>{{ __('site.lab_ostatus_'.$o['status']) }}</strong></p>
     <ul>
       @foreach ($o['workers'] as $w)
-        <li>{{ $w['name'] }} — {{ $w['skill_title'] }}@if ($w['experience_years'] !== null) · {{ trans_choice('site.lab_years', $w['experience_years'], ['n' => $w['experience_years']]) }}@endif · LKR {{ $M::format($w['day_rate']) }}</li>
+        <li>{{ $w['name'] }} — {{ $w['skill_title'] }}@if ($w['experience_years'] !== null) · {{ trans_choice('site.lab_years', $w['experience_years'], ['n' => $w['experience_years']]) }}@endif · LKR {{ $M::format($w['day_rate']) }}
+          @if (($w['certificates'] ?? []) !== [])
+            <br><span class="muted" id="certs-{{ $w['worker_id'] }}">{{ __('site.lab_certs_stated') }}: @foreach ($w['certificates'] as $c){{ $c['name'] }}@if ($c['issuer']) ({{ $c['issuer'] }})@endif @if ($c['expired'])— {{ __('site.lab_cert_expired') }}@endif @if (! $loop->last), @endif @endforeach</span>
+          @endif
+        </li>
       @endforeach
     </ul>
     <p>{{ __('site.lab_per_day') }}: LKR {{ $M::format($o['day_total']) }} · <strong>{{ __('site.lab_total_all_days') }}: LKR {{ $M::format($o['total']) }}</strong></p>

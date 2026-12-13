@@ -33,7 +33,9 @@
         <p><strong>{{ $d['work_date'] }}</strong> · {{ __('site.lab_att_'.$d['status']) }}
           @if ($d['check_in']) · {{ $d['check_in'] }}–{{ $d['check_out'] }}@endif
           @if ((float) $d['overtime_hours'] > 0) · {{ __('site.lab_ot', ['hours' => rtrim(rtrim($d['overtime_hours'], '0'), '.')]) }}@if ($d['overtime_approved']) ✓@endif @endif
-          · <em>{{ __('site.lab_review_'.$d['review']) }}</em>@if ($d['site_code_verified'] ?? false) · {{ __('site.lab_code_verified') }}@endif @if ($d['revision'] > 1) · {{ __('site.lab_revision', ['n' => $d['revision']]) }}@endif</p>
+          · <em>{{ __('site.lab_review_'.$d['review']) }}</em>@if ($d['site_code_verified'] ?? false) · {{ __('site.lab_code_verified') }}@endif
+          @if ($d['recorded_offline']) · {{ __('site.lab_entered_offline', ['time' => \Illuminate\Support\Carbon::parse($d['device_recorded_at'])->setTimezone('Asia/Colombo')->format('Y-m-d H:i')]) }}@endif
+          @if ($d['location']) · <span class="loc">{{ __('site.lab_location_at', ['lat' => $d['location']['lat'], 'lng' => $d['location']['lng'], 'm' => $d['location']['accuracy_m']]) }}</span>@elseif ($d['location_recorded']) · {{ __('site.lab_location_deleted') }}@endif @if ($d['revision'] > 1) · {{ __('site.lab_revision', ['n' => $d['revision']]) }}@endif</p>
         @if ($d['note'])<p class="muted prewrap">{{ $d['note'] }}</p>@endif
         @if ($d['customer_note'])<p class="muted prewrap">{{ __('site.you') }}: {{ $d['customer_note'] }}</p>@endif
         @if ($d['review'] === 'pending')
@@ -134,6 +136,19 @@
     @endforeach
     </tbody>
   </table>
+  @foreach (['weeks' => 'lab_by_week', 'months' => 'lab_by_month'] as $k => $label)
+    @if ($sheet[$k] !== [])
+      <h3>{{ __('site.'.$label) }}</h3>
+      <table id="sheet-{{ $k }}">
+        <thead><tr><th>{{ __('site.lab_period') }}</th><th>{{ __('site.lab_days') }}</th><th>{{ __('site.lab_ot_hours') }}</th><th>LKR</th></tr></thead>
+        <tbody>
+        @foreach ($sheet[$k] as $p)
+          <tr><td>{{ $k === 'weeks' ? __('site.lab_week_of', ['date' => $p['period']]) : $p['period'] }}</td><td>{{ $p['days'] }}</td><td>{{ $p['overtime_hours'] }}</td><td>{{ $M::format($p['amount']) }}</td></tr>
+        @endforeach
+        </tbody>
+      </table>
+    @endif
+  @endforeach
   <p><strong>{{ __('site.lab_sheet_total') }}: LKR {{ $M::format($sheet['total']) }}</strong></p>
   <p class="muted">{{ __('site.lab_pay_note') }}</p>
 </div>

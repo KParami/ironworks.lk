@@ -40,6 +40,21 @@
     <label for="facilities">{{ __('site.lab_facilities') }}</label><input id="facilities" name="facilities" maxlength="500" value="{{ old('facilities') }}">
     <label for="safety">{{ __('site.lab_safety') }}</label><input id="safety" name="safety" maxlength="500" value="{{ old('safety') }}">
     <label for="budget">{{ __('site.lab_budget') }}</label><input id="budget" name="budget_day_rate" inputmode="decimal" pattern="\d{1,9}(\.\d{1,2})?" value="{{ old('budget_day_rate') }}">
+    <fieldset>
+      <legend>{{ __('site.lab_shift') }}</legend>
+      @foreach (['day', 'night'] as $sh)
+        <label><input type="radio" name="shift" value="{{ $sh }}" @checked(old('shift', 'day') === $sh)> {{ __('site.lab_shift_'.$sh) }}</label>
+      @endforeach
+    </fieldset>
+    <label for="qualifications">{{ __('site.lab_qualifications') }}</label><input id="qualifications" name="qualifications" maxlength="500" value="{{ old('qualifications') }}">
+    <fieldset>
+      <legend>{{ __('site.lab_provides') }}</legend>
+      @foreach (\App\Domain\Labour\Services\LabourService::PROVIDES as $p)
+        <label><input type="checkbox" name="provides[]" value="{{ $p }}" @checked(in_array($p, (array) old('provides', []), true))> {{ __('site.lab_prov_'.$p) }}</label>
+      @endforeach
+    </fieldset>
+    <label><input type="checkbox" name="urgent" value="1" @checked(old('urgent'))> {{ __('site.lab_urgent') }} — <span class="muted">{{ __('site.lab_urgent_help') }}</span></label>
+    <label><input type="checkbox" name="long_term" value="1" @checked(old('long_term'))> {{ __('site.lab_long_term') }}</label>
     <p class="muted">{{ __('site.request_privacy') }}</p>
     <p class="muted">{{ __('site.lab_pay_note') }}</p>
     <button class="btn" type="submit">{{ __('site.lab_post') }}</button>

@@ -90,6 +90,9 @@ class SiteLabourController extends Controller
             'start_date' => ['required', 'date_format:Y-m-d'], 'end_date' => ['required', 'date_format:Y-m-d'], 'hours' => ['required', 'string', 'max:40', self::TEXT],
             'facilities' => ['nullable', 'string', 'max:500', self::TEXT], 'safety' => ['nullable', 'string', 'max:500', self::TEXT],
             'budget_day_rate' => ['nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,2})?$/'],
+            'shift' => ['nullable', Rule::in(['day', 'night'])], 'urgent' => ['nullable', 'boolean'], 'long_term' => ['nullable', 'boolean'],
+            'qualifications' => ['nullable', 'string', 'max:500', self::TEXT], 'provides' => ['nullable', 'array', 'max:3'],
+            'provides.*' => ['string', 'distinct', Rule::in(LabourService::PROVIDES)],
         ]);
         $positions = [];
         foreach ($d['skill'] as $i => $skill) {

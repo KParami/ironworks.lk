@@ -101,6 +101,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-099w | Website labour part 2 (customer): keep looking, finish, site code, changes, incidents (ADD-80) | `feature/IW-099w-labour-web` | Merged (#83) | SiteLabourPart2Test |
 | IW-100 | Labour part 3 backend: worker/request details, offline entries, consented location with retention, weekly/monthly timesheet (ADD-81) | `feature/IW-100-labour-3` | Merged (#84) | LabourPart3Test |
 | IW-100m | App labour part 3: worker/request details, offline queue, week/month timesheet (ADD-82) | `feature/IW-100m-labour-app` | In review | test/labour_test.dart (CI) |
+| IW-100w | Website labour part 3 (customer): request details, stated certificates, offline/location marks, week/month totals (ADD-83) | `feature/IW-100w-labour-web` | In review | SiteLabourPart3Test |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
