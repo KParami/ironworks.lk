@@ -73,6 +73,7 @@
       @if ($siteMaterials)<a href="{{ route('site.materials.index') }}">{{ __('site.materials') }}</a>@endif
       @if ($siteLabour)<a href="{{ route('site.labour.create') }}">{{ __('site.lab_hire') }}</a>@endif
       @if ($siteProperty)<a href="{{ route('site.property.index') }}">{{ __('site.pr_nav') }}</a>@endif
+      @if ($siteJobs)<a href="{{ route('site.jobs.index') }}">{{ __('site.jb_nav') }}</a>@endif
       @if ($siteUser)
         <a href="{{ route('site.requests.index') }}">{{ __('site.my_requests') }}</a>
         @if ($siteRentals)<a href="{{ route('site.rentals.mine') }}">{{ __('site.my_rentals') }}</a>@endif
@@ -80,6 +81,7 @@
         @if ($siteLabour)<a href="{{ route('site.labour.mine') }}">{{ __('site.lab_my') }}</a>@endif
         @if ($siteProperty)<a href="{{ route('site.property.mine') }}">{{ __('site.pr_my') }}</a>@endif
         @if ($siteLease)<a href="{{ route('site.property.leases') }}">{{ __('site.ls_my') }}</a>@endif
+        @if ($siteJobs)<a href="{{ route('site.jobs.mine') }}">{{ __('site.jb_my') }}</a>@endif
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
       @else

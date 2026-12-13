@@ -198,8 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
- 'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app IW-094m (job board, consented sharing, no-fee publish); website IW-094w next; legal review OD-14',
- 'WORK5-02': 'Partial - IW-094 backend: private worker profile (skills, experience, qualifications, languages, availability, districts) shared per application by consent; application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app screens IW-094m; website next',
+ 'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app IW-094m (job board, consented sharing, no-fee publish); website IW-094w (worker side); legal review OD-14',
+ 'WORK5-02': 'Partial - IW-094 backend: private worker profile (skills, experience, qualifications, languages, availability, districts) shared per application by consent; application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app IW-094m and website IW-094w',
  'WORK5-04': 'Partial - IW-094 backend: staff pause/release of vacancies with a note (moderation.act + step-up), no applicant data in the admin; Report/Block across modules next',
  'DATA-04': 'Partial - IW-093 merged (materials); in review IW-092 (labour workers, requests, offers, offer workers, assignments with EXCLUDE no-overlap, attendance with history, messages)',
  'FR-LAB-01': 'Partial - in review IW-092 (labour provider role with verification; worker records without own login; no NIC/phone collected. Teams/agencies and documents later)',

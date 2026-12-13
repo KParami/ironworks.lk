@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\Site\SiteJobController;
 use App\Http\Controllers\Site\SiteLabourController;
 use App\Http\Controllers\Site\SiteMaterialController;
 use App\Http\Controllers\Site\SitePropertyController;
@@ -188,6 +189,9 @@ Route::middleware('site')->name('site.')->group(function () {
     // Industrial property, public pages (IW-081w): approximate location only.
     Route::get('/properties', [SitePropertyController::class, 'index'])->middleware('throttle:60,1')->name('property.index');
     Route::get('/properties/{listingId}', [SitePropertyController::class, 'show'])->whereUuid('listingId')->middleware('throttle:60,1')->name('property.show');
+    // Employment, public board (IW-094w): district/town only; applying is free.
+    Route::get('/jobs', [SiteJobController::class, 'index'])->middleware('throttle:60,1')->name('jobs.index');
+    Route::get('/jobs/{vacancyId}', [SiteJobController::class, 'show'])->whereUuid('vacancyId')->middleware('throttle:60,1')->name('jobs.show');
     Route::get('/rentals', [SiteRentalController::class, 'index'])->middleware('throttle:60,1')->name('rentals.index');
     Route::get('/rentals/{itemId}', [SiteRentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:60,1')->name('rentals.show');
     Route::get('/legal/{kind}', [SiteContentController::class, 'legal'])->where('kind', '[a-z]+')->name('legal');
@@ -217,6 +221,13 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/my-leases/{leaseId}', [SitePropertyController::class, 'lease'])->whereUuid('leaseId')->name('property.lease');
         Route::post('/my-leases/{leaseId}/{action}', [SitePropertyController::class, 'leaseAct'])->whereUuid('leaseId')->whereIn('action', ['cancel', 'record'])->middleware('throttle:30,1')->name('property.lease-act');
         Route::post('/property-viewings/{viewingId}/{action}', [SitePropertyController::class, 'viewing'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('throttle:30,1')->name('property.viewing');
+        // Employment, worker side (IW-094w).
+        Route::post('/jobs/{vacancyId}/apply', [SiteJobController::class, 'apply'])->whereUuid('vacancyId')->middleware(['module:employment,customer', 'throttle:30,60'])->name('jobs.apply');
+        Route::get('/my-worker-profile', [SiteJobController::class, 'profile'])->name('jobs.profile');
+        Route::post('/my-worker-profile', [SiteJobController::class, 'saveProfile'])->middleware('throttle:20,1')->name('jobs.profile.save');
+        Route::get('/my-job-applications', [SiteJobController::class, 'mine'])->name('jobs.mine');
+        Route::get('/my-job-applications/{applicationId}', [SiteJobController::class, 'application'])->whereUuid('applicationId')->name('jobs.application');
+        Route::post('/my-job-applications/{applicationId}/{action}', [SiteJobController::class, 'act'])->whereUuid('applicationId')->whereIn('action', ['withdraw', 'accept', 'decline', 'message'])->middleware('throttle:30,1')->name('jobs.act');
         // Labour supply, customer side (IW-092w).
         Route::get('/labour', [SiteLabourController::class, 'mine'])->name('labour.mine');
         Route::get('/labour/new', [SiteLabourController::class, 'create'])->name('labour.create');
