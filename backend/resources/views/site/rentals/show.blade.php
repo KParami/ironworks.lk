@@ -63,4 +63,5 @@
   @endif
 </div>
 @endif
+@include('site.safety._menu', ['type' => 'rental_item', 'id' => $i['id'], 'ownerId' => $i['provider']['actor_id'], 'ownerName' => $i['provider']['name']])
 @endsection

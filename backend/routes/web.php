@@ -33,6 +33,7 @@ use App\Http\Controllers\Site\SiteMaterialController;
 use App\Http\Controllers\Site\SitePropertyController;
 use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
+use App\Http\Controllers\Site\SiteSafetyController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -226,6 +227,11 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/my-leases/{leaseId}', [SitePropertyController::class, 'lease'])->whereUuid('leaseId')->name('property.lease');
         Route::post('/my-leases/{leaseId}/{action}', [SitePropertyController::class, 'leaseAct'])->whereUuid('leaseId')->whereIn('action', ['cancel', 'record'])->middleware('throttle:30,1')->name('property.lease-act');
         Route::post('/property-viewings/{viewingId}/{action}', [SitePropertyController::class, 'viewing'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('throttle:30,1')->name('property.viewing');
+        // Report and block (IW-095w).
+        Route::post('/report', [SiteSafetyController::class, 'report'])->middleware('throttle:30,60')->name('safety.report');
+        Route::get('/my-blocks', [SiteSafetyController::class, 'blocks'])->name('safety.blocks');
+        Route::post('/blocks/{actorId}', [SiteSafetyController::class, 'block'])->whereUuid('actorId')->middleware('throttle:60,60')->name('safety.block');
+        Route::post('/blocks/{actorId}/remove', [SiteSafetyController::class, 'unblock'])->whereUuid('actorId')->middleware('throttle:60,60')->name('safety.unblock');
         // Employment, worker side (IW-094w).
         Route::post('/jobs/{vacancyId}/apply', [SiteJobController::class, 'apply'])->whereUuid('vacancyId')->middleware(['module:employment,customer', 'throttle:30,60'])->name('jobs.apply');
         Route::get('/my-worker-profile', [SiteJobController::class, 'profile'])->name('jobs.profile');

@@ -67,4 +67,5 @@
   @endif
 </div>
 @endif
+@include('site.safety._menu', ['type' => 'property_listing', 'id' => $l['id'], 'ownerId' => $l['owner']['actor_id'], 'ownerName' => $l['owner']['name']])
 @endsection
