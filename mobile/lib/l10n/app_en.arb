@@ -2013,5 +2013,76 @@
         "type": "String"
       }
     }
+  },
+  "sfMore": "More",
+  "sfReport": "Report",
+  "sfBlock": "Block",
+  "sfBlockBody": "A blocked account cannot contact you or message you, and you cannot contact them. Work you already agreed stays open so both sides can finish it. You can unblock at any time.",
+  "sfBlocked": "Blocked.",
+  "sfBlockedAccounts": "Blocked accounts",
+  "sfNoBlocks": "You have not blocked anyone.",
+  "sfUnblock": "Unblock",
+  "sfIntro": "Tell us what is wrong. The other person is never told who reported them.",
+  "sfSafetyTip": "Never pay a fee or deposit to get a job, a quote or a viewing, and never share OTP codes. If you are in danger, call 119.",
+  "sfDetails": "What happened? (optional)",
+  "sfSend": "Send report",
+  "sfChooseReason": "Choose a reason.",
+  "sfThanks": "Thank you. Our team will review your report. You will get a notice when it has been reviewed.",
+  "sfReasonScam": "Scam or fraud",
+  "sfReasonFee": "Asked for a fee or deposit",
+  "sfReasonFake": "Fake or not real",
+  "sfReasonUnsafe": "Unsafe or dangerous",
+  "sfReasonAbusive": "Abusive or threatening",
+  "sfReasonDiscrimination": "Discrimination",
+  "sfReasonSpam": "Spam",
+  "sfReasonWrongInfo": "Wrong information",
+  "sfReasonOther": "Other",
+  "sfBlockTitle": "Block {name}?",
+  "@sfBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifJobMatch": "New job that matches you: {title}",
+  "@notifJobMatch": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifJobApplication": "New application: {title}",
+  "@notifJobApplication": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifJobUpdate": "Application update: {title}",
+  "@notifJobUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifJobMessage": "New message about: {title}",
+  "@notifJobMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReportUpdate": "Your report {number} has been reviewed. Thank you.",
+  "@notifReportUpdate": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   }
 }

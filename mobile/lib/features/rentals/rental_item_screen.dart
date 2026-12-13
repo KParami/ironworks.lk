@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'rental_booking_screen.dart';
 import 'rental_common.dart';
+import '../safety/safety_menu.dart';
 
 /// One item for rent and the booking request (IW-091m, FR-REN-02/04). The price, deposit and extra charges are shown
 /// before the request is sent; the server checks again and saves the price with the booking.
@@ -132,7 +133,11 @@ class _RentalItemScreenState extends State<RentalItemScreen> {
     final i = _item;
     final p = _price;
     return Scaffold(
-      appBar: AppBar(title: Text((i?['title'] as String?) ?? t.rentEquipment)),
+      appBar: AppBar(title: Text((i?['title'] as String?) ?? t.rentEquipment), actions: [
+        if (i != null)
+          SafetyMenu(actorId: widget.actorId, targetType: 'rental_item', targetId: widget.itemId,
+              ownerActorId: (i['provider'] as Map?)?['actor_id'] as String?, ownerName: (i['provider'] as Map?)?['name'] as String?),
+      ]),
       body: i == null
           ? (_error != null
               ? ListView(padding: const EdgeInsets.all(16), children: [ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))])
