@@ -24,6 +24,7 @@ use App\Domain\Rentals\Models\RentalUnitLog;
 use App\Domain\Rentals\Support\RentalPricing;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
@@ -272,6 +273,7 @@ class RentalService
         if ($item->actor_id === $actor->id) {
             throw new DomainException('rentals.own_item', 409);
         }
+        SafetyService::guard($actor->id, $item->actor_id);
         if (! isset(SriLankaGeo::DISTRICTS[$data['site_district']])) {
             throw new DomainException('rentals.invalid_district', 422);
         }
@@ -652,6 +654,7 @@ class RentalService
         if (in_array($b->status, ['declined', 'cancelled', 'expired', 'completed'], true) && $b->updated_at->lt(now()->subDays(30))) {
             throw new DomainException('messages.closed', 409);
         }
+        SafetyService::guard($actor->id, $actor->id === $b->provider_actor_id ? $b->customer_actor_id : $b->provider_actor_id);
         $m = new RentalMessage;
         $m->forceFill(['booking_id' => $b->id, 'sender_actor_id' => $actor->id, 'sender_user_id' => $user->id, 'body' => trim($body)])->save();
         $other = $actor->id === $b->provider_actor_id ? $b->customer_actor_id : $b->provider_actor_id;

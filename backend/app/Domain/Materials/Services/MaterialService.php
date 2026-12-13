@@ -21,6 +21,7 @@ use App\Domain\Materials\Models\MaterialStockMove;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use App\Support\Money;
 use App\Support\Quantity;
@@ -189,6 +190,7 @@ class MaterialService
         if ($p->actor_id === $actor->id) {
             throw new DomainException('materials.own_product', 409);
         }
+        SafetyService::guard($actor->id, $p->actor_id);
         if ($p->pricing !== 'fixed') {
             throw new DomainException('materials.quote_only', 409);
         }
@@ -434,6 +436,7 @@ class MaterialService
         if (in_array($o->status, ['declined', 'cancelled', 'expired', 'completed'], true) && $o->updated_at->lt(now()->subDays(30))) {
             throw new DomainException('messages.closed', 409);
         }
+        SafetyService::guard($actor->id, $actor->id === $o->supplier_actor_id ? $o->customer_actor_id : $o->supplier_actor_id);
         $m = new MaterialMessage;
         $m->forceFill(['order_id' => $o->id, 'sender_actor_id' => $actor->id, 'sender_user_id' => $user->id, 'body' => trim($body)])->save();
         $this->notifications->notify($actor->id === $o->supplier_actor_id ? $o->customer_actor_id : $o->supplier_actor_id, 'material_message', $this->label($o), 'm:'.$o->id);

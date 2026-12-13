@@ -149,7 +149,7 @@ O = {
  'REV3-06': {'notes': 'Example figures illustrative only; not a forecast.'},
  'FIN-01': {'notes': 'Illustrative only.'}, 'FIN-02': {'notes': 'Illustrative only.'},
  'UX5-04': {'tickets': 'IW-066;IW-113'},
- 'TRUST5-05': {'tickets': 'IW-042;IW-028'},
+ 'TRUST5-05': {'tickets': 'IW-042;IW-028;IW-095'},
  'LOC-02': {'tickets': 'IW-022'},
  'GEO-04': {'tickets': 'IW-023;IW-034;IW-055'},
  'FR-ID-04': {'tickets': 'IW-010;IW-013'},
@@ -198,6 +198,8 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'TRUST5-05': 'Partial - IW-095 backend (module `safety` off until approved): report listings, posts, reviews and accounts (reasons incl. scam/fee request/unsafe = urgent), one open report per target, daily limit, reporter never revealed, staff queue with take/close + note (step-up), reporter told only "reviewed"; block stops new contact and messages both ways in all six messaging modules while agreed work keeps status actions; app/website buttons IW-095m/w next; scam guidance text and human escalation SLA pending',
+ 'QA-04': 'Partial - report and block tested (SafetyTest: duplicate, limit, privacy, both-way block, guard coverage in every messaging module); unauthorized chat covered per module tests; offline/upload items pending',
  'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app IW-094m (job board, consented sharing, no-fee publish); website IW-094w (worker side); legal review OD-14',
  'WORK5-02': 'Partial - IW-094 backend: private worker profile (skills, experience, qualifications, languages, availability, districts) shared per application by consent; application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app IW-094m and website IW-094w',
  'WORK5-04': 'Partial - IW-094 backend: staff pause/release of vacancies with a note (moderation.act + step-up), no applicant data in the admin; Report/Block across modules next',
@@ -327,7 +329,7 @@ PROGRESS = {
  'SEC-07': 'Partial - in review IW-015 (append-only hash-chained audit trail, DB triggers, daily verify + alert, redaction of logs and audit metadata incl. NIC/phone/OTP/tokens); audit of payments/exports/data-viewer reads with those tickets',
  'TRUST5-04': 'Partial - merged audit trail (IW-015), private files with scan + signed links (IW-016); in review IW-017 case-bound viewer (only the reviewer holding the case, only while under review, step-up for decisions, every view audited, no-store/sandboxed stream). Encrypted-at-rest storage for files pending host (OD-03)',
  'SAFE3-01': 'Partial - in review PR #8 (OTP/session threats) + IW-014 (admin takeover T-22); other threats pending',
- 'FR-ID-07': 'Partial - deletion request + recovery in review IW-018; merged + owner Windows QA PASSED 2026-12-06 (sessions list/revoke, language, logout); phone change, deletion pending',
+ 'FR-ID-07': 'Partial - deletion request + recovery in review IW-018; merged + owner Windows QA PASSED 2026-12-06 (sessions list/revoke, language, logout); blocked users list/unblock IW-095 (backend); phone change, deletion pending',
  'API-01': 'Partial - in review PR #8 (/auth/otp/request|verify, /refresh, /logout, /me); /actors endpoints pending',
  'ADD-14': 'Adopted - in review PR #6/#9',
  'SUR-02': 'Partial - in review PR #9/#10 (Flutter Android app: language, sign-in, home shell; CI analyze/test/APK green); feature screens pending',

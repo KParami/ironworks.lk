@@ -85,7 +85,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-090w | Website lease for seekers: offer versions, terms acknowledgement, accept/decline, my leases, records, cancel | `feature/IW-090w-lease-site` | Merged PR #67 | backend tests |
 | IW-094 | Employment part 1 backend: vacancies (no-fee, verified employer), worker profile, consented sharing, timeline, messages, alerts, admin pause (ADD-65) | `feature/IW-094-employment` | Merged PR #68 | EmploymentTest |
 | IW-094m | App employment: job board, private worker profile, consented sharing, applications, employer vacancies with no-fee publish, shortlist/interview/offer (ADD-66) | `feature/IW-094m-employment-app` | Merged PR #69 | employment_test (CI) |
-| IW-094w | Website employment for workers: jobs board, worker profile (adds WORKER role), apply with consent, my applications, withdraw/accept/decline, messages (ADD-67) | `feature/IW-094w-employment-site` | In review | SiteJobTest |
+| IW-094w | Website employment for workers: jobs board, worker profile (adds WORKER role), apply with consent, my applications, withdraw/accept/decline, messages (ADD-67) | `feature/IW-094w-employment-site` | Merged PR #70 | SiteJobTest |
+| IW-095 | Report and block part 1 backend: reports, staff queue, blocks enforced in all messaging modules (ADD-68) | `feature/IW-095-report-block` | In review | SafetyTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

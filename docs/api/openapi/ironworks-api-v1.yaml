@@ -33,6 +33,7 @@ tags:
   - {name: Property}
   - {name: Lease}
   - {name: Employment}
+  - {name: Safety}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -4670,6 +4671,90 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /reports:
+    post:
+      tags: [Safety]
+      operationId: createReport
+      description: "Report a listing, post, review or account. Urgent reasons (scam, fee_request, unsafe) go first in the staff queue. The reported party is never told who reported. One open report per target (409 safety.already_reported); daily limit (429 safety.too_many). Works for suspended accounts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [target_type, target_id, reason], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review]}, target_id: {type: string, format: uuid}, reason: {type: string, enum: [scam, fee_request, fake, unsafe, abusive, discrimination, spam, wrong_info, other]}, details: {type: string, maxLength: 2000}, context: {type: string, description: 'thread reference such as property_inquiry:<uuid>'}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/reports:
+    get:
+      tags: [Safety]
+      operationId: myReports
+      description: "Own reports with status received or reviewed (outcome is not disclosed)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /me/blocks:
+    get:
+      tags: [Safety]
+      operationId: myBlocks
+      description: "Accounts the acting profile has blocked."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /me/blocks/{actorId}:
+    put:
+      tags: [Safety]
+      operationId: blockActor
+      description: "Block an account: no new contact or messages either way (403 safety.blocked). Agreed work keeps its status actions."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: actorId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Safety]
+      operationId: unblockActor
+      description: "Remove a block."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: actorId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Unblocked}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
 components:
   securitySchemes:
     bearerAuth:

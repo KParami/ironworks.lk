@@ -20,6 +20,7 @@ use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -239,6 +240,7 @@ class EmploymentService
         if ($v->employer_actor_id === $actor->id) {
             throw new DomainException('employment.own_vacancy', 409);
         }
+        SafetyService::guard($actor->id, $v->employer_actor_id);
         $p = WorkerProfile::query()->where('actor_id', $actor->id)->first() ?? throw new DomainException('employment.profile_required', 409);
         $open = JobApplication::query()->where('worker_actor_id', $actor->id)->whereNotIn('status', self::FINAL)->count();
         if ($open >= (int) $this->setting('employment.max_open_applications')) {
@@ -352,6 +354,7 @@ class EmploymentService
         if (in_array($a->status, ['rejected', 'withdrawn'], true)) {
             throw new DomainException('employment.wrong_status', 409);
         }
+        SafetyService::guard($actor->id, $side === 'employer' ? $a->worker_actor_id : $a->vacancy->employer_actor_id);
         $m = $this->storeMessage($a, $actor->id, $body);
         $this->notifications->notify($side === 'employer' ? $a->worker_actor_id : $a->vacancy->employer_actor_id, 'job_message',
             $this->label($a->vacancy, $a) + ['key' => 'jm-'.$a->id], 'jm-'.$a->id);

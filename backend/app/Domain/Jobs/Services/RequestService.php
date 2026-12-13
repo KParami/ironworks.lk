@@ -18,6 +18,7 @@ use App\Domain\Providers\Models\ProviderProfile;
 use App\Domain\Providers\Services\DirectoryService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
@@ -189,6 +190,7 @@ class RequestService
             if (! (clone $this->feed($user, $actor))->whereKey($r->id)->exists()) {
                 throw new DomainException($r->customer_actor_id === $actor->id ? 'quotes.own_request' : 'not_found', $r->customer_actor_id === $actor->id ? 409 : 404);
             }
+            SafetyService::guard($actor->id, $r->customer_actor_id);
             $q = Quote::query()->where('request_id', $r->id)->where('provider_actor_id', $actor->id)->lockForUpdate()->first();
             if ($q !== null && $q->status !== 'active') {
                 throw new DomainException('quotes.not_editable', 409);
@@ -262,6 +264,7 @@ class RequestService
         if (in_array($q->status, ['withdrawn', 'declined'], true) && $q->updated_at->lt(now()->subDays(30))) {
             throw new DomainException('messages.closed', 409);
         }
+        SafetyService::guard($actor->id, $actor->id === $q->provider_actor_id ? $q->request->customer_actor_id : $q->provider_actor_id);
         $m = new QuoteMessage;
         $m->forceFill(['quote_id' => $q->id, 'sender_actor_id' => $actor->id, 'sender_user_id' => $user->id, 'body' => trim($body)])->save();
         $other = $actor->id === $q->provider_actor_id ? $q->request->customer_actor_id : $q->provider_actor_id;
