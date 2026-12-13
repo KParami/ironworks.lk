@@ -78,6 +78,7 @@
         <a href="{{ route('site.requests.index') }}">{{ __('site.my_requests') }}</a>
         @if ($siteRentals)<a href="{{ route('site.rentals.mine') }}">{{ __('site.my_rentals') }}</a>@endif
         @if ($siteMaterials)<a href="{{ route('site.materials.mine') }}">{{ __('site.my_orders') }}</a>@endif
+        @if ($siteMaterials)<a href="{{ route('site.rfqs.index') }}">{{ __('site.rfq_mine') }}</a>@endif
         @if ($siteLabour)<a href="{{ route('site.labour.mine') }}">{{ __('site.lab_my') }}</a>@endif
         @if ($siteProperty)<a href="{{ route('site.property.mine') }}">{{ __('site.pr_my') }}</a>@endif
         @if ($siteLease)<a href="{{ route('site.property.leases') }}">{{ __('site.ls_my') }}</a>@endif

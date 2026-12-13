@@ -33,6 +33,7 @@ use App\Http\Controllers\Site\SiteMaterialController;
 use App\Http\Controllers\Site\SitePropertyController;
 use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
+use App\Http\Controllers\Site\SiteRfqController;
 use App\Http\Controllers\Site\SiteSafetyController;
 use Illuminate\Support\Facades\Route;
 
@@ -215,6 +216,14 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
         // Customer requests on the website (IW-052).
         Route::post('/materials/{productId}/order', [SiteMaterialController::class, 'order'])->whereUuid('productId')->middleware(['module:materials,customer', 'throttle:20,60'])->name('materials.place');
+        // Material requests for quotation, customer side (IW-098w).
+        Route::get('/my-quote-requests', [SiteRfqController::class, 'index'])->name('rfqs.index');
+        Route::get('/my-quote-requests/new', [SiteRfqController::class, 'create'])->name('rfqs.create');
+        Route::post('/my-quote-requests', [SiteRfqController::class, 'store'])->middleware(['module:materials,customer', 'throttle:20,60'])->name('rfqs.store');
+        Route::get('/my-quote-requests/{rfqId}', [SiteRfqController::class, 'show'])->whereUuid('rfqId')->name('rfqs.show');
+        Route::post('/my-quote-requests/{rfqId}/{action}', [SiteRfqController::class, 'act'])->whereUuid('rfqId')->whereIn('action', ['close', 'cancel', 'accept'])->middleware('throttle:30,1')->name('rfqs.act');
+        Route::get('/material-quotes/{quoteId}', [SiteRfqController::class, 'quote'])->whereUuid('quoteId')->name('rfqs.quote');
+        Route::post('/material-quotes/{quoteId}/message', [SiteRfqController::class, 'message'])->whereUuid('quoteId')->middleware('throttle:30,1')->name('rfqs.message');
         Route::get('/my-orders', [SiteMaterialController::class, 'mine'])->name('materials.mine');
         Route::get('/my-orders/{orderId}', [SiteMaterialController::class, 'showOrder'])->whereUuid('orderId')->name('materials.order');
         Route::post('/my-orders/{orderId}/{action}', [SiteMaterialController::class, 'act'])->whereUuid('orderId')->whereIn('action', ['cancel', 'received', 'issue', 'message'])->middleware('throttle:30,1')->name('materials.act');
