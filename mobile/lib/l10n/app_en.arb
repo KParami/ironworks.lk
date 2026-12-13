@@ -2373,5 +2373,117 @@
   "labIncNearMiss": "Near miss",
   "labIncUnsafe": "Unsafe condition",
   "labIncDamage": "Property damage",
-  "labIncOther": "Other"
+  "labIncOther": "Other",
+  "labRadiusInvalid": "Work radius is 1–300 km.",
+  "labCertInvalid": "Each certificate needs a name of at least 2 characters, without < or >.",
+  "labShift": "Shift",
+  "labShiftDay": "Day shift",
+  "labShiftNight": "Night shift",
+  "labShiftAny": "Day or night",
+  "labRadius": "Travels up to (km, optional)",
+  "labAvailableFrom": "Available from",
+  "labAvailableNow": "Available now",
+  "labAvailableFromLine": "Available only from {date}",
+  "@labAvailableFromLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labCertificates": "Certificates (optional)",
+  "labCertificatesHelp": "Write what the worker holds, e.g. NVQ Level 3 Welding. Customers see it as stated by you — IRONWORKS.LK does not check it. Do not add NIC or phone numbers.",
+  "labCertName": "Certificate",
+  "labCertIssuer": "Issued by (optional)",
+  "labCertNoExpiry": "No expiry date",
+  "labCertExpires": "Expires {date}",
+  "@labCertExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labCertRemove": "Remove certificate",
+  "labCertAdd": "Add certificate",
+  "labCertExpired": "expired",
+  "labCertsStated": "Certificates (stated by provider, not checked): {list}",
+  "@labCertsStated": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "labQualifications": "Qualifications needed (optional)",
+  "labQualificationsLine": "Qualifications: {text}",
+  "@labQualificationsLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "labProvides": "You provide",
+  "labProvTransport": "Transport",
+  "labProvMeals": "Meals",
+  "labProvAccommodation": "Accommodation",
+  "labUrgent": "Urgent",
+  "labUrgentHelp": "Shown first to providers.",
+  "labLongTerm": "Long term",
+  "labSavedOffline": "No connection. The day is saved on this phone and will be sent when you are online.",
+  "labStillOffline": "Still no connection. Try again later.",
+  "labSentQueued": "{count} saved day(s) sent.",
+  "@labSentQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labQueued": "Waiting to send: {count}",
+  "@labQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labQueuedHelp": "Saved on this phone only. They are marked as entered offline, with the time on this phone. Send within 7 days. Signing out deletes them.",
+  "labQueuedTooOld": "older than 7 days — will be refused",
+  "labDiscard": "Discard",
+  "labSendNow": "Send now",
+  "labEnteredOffline": "entered offline at {time}",
+  "@labEnteredOffline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "labLocationAt": "check-in location {lat}, {lng} (±{accuracy} m)",
+  "@labLocationAt": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      },
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "labLocationDeleted": "location was recorded (now deleted)",
+  "labByWeek": "By week",
+  "labByMonth": "By month",
+  "labWeekOf": "Week from {date}",
+  "@labWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

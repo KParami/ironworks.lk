@@ -11,6 +11,7 @@ import 'safety_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'content_repository.dart';
+import 'labour_offline_queue.dart';
 import 'labour_repository.dart';
 import 'materials_repository.dart';
 import 'property_repository.dart';
@@ -225,6 +226,7 @@ class AppState extends ChangeNotifier {
     mode = 'customer';
     await prefs.remove(_actorKey);
     await prefs.remove(_modeKey);
+    await LabourOfflineQueue.clearAll(prefs);
     notifyListeners();
   }
 
@@ -238,6 +240,7 @@ class AppState extends ChangeNotifier {
     mode = 'customer';
     await prefs.remove(_actorKey);
     await prefs.remove(_modeKey);
+    await LabourOfflineQueue.clearAll(prefs);
     notifyListeners();
   }
 

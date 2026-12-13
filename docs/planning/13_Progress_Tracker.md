@@ -99,7 +99,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-099 | Labour part 2 backend: partial fulfilment, site code, replacement/extension/removal, safety incidents (ADD-78) | `feature/IW-099-labour-2` | Merged (#81) | LabourPart2Test |
 | IW-099m | App labour part 2: keep looking/finish hiring, site code, changes, incidents (ADD-79) | `feature/IW-099m-labour-app` | Merged (#82) | test/labour_test.dart (CI) |
 | IW-099w | Website labour part 2 (customer): keep looking, finish, site code, changes, incidents (ADD-80) | `feature/IW-099w-labour-web` | Merged (#83) | SiteLabourPart2Test |
-| IW-100 | Labour part 3 backend: worker/request details, offline entries, consented location with retention, weekly/monthly timesheet (ADD-81) | `feature/IW-100-labour-3` | In review | LabourPart3Test |
+| IW-100 | Labour part 3 backend: worker/request details, offline entries, consented location with retention, weekly/monthly timesheet (ADD-81) | `feature/IW-100-labour-3` | Merged (#84) | LabourPart3Test |
+| IW-100m | App labour part 3: worker/request details, offline queue, week/month timesheet (ADD-82) | `feature/IW-100m-labour-app` | In review | test/labour_test.dart (CI) |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

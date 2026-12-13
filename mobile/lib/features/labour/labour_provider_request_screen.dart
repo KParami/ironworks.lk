@@ -134,6 +134,8 @@ class _LabourProviderRequestScreenState extends State<LabourProviderRequestScree
               Text('${(r['district'] as Map?)?['name'] ?? ''}${r['area'] == null ? '' : ' · ${r['area']}'}'),
               const SizedBox(height: 8),
               Text(r['description'] as String? ?? ''),
+              Text(requestExtrasLine(t, r), key: const Key('lab-extras')),
+              if (r['qualifications'] != null) Text(t.labQualificationsLine(r['qualifications'] as String)),
               if (r['facilities'] != null) Text(t.labFacilitiesLine(r['facilities'] as String)),
               if (r['safety'] != null) Text(t.labSafetyLine(r['safety'] as String)),
               if (r['budget_day_rate'] != null) Text(t.labBudgetLine(formatLkr(r['budget_day_rate'] as String?))),
@@ -180,14 +182,21 @@ class _LabourProviderRequestScreenState extends State<LabourProviderRequestScree
                       final picked = _chosen[id] == p['skill'];
                       final takenElsewhere = _chosen.containsKey(id) && !picked;
                       final full = _chosen.values.where((s) => s == p['skill']).length >= (p['quantity'] as int);
+                      // Free only after the first work day: the server refuses such a worker, so it cannot be picked.
+                      final from = w['available_from'] as String?;
+                      final later = from != null && from.compareTo(r['start_date'] as String) > 0;
                       return Column(children: [
                         CheckboxListTile(
                           key: Key('lab-pick-${p['skill']}-$id'),
                           contentPadding: EdgeInsets.zero,
                           value: picked,
                           title: Text(w['name'] as String? ?? ''),
-                          subtitle: Text(takenElsewhere ? t.labWorkerTaken : '${w['experience_years'] == null ? '' : '${t.labYears(w['experience_years'] as int)} · '}LKR ${formatLkr(w['day_rate'] as String?)}'),
-                          onChanged: takenElsewhere || (!picked && full)
+                          subtitle: Text(takenElsewhere
+                              ? t.labWorkerTaken
+                              : later
+                                  ? t.labAvailableFromLine(from)
+                                  : '${w['experience_years'] == null ? '' : '${t.labYears(w['experience_years'] as int)} · '}LKR ${formatLkr(w['day_rate'] as String?)}'),
+                          onChanged: takenElsewhere || later || (!picked && full)
                               ? null
                               : (on) => setState(() {
                                     if (on == true) {

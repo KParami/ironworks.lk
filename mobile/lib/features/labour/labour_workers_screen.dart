@@ -4,6 +4,8 @@ import '../../core/app_state.dart';
 import '../../core/billing_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../rentals/rental_common.dart';
+import 'labour_common.dart';
 
 /// My workers (provider). Workers have no login; no NIC, phone or address is asked for (FR-LAB-01/02).
 class LabourWorkersScreen extends StatefulWidget {
@@ -100,6 +102,10 @@ class _LabourWorkerFormScreenState extends State<LabourWorkerFormScreen> {
   late Set<String> _skillCodes;
   String? _district;
   bool _active = true;
+  String _shift = 'any';
+  String? _availableFrom;
+  late List<Map<String, String>> _certs;
+  var _certSeq = 0;
   List<Map<String, dynamic>> _skills = [];
   List<Map<String, dynamic>> _districts = [];
   String? _error;
@@ -115,7 +121,14 @@ class _LabourWorkerFormScreenState extends State<LabourWorkerFormScreen> {
     _v = {
       'name': w['name'] as String? ?? '', 'experience_years': w['experience_years']?.toString() ?? '', 'day_rate': w['day_rate'] as String? ?? '',
       'overtime_rate': w['overtime_rate'] as String? ?? '', 'notes': w['notes'] as String? ?? '',
+      'work_radius_km': w['work_radius_km']?.toString() ?? '',
     };
+    _shift = w['shift'] as String? ?? 'any';
+    _availableFrom = w['available_from'] as String?;
+    _certs = [
+      for (final c in ((w['certificates'] as List?) ?? const []).cast<Map<String, dynamic>>())
+        {'_k': '${_certSeq++}', 'name': c['name'] as String? ?? '', 'issuer': c['issuer'] as String? ?? '', 'expires_on': c['expires_on'] as String? ?? ''},
+    ];
     _skillCodes = {for (final s in (w['skills'] as List?) ?? const []) (s as Map)['code'] as String};
     _district = w['district'] as String?;
     _active = w['active'] as bool? ?? true;
@@ -150,6 +163,16 @@ class _LabourWorkerFormScreenState extends State<LabourWorkerFormScreen> {
       setState(() => _error = t.labPickSkill);
       return;
     }
+    final radius = _v['work_radius_km']!.trim();
+    if (radius.isNotEmpty && ((int.tryParse(radius) ?? 0) < 1 || int.parse(radius) > 300)) {
+      setState(() => _error = t.labRadiusInvalid);
+      return;
+    }
+    final certs = [for (final c in _certs) if (c['name']!.trim().isNotEmpty) c];
+    if (certs.any((c) => c['name']!.trim().length < 2 || c.values.any((v) => _markup.hasMatch(v)))) {
+      setState(() => _error = t.labCertInvalid);
+      return;
+    }
     final state = AppScope.of(context);
     final nav = Navigator.of(context);
     String? opt(String k) => _v[k]!.trim().isEmpty ? null : _v[k]!.trim();
@@ -161,6 +184,11 @@ class _LabourWorkerFormScreenState extends State<LabourWorkerFormScreen> {
       await state.labour.saveWorker(widget.actorId, widget.worker?['id'] as String?, {
         'name': _v['name']!.trim(), 'skills': _skillCodes.toList(), 'experience_years': int.tryParse(_v['experience_years']!.trim()),
         'district': _district, 'day_rate': _v['day_rate']!.trim(), 'overtime_rate': opt('overtime_rate'), 'notes': opt('notes'), 'active': _active,
+        'shift': _shift, 'work_radius_km': radius.isEmpty ? null : int.parse(radius), 'available_from': _availableFrom,
+        'certificates': [
+          for (final c in certs)
+            {'name': c['name']!.trim(), 'issuer': c['issuer']!.trim().isEmpty ? null : c['issuer']!.trim(), 'expires_on': c['expires_on']!.isEmpty ? null : c['expires_on']},
+        ],
       });
       nav.pop(true);
     } catch (e) {
@@ -240,6 +268,78 @@ class _LabourWorkerFormScreenState extends State<LabourWorkerFormScreen> {
             field('day_rate', t.labDayRate, max: 12, required: true, re: _money),
             field('overtime_rate', t.labOvertimeRateField, max: 12, re: _money),
             field('notes', t.labWorkerNotes, max: 500, lines: 2),
+            Text(t.labShift, style: Theme.of(context).textTheme.titleSmall),
+            Wrap(spacing: 6, children: [
+              for (final sh in const ['day', 'night', 'any'])
+                ChoiceChip(key: Key('lw-shift-$sh'), label: Text(shiftName(t, sh)), selected: _shift == sh, onSelected: (_) => setState(() => _shift = sh)),
+            ]),
+            field('work_radius_km', t.labRadius, max: 3),
+            ListTile(
+              key: const Key('lw-available'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.labAvailableFrom),
+              subtitle: Text(_availableFrom ?? t.labAvailableNow),
+              trailing: _availableFrom == null
+                  ? const Icon(Icons.event)
+                  : IconButton(key: const Key('lw-available-clear'), icon: const Icon(Icons.clear), onPressed: () => setState(() => _availableFrom = null)),
+              onTap: () async {
+                final d = await pickDate(context, _availableFrom);
+                if (d != null) {
+                  setState(() => _availableFrom = d);
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(t.labCertificates, style: Theme.of(context).textTheme.titleSmall),
+            Text(t.labCertificatesHelp, style: Theme.of(context).textTheme.bodySmall),
+            for (var i = 0; i < _certs.length; i++)
+              Card(
+                key: Key('lw-cert-${_certs[i]['_k']}'),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(children: [
+                    TextFormField(
+                      key: Key('lw-cert-name-${_certs[i]['_k']}'),
+                      initialValue: _certs[i]['name'],
+                      maxLength: 80,
+                      decoration: InputDecoration(labelText: t.labCertName),
+                      onChanged: (x) => _certs[i]['name'] = x,
+                    ),
+                    TextFormField(
+                      key: Key('lw-cert-issuer-${_certs[i]['_k']}'),
+                      initialValue: _certs[i]['issuer'],
+                      maxLength: 80,
+                      decoration: InputDecoration(labelText: t.labCertIssuer),
+                      onChanged: (x) => _certs[i]['issuer'] = x,
+                    ),
+                    Row(children: [
+                      Expanded(
+                        child: TextButton.icon(
+                          key: Key('lw-cert-exp-$i'),
+                          icon: const Icon(Icons.event),
+                          label: Text(_certs[i]['expires_on']!.isEmpty ? t.labCertNoExpiry : t.labCertExpires(_certs[i]['expires_on']!)),
+                          onPressed: () async {
+                            final now = colomboToday();
+                            final cur = DateTime.tryParse(_certs[i]['expires_on']!) ?? now;
+                            final d = await showDatePicker(context: context, firstDate: DateTime(2000), lastDate: DateTime(now.year + 20), initialDate: cur);
+                            if (d != null) {
+                              setState(() => _certs[i]['expires_on'] = ymd(d));
+                            }
+                          },
+                        ),
+                      ),
+                      IconButton(key: Key('lw-cert-del-$i'), tooltip: t.labCertRemove, icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _certs.removeAt(i))),
+                    ]),
+                  ]),
+                ),
+              ),
+            if (_certs.length < 10)
+              TextButton.icon(
+                key: const Key('lw-cert-add'),
+                icon: const Icon(Icons.add),
+                label: Text(t.labCertAdd),
+                onPressed: () => setState(() => _certs.add({'_k': '${_certSeq++}', 'name': '', 'issuer': '', 'expires_on': ''})),
+              ),
             SwitchListTile(key: const Key('lw-active'), title: Text(t.labActive), value: _active, onChanged: (v) => setState(() => _active = v)),
             const SizedBox(height: 16),
             FilledButton(key: const Key('lw-save'), onPressed: _busy ? null : _save, child: Text(t.save)),
