@@ -198,6 +198,7 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'FR-LAB-07': 'Partial - IW-099 replacement (provider proposes an eligible, free worker; customer approves), extension (either side; other approves), removal (customer, with reason, from today), one open change per worker, DB still refuses double booking; safety incidents by either side, visible to staff (backend; app/website next). Absence flows use attendance states',
  'TRUST5-05': 'Partial - IW-095 backend (module `safety` off until approved): report listings, posts, reviews and accounts (reasons incl. scam/fee request/unsafe = urgent), one open report per target, daily limit, reporter never revealed, staff queue with take/close + note (step-up), reporter told only "reviewed"; block stops new contact and messages both ways in all six messaging modules while agreed work keeps status actions; app menu on listing pages IW-095m and website IW-095w; conversations (consented message evidence) and provider profiles IW-096; scam guidance text and human escalation SLA pending',
  'QA-04': 'Partial - report and block tested (SafetyTest: duplicate, limit, privacy, both-way block, guard coverage in every messaging module); unauthorized chat covered per module tests; offline/upload items pending',
  'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app IW-094m (job board, consented sharing, no-fee publish); website IW-094w (worker side); legal review OD-14',
@@ -207,8 +208,8 @@ PROGRESS = {
  'FR-LAB-01': 'Partial - in review IW-092 (labour provider role with verification; worker records without own login; no NIC/phone collected. Teams/agencies and documents later)',
  'FR-LAB-02': 'Partial - in review IW-092 (skills, experience, district, day and overtime rate. Certificates, radius, availability, shifts, extras later)',
  'FR-LAB-03': 'Partial - in review IW-092 (several skills x quantity, district/area, dates, hours, facilities, safety, budget day rate)',
- 'FR-LAB-04': 'Partial - in review IW-092 (offers naming own workers and rates, compare, accept with DB no-overlap; partial fulfilment later)',
- 'FR-LAB-05': 'Partial - in review IW-092 (provider records check-in/out; OTP/QR, GPS and offline queue later)',
+ 'FR-LAB-04': 'Partial - IW-092 offers naming own workers and rates, compare, accept with DB no-overlap; IW-099 partial fulfilment (several offers until each skill is filled, over-fill refused, finish hiring; providers see only their own workers) (backend; app/website IW-099m/w next)',
+ 'FR-LAB-05': 'Partial - IW-092 provider records check-in/out; IW-099 daily customer site code (keyed hash, 5 tries) marks attendance confirmed with site code; QR, GPS (with consent) and offline queue later',
  'FR-LAB-06': 'Partial - in review IW-092 (five attendance states, edits keep history and return for review, customer confirms/disputes, overtime approved separately, confirmed days locked)',
  'FR-LAB-08': 'Partial - in review IW-092 (timesheet from confirmed days and approved overtime; legal review of labour obligations before switch-on)',
  'WH-01': 'Partial - in review IW-081 (PROPERTY_PROVIDER owner/agent; drafts while pending; submit needs verified authority via existing verification; no public deed/NIC/address)',
