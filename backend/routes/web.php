@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EmploymentController as AdminEmploymentController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LabourController as AdminLabourController;
 use App\Http\Controllers\Admin\LegalHoldController;
@@ -121,6 +122,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/property', [AdminPropertyController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('property.index');
         Route::get('/property/leases', [AdminPropertyController::class, 'leases'])->middleware('staff.can:moderation.act|support.cases|disputes.manage')->name('property.leases');
         Route::post('/property/{listingId}/{action}', [AdminPropertyController::class, 'moderate'])->whereUuid('listingId')->whereIn('action', ['approve', 'changes', 'reject', 'pause', 'unpause'])->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('property.moderate');
+        // Employment vacancies oversight (IW-094).
+        Route::get('/employment', [AdminEmploymentController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('employment.index');
+        Route::post('/employment/{vacancyId}/moderate', [AdminEmploymentController::class, 'moderate'])->whereUuid('vacancyId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('employment.moderate');
         // Labour supply (IW-092).
         Route::get('/labour', [AdminLabourController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('labour.index');
         Route::post('/labour/requests/{requestId}/hide', [AdminLabourController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('labour.hide');

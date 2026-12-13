@@ -396,6 +396,11 @@ PROGRESS.update({
  'BOP-05': 'Partial - merged IW-071 PR #38 (placements with prices, self-service campaigns, artwork approval, activation only after approval and verified payment or approved free campaign, invoices, pause, dedup stats, sponsored labels). Renewals, product/warehouse ad types, inquiries later; app screens in review IW-071m',
  'BOP-08': 'Partial - merged PR #34 (gap-free numbers, billing profiles, snapshots, immutable documents, receipts, credit notes, email, printable copy, admin pages); app screens in review IW-074m; production needs OD-01/OD-26',
 })
+PROGRESS.update({
+ 'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app/website IW-094m/w next; legal review OD-14',
+ 'WORK5-02': 'Partial - IW-094 backend: application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app/website next',
+ 'WORK5-04': 'Partial - IW-094 backend: staff pause/release of vacancies with a note (moderation.act + step-up), no applicant data in the admin; Report/Block across modules next',
+})
 BOP = [
  ('BOP-01','Architecture','One Flutter app (Customer + Service Provider Mode), one website, one admin, one Laravel backend, one PostgreSQL DB, shared auth/security, en/si/ta; owner runs daily operations without a developer','IW-001;IW-021;IW-061a','SUR-01;SUR-02;ADM5-01','Done - foundation merged (ADR-001..017, OD-22/23)'),
  ('BOP-02','Governance','Gap assessment against SRS, ADRs, RTM, addendum, tracker, decisions, schema, API, PRs','IW-001','','Done - docs/planning/14'),
