@@ -6,6 +6,7 @@ import 'auth_repository.dart';
 import 'ads_repository.dart';
 import 'billing_repository.dart';
 import 'catalog_repository.dart';
+import 'employment_repository.dart';
 import 'business_repository.dart';
 import 'privacy_repository.dart';
 import 'content_repository.dart';
@@ -40,6 +41,7 @@ class AppState extends ChangeNotifier {
         materials = MaterialsRepository(api),
         labour = LabourRepository(api),
         property = PropertyRepository(api),
+        employment = EmploymentRepository(api),
         verification = VerificationRepository(api),
         support = SupportRepository(api),
         billing = BillingRepository(api),
@@ -78,6 +80,7 @@ class AppState extends ChangeNotifier {
   final MaterialsRepository materials;
   final LabourRepository labour;
   final PropertyRepository property;
+  final EmploymentRepository employment;
   final DocumentPicker picker;
   final LinkOpener links;
   final RemoteConfigRepository configRepo;
