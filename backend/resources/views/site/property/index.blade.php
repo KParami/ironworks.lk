@@ -29,9 +29,21 @@
   <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
   <button class="btn" type="submit">{{ __('site.search') }}</button>
 </form>
+@if ($signedIn && $saveable !== [])
+  <form method="post" action="{{ route('site.property.save-search') }}" class="card" id="save-search">@csrf
+    @foreach ($saveable as $k => $v)<input type="hidden" name="filters[{{ $k }}]" value="{{ $v }}">@endforeach
+    @error('saved')<p class="error" role="alert">{{ $message }}</p>@enderror
+    <label for="ss-name">{{ __('site.pr_save_search') }}</label><input id="ss-name" name="name" minlength="2" maxlength="60" required>
+    <label><input type="checkbox" name="alerts" value="1" checked> {{ __('site.pr_search_alerts') }}</label>
+    <button class="btn secondary" type="submit">{{ __('site.pr_save_search_btn') }}</button>
+  </form>
+@endif
+@error('compare')<p class="error" role="alert">{{ $message }}</p>@enderror
 @if ($items === [])
   <p class="card">{{ __('site.pr_none') }}</p>
 @else
+  <form method="get" action="{{ route('site.property.compare') }}" id="compare">
+  <p class="muted">{{ __('site.pr_compare_help') }} <button class="btn secondary" type="submit">{{ __('site.pr_compare') }}</button></p>
   <div class="grid">
   @foreach ($items as $l)
     <article class="card">
@@ -40,9 +52,11 @@
       <p>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</p>
       <p><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} / {{ __('site.pr_per_'.$l['price']['period']) }}@else{{ __('site.pr_per_negotiable') }}@endif</strong></p>
       <p>{{ $l['owner']['name'] }}@if ($l['owner']['verification']) · <span class="sponsored">✓ {{ __('site.pr_checked') }}</span>@endif</p>
+      <label><input type="checkbox" name="ids[]" value="{{ $l['id'] }}"> {{ __('site.pr_compare_this') }}</label>
     </article>
   @endforeach
   </div>
+  </form>
   <p>
     @if ($page->previousPageUrl())<a href="{{ $page->previousPageUrl() }}">← {{ __('site.previous') }}</a>@endif
     @if ($page->nextPageUrl()) <a href="{{ $page->nextPageUrl() }}">{{ __('site.next') }} →</a>@endif

@@ -28,3 +28,6 @@ Schedule::command('ironworks:ads-maintenance')->dailyAt('22:00');
 
 // Requests stop taking quotes when their quoting period ends (IW-032).
 Schedule::command('ironworks:requests-expire')->hourly();
+
+// New listings matching saved property searches (IW-097), at most one alert a day per search.
+Schedule::command('ironworks:saved-search-alerts')->hourlyAt(20);

@@ -312,6 +312,7 @@ return [
             'property_reconfirm_days' => 'Property: days before an owner must reconfirm a listing is still available',
             'property_max_open_inquiries' => 'Property: open inquiries per seeker',
             'property_review_edits' => 'Property: changes to a published listing go back to review',
+            'property_max_saved_searches' => 'Property: saved searches per account',
             'employment_vacancy_days' => 'Employment: days a vacancy stays published',
             'employment_max_open_applications' => 'Employment: open applications per worker',
             'safety_max_reports_per_day' => 'Reports: per account per day',

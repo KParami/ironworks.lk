@@ -59,6 +59,7 @@ Route::get('/vacancies', [EmploymentController::class, 'search'])->middleware(['
 Route::get('/vacancies/{vacancyId}', [EmploymentController::class, 'show'])->whereUuid('vacancyId')->middleware(['module:employment,customer', 'throttle:120,1'])->name('api.v1.vacancies.show');
 // Industrial property (IW-081): public search and listing pages; never the exact address or point.
 Route::get('/properties', [PropertyController::class, 'search'])->middleware(['module:property,customer', 'throttle:60,1'])->name('api.v1.properties.index');
+Route::get('/properties/compare', [PropertyController::class, 'compare'])->middleware(['module:property,customer', 'throttle:60,1'])->name('api.v1.properties.compare');
 Route::get('/properties/{listingId}', [PropertyController::class, 'show'])->whereUuid('listingId')->middleware(['module:property,customer', 'throttle:120,1'])->name('api.v1.properties.show');
 Route::get('/rentals', [RentalController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.rentals.index');
 Route::get('/rentals/{itemId}', [RentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:120,1')->name('api.v1.rentals.show');
@@ -238,6 +239,12 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/job-applications/{applicationId}/{action}', [EmploymentController::class, 'move'])->whereUuid('applicationId')->whereIn('action', ['shortlist', 'interview', 'offer', 'reject', 'withdraw', 'accept', 'decline'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.job-applications.move');
     Route::get('/job-applications/{applicationId}/messages', [EmploymentController::class, 'messages'])->whereUuid('applicationId')->middleware('actor:allow-suspended')->name('api.v1.job-applications.messages');
     Route::post('/job-applications/{applicationId}/messages', [EmploymentController::class, 'send'])->whereUuid('applicationId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.job-applications.messages.send');
+
+    // Saved property searches with alerts (IW-097).
+    Route::get('/me/saved-searches', [PropertyController::class, 'savedSearches'])->middleware('actor:allow-suspended')->name('api.v1.saved-searches.index');
+    Route::post('/me/saved-searches', [PropertyController::class, 'saveSearch'])->middleware(['module:property,customer', 'actor', 'throttle:30,60'])->name('api.v1.saved-searches.store');
+    Route::patch('/me/saved-searches/{searchId}', [PropertyController::class, 'updateSearch'])->whereUuid('searchId')->middleware('actor:allow-suspended')->name('api.v1.saved-searches.update');
+    Route::delete('/me/saved-searches/{searchId}', [PropertyController::class, 'deleteSearch'])->whereUuid('searchId')->middleware('actor:allow-suspended')->name('api.v1.saved-searches.destroy');
 
     // Lease offers and records (IW-090) — behind the `lease` module.
     Route::get('/lease-terms', [LeaseController::class, 'terms'])->middleware('module:lease')->name('api.v1.lease-terms');

@@ -312,6 +312,7 @@ return [
             'property_reconfirm_days' => 'දේපළ: ලැයිස්තුවක් තවමත් ලබා ගත හැකි බව හිමිකරු නැවත තහවුරු කළ යුතු දින ගණන',
             'property_max_open_inquiries' => 'දේපළ: එක් සොයන්නෙකුට විවෘත විමසීම් ගණන',
             'property_review_edits' => 'දේපළ: ප්‍රකාශිත ලැයිස්තුවක වෙනස්කම් නැවත සමාලෝචනයට යයි',
+            'property_max_saved_searches' => 'දේපළ: ගිණුමකට සුරකින සෙවීම්',
             'employment_vacancy_days' => 'රැකියා: පුරප්පාඩුවක් ප්‍රකාශිතව පවතින දින',
             'employment_max_open_applications' => 'රැකියා: එක් සේවකයෙකුට විවෘත අයදුම්පත්',
             'safety_max_reports_per_day' => 'වාර්තා: ගිණුමකට දිනකට',

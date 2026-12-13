@@ -6,12 +6,15 @@ use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Property\Models\PropertyInquiry;
 use App\Domain\Property\Models\PropertyListing;
 use App\Domain\Property\Models\PropertyMessage;
+use App\Domain\Property\Models\SavedSearch;
 use App\Domain\Property\Services\PropertyPresenter;
 use App\Domain\Property\Services\PropertyService;
+use App\Domain\Property\Services\SavedSearchService;
 use App\Http\Controllers\Controller;
 use App\Support\ActorContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
@@ -34,21 +37,77 @@ class PropertyController extends Controller
 
     // ------------------------------------------------------------ public
 
-    public function search(Request $request): JsonResponse
+    /** Public search filters (also what a saved search may hold). Radius search uses the public, coarsened points. */
+    public static function searchRules(): array
     {
-        $f = $request->validate([
+        return [
             'district' => ['nullable', Rule::in(array_keys(SriLankaGeo::DISTRICTS))], 'town' => ['nullable', 'string', 'max:60'],
             'category' => ['nullable', 'string', 'regex:/^[A-Z]\.[0-9]{2}$/'], 'purpose' => ['nullable', Rule::in(['rent', 'lease'])],
             'min_area' => ['nullable', 'numeric', 'min:0'], 'max_area' => ['nullable', 'numeric', 'min:0'], 'max_rent' => ['nullable', 'numeric', 'min:0'],
             'period' => ['nullable', Rule::in(['day', 'month', 'year'])], 'three_phase' => ['nullable', 'boolean'], 'truck_access' => ['nullable', 'boolean'],
             'water' => ['nullable', 'boolean'], 'security' => ['nullable', 'boolean'], 'office' => ['nullable', 'boolean'], 'verified' => ['nullable', 'boolean'],
-            'available_by' => ['nullable', 'date_format:Y-m-d'], 'q' => ['nullable', 'string', 'max:80'], 'sort' => ['nullable', Rule::in(['newest', 'area', 'price'])],
-            'page' => ['nullable', 'integer', 'min:1', 'max:500'],
-        ]);
+            'available_by' => ['nullable', 'date_format:Y-m-d'], 'q' => ['nullable', 'string', 'max:80'],
+            'lat' => ['nullable', 'required_with:lng,radius_km', 'numeric', 'between:5.8,10'], 'lng' => ['nullable', 'required_with:lat,radius_km', 'numeric', 'between:79.5,82'],
+            'radius_km' => ['nullable', 'required_with:lat,lng', 'integer', 'between:2,100'],
+            'sort' => ['nullable', Rule::in(['newest', 'area', 'price', 'distance'])],
+        ];
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $f = $request->validate(self::searchRules() + ['page' => ['nullable', 'integer', 'min:1', 'max:500']]);
         $p = $this->property->search($f);
 
         return response()->json(['data' => collect($p->items())->map(fn (PropertyListing $l) => $this->present->listing($l))->values(),
             'meta' => ['page' => $p->currentPage(), 'last_page' => $p->lastPage(), 'total' => $p->total()]]);
+    }
+
+    /** Compare up to four published listings (WH-04). Public. */
+    public function compare(Request $request): JsonResponse
+    {
+        $d = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:4'], 'ids.*' => ['uuid']]);
+
+        return response()->json(['data' => array_map(fn (PropertyListing $l) => $this->present->listing($l), $this->property->compare($d['ids']))]);
+    }
+
+    /** @return array<string, mixed> */
+    private function presentSearch(SavedSearch $s): array
+    {
+        return ['id' => $s->id, 'name' => $s->name, 'filters' => $s->filters, 'alerts' => $s->alerts,
+            'last_alert_at' => $s->last_notified_at?->utc()->toIso8601ZuluString(), 'created_at' => $s->created_at->utc()->toIso8601ZuluString()];
+    }
+
+    public function savedSearches(Request $request, SavedSearchService $saved): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+
+        return response()->json(['data' => $saved->mine($ctx->user, $ctx->actor)->map(fn (SavedSearch $s) => $this->presentSearch($s))->values()]);
+    }
+
+    public function saveSearch(Request $request, SavedSearchService $saved): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60', 'not_regex:/[<>]/'], 'alerts' => ['nullable', 'boolean'], 'filters' => ['required', 'array']]);
+        $filters = validator($d['filters'], self::searchRules())->validate();
+        unset($filters['sort']);
+
+        return response()->json($this->presentSearch($saved->create($ctx->user, $ctx->actor, $d['name'], $filters, $d['alerts'] ?? true)), 201);
+    }
+
+    public function updateSearch(Request $request, string $searchId, SavedSearchService $saved): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['name' => ['sometimes', 'string', 'min:2', 'max:60', 'not_regex:/[<>]/'], 'alerts' => ['sometimes', 'boolean']]);
+
+        return response()->json($this->presentSearch($saved->update($ctx->user, $ctx->actor, $searchId, $d)));
+    }
+
+    public function deleteSearch(Request $request, string $searchId, SavedSearchService $saved): Response
+    {
+        $ctx = $this->ctx($request);
+        $saved->delete($ctx->user, $ctx->actor, $searchId);
+
+        return response()->noContent();
     }
 
     public function show(string $listingId): JsonResponse

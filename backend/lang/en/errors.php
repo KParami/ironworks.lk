@@ -307,6 +307,8 @@ return [
         'wrong_status' => 'This cannot be done in the current state of the lease.',
     ],
     'property' => [
+        'search_empty' => 'Choose at least one filter before saving the search.',
+        'too_many_searches' => 'You have saved the maximum number of searches. Delete one first.',
         'inquiry_exists' => 'You already have an open inquiry for this property.',
         'invalid_category' => 'Choose a property type from the list.',
         'invalid_district' => 'Choose a district in Sri Lanka.',

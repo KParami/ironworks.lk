@@ -90,7 +90,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-095m | App report/block menu on listing pages, report form, blocked accounts, job and report notifications (ADD-69) | `feature/IW-095m-report-block-app` | Merged PR #72 | safety_test (CI) |
 | IW-095w | Website report/block box on listing pages, blocked accounts page (ADD-70) | `feature/IW-095w-report-block-site` | Merged PR #73 | SiteSafetyTest |
 | IW-096 | Report/block part 2: provider profiles, conversations with consented evidence, block by target; website boxes (ADD-71) | `feature/IW-096-report-block-2` | Merged PR #74 | SafetyTest, SiteSafetyTest |
-| IW-096m | App report/block on all conversations and provider profiles, attach-messages option, block by target (ADD-72) | `feature/IW-096m-report-block-app` | In review | safety_test (CI) |
+| IW-096m | App report/block on all conversations and provider profiles, attach-messages option, block by target (ADD-72) | `feature/IW-096m-report-block-app` | Merged PR #75 | safety_test (CI) |
+| IW-097 | Property search part 2: radius on public points, compare up to 4, saved searches with daily alerts; website (ADD-73) | `feature/IW-097-property-search-2` | In review | PropertyTest, SitePropertyTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
