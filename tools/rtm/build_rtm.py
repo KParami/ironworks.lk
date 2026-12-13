@@ -198,6 +198,9 @@ for g in GROUPS:
 # Implementation progress (docs/planning/13_Progress_Tracker.md). Only what tests prove; "Partial" when
 # the requirement has parts not built yet. Updated per ticket.
 PROGRESS = {
+ 'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app/website IW-094m/w next; legal review OD-14',
+ 'WORK5-02': 'Partial - IW-094 backend: private worker profile (skills, experience, qualifications, languages, availability, districts) shared per application by consent; application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app/website next',
+ 'WORK5-04': 'Partial - IW-094 backend: staff pause/release of vacancies with a note (moderation.act + step-up), no applicant data in the admin; Report/Block across modules next',
  'DATA-04': 'Partial - IW-093 merged (materials); in review IW-092 (labour workers, requests, offers, offer workers, assignments with EXCLUDE no-overlap, attendance with history, messages)',
  'FR-LAB-01': 'Partial - in review IW-092 (labour provider role with verification; worker records without own login; no NIC/phone collected. Teams/agencies and documents later)',
  'FR-LAB-02': 'Partial - in review IW-092 (skills, experience, district, day and overtime rate. Certificates, radius, availability, shifts, extras later)',
@@ -395,11 +398,6 @@ PROGRESS.update({
  'BOP-07': 'Partial - finance settings merged PR #30; ledger in review IW-073 (categories, append-only entries with DB trigger, reversals, maker-checker, totals, CSV); invoices/payments IW-074; PDF/XLSX reports IW-056/077',
  'BOP-05': 'Partial - merged IW-071 PR #38 (placements with prices, self-service campaigns, artwork approval, activation only after approval and verified payment or approved free campaign, invoices, pause, dedup stats, sponsored labels). Renewals, product/warehouse ad types, inquiries later; app screens in review IW-071m',
  'BOP-08': 'Partial - merged PR #34 (gap-free numbers, billing profiles, snapshots, immutable documents, receipts, credit notes, email, printable copy, admin pages); app screens in review IW-074m; production needs OD-01/OD-26',
-})
-PROGRESS.update({
- 'WORK5-01': 'Partial - IW-094 backend (module `employment` off until OD-14): verified employers publish vacancies with a no-fee confirmation, worker profiles, consented field-by-field sharing, application timeline, messages, matching alerts, expiry; app/website IW-094m/w next; legal review OD-14',
- 'WORK5-02': 'Partial - IW-094 backend: application statuses submitted/viewed/shortlisted/interview/offer/accepted/rejected/withdrawn with append-only events; app/website next',
- 'WORK5-04': 'Partial - IW-094 backend: staff pause/release of vacancies with a note (moderation.act + step-up), no applicant data in the admin; Report/Block across modules next',
 })
 BOP = [
  ('BOP-01','Architecture','One Flutter app (Customer + Service Provider Mode), one website, one admin, one Laravel backend, one PostgreSQL DB, shared auth/security, en/si/ta; owner runs daily operations without a developer','IW-001;IW-021;IW-061a','SUR-01;SUR-02;ADM5-01','Done - foundation merged (ADR-001..017, OD-22/23)'),
