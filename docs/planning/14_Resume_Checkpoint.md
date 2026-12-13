@@ -3,10 +3,10 @@
 Updated: 2026-12-08. Keep this short; update it in every PR.
 
 ## Where we are
-- `main` has everything merged up to the labour module (PR #54–#56), the dependency updates (PR #57) and the PHP 8.4 / PHPUnit 13 change (this PR).
+- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend: IW-081 (ADD-58).
 - Backend suite: 350 tests passing (CI, PHP 8.4). Flutter: CI green incl. APK build. No device testing by Claude.
 - All business modules ship **switched off**; staff switch them on in the admin (two staff for maker-checker).
-- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-57).
+- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-58).
 
 ## Owner decisions (2026-12-08)
 - Build the remaining modules first ("structure"), **visual design last**. Logo draft: `docs/brand/` (temporary).
@@ -15,7 +15,7 @@ Updated: 2026-12-08. Keep this short; update it in every PR.
 - Payments: bank transfer, cash deposit, LankaQR only.
 
 ## Next tickets, in order
-1. **Property listings** (J.xx, PROPERTY_PROVIDER, module `property`, default off): backend + admin → app → website.
+1. **Property listings**: backend + admin (IW-081, ADD-58) → app (IW-081m) → website (IW-081w).
 2. **Lease**: own switch (default off), fill-in draft terms; needs counsel before switch-on.
 3. **Employment** (EMPLOYER/WORKER): new module switch, default off; OD-14 open.
 4. **Report / Block** (trust & safety) across all modules.

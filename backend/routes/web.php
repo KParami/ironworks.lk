@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\LabourController as AdminLabourController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
+use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
 use App\Http\Controllers\Admin\RentalController as AdminRentalController;
 use App\Http\Controllers\Admin\RequestController as AdminRequestController;
@@ -115,6 +116,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         // Building materials (IW-093).
         Route::get('/materials', [AdminMaterialController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('materials.index');
         Route::post('/materials/products/{productId}/hide', [AdminMaterialController::class, 'hide'])->whereUuid('productId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('materials.hide');
+        // Industrial property moderation (IW-081).
+        Route::get('/property', [AdminPropertyController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('property.index');
+        Route::post('/property/{listingId}/{action}', [AdminPropertyController::class, 'moderate'])->whereUuid('listingId')->whereIn('action', ['approve', 'changes', 'reject', 'pause', 'unpause'])->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('property.moderate');
         // Labour supply (IW-092).
         Route::get('/labour', [AdminLabourController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('labour.index');
         Route::post('/labour/requests/{requestId}/hide', [AdminLabourController::class, 'hide'])->whereUuid('requestId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('labour.hide');
