@@ -6,6 +6,7 @@
 @php($M = \App\Support\Money::class)
 <h1>{{ __('admin.nav.property') }}</h1>
 <p class="muted">{{ __('admin.property.intro') }}</p>
+<p><a href="{{ route('admin.property.leases') }}">{{ __('admin.property.leases') }} →</a></p>
 <p>
   @foreach (\App\Http\Controllers\Admin\PropertyController::STATUSES as $st)
     <a href="{{ route('admin.property.index', ['status' => $st]) }}" @if ($status === $st) aria-current="page" @endif>{{ __('admin.property.status_'.$st) }} ({{ $counts[$st] ?? 0 }})</a>@if (! $loop->last) · @endif

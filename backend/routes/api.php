@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LabourController;
+use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\MaterialController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
@@ -209,6 +210,17 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/property-viewings/{viewingId}/{action}', [PropertyController::class, 'viewingAction'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'alternative', 'decline', 'cancel', 'completed', 'no_show'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.property-viewings.action');
     Route::get('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'messages'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.messages');
     Route::post('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'send'])->whereUuid('inquiryId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.property-inquiries.messages.send');
+
+    // Lease offers and records (IW-090) — behind the `lease` module.
+    Route::get('/lease-terms', [LeaseController::class, 'terms'])->middleware('module:lease')->name('api.v1.lease-terms');
+    Route::post('/property-inquiries/{inquiryId}/lease-offers', [LeaseController::class, 'sendOffer'])->whereUuid('inquiryId')->middleware(['module:lease,provider', 'actor', 'throttle:30,60'])->name('api.v1.lease-offers.store');
+    Route::get('/property-inquiries/{inquiryId}/lease-offers', [LeaseController::class, 'offers'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.lease-offers.index');
+    Route::post('/lease-offers/{offerId}/{action}', [LeaseController::class, 'closeOffer'])->whereUuid('offerId')->whereIn('action', ['withdraw', 'decline'])->middleware('actor')->name('api.v1.lease-offers.close');
+    Route::post('/lease-offers/{offerId}/accept', [LeaseController::class, 'accept'])->whereUuid('offerId')->middleware(['module:lease,customer', 'actor', 'idempotent', 'throttle:20,60'])->name('api.v1.lease-offers.accept');
+    Route::get('/me/leases', [LeaseController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.leases.mine');
+    Route::get('/leases/{leaseId}', [LeaseController::class, 'show'])->whereUuid('leaseId')->middleware('actor:allow-suspended')->name('api.v1.leases.show');
+    Route::post('/leases/{leaseId}/records', [LeaseController::class, 'record'])->whereUuid('leaseId')->middleware(['actor', 'throttle:60,60'])->name('api.v1.leases.records');
+    Route::post('/leases/{leaseId}/{action}', [LeaseController::class, 'transition'])->whereUuid('leaseId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('actor')->name('api.v1.leases.transition');
 
     // Labour supply (IW-092) — never public.
     Route::get('/me/labour-workers', [LabourController::class, 'workers'])->middleware('actor:allow-suspended')->name('api.v1.labour-workers.index');

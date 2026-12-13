@@ -119,6 +119,7 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/materials/products/{productId}/hide', [AdminMaterialController::class, 'hide'])->whereUuid('productId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('materials.hide');
         // Industrial property moderation (IW-081).
         Route::get('/property', [AdminPropertyController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('property.index');
+        Route::get('/property/leases', [AdminPropertyController::class, 'leases'])->middleware('staff.can:moderation.act|support.cases|disputes.manage')->name('property.leases');
         Route::post('/property/{listingId}/{action}', [AdminPropertyController::class, 'moderate'])->whereUuid('listingId')->whereIn('action', ['approve', 'changes', 'reject', 'pause', 'unpause'])->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('property.moderate');
         // Labour supply (IW-092).
         Route::get('/labour', [AdminLabourController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('labour.index');

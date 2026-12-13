@@ -6,6 +6,9 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Property\Models\PropertyInquiry;
+use App\Domain\Property\Models\PropertyLease;
+use App\Domain\Property\Models\PropertyLeaseEvent;
+use App\Domain\Property\Models\PropertyLeaseOffer;
 use App\Domain\Property\Models\PropertyListing;
 use App\Domain\Property\Models\PropertyMessage;
 use App\Domain\Property\Models\PropertyViewing;
@@ -105,6 +108,35 @@ class PropertyPresenter
     {
         return ['id' => $m->id, 'mine' => $m->sender_actor_id === $actorId, 'body' => $m->body, 'created_at' => $m->created_at->utc()->toIso8601ZuluString(),
             'read' => $m->read_at !== null];
+    }
+
+    /** @return array<string, mixed> */
+    public function offer(PropertyLeaseOffer $o): array
+    {
+        return ['id' => $o->id, 'inquiry_id' => $o->inquiry_id, 'version' => $o->version, 'status' => $o->status, 'unit' => $o->unit,
+            'start_date' => $o->start_date->toDateString(), 'end_date' => $o->end_date->toDateString(), 'rent' => $o->rent, 'rent_period' => $o->rent_period,
+            'payment_schedule' => $o->payment_schedule, 'deposit' => $o->deposit, 'advance' => $o->advance, 'fees' => $o->fees, 'inclusions' => $o->inclusions,
+            'restrictions' => $o->restrictions, 'maintenance' => $o->maintenance, 'notice_days' => $o->notice_days, 'renewal' => $o->renewal,
+            'conditions' => $o->conditions, 'valid_until' => $o->valid_until->toDateString(), 'sent_at' => $o->created_at->utc()->toIso8601ZuluString()];
+    }
+
+    /** @return array<string, mixed> */
+    public function lease(PropertyLease $l, string $side, bool $withEvents = false): array
+    {
+        $out = ['id' => $l->id, 'number' => $l->number, 'side' => $side, 'status' => $l->status, 'start_date' => $l->start_date->toDateString(),
+            'end_date' => $l->end_date->toDateString(), 'terms_version' => $l->terms_version, 'acknowledged_at' => $l->acknowledged_at->utc()->toIso8601ZuluString(),
+            'confirmed_at' => $l->confirmed_at?->utc()->toIso8601ZuluString(), 'closed_reason' => $l->closed_reason, 'closed_by' => $l->closed_by,
+            'listing' => ['id' => $l->listing_id, 'number' => $l->listing->number, 'title' => $l->listing->title, 'town' => $l->listing->town],
+            'other_party' => RentalPresenter::providerName($side === 'owner' ? $l->seeker_actor_id : $l->owner_actor_id),
+            'offer' => $this->offer($l->offer)];
+        if ($withEvents) {
+            $out['events'] = $l->events->map(fn (PropertyLeaseEvent $e) => ['id' => $e->id, 'side' => $e->side, 'kind' => $e->kind, 'body' => $e->body,
+                'amount' => $e->amount, 'event_date' => $e->event_date?->toDateString(), 'created_at' => $e->created_at->utc()->toIso8601ZuluString()])->values()->all();
+            // The exact address is shared once the seeker holds a lease record.
+            $out['exact_address'] = $l->listing->exact_address;
+        }
+
+        return $out;
     }
 
     /** @param list<?string> $parts */

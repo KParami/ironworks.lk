@@ -269,6 +269,15 @@ return [
         'not_provider' => 'Activate equipment rental for this profile first.',
         'not_verified' => 'Your rental business must be verified before you can do this.',
     ],
+    'lease' => [
+        'invalid_dates' => 'Check the dates: start today or later, end after start, and the offer must be valid until a day before or on the start date.',
+        'already_accepted' => 'An offer for this inquiry has already been accepted.',
+        'offer_not_open' => 'This offer is no longer open.',
+        'terms_missing' => 'Lease terms have not been published yet, so offers cannot be accepted.',
+        'version_changed' => 'The owner has changed this offer. Please read the new version.',
+        'overlap' => 'These premises are already held for overlapping dates.',
+        'wrong_status' => 'This cannot be done in the current state of the lease.',
+    ],
     'property' => [
         'inquiry_exists' => 'You already have an open inquiry for this property.',
         'invalid_category' => 'Choose a property type from the list.',
