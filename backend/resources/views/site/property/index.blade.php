@@ -1,0 +1,51 @@
+@extends('site.layout')
+@section('title', __('site.pr_nav'))
+@section('content')
+@php($M = \App\Support\Money::class)
+<h1>{{ __('site.pr_nav') }}</h1>
+<p class="muted">{{ __('site.pr_intro') }}</p>
+<form method="get" action="{{ route('site.property.index') }}" class="card">
+  <label for="category">{{ __('site.pr_type') }}</label>
+  <select id="category" name="category">
+    <option value="">{{ __('site.any') }}</option>
+    @foreach ($families as $f)
+      <optgroup label="{{ $f['title'] }}">@foreach ($f['children'] as $c)<option value="{{ $c['code'] }}" @selected(($filters['category'] ?? '') === $c['code'])>{{ $c['title'] }}</option>@endforeach</optgroup>
+    @endforeach
+  </select>
+  <label for="district">{{ __('site.district') }}</label>
+  <select id="district" name="district">
+    <option value="">{{ __('site.any') }}</option>
+    @foreach ($districts as $code => $d)<option value="{{ $code }}" @selected(($filters['district'] ?? '') === $code)>{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
+  </select>
+  <label for="purpose">{{ __('site.pr_purpose') }}</label>
+  <select id="purpose" name="purpose">
+    <option value="">{{ __('site.any') }}</option>
+    <option value="rent" @selected(($filters['purpose'] ?? '') === 'rent')>{{ __('site.pr_rent') }}</option>
+    <option value="lease" @selected(($filters['purpose'] ?? '') === 'lease')>{{ __('site.pr_lease') }}</option>
+  </select>
+  <label for="min_area">{{ __('site.pr_min_area') }}</label><input id="min_area" name="min_area" inputmode="decimal" value="{{ $filters['min_area'] ?? '' }}">
+  <label><input type="checkbox" name="three_phase" value="1" @checked(! empty($filters['three_phase']))> {{ __('site.pr_three_phase') }}</label>
+  <label><input type="checkbox" name="truck_access" value="1" @checked(! empty($filters['truck_access']))> {{ __('site.pr_truck') }}</label>
+  <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
+  <button class="btn" type="submit">{{ __('site.search') }}</button>
+</form>
+@if ($items === [])
+  <p class="card">{{ __('site.pr_none') }}</p>
+@else
+  <div class="grid">
+  @foreach ($items as $l)
+    <article class="card">
+      <h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2>
+      <p class="muted">{{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
+      <p>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</p>
+      <p><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} / {{ __('site.pr_per_'.$l['price']['period']) }}@else{{ __('site.pr_per_negotiable') }}@endif</strong></p>
+      <p>{{ $l['owner']['name'] }}@if ($l['owner']['verification']) · <span class="sponsored">✓ {{ __('site.pr_checked') }}</span>@endif</p>
+    </article>
+  @endforeach
+  </div>
+  <p>
+    @if ($page->previousPageUrl())<a href="{{ $page->previousPageUrl() }}">← {{ __('site.previous') }}</a>@endif
+    @if ($page->nextPageUrl()) <a href="{{ $page->nextPageUrl() }}">{{ __('site.next') }} →</a>@endif
+  </p>
+@endif
+@endsection
