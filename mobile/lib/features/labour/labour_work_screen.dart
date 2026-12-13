@@ -22,6 +22,7 @@ class LabourWorkScreen extends StatefulWidget {
 
 class _LabourWorkScreenState extends State<LabourWorkScreen> {
   Map<String, dynamic>? _w;
+  List<Map<String, dynamic>> _incidents = [];
   String? _error;
   bool _busy = false;
 
@@ -33,10 +34,19 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
 
   Future<void> _load() async {
     try {
-      final w = await AppScope.of(context).labour.work(widget.actorId, widget.requestId);
+      final repo = AppScope.of(context).labour;
+      final w = await repo.work(widget.actorId, widget.requestId);
+      // The incident list is secondary: if it cannot load, the attendance page still works.
+      var incidents = _incidents;
+      try {
+        incidents = await repo.incidents(widget.actorId, widget.requestId);
+      } catch (_) {
+        // Keep the last list; the error is not shown because attendance is the main task here.
+      }
       if (mounted) {
         setState(() {
           _w = w;
+          _incidents = incidents;
           _error = null;
         });
       }
@@ -77,6 +87,7 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
     var checkOut = existing?['check_out'] as String? ?? '';
     var overtime = existing?['overtime_hours'] as String? ?? '0';
     var note = existing?['note'] as String? ?? '';
+    var code = '';
     final time = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
     final ot = RegExp(r'^(\d|1[0-2])(\.(0|25|5|50|75))?$');
     String? problem;
@@ -120,6 +131,13 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                 onChanged: (v) => overtime = v.trim(),
               ),
               TextFormField(key: const Key('day-note'), initialValue: note, maxLength: 300, decoration: InputDecoration(labelText: t.labNote), onChanged: (v) => note = v),
+              TextFormField(
+                key: const Key('day-code'),
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                decoration: InputDecoration(labelText: t.labSiteCodeField, helperText: t.labSiteCodeHelp, helperMaxLines: 3),
+                onChanged: (v) => code = v.trim(),
+              ),
               if (problem != null) Text(problem!, key: const Key('day-problem'), style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
             ]),
           ),
@@ -128,7 +146,9 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
             FilledButton(
               key: const Key('day-save'),
               onPressed: () {
-                final bad = (checkIn.isNotEmpty && !time.hasMatch(checkIn)) || (checkOut.isNotEmpty && !time.hasMatch(checkOut))
+                final bad = code.isNotEmpty && !RegExp(r'^\d{6}$').hasMatch(code)
+                    ? t.labSiteCodeInvalid
+                    : (checkIn.isNotEmpty && !time.hasMatch(checkIn)) || (checkOut.isNotEmpty && !time.hasMatch(checkOut))
                     ? t.labTimeInvalid
                     : (overtime.isNotEmpty && !ot.hasMatch(overtime))
                         ? t.labOvertimeInvalid
@@ -141,7 +161,7 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                 }
                 Navigator.of(ctx).pop({
                   'work_date': date, 'status': status, if (checkIn.isNotEmpty) 'check_in': checkIn, if (checkOut.isNotEmpty) 'check_out': checkOut,
-                  'overtime_hours': overtime.isEmpty ? '0' : overtime, if (note.trim().isNotEmpty) 'note': note.trim(),
+                  'overtime_hours': overtime.isEmpty ? '0' : overtime, if (note.trim().isNotEmpty) 'note': note.trim(), if (code.isNotEmpty) 'site_code': code,
                 });
               },
               child: Text(t.save),
@@ -196,12 +216,203 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
     }
   }
 
+  Future<void> _siteCode() async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    try {
+      final res = await state.labour.siteCode(widget.actorId, widget.requestId);
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(t.labSiteCodeTitle(res['work_date'] as String? ?? '')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            SelectableText(res['code'] as String? ?? '', key: const Key('lab-code-value'), style: Theme.of(ctx).textTheme.displaySmall),
+            const SizedBox(height: 8),
+            Text(t.labSiteCodeShare),
+          ]),
+          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(t.labClose))],
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    }
+  }
+
+  Future<void> _extend(Map<String, dynamic> a) async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final end = DateTime.parse(a['end_date'] as String);
+    final date = await pickDate(context, ymd(end.add(const Duration(days: 1))), first: end.add(const Duration(days: 1)));
+    if (date == null || !mounted) {
+      return;
+    }
+    final reason = await askText(context, t.labExtendTo(date), hint: t.reasonRequired, maxLength: 500, okLabel: t.labPropose);
+    if (reason != null && reason.trim().length >= 3) {
+      await _run(() => state.labour.proposeChange(widget.actorId, a['id'] as String, {'kind': 'extension', 'new_end_date': date, 'reason': reason.trim()}));
+    }
+  }
+
+  Future<void> _replace(Map<String, dynamic> a) async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    List<Map<String, dynamic>> workers;
+    try {
+      workers = (await state.labour.workers(widget.actorId))
+          .where((w) => w['name'] != a['worker'] && ((w['skills'] as List?) ?? const []).any((s) => (s is Map ? s['code'] : s) == a['skill']))
+          .toList();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final today = ymd(colomboToday());
+    var from = (a['start_date'] as String).compareTo(today) > 0 ? a['start_date'] as String : today;
+    String? workerId = workers.isEmpty ? null : workers.first['id'] as String;
+    var reason = '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(t.labReplaceTitle(a['worker'] as String? ?? '')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (workers.isEmpty) Text(t.labNoReplacement),
+            if (workers.isNotEmpty)
+              DropdownButtonFormField<String>(
+                key: const Key('rep-worker'),
+                initialValue: workerId,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.labNewWorker),
+                items: [for (final w in workers) DropdownMenuItem(value: w['id'] as String, child: Text(w['name'] as String? ?? ''))],
+                onChanged: (v) => setD(() => workerId = v),
+              ),
+            ListTile(
+              key: const Key('rep-from'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.labFromDate),
+              subtitle: Text(from),
+              trailing: const Icon(Icons.event),
+              onTap: () async {
+                final d = await pickDate(ctx, from, first: DateTime.parse(from));
+                if (d != null) {
+                  setD(() => from = d);
+                }
+              },
+            ),
+            TextField(key: const Key('rep-reason'), maxLength: 500, decoration: InputDecoration(labelText: t.reasonRequired), onChanged: (v) => reason = v.trim()),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+            FilledButton(key: const Key('rep-ok'), onPressed: workers.isEmpty ? null : () => Navigator.of(ctx).pop(true), child: Text(t.labPropose)),
+          ],
+        ),
+      ),
+    );
+    if (ok == true && workerId != null && reason.length >= 3) {
+      await _run(() => state.labour.proposeChange(widget.actorId, a['id'] as String, {'kind': 'replacement', 'new_worker_id': workerId, 'from_date': from, 'reason': reason}));
+    }
+  }
+
+  Future<void> _remove(Map<String, dynamic> a) async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final today = ymd(colomboToday());
+    final from = (a['start_date'] as String).compareTo(today) > 0 ? a['start_date'] as String : today;
+    final reason = await askText(context, t.labRemoveTitle(a['worker'] as String? ?? '', from), hint: t.reasonRequired, maxLength: 500, okLabel: t.labRemove);
+    if (reason != null && reason.trim().length >= 3) {
+      await _run(() => state.labour.removeWorker(widget.actorId, a['id'] as String, from, reason.trim()));
+    }
+  }
+
+  Future<void> _decide(Map<String, dynamic> c, String decision) async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    String? note;
+    if (decision == 'decline') {
+      note = await askText(context, t.labDeclineChange, hint: t.reasonRequired, maxLength: 300, okLabel: t.labDecline);
+      if (note == null || note.trim().isEmpty) {
+        return;
+      }
+    }
+    await _run(() => state.labour.decideChange(widget.actorId, c['id'] as String, decision, note: note?.trim()));
+  }
+
+  Future<void> _reportIncident() async {
+    final t = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    var kind = 'near_miss';
+    var date = ymd(colomboToday());
+    var what = '';
+    var action = '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(t.labIncidentReport),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(t.labIncidentEmergency),
+              DropdownButtonFormField<String>(
+                key: const Key('inc-kind'),
+                initialValue: kind,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.labIncidentKind),
+                items: [for (final k in LabourRepository.incidentKinds) DropdownMenuItem(value: k, child: Text(incidentName(t, k)))],
+                onChanged: (v) => setD(() => kind = v ?? 'other'),
+              ),
+              ListTile(
+                key: const Key('inc-date'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.labDay),
+                subtitle: Text(date),
+                trailing: const Icon(Icons.event),
+                onTap: () async {
+                  final today = colomboToday();
+                  final d = await showDatePicker(context: ctx, firstDate: today.subtract(const Duration(days: 365)), lastDate: today, initialDate: DateTime.parse(date));
+                  if (d != null) {
+                    setD(() => date = ymd(d));
+                  }
+                },
+              ),
+              TextField(key: const Key('inc-what'), maxLength: 3000, maxLines: 4, decoration: InputDecoration(labelText: t.labIncidentWhat), onChanged: (v) => what = v.trim()),
+              TextField(key: const Key('inc-action'), maxLength: 1000, maxLines: 2, decoration: InputDecoration(labelText: t.labIncidentAction), onChanged: (v) => action = v.trim()),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+            FilledButton(key: const Key('inc-ok'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(t.labIncidentSend)),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) {
+      if (what.length < 10) {
+        setState(() => _error = t.labIncidentTooShort);
+        return;
+      }
+      await _run(() => state.labour.reportIncident(widget.actorId, widget.requestId,
+          {'kind': kind, 'occurred_on': date, 'description': what, if (action.isNotEmpty) 'action_taken': action}));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final w = _w;
     final customer = (w?['request'] as Map?)?['mine'] == true;
     final assignments = ((w?['assignments'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final changes = ((w?['changes'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final remaining = ((w?['remaining'] as Map?) ?? const {}).map((k, v) => MapEntry(k.toString(), (v as num?)?.toInt() ?? 0));
+    final mySide = customer ? 'customer' : 'provider';
+    String workerOf(Object? assignmentId) => assignments.firstWhere((a) => a['id'] == assignmentId, orElse: () => const {})['worker'] as String? ?? '';
     final sheet = (w?['timesheet'] as Map?)?.cast<String, dynamic>();
     final rows = ((sheet?['rows'] as List?) ?? const []).cast<Map<String, dynamic>>();
     final today = ymd(colomboToday());
@@ -219,6 +430,12 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
               Text((w['request'] as Map?)?['title'] as String? ?? '', style: Theme.of(context).textTheme.titleLarge),
               Text(datesLine((w['request'] as Map).cast<String, dynamic>())),
               Text(customer ? t.labCustomerReviewHelp : t.labProviderRecordHelp),
+              if (customer && remaining.values.any((n) => n > 0)) Text(t.labStillNeeded(remaining.values.fold<int>(0, (a, b) => a + b)), key: const Key('lab-still-needed')),
+              if (customer)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(key: const Key('lab-site-code'), icon: const Icon(Icons.pin_outlined), label: Text(t.labSiteCodeButton), onPressed: _busy ? null : _siteCode),
+                ),
               for (final a in assignments)
                 Card(
                   key: Key('lab-as-${a['id']}'),
@@ -226,6 +443,7 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                     padding: const EdgeInsets.all(12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${a['worker']} — ${a['skill_title'] ?? a['skill']}', style: Theme.of(context).textTheme.titleSmall),
+                      Text('${a['start_date']} → ${a['end_date']}${a['released'] == true ? ' · ${t.labReleased}' : ''}'),
                       Text('LKR ${formatLkr(a['day_rate'] as String?)}${a['overtime_rate'] == null ? '' : ' · ${t.labOvertimeRate(formatLkr(a['overtime_rate'] as String?))}'}'),
                       for (final d in ((a['attendance'] as List?) ?? const []).cast<Map<String, dynamic>>())
                         ListTile(
@@ -236,6 +454,7 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                           subtitle: Text([
                             attendanceReview(t, d['review'] as String?),
                             if (d['check_in'] != null) '${d['check_in']}–${d['check_out'] ?? ''}',
+                            if (d['site_code_verified'] == true) t.labCodeVerified,
                             if ((d['revision'] as int? ?? 1) > 1) t.labRevision(d['revision'] as int),
                             if (d['customer_note'] != null) t.labCustomerSaid(d['customer_note'] as String),
                             if (d['note'] != null) d['note'] as String,
@@ -249,6 +468,12 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                                   ? IconButton(key: Key('day-edit-${d['id']}'), tooltip: t.labCorrect, icon: const Icon(Icons.edit_outlined), onPressed: _busy ? null : () => _recordDay(a, existing: d))
                                   : null,
                         ),
+                      if (a['released'] != true && (a['end_date'] as String).compareTo(today) >= 0)
+                        Wrap(spacing: 4, children: [
+                          TextButton(key: Key('as-extend-${a['id']}'), onPressed: _busy ? null : () => _extend(a), child: Text(t.labExtend)),
+                          if (!customer) TextButton(key: Key('as-replace-${a['id']}'), onPressed: _busy ? null : () => _replace(a), child: Text(t.labReplace)),
+                          if (customer) TextButton(key: Key('as-remove-${a['id']}'), onPressed: _busy ? null : () => _remove(a), child: Text(t.labRemove)),
+                        ]),
                       if (!customer && (a['start_date'] as String).compareTo(today) <= 0)
                         TextButton.icon(
                           key: Key('day-add-${a['id']}'),
@@ -259,6 +484,36 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                     ]),
                   ),
                 ),
+              if (changes.isNotEmpty) ...[
+                const Divider(height: 32),
+                Text(t.labChanges, style: Theme.of(context).textTheme.titleMedium),
+                for (final c in changes)
+                  ListTile(
+                    key: Key('ch-${c['id']}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(changeLine(t, c, workerOf(c['assignment_id']))),
+                    subtitle: Text('${changeStatusName(t, c['status'] as String?)} · ${c['reason']}${c['decision_note'] != null ? ' · ${c['decision_note']}' : ''}'),
+                    trailing: c['status'] != 'pending'
+                        ? null
+                        : c['proposed_by'] == mySide
+                            ? TextButton(key: Key('ch-cancel-${c['id']}'), onPressed: _busy ? null : () => _decide(c, 'cancel'), child: Text(t.labCancelChange))
+                            : Wrap(children: [
+                                IconButton(key: Key('ch-ok-${c['id']}'), tooltip: t.labApprove, icon: const Icon(Icons.check_circle_outline), onPressed: _busy ? null : () => _decide(c, 'approve')),
+                                IconButton(key: Key('ch-no-${c['id']}'), tooltip: t.labDecline, icon: const Icon(Icons.cancel_outlined), onPressed: _busy ? null : () => _decide(c, 'decline')),
+                              ]),
+                  ),
+              ],
+              const Divider(height: 32),
+              Text(t.labIncidents, style: Theme.of(context).textTheme.titleMedium),
+              for (final i in _incidents)
+                ListTile(
+                  key: Key('inc-${i['id']}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(i['kind'] == 'injury' ? Icons.healing_outlined : Icons.warning_amber_outlined),
+                  title: Text('${incidentName(t, i['kind'] as String?)} · ${i['occurred_on']}'),
+                  subtitle: Text('${i['description']}${i['action_taken'] != null ? '\n${i['action_taken']}' : ''}'),
+                ),
+              OutlinedButton.icon(key: const Key('inc-report'), icon: const Icon(Icons.health_and_safety_outlined), label: Text(t.labIncidentReport), onPressed: _busy ? null : _reportIncident),
               const Divider(height: 32),
               Text(t.labTimesheet, style: Theme.of(context).textTheme.titleMedium),
               Text(t.labTimesheetHelp, style: Theme.of(context).textTheme.bodySmall),
