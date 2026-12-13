@@ -17,6 +17,8 @@ use App\Domain\Property\Models\PropertyMessage;
 use App\Domain\Property\Services\LeaseService;
 use App\Domain\Property\Services\PropertyPresenter;
 use App\Domain\Property\Services\PropertyService;
+use App\Domain\Property\Services\SavedSearchService;
+use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -74,9 +76,62 @@ class SitePropertyController extends Controller
         $page = $this->property->search($f)->withQueryString();
 
         return view('site.property.index', [
-            'filters' => $f, 'page' => $page, 'items' => collect($page->items())->map(fn (PropertyListing $l) => $this->present->listing($l))->all(),
+            'filters' => $f, 'saveable' => SavedSearchService::clean($f),
+            'signedIn' => $request->attributes->get(AuthSession::class)?->user !== null, 'page' => $page, 'items' => collect($page->items())->map(fn (PropertyListing $l) => $this->present->listing($l))->all(),
             'families' => $categories->tree(App::getLocale(), 'property'), 'districts' => SriLankaGeo::DISTRICTS,
         ]);
+    }
+
+    /** Compare up to four listings side by side (WH-04). */
+    public function compare(Request $request): View|RedirectResponse
+    {
+        $this->on();
+        $d = $request->validate(['ids' => ['nullable', 'array', 'max:4'], 'ids.*' => ['uuid']]);
+        $items = array_map(fn (PropertyListing $l) => $this->present->listing($l), $this->property->compare($d['ids'] ?? []));
+        if (count($items) < 2) {
+            return redirect()->route('site.property.index')->withErrors(['compare' => __('site.pr_compare_pick')]);
+        }
+
+        return view('site.property.compare', ['items' => $items]);
+    }
+
+    public function savedSearches(Request $request, SavedSearchService $saved): View
+    {
+        [$user, $actor] = $this->me($request);
+
+        return view('site.property.saved', ['items' => $saved->mine($user, $actor)->all()]);
+    }
+
+    public function saveSearch(Request $request, SavedSearchService $saved): RedirectResponse
+    {
+        $this->on();
+        [$user, $actor] = $this->me($request);
+        $d = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60', 'not_regex:/[<>]/'], 'filters' => ['required', 'array']]);
+        $filters = validator($d['filters'], PropertyController::searchRules())->validate();
+        unset($filters['sort']);
+        try {
+            $saved->create($user, $actor, $d['name'], $filters, $request->boolean('alerts'));
+        } catch (DomainException $e) {
+            return back()->withErrors(['saved' => __('errors.'.$e->errorCode)]);
+        }
+
+        return redirect()->route('site.property.saved')->with('status', __('site.saved'));
+    }
+
+    public function searchAct(Request $request, string $searchId, string $action, SavedSearchService $saved): RedirectResponse
+    {
+        [$user, $actor] = $this->me($request);
+        try {
+            if ($action === 'delete') {
+                $saved->delete($user, $actor, $searchId);
+            } else {
+                $saved->update($user, $actor, $searchId, ['alerts' => $action === 'alerts-on']);
+            }
+        } catch (DomainException) {
+            abort(404);
+        }
+
+        return redirect()->route('site.property.saved')->with('status', __('site.saved'));
     }
 
     public function show(Request $request, string $listingId): View

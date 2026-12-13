@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Property\Models\PropertyInquiry;
 use App\Domain\Property\Models\PropertyLease;
 use App\Domain\Property\Models\PropertyViewing;
+use App\Domain\Property\Models\SavedSearch;
 use App\Domain\Property\Services\PropertyService;
 use App\Domain\Staff\Services\StaffAccountService;
 use App\Domain\Staff\Support\StaffRole;
@@ -62,7 +63,8 @@ class SitePropertyTest extends TestCase
     private function signIn(string $phone): void
     {
         $this->post(self::SITE.'/sign-in', ['phone' => $phone]);
-        $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+        $r = $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+        $this->assertStringNotContainsString('/sign-in', (string) $r->headers->get('Location'), 'sign-in did not complete');
     }
 
     public function test_public_pages_show_approximate_location_only_in_three_languages(): void
@@ -175,5 +177,46 @@ class SitePropertyTest extends TestCase
 
         $this->setModule('lease', false, false);
         $this->post(self::SITE."/lease-offers/{$v2['id']}/decline")->assertNotFound();
+    }
+
+    public function test_compare_and_saved_searches_on_the_web(): void
+    {
+        $o = $this->owner;
+        $second = $this->postJson('/api/v1/me/property-listings', [
+            'category' => 'J.01', 'for_rent' => true, 'for_lease' => false, 'title' => 'Workshop in Kadawatha', 'description' => 'Workshop with three-phase power and a yard.',
+            'district' => 'LK-12', 'town' => 'Kadawatha', 'lat' => 7.0, 'lng' => 79.95, 'exact_address' => 'Kandy road', 'floor_area' => '5000',
+            'available_from' => '2027-03-15', 'price_period' => 'month', 'rent' => '200000',
+        ], $this->oh(false, $o))->assertCreated()->json('id');
+        $this->postJson("/api/v1/me/property-listings/{$second}/submit", [], $this->oh(false, $o))->assertOk();
+        app(PropertyService::class)->moderate(app(StaffAccountService::class)->create('mod2@example.test', 'Mod', self::phrase(), [StaffRole::Moderator]), $second, 'approve', null);
+        $this->flushHeaders();
+
+        foreach (['en', 'si', 'ta'] as $l) {
+            $page = $this->get(self::SITE."/properties/compare?lang={$l}&ids[]={$this->listing}&ids[]={$second}")->assertOk()
+                ->assertSee('Warehouse near Ja-Ela junction')->assertSee('Workshop in Kadawatha')->assertSee('200,000.00')->assertSee(__('site.pr_compare', [], $l))->getContent();
+            $this->assertStringNotContainsString('Industrial Road', $page);
+        }
+        $this->get(self::SITE."/properties/compare?ids[]={$second}")->assertRedirect(route('site.property.index'))->assertSessionHasErrors('compare');
+        $this->get(self::SITE.'/properties?district=LK-12&lang=en')->assertOk()->assertDontSee(__('site.pr_save_search_btn', [], 'en'));   // signed out
+
+        $this->signIn('+94700000989');
+        $this->get(self::SITE.'/properties?district=LK-12&three_phase=1&lang=en')->assertOk()->assertSee(__('site.pr_save_search_btn', [], 'en'));
+        $this->get(self::SITE.'/properties?lang=en')->assertOk()->assertDontSee(__('site.pr_save_search_btn', [], 'en'));   // nothing to save
+        $this->post(self::SITE.'/my-saved-searches', ['name' => 'Gampaha', 'filters' => ['district' => 'LK-12', 'three_phase' => '1'], 'alerts' => '1'])
+            ->assertRedirect(route('site.property.saved'));
+        $s = SavedSearch::query()->sole();
+        $this->assertSame(['district' => 'LK-12', 'three_phase' => '1'], $s->filters);
+        $this->get(self::SITE.'/my-saved-searches?lang=en')->assertOk()->assertSee('Gampaha')->assertSee(__('site.pr_alerts_on', [], 'en'));
+        $this->post(self::SITE."/my-saved-searches/{$s->id}/alerts-off")->assertRedirect();
+        $this->assertFalse($s->fresh()->alerts);
+        $this->post(self::SITE."/my-saved-searches/{$s->id}/delete")->assertRedirect();
+        $this->assertSame(0, SavedSearch::query()->count());
+
+        // Someone else's saved search cannot be changed from this account.
+        $other = $this->person('+94700000990');
+        $theirs = $this->postJson('/api/v1/me/saved-searches', ['name' => 'Theirs', 'filters' => ['district' => 'LK-31']], $this->oh(false, $other))->assertCreated()->json('id');
+        $this->flushHeaders();
+        $this->post(self::SITE."/my-saved-searches/{$theirs}/delete")->assertNotFound();
+        $this->assertSame(1, SavedSearch::query()->count());
     }
 }

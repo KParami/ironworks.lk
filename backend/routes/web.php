@@ -194,6 +194,7 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/materials/{productId}', [SiteMaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:60,1')->name('materials.show');
     // Industrial property, public pages (IW-081w): approximate location only.
     Route::get('/properties', [SitePropertyController::class, 'index'])->middleware('throttle:60,1')->name('property.index');
+    Route::get('/properties/compare', [SitePropertyController::class, 'compare'])->middleware('throttle:60,1')->name('property.compare');
     Route::get('/properties/{listingId}', [SitePropertyController::class, 'show'])->whereUuid('listingId')->middleware('throttle:60,1')->name('property.show');
     // Employment, public board (IW-094w): district/town only; applying is free.
     Route::get('/jobs', [SiteJobController::class, 'index'])->middleware('throttle:60,1')->name('jobs.index');
@@ -219,6 +220,9 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::post('/my-orders/{orderId}/{action}', [SiteMaterialController::class, 'act'])->whereUuid('orderId')->whereIn('action', ['cancel', 'received', 'issue', 'message'])->middleware('throttle:30,1')->name('materials.act');
         // Industrial property, seeker side (IW-081w).
         Route::post('/properties/{listingId}/inquire', [SitePropertyController::class, 'inquire'])->whereUuid('listingId')->middleware(['module:property,customer', 'throttle:20,60'])->name('property.inquire');
+        Route::get('/my-saved-searches', [SitePropertyController::class, 'savedSearches'])->name('property.saved');
+        Route::post('/my-saved-searches', [SitePropertyController::class, 'saveSearch'])->middleware('throttle:30,60')->name('property.save-search');
+        Route::post('/my-saved-searches/{searchId}/{action}', [SitePropertyController::class, 'searchAct'])->whereUuid('searchId')->whereIn('action', ['alerts-on', 'alerts-off', 'delete'])->middleware('throttle:30,1')->name('property.search-act');
         Route::get('/my-property-inquiries', [SitePropertyController::class, 'mine'])->name('property.mine');
         Route::get('/my-property-inquiries/{inquiryId}', [SitePropertyController::class, 'inquiry'])->whereUuid('inquiryId')->name('property.inquiry');
         Route::post('/my-property-inquiries/{inquiryId}/{action}', [SitePropertyController::class, 'act'])->whereUuid('inquiryId')->whereIn('action', ['close', 'message', 'viewing'])->middleware('throttle:30,1')->name('property.act');

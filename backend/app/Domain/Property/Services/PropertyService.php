@@ -211,11 +211,23 @@ class PropertyService
         if (! empty($f['verified'])) {
             $q->whereIn('actor_id', ActorRole::query()->where('role', Role::PropertyProvider->value)->where('status', ActorRole::STATUS_ACTIVE)->select('actor_id'));
         }
+        if (! empty($f['published_after'])) {
+            $q->where('published_at', '>', $f['published_after']);   // saved-search alerts only, never from user input
+        }
+        $distance = null;
+        $args = [];
+        if (isset($f['lat'], $f['lng'], $f['radius_km'])) {
+            // Distance between public (coarsened) points, so results never reveal more than the public map does.
+            $distance = '6371 * 2 * asin(sqrt(power(sin(radians(public_lat - ?) / 2), 2) + cos(radians(?)) * cos(radians(public_lat)) * power(sin(radians(public_lng - ?) / 2), 2)))';
+            $args = [(float) $f['lat'], (float) $f['lat'], (float) $f['lng']];
+            $q->whereNotNull('public_lat')->whereRaw($distance.' <= ?', [...$args, (float) $f['radius_km']]);
+        }
         if (! empty($f['q'])) {
             $term = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $f['q']).'%';
             $q->where(fn (Builder $w) => $w->where('title', 'ilike', $term)->orWhere('description', 'ilike', $term)->orWhere('town', 'ilike', $term));
         }
         match ($f['sort'] ?? 'newest') {
+            'distance' => $distance !== null ? $q->orderByRaw($distance, $args) : $q->orderByDesc('published_at'),
             'area' => $q->orderByDesc('floor_area'),
             'price' => $q->orderByRaw("CASE WHEN price_period = 'negotiable' THEN 1 ELSE 0 END")->orderBy('rent'),
             default => $q->orderByDesc('published_at'),
@@ -556,6 +568,20 @@ class PropertyService
     }
 
     // ------------------------------------------------------------------ internals
+
+    /**
+     * Up to four published listings side by side (WH-04), in the order asked; hidden or unknown ids are skipped.
+     *
+     * @param  list<string>  $ids
+     * @return list<PropertyListing>
+     */
+    public function compare(array $ids): array
+    {
+        $ids = array_values(array_unique(array_slice($ids, 0, 4)));
+        $found = $this->visible()->whereIn('id', $ids)->get()->keyBy('id');
+
+        return array_values(array_filter(array_map(fn (string $id) => $found->get($id), $ids)));
+    }
 
     /** @return Builder<PropertyListing> */
     private function visible(): Builder

@@ -247,4 +247,55 @@ class PropertyTest extends TestCase
         $this->getJson("/api/v1/properties/{$id2}")->assertNotFound();
         $this->getJson('/api/v1/properties')->assertJsonCount(0, 'data');
     }
+
+    public function test_radius_search_compare_and_saved_search_alerts(): void
+    {
+        $o = $this->owner('+94700000961');
+        $s = $this->person('+94700000962');
+        $jaEla = $this->published($o);
+        $galle = $this->published($o, ['title' => 'Factory floor in Galle', 'district' => 'LK-31', 'town' => 'Galle', 'lat' => 6.0535, 'lng' => 80.2210, 'exact_address' => 'Galle road']);
+
+        // Radius search uses the public, coarsened points; all three values are needed together.
+        $this->getJson('/api/v1/properties?lat=7.05&lng=79.95&radius_km=20')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $jaEla);
+        $this->getJson('/api/v1/properties?lat=7.05&lng=79.95&radius_km=200&sort=distance')->assertStatus(422);
+        $this->getJson('/api/v1/properties?lat=7.05&lng=79.95&radius_km=100&sort=distance')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/properties?lat=7.05&radius_km=20')->assertStatus(422);
+        $this->getJson('/api/v1/properties?lat=6.06&lng=80.22&radius_km=100&sort=distance')->assertOk()->assertJsonPath('data.0.id', $galle);
+
+        // Compare: up to four, order kept, hidden or unknown ids skipped.
+        $this->getJson("/api/v1/properties/compare?ids[]={$galle}&ids[]={$jaEla}&ids[]=00000000-0000-4000-8000-000000000000")->assertOk()
+            ->assertJsonCount(2, 'data')->assertJsonPath('data.0.id', $galle)->assertJsonMissingPath('data.0.exact_address');
+        $five = implode('&', array_map(fn () => 'ids[]='.Str::uuid(), range(1, 5)));
+        $this->getJson("/api/v1/properties/compare?{$five}")->assertStatus(422);
+
+        // Saved searches: validation, own only, limit.
+        $this->postJson('/api/v1/me/saved-searches', ['name' => 'Gampaha warehouses', 'filters' => []], $this->h($s))->assertStatus(422);
+        $this->postJson('/api/v1/me/saved-searches', ['name' => 'Bad', 'filters' => ['district' => 'LK-99']], $this->h($s))->assertStatus(422);
+        $this->postJson('/api/v1/me/saved-searches', ['name' => 'Bad', 'filters' => ['published_after' => '2000-01-01']], $this->h($s))->assertStatus(422)
+            ->assertJsonPath('error.code', 'property.search_empty');
+        $id = $this->postJson('/api/v1/me/saved-searches', ['name' => 'Gampaha warehouses', 'filters' => ['district' => 'LK-12', 'purpose' => 'rent', 'sort' => 'price']], $this->h($s))
+            ->assertCreated()->assertJsonPath('filters', ['district' => 'LK-12', 'purpose' => 'rent'])->assertJsonPath('alerts', true)->json('id');
+        $this->patchJson("/api/v1/me/saved-searches/{$id}", ['alerts' => false], $this->h($o))->assertNotFound();
+        $this->getJson('/api/v1/me/saved-searches', $this->h($o))->assertJsonCount(0, 'data');
+
+        // Alert: only listings published after the search was saved; at most one a day.
+        $this->artisan('ironworks:saved-search-alerts')->expectsOutputToContain('sent: 0')->assertSuccessful();
+        $this->travel(2)->hours();
+        $this->published($o, ['title' => 'New store in Kadawatha', 'town' => 'Kadawatha', 'exact_address' => 'Kandy road']);
+        $this->published($o, ['title' => 'Lease only yard', 'for_rent' => false, 'town' => 'Wattala', 'exact_address' => 'Negombo road']);
+        $this->artisan('ironworks:saved-search-alerts')->expectsOutputToContain('sent: 1')->assertSuccessful();
+        $n = DB::table('notifications')->where('actor_id', $s->personalActor->id)->where('kind', 'saved_search_match')->sole();
+        $this->assertSame(1, json_decode($n->data, true)['count']);
+        $this->travel(2)->hours();
+        $this->published($o, ['title' => 'Another store', 'town' => 'Ragama', 'exact_address' => 'Station road']);
+        $this->artisan('ironworks:saved-search-alerts')->expectsOutputToContain('sent: 0')->assertSuccessful();   // too soon
+        $this->travel(1)->days();
+        $this->artisan('ironworks:saved-search-alerts')->expectsOutputToContain('sent: 1')->assertSuccessful();   // the one held back
+        $this->patchJson("/api/v1/me/saved-searches/{$id}", ['alerts' => false, 'name' => 'Gampaha'], $this->h($s))->assertOk()->assertJsonPath('alerts', false);
+        $this->publishConfig(['property.max_saved_searches' => 1]);
+        $this->postJson('/api/v1/me/saved-searches', ['name' => 'Second', 'filters' => ['district' => 'LK-31']], $this->h($s))->assertStatus(409)
+            ->assertJsonPath('error.code', 'property.too_many_searches');
+        $this->deleteJson("/api/v1/me/saved-searches/{$id}", [], $this->h($s))->assertNoContent();
+        $this->getJson('/api/v1/me/saved-searches', $this->h($s))->assertJsonCount(0, 'data');
+    }
 }

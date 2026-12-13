@@ -48,7 +48,8 @@ class SiteRentalsTest extends TestCase
     private function signIn(string $phone): void
     {
         $this->post(self::SITE.'/sign-in', ['phone' => $phone]);
-        $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+        $r = $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+        $this->assertStringNotContainsString('/sign-in', (string) $r->headers->get('Location'), 'sign-in did not complete');
     }
 
     public function test_browse_and_price_in_three_languages_without_private_details(): void

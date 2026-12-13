@@ -3749,6 +3749,9 @@ paths:
       description: "Published listings of verified owners. Approximate point only; never the exact address or coordinates."
       security: []
       parameters:
+        - {name: lat, in: query, required: false, schema: {type: number, minimum: 5.8, maximum: 10}, description: 'radius search centre; needs lng and radius_km'}
+        - {name: lng, in: query, required: false, schema: {type: number, minimum: 79.5, maximum: 82}}
+        - {name: radius_km, in: query, required: false, schema: {type: integer, minimum: 2, maximum: 100}, description: 'distance between public (approximate) points'}
         - {name: district, in: query, required: false, schema: {type: string}}
         - {name: town, in: query, required: false, schema: {type: string}}
         - {name: category, in: query, required: false, schema: {type: string}}
@@ -4777,6 +4780,91 @@ paths:
         '204': {description: Unblocked}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /properties/compare:
+    get:
+      tags: [Property]
+      operationId: compareProperties
+      description: "Up to four published listings side by side, in the order asked; hidden or unknown ids are skipped. Approximate location only."
+      security: []
+      parameters:
+        - {name: 'ids[]', in: query, required: true, schema: {type: array, maxItems: 4, items: {type: string, format: uuid}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/saved-searches:
+    get:
+      tags: [Property]
+      operationId: mySavedSearches
+      description: "Saved property searches of the acting profile."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Property]
+      operationId: saveSearch
+      description: "Save a property search (same filters as GET /properties; at least one). Alerts: new matching listings, at most one notice a day (saved_search_match). Limit property.max_saved_searches (409 property.too_many_searches)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name, filters], properties: {name: {type: string, maxLength: 60}, alerts: {type: boolean}, filters: {type: object}}}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/saved-searches/{searchId}:
+    patch:
+      tags: [Property]
+      operationId: updateSavedSearch
+      description: "Rename or switch alerts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: searchId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {name: {type: string}, alerts: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Property]
+      operationId: deleteSavedSearch
+      description: "Delete a saved search."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: searchId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Deleted}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404': {$ref: '#/components/responses/NotFound'}
 components:
   securitySchemes:
     bearerAuth:

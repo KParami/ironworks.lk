@@ -214,7 +214,7 @@ PROGRESS = {
  'WH-01': 'Partial - in review IW-081 (PROPERTY_PROVIDER owner/agent; drafts while pending; submit needs verified authority via existing verification; no public deed/NIC/address)',
  'WH-02': 'Partial - in review IW-081 (RENT/LEASE, J.xx types, all listed facility fields, private encrypted exact address/point. Photos/floor plans/video later, OD-12)',
  'WH-03': 'Partial - in review IW-081 (pricing fields, known upfront total only, moderation states, separate occupancy, reconfirmation and expiry with notice)',
- 'WH-04': 'Partial - in review IW-081 (list search with filters, favourites, approximate public point. Map view, radius, saved searches, compare, report later)',
+ 'WH-04': 'Partial - IW-081 search/filters/favourites/approximate point; IW-095/096 report; IW-097 radius search on public points with distance sort, compare up to four, saved searches with daily alerts (backend + website; app IW-097m next). Map view waits for a map tile provider decision; share = public page link',
  'WH-05': 'Partial - in review IW-081 (inquiry fields, answer/details/decline, viewings with alternative/confirm/cancel/no-show/complete, exclusive slot EXCLUDE, logged address disclosure, messages)',
  'WH-07': 'Partial - in review IW-081 (moderation: approve/changes/reject/pause; staff cannot edit terms. Duplicates/scams via Report-Block later)',
  'WH-06': 'Partial - in review IW-090 (versioned frozen offers, exact-version acceptance with lease-terms acknowledgement, owner confirm/decline, cancel, DB one-winner, append-only handover/notice/payment-declaration/return records; no custody)',

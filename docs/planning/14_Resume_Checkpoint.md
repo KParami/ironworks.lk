@@ -3,10 +3,10 @@
 Updated: 2026-12-13. Keep this short; update it in every PR.
 
 ## Where we are
-- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend merged (#61, ADD-58); security deps #62. App merged (#63, ADD-59). Website merged (#64, ADD-60). Lease backend merged (#65, ADD-61); app merged (#66, ADD-63); website merged (#67, ADD-64). Employment backend merged (#68, ADD-65); app merged (#69, ADD-66); website merged (#70, ADD-67). Report/Block backend merged (#71, ADD-68); app merged (#72, ADD-69); website merged (#73, ADD-70). Report/Block part 2 backend+website merged (#74, ADD-71); app IW-096m (ADD-72). Next: module part 2s (property photos/map, saved searches, compare; materials/labour part 2), then Report/Block. PHP stays 8.4 (ADD-62).
-- Backend suite: 373 tests passing in CI (PHP 8.4). Claude's workspace has only PHP 8.3, so after the Symfony 8 update backend tests run in CI only. Flutter: CI green incl. APK build. No device testing by Claude.
+- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend merged (#61, ADD-58); security deps #62. App merged (#63, ADD-59). Website merged (#64, ADD-60). Lease backend merged (#65, ADD-61); app merged (#66, ADD-63); website merged (#67, ADD-64). Employment backend merged (#68, ADD-65); app merged (#69, ADD-66); website merged (#70, ADD-67). Report/Block backend merged (#71, ADD-68); app merged (#72, ADD-69); website merged (#73, ADD-70). Report/Block part 2 backend+website merged (#74, ADD-71); app merged (#75, ADD-72). Property search part 2 IW-097 backend+website (ADD-73); app IW-097m next; then materials/labour part 2. Map view needs a tile-provider decision; photos need OD-12, then Report/Block. PHP stays 8.4 (ADD-62).
+- Backend suite: 375 tests passing in CI (PHP 8.4). Claude's workspace has only PHP 8.3, so after the Symfony 8 update backend tests run in CI only. Flutter: CI green incl. APK build. No device testing by Claude.
 - All business modules ship **switched off**; staff switch them on in the admin (two staff for maker-checker).
-- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-72).
+- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-73).
 
 ## Owner decisions (2026-12-08)
 - Build the remaining modules first ("structure"), **visual design last**. Logo draft: `docs/brand/` (temporary).
