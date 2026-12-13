@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Site;
 
 use App\Domain\Catalog\Services\CategoryService;
 use App\Domain\Config\Services\FeatureGate;
+use App\Domain\Content\Services\LegalService;
 use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\User;
 use App\Domain\Property\Models\PropertyInquiry;
+use App\Domain\Property\Models\PropertyLease;
+use App\Domain\Property\Models\PropertyLeaseOffer;
 use App\Domain\Property\Models\PropertyListing;
 use App\Domain\Property\Models\PropertyMessage;
+use App\Domain\Property\Services\LeaseService;
 use App\Domain\Property\Services\PropertyPresenter;
 use App\Domain\Property\Services\PropertyService;
 use App\Http\Controllers\Controller;
@@ -30,7 +34,12 @@ class SitePropertyController extends Controller
 {
     private const TEXT = 'not_regex:/[<>]/';
 
-    public function __construct(private readonly PropertyService $property, private readonly PropertyPresenter $present) {}
+    public function __construct(private readonly PropertyService $property, private readonly PropertyPresenter $present, private readonly LeaseService $leases) {}
+
+    private function leaseOn(): bool
+    {
+        return app(FeatureGate::class)->enabled('lease', 'customer');
+    }
 
     private function on(): void
     {
@@ -119,8 +128,13 @@ class SitePropertyController extends Controller
             abort(404);
         }
 
+        $leaseOn = $this->leaseOn() && $side === 'seeker';
+        $terms = $leaseOn ? app(LegalService::class)->current('lease_terms') : null;
+
         return view('site.property.inquiry', [
-            'i' => $this->present->inquiry($i, $side), 'side' => $side,
+            'i' => $this->present->inquiry($i, $side), 'side' => $side, 'leaseOn' => $leaseOn,
+            'offers' => $leaseOn ? $this->leases->offers($user, $actor, $inquiryId)->map(fn (PropertyLeaseOffer $o) => $this->present->offer($o))->all() : [],
+            'terms' => $terms === null ? null : ['version' => $terms->version, 'title' => $terms->text('title', App::getLocale()), 'body' => $terms->text('body', App::getLocale())],
             'messages' => $messages->map(fn (PropertyMessage $m) => $this->present->message($m, $actor->id))->all(),
             'minTime' => now('Asia/Colombo')->addHours(2)->format('Y-m-d\TH:00'),
         ]);
@@ -172,5 +186,72 @@ class SitePropertyController extends Controller
         }
 
         return redirect()->route('site.property.inquiry', $v->inquiry_id)->with('status', __('site.saved'));
+    }
+
+    /** Seeker: accept an exact offer version after acknowledging the shown lease-terms version, or decline it. */
+    public function offer(Request $request, string $offerId, string $action): RedirectResponse
+    {
+        abort_unless($this->leaseOn(), 404);
+        [$user, $actor] = $this->me($request);
+        $o = PropertyLeaseOffer::query()->find($offerId);
+        abort_if($o === null || $o->seeker_actor_id !== $actor->id, 404);
+        try {
+            if ($action === 'accept') {
+                $d = $request->validate(['version' => ['required', 'integer', 'min:1'], 'terms_version' => ['required', 'integer', 'min:1'], 'acknowledge' => ['accepted']]);
+                $l = $this->leases->accept($user, $actor, $offerId, (int) $d['version'], (int) $d['terms_version'], App::getLocale());
+
+                return redirect()->route('site.property.lease', $l->id)->with('status', __('site.ls_accepted_msg'));
+            }
+            $this->leases->closeOffer($user, $actor, $offerId, 'decline');
+        } catch (DomainException $e) {
+            return $this->fail($e);
+        }
+
+        return redirect()->route('site.property.inquiry', $o->inquiry_id)->with('status', __('site.saved'));
+    }
+
+    public function leases(Request $request): View
+    {
+        [$user, $actor] = $this->me($request);
+
+        return view('site.property.leases', ['items' => $this->leases->myLeases($user, $actor)
+            ->map(fn (PropertyLease $l) => $this->present->lease($l, $l->owner_actor_id === $actor->id ? 'owner' : 'seeker'))->all()]);
+    }
+
+    public function lease(Request $request, string $leaseId): View
+    {
+        [$user, $actor] = $this->me($request);
+        try {
+            [$l, $side] = $this->leases->lease($user, $actor, $leaseId);
+        } catch (DomainException) {
+            abort(404);
+        }
+
+        return view('site.property.lease', ['l' => $this->present->lease($l, $side, true), 'side' => $side, 'today' => today('Asia/Colombo')->toDateString()]);
+    }
+
+    /** cancel (before start, reason) · record (append-only). Owner confirm/decline stays in the app. */
+    public function leaseAct(Request $request, string $leaseId, string $action): RedirectResponse
+    {
+        [$user, $actor] = $this->me($request);
+        try {
+            [, $side] = $this->leases->lease($user, $actor, $leaseId);
+        } catch (DomainException) {
+            abort(404);
+        }
+        try {
+            if ($action === 'cancel') {
+                $this->leases->transition($user, $actor, $leaseId, 'cancel', $request->validate(['reason' => ['required', 'string', 'max:300', self::TEXT]])['reason']);
+            } else {
+                $kinds = array_values(array_diff(LeaseService::EVENT_KINDS, $side === 'owner' ? [] : ['return']));
+                $d = $request->validate(['kind' => ['required', Rule::in($kinds)], 'body' => ['required', 'string', 'min:2', 'max:2000', self::TEXT],
+                    'amount' => ['nullable', 'string', 'regex:/^\d{1,11}(\.\d{1,2})?$/']]);
+                $this->leases->record($user, $actor, $leaseId, $d);
+            }
+        } catch (DomainException $e) {
+            return $this->fail($e);
+        }
+
+        return redirect()->route('site.property.lease', $leaseId)->with('status', __('site.saved'));
     }
 }

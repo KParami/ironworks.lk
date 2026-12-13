@@ -208,6 +208,10 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/my-property-inquiries', [SitePropertyController::class, 'mine'])->name('property.mine');
         Route::get('/my-property-inquiries/{inquiryId}', [SitePropertyController::class, 'inquiry'])->whereUuid('inquiryId')->name('property.inquiry');
         Route::post('/my-property-inquiries/{inquiryId}/{action}', [SitePropertyController::class, 'act'])->whereUuid('inquiryId')->whereIn('action', ['close', 'message', 'viewing'])->middleware('throttle:30,1')->name('property.act');
+        Route::post('/lease-offers/{offerId}/{action}', [SitePropertyController::class, 'offer'])->whereUuid('offerId')->whereIn('action', ['accept', 'decline'])->middleware('throttle:20,60')->name('property.offer');
+        Route::get('/my-leases', [SitePropertyController::class, 'leases'])->name('property.leases');
+        Route::get('/my-leases/{leaseId}', [SitePropertyController::class, 'lease'])->whereUuid('leaseId')->name('property.lease');
+        Route::post('/my-leases/{leaseId}/{action}', [SitePropertyController::class, 'leaseAct'])->whereUuid('leaseId')->whereIn('action', ['cancel', 'record'])->middleware('throttle:30,1')->name('property.lease-act');
         Route::post('/property-viewings/{viewingId}/{action}', [SitePropertyController::class, 'viewing'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('throttle:30,1')->name('property.viewing');
         // Labour supply, customer side (IW-092w).
         Route::get('/labour', [SiteLabourController::class, 'mine'])->name('labour.mine');

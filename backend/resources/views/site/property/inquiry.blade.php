@@ -54,6 +54,37 @@
     </form>
   @endif
 </div>
+@if ($leaseOn)
+<div class="card" id="lease">
+  <h2>{{ __('site.ls_offer') }}</h2>
+  <p class="muted">{{ __('site.ls_not_agreement') }}</p>
+  @if ($offers === [])
+    <p>{{ __('site.ls_no_offer') }}</p>
+  @else
+    @php($o = $offers[0])
+    <h3>{{ __('site.ls_version', ['v' => $o['version']]) }} · {{ __('site.ls_ostatus_'.$o['status']) }}</h3>
+    @include('site.property._offer_terms', ['o' => $o])
+    @if ($o['status'] === 'sent')
+      @if ($terms === null)
+        <p class="error">{{ __('errors.lease.terms_missing') }}</p>
+      @else
+        <details open><summary>{{ $terms['title'] }} ({{ __('site.ls_terms_version', ['v' => $terms['version']]) }})</summary><div class="prewrap">{{ $terms['body'] }}</div></details>
+        <form method="post" action="{{ route('site.property.offer', [$o['id'], 'accept']) }}">@csrf
+          <input type="hidden" name="version" value="{{ $o['version'] }}"><input type="hidden" name="terms_version" value="{{ $terms['version'] }}">
+          <label><input type="checkbox" name="acknowledge" value="1" required> {{ __('site.ls_acknowledge', ['v' => $o['version']]) }}</label>
+          <button class="btn" type="submit">{{ __('site.ls_accept') }}</button>
+        </form>
+      @endif
+      <form method="post" action="{{ route('site.property.offer', [$o['id'], 'decline']) }}">@csrf <button class="link" type="submit">{{ __('site.pr_decline') }}</button></form>
+    @endif
+    @if (count($offers) > 1)
+      <details><summary>{{ __('site.ls_earlier', ['n' => count($offers) - 1]) }}</summary>
+        @foreach (array_slice($offers, 1) as $old)<h4>{{ __('site.ls_version', ['v' => $old['version']]) }} · {{ __('site.ls_ostatus_'.$old['status']) }}</h4>@include('site.property._offer_terms', ['o' => $old])@endforeach
+      </details>
+    @endif
+  @endif
+</div>
+@endif
 <div class="card" id="messages">
   <h2>{{ __('site.messages') }}</h2>
   <p class="muted">{{ __('site.messages_private') }}</p>
