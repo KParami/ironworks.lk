@@ -165,6 +165,10 @@ void main() {
   });
 
   testWidgets('owner creates a listing with a private address and sends it for review', (tester) async {
+    // A tall test screen so the whole (long) form is built at once and no scrolling back up is needed.
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final b = await start(tester, listingStatus: 'none');
     await bringIntoView(tester, const Key('list-property-link'));
     await tester.tap(find.byKey(const Key('list-property-link')));
@@ -203,9 +207,8 @@ void main() {
     await tester.tap(find.byKey(const Key('pf-save')));
     await tester.pumpAndSettle();
     expect(b.calls, isNot(contains('POST /api/v1/me/property-listings')));
-    await scrollUp(tester, const Key('pf-rent'));
     await tester.enterText(find.byKey(const Key('pf-rent')), '450000');
-    await bringIntoView(tester, const Key('pf-save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pf-save')));
     await tester.pumpAndSettle();
 
