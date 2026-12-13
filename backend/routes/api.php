@@ -290,6 +290,14 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/labour-attendance/{attendanceId}/confirm', [LabourController::class, 'review'])->whereUuid('attendanceId')->defaults('action', 'confirm')->middleware('actor')->name('api.v1.labour-attendance.confirm');
     Route::post('/labour-attendance/{attendanceId}/dispute', [LabourController::class, 'review'])->whereUuid('attendanceId')->defaults('action', 'dispute')->middleware('actor')->name('api.v1.labour-attendance.dispute');
     Route::get('/labour-requests/{requestId}/work', [LabourController::class, 'work'])->whereUuid('requestId')->middleware('actor:allow-suspended')->name('api.v1.labour-requests.work');
+    // Labour part 2 (IW-099): partial fulfilment, site code, changes, incidents.
+    Route::post('/labour-requests/{requestId}/finish', [LabourController::class, 'finish'])->whereUuid('requestId')->middleware('actor')->name('api.v1.labour-requests.finish');
+    Route::post('/labour-requests/{requestId}/site-code', [LabourController::class, 'siteCode'])->whereUuid('requestId')->middleware(['actor', 'throttle:20,60'])->name('api.v1.labour-requests.site-code');
+    Route::post('/labour-assignments/{assignmentId}/changes', [LabourController::class, 'proposeChange'])->whereUuid('assignmentId')->middleware(['actor', 'throttle:30,60'])->name('api.v1.labour-changes.store');
+    Route::post('/labour-changes/{changeId}/{decision}', [LabourController::class, 'decideChange'])->whereUuid('changeId')->whereIn('decision', ['approve', 'decline', 'cancel'])->middleware('actor')->name('api.v1.labour-changes.decide');
+    Route::post('/labour-assignments/{assignmentId}/remove', [LabourController::class, 'removeWorker'])->whereUuid('assignmentId')->middleware('actor')->name('api.v1.labour-assignments.remove');
+    Route::get('/labour-requests/{requestId}/incidents', [LabourController::class, 'incidents'])->whereUuid('requestId')->middleware('actor:allow-suspended')->name('api.v1.labour-incidents.index');
+    Route::post('/labour-requests/{requestId}/incidents', [LabourController::class, 'reportIncident'])->whereUuid('requestId')->middleware(['actor:allow-suspended', 'throttle:30,60'])->name('api.v1.labour-incidents.store');
     Route::get('/labour-offers/{offerId}/messages', [LabourController::class, 'messages'])->whereUuid('offerId')->middleware('actor:allow-suspended')->name('api.v1.labour-offers.messages');
     Route::post('/labour-offers/{offerId}/messages', [LabourController::class, 'send'])->whereUuid('offerId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.labour-offers.messages.send');
     Route::post('/rental-charges/{chargeId}/withdraw', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'withdraw')->middleware('actor')->name('api.v1.rental-charges.withdraw');

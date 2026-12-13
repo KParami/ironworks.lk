@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Labour\Models\LabourAssignment;
+use App\Domain\Labour\Models\LabourChange;
+use App\Domain\Labour\Models\LabourIncident;
 use App\Domain\Labour\Models\LabourMessage;
 use App\Domain\Labour\Models\LabourOffer;
 use App\Domain\Labour\Models\LabourRequest;
 use App\Domain\Labour\Models\LabourWorker;
+use App\Domain\Labour\Services\LabourChangeService;
 use App\Domain\Labour\Services\LabourPresenter;
 use App\Domain\Labour\Services\LabourService;
 use App\Http\Controllers\Controller;
@@ -105,7 +108,8 @@ class LabourController extends Controller
         $ctx = $this->ctx($request);
         $d = $request->validate(['work_date' => ['required', 'date_format:Y-m-d'], 'status' => ['required', Rule::in(array_keys(LabourService::DAY_SHARE))],
             'check_in' => ['nullable', 'date_format:H:i'], 'check_out' => ['nullable', 'date_format:H:i'],
-            'overtime_hours' => ['nullable', 'string', 'regex:/^(\d|1[0-2])(\.(0|25|5|50|75))?$/'], 'note' => ['nullable', 'string', 'max:300', self::TEXT]]);
+            'overtime_hours' => ['nullable', 'string', 'regex:/^(\d|1[0-2])(\.(0|25|5|50|75))?$/'], 'note' => ['nullable', 'string', 'max:300', self::TEXT],
+            'site_code' => ['nullable', 'string', 'regex:/^\d{6}$/']]);
 
         return response()->json($this->present->attendance($this->labour->recordAttendance($ctx->user, $ctx->actor, $assignmentId, $d)));
     }
@@ -155,7 +159,67 @@ class LabourController extends Controller
     {
         $ctx = $this->ctx($request);
 
-        return response()->json($this->present->offer($this->labour->acceptOffer($ctx->user, $ctx->actor, $offerId)->load('workers.worker')));
+        $d = $request->validate(['keep_open' => ['nullable', 'boolean']]);
+
+        return response()->json($this->present->offer($this->labour->acceptOffer($ctx->user, $ctx->actor, $offerId, (bool) ($d['keep_open'] ?? false))->load('workers.worker')));
+    }
+
+    public function finish(Request $request, string $requestId): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+
+        return response()->json($this->present->request($this->labour->finishHiring($ctx->user, $ctx->actor, $requestId), true));
+    }
+
+    // ------------------------------------------------------------ part 2 (IW-099): site code, changes, incidents
+
+    public function siteCode(Request $request, string $requestId, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+
+        return response()->json($changes->siteCode($ctx->user, $ctx->actor, $requestId))->header('Cache-Control', 'no-store');
+    }
+
+    public function proposeChange(Request $request, string $assignmentId, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['kind' => ['required', Rule::in(['replacement', 'extension'])], 'reason' => ['required', 'string', 'min:3', 'max:500', self::TEXT],
+            'new_worker_id' => ['nullable', 'required_if:kind,replacement', 'uuid'], 'from_date' => ['nullable', 'required_if:kind,replacement', 'date_format:Y-m-d'],
+            'new_end_date' => ['nullable', 'required_if:kind,extension', 'date_format:Y-m-d']]);
+
+        return response()->json($this->present->change($changes->propose($ctx->user, $ctx->actor, $assignmentId, $d)), 201);
+    }
+
+    public function decideChange(Request $request, string $changeId, string $decision, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['note' => ['nullable', 'string', 'max:300', self::TEXT]]);
+
+        return response()->json($this->present->change($changes->decide($ctx->user, $ctx->actor, $changeId, $decision, $d['note'] ?? null)));
+    }
+
+    public function removeWorker(Request $request, string $assignmentId, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['from_date' => ['required', 'date_format:Y-m-d'], 'reason' => ['required', 'string', 'min:3', 'max:500', self::TEXT]]);
+
+        return response()->json($this->present->change($changes->remove($ctx->user, $ctx->actor, $assignmentId, $d['from_date'], $d['reason'])), 201);
+    }
+
+    public function reportIncident(Request $request, string $requestId, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(['kind' => ['required', Rule::in(LabourChangeService::INCIDENT_KINDS)], 'occurred_on' => ['required', 'date_format:Y-m-d'],
+            'description' => ['required', 'string', 'min:10', 'max:3000', self::TEXT], 'action_taken' => ['nullable', 'string', 'max:1000', self::TEXT]]);
+
+        return response()->json($this->present->incident($changes->reportIncident($ctx->user, $ctx->actor, $requestId, $d)), 201);
+    }
+
+    public function incidents(Request $request, string $requestId, LabourChangeService $changes): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+
+        return response()->json(['data' => $changes->incidents($ctx->user, $ctx->actor, $requestId)->map(fn (LabourIncident $i) => $this->present->incident($i))->values()]);
     }
 
     public function review(Request $request, string $attendanceId, string $action): JsonResponse
@@ -172,11 +236,15 @@ class LabourController extends Controller
     public function work(Request $request, string $requestId): JsonResponse
     {
         $ctx = $this->ctx($request);
-        [$r, $accepted, $assignments] = $this->labour->work($ctx->user, $ctx->actor, $requestId);
+        [$r, $accepted, $assignments, $offers] = $this->labour->work($ctx->user, $ctx->actor, $requestId);
+        $customer = $r->customer_actor_id === $ctx->actor->id;
 
         return response()->json([
-            'request' => $this->present->request($r, $r->customer_actor_id === $ctx->actor->id),
+            'request' => $this->present->request($r, $customer),
             'offer' => $accepted === null ? null : $this->present->offer($accepted->load('workers.worker')),
+            'offers' => $offers->map(fn (LabourOffer $o) => $this->present->offer($o->load('workers.worker')))->values(),
+            'remaining' => $customer ? $this->labour->remaining($r) : null,
+            'changes' => app(LabourChangeService::class)->changes($r, $customer ? null : $accepted)->map(fn (LabourChange $c) => $this->present->change($c))->values(),
             'assignments' => $assignments->map(fn (LabourAssignment $a) => $this->present->assignment($a))->values(),
             'timesheet' => $this->labour->timesheet($assignments),
         ]);

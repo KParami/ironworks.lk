@@ -166,6 +166,9 @@ class LabourService
             if ($r->status !== 'open') {
                 throw new DomainException('labour.not_open', 409);
             }
+            if (LabourOffer::query()->where('request_id', $r->id)->where('status', 'accepted')->exists()) {
+                throw new DomainException('labour.has_accepted', 409);   // finish hiring instead; committed workers are not dropped silently
+            }
             $r->forceFill(['status' => 'cancelled'])->save();
             LabourOffer::query()->where('request_id', $r->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
             $this->audit->record('labour.cancelled', $user, $r, []);
@@ -174,16 +177,27 @@ class LabourService
         });
     }
 
-    /** Accept one offer: every named worker is committed for the dates (DB refuses overlaps), other offers are declined. */
-    public function acceptOffer(User $user, Actor $actor, string $offerId): LabourOffer
+    /**
+     * Accept an offer: every named worker is committed for the dates (the database refuses overlaps). Partial
+     * fulfilment (FR-LAB-04): with $keepOpen the request stays open for more offers until every skill's quantity is
+     * filled; otherwise, or once filled, it is awarded and the remaining offers are declined.
+     */
+    public function acceptOffer(User $user, Actor $actor, string $offerId, bool $keepOpen = false): LabourOffer
     {
         $this->access->authorize($user, $actor, OrgAbility::ConfirmAwards);
 
-        return DB::transaction(function () use ($user, $actor, $offerId) {
+        return DB::transaction(function () use ($user, $actor, $offerId, $keepOpen) {
             $o = LabourOffer::query()->with('workers.worker')->lockForUpdate()->find($offerId) ?? throw new DomainException('not_found', 404);
             $r = LabourRequest::query()->where('customer_actor_id', $actor->id)->lockForUpdate()->find($o->request_id) ?? throw new DomainException('not_found', 404);
             if ($r->status !== 'open' || $o->status !== 'active' || $o->valid_until->toDateString() < today('Asia/Colombo')->toDateString()) {
                 throw new DomainException('labour.not_open', 409);
+            }
+            $remaining = $this->remaining($r);
+            $offered = $o->workers->countBy('skill');
+            foreach ($offered as $skill => $n) {
+                if ($n > ($remaining[$skill] ?? 0)) {
+                    throw new DomainException('labour.over_filled', 409);
+                }
             }
             try {
                 DB::transaction(function () use ($o, $r) {
@@ -200,13 +214,61 @@ class LabourService
                 throw $e;
             }
             $o->forceFill(['status' => 'accepted'])->save();
-            LabourOffer::query()->where('request_id', $r->id)->where('id', '!=', $o->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
-            $r->forceFill(['status' => 'awarded'])->save();
-            $this->audit->record('labour.offer_accepted', $user, $o, ['request' => $r->number, 'workers' => $o->workers->count()]);
+            $full = collect($this->remaining($r))->every(fn (int $n) => $n === 0);
+            if ($full || ! $keepOpen) {
+                $this->award($r);
+            }
+            $this->audit->record('labour.offer_accepted', $user, $o, ['request' => $r->number, 'workers' => $o->workers->count(), 'keep_open' => $keepOpen && ! $full]);
             $this->notifications->notify($o->provider_actor_id, 'labour_update', $this->label($r));
 
             return $o;
         });
+    }
+
+    /** Stop looking for more workers after a partial fulfilment: the request is awarded with what was accepted. */
+    public function finishHiring(User $user, Actor $actor, string $id): LabourRequest
+    {
+        $this->access->authorize($user, $actor, OrgAbility::ConfirmAwards);
+
+        return DB::transaction(function () use ($user, $actor, $id) {
+            $r = LabourRequest::query()->where('customer_actor_id', $actor->id)->lockForUpdate()->find($id) ?? throw new DomainException('not_found', 404);
+            if ($r->status !== 'open' || ! LabourOffer::query()->where('request_id', $r->id)->where('status', 'accepted')->exists()) {
+                throw new DomainException('labour.not_open', 409);
+            }
+            $this->award($r);
+            $this->audit->record('labour.hiring_finished', $user, $r, []);
+
+            return $r;
+        });
+    }
+
+    /**
+     * Workers still needed per skill (quantity minus live commitments).
+     *
+     * @return array<string, int>
+     */
+    public function remaining(LabourRequest $r): array
+    {
+        $filled = LabourAssignment::query()->where('request_id', $r->id)->whereNull('released_at')
+            ->whereIn('offer_id', LabourOffer::query()->where('request_id', $r->id)->where('status', 'accepted')->select('id'))
+            ->where('end_date', '>=', $r->end_date->toDateString())   // a replaced worker's shortened commitment no longer fills the place
+            ->selectRaw('skill, count(DISTINCT worker_id) AS n')->groupBy('skill')->pluck('n', 'skill');
+        $out = [];
+        foreach ($r->positions as $p) {
+            $out[$p['skill']] = max(0, (int) $p['quantity'] - (int) ($filled[$p['skill']] ?? 0));
+        }
+
+        return $out;
+    }
+
+    private function award(LabourRequest $r): void
+    {
+        $r->forceFill(['status' => 'awarded'])->save();
+        $declined = LabourOffer::query()->where('request_id', $r->id)->where('status', 'active')->pluck('provider_actor_id')->all();
+        LabourOffer::query()->where('request_id', $r->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
+        if ($declined !== []) {
+            $this->notifications->notifyMany($declined, 'labour_update', $this->label($r));
+        }
     }
 
     /** Customer confirms or disputes one attendance day; overtime counts only when approved here. */
@@ -279,7 +341,7 @@ class LabourService
             if ($valid->toDateString() < today('Asia/Colombo')->toDateString() || $valid->toDateString() > $r->end_date->toDateString()) {
                 throw new DomainException('labour.invalid_dates', 422);
             }
-            $wanted = collect($r->positions)->pluck('quantity', 'skill');
+            $wanted = collect($this->remaining($r));
             $count = [];
             $lines = [];
             $dayCents = 0;
@@ -347,8 +409,17 @@ class LabourService
     public function recordAttendance(User $user, Actor $actor, string $assignmentId, array $data): LabourAttendance
     {
         $this->provider($user, $actor, OrgAbility::UpdateDeliveries, false);
+        // A day confirmed with the customer's site code (FR-LAB-05). Checked before the write so failed attempts count.
+        $verified = false;
+        if (trim((string) ($data['site_code'] ?? '')) !== '') {
+            $as0 = LabourAssignment::query()->find($assignmentId);
+            if ($as0 === null || ! LabourOffer::query()->where('provider_actor_id', $actor->id)->whereKey($as0->offer_id)->exists()) {
+                throw new DomainException('not_found', 404);
+            }
+            $verified = app(LabourChangeService::class)->checkSiteCode($as0->request_id, Carbon::parse($data['work_date'], 'Asia/Colombo')->toDateString(), (string) $data['site_code']);
+        }
 
-        return DB::transaction(function () use ($user, $actor, $assignmentId, $data) {
+        return DB::transaction(function () use ($user, $actor, $assignmentId, $data, $verified) {
             $as = LabourAssignment::query()->find($assignmentId);
             $o = $as === null ? null : LabourOffer::query()->where('provider_actor_id', $actor->id)->find($as->offer_id);
             if ($o === null) {
@@ -360,7 +431,8 @@ class LabourService
                 throw new DomainException('labour.invalid_dates', 422);
             }
             $values = ['status' => $data['status'], 'check_in' => $this->nullable($data['check_in'] ?? null), 'check_out' => $this->nullable($data['check_out'] ?? null),
-                'overtime_hours' => $this->nullable($data['overtime_hours'] ?? null) ?? '0', 'note' => $this->nullable($data['note'] ?? null)];
+                'overtime_hours' => $this->nullable($data['overtime_hours'] ?? null) ?? '0', 'note' => $this->nullable($data['note'] ?? null),
+                'site_code_verified' => $verified];
             $a = LabourAttendance::query()->where('assignment_id', $as->id)->where('work_date', $day->toDateString())->lockForUpdate()->first();
             if ($a === null) {
                 $a = new LabourAttendance;
@@ -374,6 +446,7 @@ class LabourService
                 $history = $a->history ?? [];
                 $history[] = ['revision' => $a->revision, 'status' => $a->status, 'check_in' => $a->check_in, 'check_out' => $a->check_out,
                     'overtime_hours' => (string) $a->overtime_hours, 'note' => $a->note, 'review' => $a->review, 'customer_note' => $a->customer_note,
+                    'site_code_verified' => $a->site_code_verified,
                     'at' => $a->updated_at->utc()->toIso8601ZuluString()];
                 $a->forceFill($values + ['history' => $history, 'revision' => $a->revision + 1, 'review' => 'pending', 'customer_note' => null,
                     'overtime_approved' => false, 'recorded_by_user_id' => $user->id])->save();
@@ -398,18 +471,25 @@ class LabourService
         return $q->orderBy('day_total')->get();
     }
 
-    /** Assignments and attendance of a request, for its customer or the accepted provider. */
+    /**
+     * Assignments and attendance of a request: the customer sees all; an accepted provider sees only its own workers.
+     *
+     * @return array{0: LabourRequest, 1: ?LabourOffer, 2: Collection<int, LabourAssignment>, 3: Collection<int, LabourOffer>}
+     */
     public function work(User $user, Actor $actor, string $requestId): array
     {
         $this->access->authorize($user, $actor, OrgAbility::ViewActivity, false);
         $r = LabourRequest::query()->find($requestId) ?? throw new DomainException('not_found', 404);
-        $accepted = LabourOffer::query()->where('request_id', $r->id)->where('status', 'accepted')->first();
-        if (! in_array($actor->id, [$r->customer_actor_id, $accepted?->provider_actor_id], true)) {
+        $accepted = LabourOffer::query()->where('request_id', $r->id)->where('status', 'accepted')->orderBy('updated_at')->get();
+        $customer = $actor->id === $r->customer_actor_id;
+        $mine = $accepted->firstWhere('provider_actor_id', $actor->id);
+        if (! $customer && $mine === null) {
             throw new DomainException('not_found', 404);
         }
-        $assignments = LabourAssignment::query()->with(['worker', 'attendance' => fn ($q) => $q->orderBy('work_date')])->where('request_id', $r->id)->get();
+        $assignments = LabourAssignment::query()->with(['worker', 'attendance' => fn ($q) => $q->orderBy('work_date')])->where('request_id', $r->id)
+            ->when(! $customer, fn ($q) => $q->where('offer_id', $mine->id))->orderBy('start_date')->get();
 
-        return [$r, $accepted, $assignments];
+        return [$r, $customer ? $accepted->first() : $mine, $assignments, $customer ? $accepted : collect([$mine])];
     }
 
     /** Timesheet from confirmed days and approved overtime only (FR-LAB-08). Amounts in cents. */
@@ -488,8 +568,11 @@ class LabourService
     {
         $ids = LabourRequest::query()->where('status', 'open')->where('expires_at', '<=', now())->pluck('id');
         LabourOffer::query()->whereIn('request_id', $ids)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
+        // A partly filled request keeps what was accepted.
+        $partial = LabourOffer::query()->whereIn('request_id', $ids)->where('status', 'accepted')->distinct()->pluck('request_id');
+        LabourRequest::query()->whereIn('id', $partial)->update(['status' => 'awarded', 'updated_at' => now()]);
 
-        return LabourRequest::query()->whereIn('id', $ids)->update(['status' => 'expired', 'updated_at' => now()]);
+        return LabourRequest::query()->whereIn('id', $ids->diff($partial))->update(['status' => 'expired', 'updated_at' => now()]);
     }
 
     // ------------------------------------------------------------------ internals

@@ -15,7 +15,7 @@ class LabourAttendance extends Model
 
     protected $guarded = ['*'];
 
-    protected $casts = ['work_date' => 'date', 'overtime_approved' => 'boolean', 'history' => 'array', 'revision' => 'integer'];
+    protected $casts = ['work_date' => 'date', 'overtime_approved' => 'boolean', 'history' => 'array', 'revision' => 'integer', 'site_code_verified' => 'boolean'];
 
     /** @return BelongsTo<LabourAssignment, $this> */
     public function assignment(): BelongsTo

@@ -8,7 +8,8 @@
 <p class="muted">{{ __('admin.labour.intro') }}</p>
 <p>
   <a href="{{ route('admin.labour.index', ['tab' => 'requests']) }}" @if ($tab === 'requests') aria-current="page" @endif>{{ __('admin.labour.requests') }}</a> ·
-  <a href="{{ route('admin.labour.index', ['tab' => 'disputes']) }}" @if ($tab === 'disputes') aria-current="page" @endif>{{ __('admin.labour.disputes') }}</a>
+  <a href="{{ route('admin.labour.index', ['tab' => 'disputes']) }}" @if ($tab === 'disputes') aria-current="page" @endif>{{ __('admin.labour.disputes') }}</a> ·
+  <a href="{{ route('admin.labour.index', ['tab' => 'incidents']) }}" @if ($tab === 'incidents') aria-current="page" @endif>{{ __('admin.labour.incidents') }}</a>
 </p>
 @if ($tab === 'requests')
   <p>
@@ -46,6 +47,22 @@
     </tbody>
   </table>
   @include('admin.partials.pager', ['paginator' => $requests])
+  @endif
+@elseif ($tab === 'incidents')
+  <p class="muted">{{ __('admin.labour.incidents_help') }}</p>
+  @if ($incidents->isEmpty())<p class="muted">{{ __('admin.empty') }}</p>@else
+  <table>
+    <thead><tr><th>{{ __('admin.ads.number') }}</th><th>{{ __('admin.labour.incident_kind') }}</th><th>{{ __('admin.labour.day') }}</th><th>{{ __('admin.labour.incident_what') }}</th></tr></thead>
+    <tbody>
+    @foreach ($incidents as $i)
+      <tr><td><code>{{ \App\Domain\Labour\Models\LabourRequest::query()->find($i->request_id)?->number }}</code><br><span class="muted">{{ __('admin.labour.side_'.$i->side) }}</span></td>
+        <td>@if (in_array($i->kind, ['injury', 'unsafe_condition'], true))<span class="pill">{{ __('admin.labour.kind_'.$i->kind) }}</span>@else{{ __('admin.labour.kind_'.$i->kind) }}@endif</td>
+        <td>{{ $i->occurred_on->toDateString() }}</td>
+        <td class="prewrap">{{ $i->description }}@if ($i->action_taken)<br><span class="muted">{{ $i->action_taken }}</span>@endif</td></tr>
+    @endforeach
+    </tbody>
+  </table>
+  @include('admin.partials.pager', ['paginator' => $incidents])
   @endif
 @else
   <p class="muted">{{ __('admin.labour.disputes_help') }}</p>

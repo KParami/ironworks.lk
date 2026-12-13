@@ -7,6 +7,8 @@ use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Labour\Models\LabourAssignment;
 use App\Domain\Labour\Models\LabourAttendance;
+use App\Domain\Labour\Models\LabourChange;
+use App\Domain\Labour\Models\LabourIncident;
 use App\Domain\Labour\Models\LabourMessage;
 use App\Domain\Labour\Models\LabourOffer;
 use App\Domain\Labour\Models\LabourOfferWorker;
@@ -73,7 +75,7 @@ class LabourPresenter
     {
         return ['id' => $a->id, 'work_date' => $a->work_date->toDateString(), 'status' => $a->status, 'check_in' => $a->check_in, 'check_out' => $a->check_out,
             'overtime_hours' => (string) $a->overtime_hours, 'overtime_approved' => $a->overtime_approved, 'note' => $a->note, 'review' => $a->review,
-            'customer_note' => $a->customer_note, 'revision' => $a->revision, 'history' => $a->history ?? []];
+            'customer_note' => $a->customer_note, 'revision' => $a->revision, 'history' => $a->history ?? [], 'site_code_verified' => $a->site_code_verified];
     }
 
     /** @return array<string, mixed> */
@@ -81,7 +83,24 @@ class LabourPresenter
     {
         return ['id' => $a->id, 'worker' => $a->worker->name, 'skill' => $a->skill, 'skill_title' => $this->skillTitle($a->skill),
             'start_date' => $a->start_date->toDateString(), 'end_date' => $a->end_date->toDateString(), 'day_rate' => $a->day_rate, 'overtime_rate' => $a->overtime_rate,
+            'released' => $a->released_at !== null, 'release_reason' => $a->release_reason,
             'attendance' => $a->attendance->map(fn (LabourAttendance $x) => $this->attendance($x))->values()->all()];
+    }
+
+    /** @return array<string, mixed> */
+    public function change(LabourChange $c): array
+    {
+        return ['id' => $c->id, 'assignment_id' => $c->assignment_id, 'kind' => $c->kind, 'proposed_by' => $c->proposed_by, 'status' => $c->status,
+            'new_worker' => $c->new_worker_id === null ? null : LabourWorker::query()->find($c->new_worker_id)?->name,
+            'from_date' => $c->from_date?->toDateString(), 'new_end_date' => $c->new_end_date?->toDateString(), 'reason' => $c->reason,
+            'decision_note' => $c->decision_note, 'created_at' => $c->created_at->utc()->toIso8601ZuluString(), 'decided_at' => $c->decided_at?->utc()->toIso8601ZuluString()];
+    }
+
+    /** @return array<string, mixed> */
+    public function incident(LabourIncident $i): array
+    {
+        return ['id' => $i->id, 'side' => $i->side, 'kind' => $i->kind, 'occurred_on' => $i->occurred_on->toDateString(), 'description' => $i->description,
+            'action_taken' => $i->action_taken, 'created_at' => $i->created_at->utc()->toIso8601ZuluString()];
     }
 
     /** @return array<string, mixed> */

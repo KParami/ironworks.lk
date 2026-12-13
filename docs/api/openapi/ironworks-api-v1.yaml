@@ -3512,7 +3512,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [work_date, status], properties: {work_date: {type: string, format: date}, status: {type: string, enum: [present, late, absent, half_day, left_early]}, check_in: {type: string, pattern: '^\\d{2}:\\d{2}$'}, check_out: {type: string}, overtime_hours: {type: string}, note: {type: string}}}
+            schema: {type: object, required: [work_date, status], properties: {site_code: {type: string, description: 'the customer site code of that day (marks site_code_verified)'}, work_date: {type: string, format: date}, status: {type: string, enum: [present, late, absent, half_day, left_early]}, check_in: {type: string, pattern: '^\\d{2}:\\d{2}$'}, check_out: {type: string}, overtime_hours: {type: string}, note: {type: string}}}
       responses:
         '200':
           description: OK
@@ -3612,7 +3612,7 @@ paths:
     post:
       tags: [Labour]
       operationId: acceptLabourOffer
-      description: "Accept an offer: named workers are committed for the dates (the database refuses overlaps); other offers are declined."
+      description: "Accept an offer: named workers are committed for the dates (the database refuses overlaps). keep_open (IW-099 partial fulfilment) keeps the request open until every skill is filled (409 labour.over_filled if the offer exceeds what is still needed); otherwise other offers are declined."
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -3621,7 +3621,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object}
+            schema: {type: object, properties: {keep_open: {type: boolean}}}
       responses:
         '200':
           description: OK
@@ -5103,6 +5103,156 @@ paths:
         content:
           application/json:
             schema: {type: object, required: [body], properties: {body: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/finish:
+    post:
+      tags: [Labour]
+      operationId: finishLabourHiring
+      description: "Customer stops looking after a partial fulfilment; the request is awarded with the accepted workers and other offers are declined."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /labour-requests/{requestId}/site-code:
+    post:
+      tags: [Labour]
+      operationId: labourSiteCode
+      description: "Customer gets a new six-digit site code for today (Sri Lanka date); returned once (no-store), only a keyed hash is kept. The provider sends it with attendance as site_code; five wrong tries lock the day (429 labour.site_code_locked)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /labour-assignments/{assignmentId}/changes:
+    post:
+      tags: [Labour]
+      operationId: proposeLabourChange
+      description: "replacement (provider: an eligible, free worker from a date) or extension (either side: a later end date). One open change per worker commitment (409 labour.change_pending)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: assignmentId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, reason], properties: {kind: {type: string, enum: [replacement, extension]}, reason: {type: string}, new_worker_id: {type: string, format: uuid}, from_date: {type: string, format: date}, new_end_date: {type: string, format: date}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-changes/{changeId}/{decision}:
+    post:
+      tags: [Labour]
+      operationId: decideLabourChange
+      description: "approve or decline (the other side; decline needs a note) or cancel (the proposer). Approval applies the change; the database refuses double booking (409 labour.worker_busy)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: changeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: decision, in: path, required: true, schema: {type: string, enum: [approve, decline, cancel]}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-assignments/{assignmentId}/remove:
+    post:
+      tags: [Labour]
+      operationId: removeLabourWorker
+      description: "Customer removes a worker from a date (today or later) with a reason; days already recorded stay."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: assignmentId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [from_date, reason], properties: {from_date: {type: string, format: date}, reason: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /labour-requests/{requestId}/incidents:
+    get:
+      tags: [Labour]
+      operationId: labourIncidents
+      description: "Safety incidents of a request (customer and accepted providers)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    post:
+      tags: [Labour]
+      operationId: reportLabourIncident
+      description: "Report a safety incident (injury, near_miss, unsafe_condition, property_damage, other); the other side is notified and staff see it. Allowed while suspended."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, occurred_on, description], properties: {kind: {type: string, enum: [injury, near_miss, unsafe_condition, property_damage, other]}, occurred_on: {type: string, format: date}, description: {type: string}, action_taken: {type: string}}}
       responses:
         '201':
           description: OK
