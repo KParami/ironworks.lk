@@ -81,7 +81,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-081m | App industrial property: search, listing, inquiry, viewings, messages; owner listings and form | PR #63 | Merged | Flutter tests (CI only) |
 | IW-081w | Website industrial property for seekers: search, listing, inquiry, viewings, messages | PR #64 | Merged | backend tests |
 | IW-090 | Lease offers (versioned, frozen), lease terms in admin (legal kind), one-winner acceptance, append-only lease records | PR #65 | Merged | backend tests |
-| IW-090m | App lease offers (versions, terms acknowledgement, accept), my leases, lease records | `feature/IW-090m-lease-app` | In review | Flutter tests (CI only) |
+| IW-090m | App lease offers (versions, terms acknowledgement, accept), my leases, lease records | PR #66 | Merged | Flutter tests (CI only) |
+| IW-090w | Website lease for seekers: offer versions, terms acknowledgement, accept/decline, my leases, records, cancel | `feature/IW-090w-lease-site` | In review | backend tests |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

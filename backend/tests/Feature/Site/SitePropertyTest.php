@@ -3,9 +3,11 @@
 namespace Tests\Feature\Site;
 
 use App\Domain\Catalog\Models\Category;
+use App\Domain\Content\Services\LegalService;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
 use App\Domain\Property\Models\PropertyInquiry;
+use App\Domain\Property\Models\PropertyLease;
 use App\Domain\Property\Models\PropertyViewing;
 use App\Domain\Property\Services\PropertyService;
 use App\Domain\Staff\Services\StaffAccountService;
@@ -127,5 +129,51 @@ class SitePropertyTest extends TestCase
         $this->post(self::SITE."/property-viewings/{$v}/confirm")->assertNotFound();
         $this->assertSame('proposed', PropertyViewing::query()->find($v)->status);
         $this->get(self::SITE.'/my-property-inquiries')->assertOk()->assertDontSee($i->number);
+    }
+
+    public function test_seeker_accepts_a_lease_offer_on_the_web_after_acknowledging_terms(): void
+    {
+        $this->setModule('lease', true, true);
+        $this->signIn('+94700000985');
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'lease', 'intended_use' => 'Storage of steel'])->assertRedirect();
+        $i = PropertyInquiry::query()->sole();
+        $offer = fn (string $rent) => $this->postJson("/api/v1/property-inquiries/{$i->id}/lease-offers", ['unit' => 'Whole warehouse', 'start_date' => '2027-04-01',
+            'end_date' => '2028-03-31', 'rent' => $rent, 'rent_period' => 'month', 'payment_schedule' => 'Monthly in advance', 'valid_until' => '2027-03-20'], $this->oh())->assertCreated()->json();
+        $offer('450000');
+        $v2 = $offer('440000');
+
+        // No published lease terms: the page says so and offers no acceptance form.
+        $this->get(self::SITE."/my-property-inquiries/{$i->id}?lang=en")->assertOk()->assertSee(__('site.ls_version', ['v' => 2], 'en'))
+            ->assertSee(__('errors.lease.terms_missing', [], 'en'))->assertDontSee('name="acknowledge"', false);
+
+        $svc = app(StaffAccountService::class);
+        $d = app(LegalService::class)->saveDraft($svc->create('ed@example.test', 'Ed', self::phrase(), [StaffRole::ContentEditor]), 'lease_terms',
+            ['title' => ['en' => 'Lease terms'], 'body' => ['en' => 'This record is not a lease agreement.'], 'requires_acceptance' => false, 'change_note' => null]);
+        $tv = app(LegalService::class)->publish($svc->create('pub@example.test', 'Pub', self::phrase(), [StaffRole::Publisher]), $d->id)->version;
+        foreach (['en', 'si', 'ta'] as $l) {
+            $this->get(self::SITE."/my-property-inquiries/{$i->id}?lang={$l}")->assertOk()->assertSee('This record is not a lease agreement.')
+                ->assertSee(__('site.ls_accept', [], $l))->assertSee(__('site.ls_earlier', ['n' => 1], $l));
+        }
+        $this->post(self::SITE."/lease-offers/{$v2['id']}/accept", ['version' => 2, 'terms_version' => $tv])->assertSessionHasErrors('acknowledge');
+        $this->post(self::SITE."/lease-offers/{$v2['id']}/accept", ['version' => 1, 'terms_version' => $tv, 'acknowledge' => '1'])->assertSessionHasErrors('form');
+        $this->post(self::SITE."/lease-offers/{$v2['id']}/accept", ['version' => 2, 'terms_version' => $tv, 'acknowledge' => '1'])->assertRedirect();
+        $lease = PropertyLease::query()->sole();
+        $this->assertSame([2, $tv], [$lease->offer->version, $lease->terms_version]);
+        $this->get(self::SITE.'/my-leases')->assertOk()->assertSee($lease->number);
+        $this->get(self::SITE."/my-leases/{$lease->id}?lang=en")->assertOk()->assertSee('440,000.00')->assertSee(__('site.ls_status_accepted', [], 'en'));
+        $this->post(self::SITE."/my-leases/{$lease->id}/record", ['kind' => 'note', 'body' => 'Looking forward to it'])->assertRedirect();
+        $this->post(self::SITE."/my-leases/{$lease->id}/record", ['kind' => 'return', 'body' => 'x'])->assertSessionHasErrors('kind');
+        $this->post(self::SITE."/my-leases/{$lease->id}/cancel", ['reason' => 'Found another place'])->assertRedirect();
+        $this->assertSame('cancelled', $lease->fresh()->status);
+
+        // Another person sees nothing.
+        $this->post(self::SITE.'/sign-out');
+        $this->signIn('+94700000986');
+        $this->get(self::SITE."/my-leases/{$lease->id}")->assertNotFound();
+        $this->post(self::SITE."/my-leases/{$lease->id}/record", ['kind' => 'note', 'body' => 'Hello'])->assertNotFound();
+        $this->post(self::SITE."/lease-offers/{$v2['id']}/decline")->assertNotFound();
+
+        $this->setModule('lease', false, false);
+        $this->post(self::SITE."/lease-offers/{$v2['id']}/decline")->assertNotFound();
     }
 }
