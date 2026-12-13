@@ -98,6 +98,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-098w | Website material quote requests for customers: form, compare, accept, messages (ADD-77) | `feature/IW-098w-material-rfq-site` | Merged PR #80 | SiteRfqTest |
 | IW-099 | Labour part 2 backend: partial fulfilment, site code, replacement/extension/removal, safety incidents (ADD-78) | `feature/IW-099-labour-2` | Merged (#81) | LabourPart2Test |
 | IW-099m | App labour part 2: keep looking/finish hiring, site code, changes, incidents (ADD-79) | `feature/IW-099m-labour-app` | In review | test/labour_test.dart (CI) |
+| IW-099w | Website labour part 2 (customer): keep looking, finish, site code, changes, incidents (ADD-80) | `feature/IW-099w-labour-web` | In review | SiteLabourPart2Test |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
