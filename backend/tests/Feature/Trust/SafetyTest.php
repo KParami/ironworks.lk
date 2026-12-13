@@ -180,9 +180,9 @@ class SafetyTest extends TestCase
             }
         }
         // Every module that sends messages or starts contact checks blocks (review guard: a new module must add it).
-        $this->assertSame(array_keys(SafetyService::CONVERSATIONS), ['quote', 'rental_booking', 'material_order', 'labour_offer', 'property_inquiry', 'job_application']);
+        $this->assertSame(array_keys(SafetyService::CONVERSATIONS), ['quote', 'rental_booking', 'material_order', 'material_quote', 'labour_offer', 'property_inquiry', 'job_application']);
         foreach (['Jobs/Services/RequestService.php' => 2, 'Rentals/Services/RentalService.php' => 2, 'Property/Services/PropertyService.php' => 2,
-            'Labour/Services/LabourService.php' => 2, 'Materials/Services/MaterialService.php' => 2, 'Employment/Services/EmploymentService.php' => 2] as $file => $n) {
+            'Labour/Services/LabourService.php' => 2, 'Materials/Services/MaterialService.php' => 2, 'Materials/Services/RfqService.php' => 3, 'Employment/Services/EmploymentService.php' => 2] as $file => $n) {
             $this->assertSame($n, substr_count((string) file_get_contents(app_path('Domain/'.$file)), 'SafetyService::guard('), $file);
         }
     }

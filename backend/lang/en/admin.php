@@ -307,6 +307,7 @@ return [
             'rental_max_open_bookings' => 'Rental: open booking requests per customer profile',
             'materials_response_hours' => 'Materials: hours a supplier has to confirm an order (stock is held meanwhile)',
             'materials_max_open_orders' => 'Materials: open orders per customer profile',
+            'materials_max_open_rfqs' => 'Materials: open quote requests per account',
             'labour_request_days' => 'Labour: days a request stays open for offers',
             'labour_max_open_requests' => 'Labour: open requests per customer profile',
             'property_reconfirm_days' => 'Property: days before an owner must reconfirm a listing is still available',

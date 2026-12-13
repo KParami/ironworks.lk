@@ -4686,7 +4686,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [target_type, target_id, reason], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}, reason: {type: string, enum: [scam, fee_request, fake, unsafe, abusive, discrimination, spam, wrong_info, other]}, details: {type: string, maxLength: 2000}, include_messages: {type: boolean, description: 'conversation only: copy the latest 20 messages as evidence for staff (reporter consent)'}}}
+            schema: {type: object, required: [target_type, target_id, reason], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, material_quote, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}, reason: {type: string, enum: [scam, fee_request, fake, unsafe, abusive, discrimination, spam, wrong_info, other]}, details: {type: string, maxLength: 2000}, include_messages: {type: boolean, description: 'conversation only: copy the latest 20 messages as evidence for staff (reporter consent)'}}}
       responses:
         '201':
           description: OK
@@ -4739,7 +4739,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [target_type, target_id], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}}}
+            schema: {type: object, required: [target_type, target_id], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, material_quote, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}}}
       responses:
         '200':
           description: OK
@@ -4865,6 +4865,255 @@ paths:
         '204': {description: Deleted}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /material-rfqs:
+    post:
+      tags: [Materials]
+      operationId: createMaterialRfq
+      description: "Customer request for quotation with 1–50 lines (BOQ). Matching verified suppliers in the district are notified. Limit materials.max_open_rfqs."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [title, district, town, required_by, fulfilment, items], properties: {title: {type: string}, notes: {type: string}, district: {type: string}, town: {type: string}, site_access: {type: string, description: 'private; shown only to the supplier whose quote is accepted'}, required_by: {type: string, format: date}, fulfilment: {type: string, enum: [delivery, collection, either]}, alternatives_allowed: {type: boolean}, closes_in_days: {type: integer, minimum: 1, maximum: 30}, items: {type: array, minItems: 1, maxItems: 50, items: {type: object, required: [category, description, quantity, unit], properties: {category: {type: string}, description: {type: string}, quantity: {type: string, description: decimal string}, unit: {type: string}}}}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      tags: [Materials]
+      operationId: materialRfqFeed
+      description: "Supplier feed of open requests (district/town and lines only; never the site access note or contact)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: district, in: query, required: false, schema: {type: string}}
+        - {name: category, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /material-rfqs/{rfqId}:
+    get:
+      tags: [Materials]
+      operationId: materialRfqForSupplier
+      description: "A request as a supplier sees it (open, or one it has quoted on); my_quote included. Site access only after its quote is accepted."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: rfqId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /material-rfqs/{rfqId}/quotes:
+    post:
+      tags: [Materials]
+      operationId: submitMaterialQuote
+      description: "New quote or new immutable version (verified supplier). Every line answered; alternatives only if allowed; valid up to 60 days."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: rfqId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [valid_until, available_from, fulfilment, lines], properties: {valid_until: {type: string, format: date}, available_from: {type: string, format: date}, fulfilment: {type: string, enum: [delivery, collection]}, delivery_fee: {type: string}, loading_fee: {type: string}, discount: {type: string}, tax: {type: string}, tax_note: {type: string}, notes: {type: string}, lines: {type: array, description: 'one answer per request line; totals are computed by the server', items: {type: object, required: [item_id, available], properties: {item_id: {type: string, format: uuid}, available: {type: boolean}, quantity: {type: string}, unit_price: {type: string}, offered_spec: {type: string}, alternative: {type: boolean}}}}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-rfqs:
+    get:
+      tags: [Materials]
+      operationId: myMaterialRfqs
+      description: "Own requests with quote counts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/material-rfqs/{rfqId}:
+    get:
+      tags: [Materials]
+      operationId: myMaterialRfq
+      description: "Own request with every quote and version (cheapest first)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: rfqId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/material-rfqs/{rfqId}/{action}:
+    post:
+      tags: [Materials]
+      operationId: materialRfqAction
+      description: "close (stop new quotes) or cancel."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: rfqId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [close, cancel]}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/material-rfqs/{rfqId}/accept:
+    post:
+      tags: [Materials]
+      operationId: acceptMaterialQuote
+      description: "Accept one exact, current, still-valid version; other quotes are declined. One accepted quote per request (database)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: rfqId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [version_id], properties: {version_id: {type: string, format: uuid}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/material-quotes:
+    get:
+      tags: [Materials]
+      operationId: myMaterialQuotes
+      description: "Supplier own quotes."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /material-quotes/{quoteId}:
+    get:
+      tags: [Materials]
+      operationId: materialQuote
+      description: "A quote for its customer or supplier."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /material-quotes/{quoteId}/withdraw:
+    post:
+      tags: [Materials]
+      operationId: withdrawMaterialQuote
+      description: "Supplier withdraws an active quote (a new version re-opens it while the request is open)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /material-quotes/{quoteId}/messages:
+    get:
+      tags: [Materials]
+      operationId: materialQuoteMessages
+      description: "Messages between the customer and this supplier."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Materials]
+      operationId: sendMaterialQuoteMessage
+      description: "Send a message."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: quoteId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
 components:
   securitySchemes:
     bearerAuth:
