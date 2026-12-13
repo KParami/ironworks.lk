@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'material_common.dart';
 import 'material_product_screen.dart';
+import 'material_rfq_screens.dart';
 
 /// Browse building materials (IW-093m): category, district, words, in stock only.
 class MaterialsScreen extends StatefulWidget {
@@ -73,7 +74,14 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     String dName(Map<String, dynamic> d) => ((d['name'] as Map?)?[locale] ?? (d['name'] as Map?)?['en'] ?? d['code']) as String;
     final items = _items;
     return Scaffold(
-      appBar: AppBar(title: Text(t.buyMaterials)),
+      appBar: AppBar(title: Text(t.buyMaterials), actions: [
+        IconButton(
+          key: const Key('mat-rfqs'),
+          tooltip: t.rfqMine,
+          icon: const Icon(Icons.request_quote_outlined),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRfqsScreen(actorId: widget.actorId))),
+        ),
+      ]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
