@@ -13,7 +13,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 19; // 19: material RFQs (IW-098); 18: saved searches (IW-097); 17: report and block (IW-095); 16: employment (IW-094); 15: industrial property (IW-081); 14: labour supply (IW-092); 13: building materials (IW-093); 12: equipment rental (IW-091); 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
+    public const SCHEMA_VERSION = 20; // 20: labour location retention (IW-100); 19: material RFQs (IW-098); 18: saved searches (IW-097); 17: report and block (IW-095); 16: employment (IW-094); 15: industrial property (IW-081); 14: labour supply (IW-092); 13: building materials (IW-093); 12: equipment rental (IW-091); 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -132,6 +132,8 @@ final class ConfigRegistry
         // Labour supply (IW-092): how long a request stays open for offers, open requests per customer.
         $defs[] = new ConfigDefinition('labour.request_days', ConfigDefinition::INT, 14, false, 'labour', ['min' => 1, 'max' => 60]);
         $defs[] = new ConfigDefinition('labour.max_open_requests', ConfigDefinition::INT, 5, false, 'labour', ['min' => 1, 'max' => 50]);
+        // Labour part 3 (IW-100): days a consented check-in location is kept before it is deleted.
+        $defs[] = new ConfigDefinition('labour.location_retention_days', ConfigDefinition::INT, 30, false, 'labour', ['min' => 1, 'max' => 180]);
         // Industrial property (IW-081): days before an owner must reconfirm availability, open inquiries per seeker, re-review after edits.
         $defs[] = new ConfigDefinition('property.reconfirm_days', ConfigDefinition::INT, 30, false, 'property', ['min' => 7, 'max' => 90]);
         $defs[] = new ConfigDefinition('property.max_open_inquiries', ConfigDefinition::INT, 10, false, 'property', ['min' => 1, 'max' => 50]);
