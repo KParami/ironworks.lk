@@ -87,7 +87,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-094m | App employment: job board, private worker profile, consented sharing, applications, employer vacancies with no-fee publish, shortlist/interview/offer (ADD-66) | `feature/IW-094m-employment-app` | Merged PR #69 | employment_test (CI) |
 | IW-094w | Website employment for workers: jobs board, worker profile (adds WORKER role), apply with consent, my applications, withdraw/accept/decline, messages (ADD-67) | `feature/IW-094w-employment-site` | Merged PR #70 | SiteJobTest |
 | IW-095 | Report and block part 1 backend: reports, staff queue, blocks enforced in all messaging modules (ADD-68) | `feature/IW-095-report-block` | Merged PR #71 | SafetyTest |
-| IW-095m | App report/block menu on listing pages, report form, blocked accounts, job and report notifications (ADD-69) | `feature/IW-095m-report-block-app` | In review | safety_test (CI) |
+| IW-095m | App report/block menu on listing pages, report form, blocked accounts, job and report notifications (ADD-69) | `feature/IW-095m-report-block-app` | Merged PR #72 | safety_test (CI) |
+| IW-095w | Website report/block box on listing pages, blocked accounts page (ADD-70) | `feature/IW-095w-report-block-site` | In review | SiteSafetyTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

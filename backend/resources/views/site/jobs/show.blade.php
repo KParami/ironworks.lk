@@ -38,4 +38,5 @@
     </form>
   @endif
 </div>
+@include('site.safety._menu', ['type' => 'job_vacancy', 'id' => $v['id'], 'ownerId' => $v['employer']['actor_id'], 'ownerName' => $v['employer']['name']])
 @endsection

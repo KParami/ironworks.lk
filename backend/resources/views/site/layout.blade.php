@@ -82,6 +82,7 @@
         @if ($siteProperty)<a href="{{ route('site.property.mine') }}">{{ __('site.pr_my') }}</a>@endif
         @if ($siteLease)<a href="{{ route('site.property.leases') }}">{{ __('site.ls_my') }}</a>@endif
         @if ($siteJobs)<a href="{{ route('site.jobs.mine') }}">{{ __('site.jb_my') }}</a>@endif
+        @if ($siteSafety)<a href="{{ route('site.safety.blocks') }}">{{ __('site.sf_blocked_accounts') }}</a>@endif
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
       @else

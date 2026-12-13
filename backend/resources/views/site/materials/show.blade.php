@@ -55,4 +55,5 @@
   @endif
 </div>
 @endif
+@include('site.safety._menu', ['type' => 'material_product', 'id' => $p['id'], 'ownerId' => $p['supplier']['actor_id'], 'ownerName' => $p['supplier']['name']])
 @endsection

@@ -57,7 +57,8 @@ class PublicSite
             'siteLabour' => app(FeatureGate::class)->enabled('labour', 'customer'),
             'siteProperty' => app(FeatureGate::class)->enabled('property', 'customer'),
             'siteLease' => app(FeatureGate::class)->enabled('lease', 'customer'),
-            'siteJobs' => app(FeatureGate::class)->enabled('employment', 'customer')]);
+            'siteJobs' => app(FeatureGate::class)->enabled('employment', 'customer'),
+            'siteSafety' => app(FeatureGate::class)->enabled('safety', 'customer')]);
         $request->attributes->set(AuthSession::class, $session);
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
