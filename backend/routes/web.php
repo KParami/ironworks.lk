@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
 use App\Http\Controllers\Admin\RentalController as AdminRentalController;
 use App\Http\Controllers\Admin\RequestController as AdminRequestController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\SafetyController as AdminSafetyController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
@@ -123,6 +124,10 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/property', [AdminPropertyController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('property.index');
         Route::get('/property/leases', [AdminPropertyController::class, 'leases'])->middleware('staff.can:moderation.act|support.cases|disputes.manage')->name('property.leases');
         Route::post('/property/{listingId}/{action}', [AdminPropertyController::class, 'moderate'])->whereUuid('listingId')->whereIn('action', ['approve', 'changes', 'reject', 'pause', 'unpause'])->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('property.moderate');
+        // Report queue (IW-095).
+        Route::get('/reports', [AdminSafetyController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('safety.index');
+        Route::post('/reports/{reportId}/take', [AdminSafetyController::class, 'take'])->whereUuid('reportId')->middleware('staff.can:moderation.act')->name('safety.take');
+        Route::post('/reports/{reportId}/resolve', [AdminSafetyController::class, 'resolve'])->whereUuid('reportId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('safety.resolve');
         // Employment vacancies oversight (IW-094).
         Route::get('/employment', [AdminEmploymentController::class, 'index'])->middleware('staff.can:moderation.act|support.cases')->name('employment.index');
         Route::post('/employment/{vacancyId}/moderate', [AdminEmploymentController::class, 'moderate'])->whereUuid('vacancyId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('employment.moderate');

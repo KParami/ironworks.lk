@@ -19,6 +19,7 @@ use App\Domain\Property\Models\PropertyMessage;
 use App\Domain\Property\Models\PropertyViewing;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -257,6 +258,7 @@ class PropertyService
         if ($l->actor_id === $actor->id) {
             throw new DomainException('property.own_listing', 409);
         }
+        SafetyService::guard($actor->id, $l->actor_id);
         if (in_array($l->occupancy, ['leased', 'unavailable'], true)) {
             throw new DomainException('property.not_available', 409);
         }
@@ -480,6 +482,7 @@ class PropertyService
         if (! in_array($i->status, PropertyInquiry::OPEN, true)) {
             throw new DomainException('property.not_open', 409);
         }
+        SafetyService::guard($actor->id, $side === 'owner' ? $i->seeker_actor_id : $i->listing->actor_id);
         $m = $this->storeMessage($i, $actor, $body);
         $this->notifications->notify($side === 'owner' ? $i->seeker_actor_id : $i->listing->actor_id, 'property_message', $this->label($i->listing, $i) + ['key' => 'pm-'.$i->id], 'pm-'.$i->id);
 

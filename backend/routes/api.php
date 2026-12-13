@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
 use App\Http\Controllers\Api\V1\RentalController;
 use App\Http\Controllers\Api\V1\ReviewNotificationController;
+use App\Http\Controllers\Api\V1\SafetyController;
 use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\VerificationController;
@@ -214,6 +215,13 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/property-viewings/{viewingId}/{action}', [PropertyController::class, 'viewingAction'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'alternative', 'decline', 'cancel', 'completed', 'no_show'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.property-viewings.action');
     Route::get('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'messages'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.messages');
     Route::post('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'send'])->whereUuid('inquiryId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.property-inquiries.messages.send');
+
+    // Report and block (IW-095) — behind the `safety` module. Reporting stays open to suspended accounts.
+    Route::post('/reports', [SafetyController::class, 'report'])->middleware(['module:safety', 'actor:allow-suspended', 'idempotent', 'throttle:30,60'])->name('api.v1.reports.store');
+    Route::get('/me/reports', [SafetyController::class, 'myReports'])->middleware('actor:allow-suspended')->name('api.v1.reports.mine');
+    Route::get('/me/blocks', [SafetyController::class, 'blocks'])->middleware('actor:allow-suspended')->name('api.v1.blocks.index');
+    Route::put('/me/blocks/{actorId}', [SafetyController::class, 'block'])->whereUuid('actorId')->middleware(['module:safety', 'actor:allow-suspended', 'throttle:60,60'])->name('api.v1.blocks.store');
+    Route::delete('/me/blocks/{actorId}', [SafetyController::class, 'unblock'])->whereUuid('actorId')->middleware('actor:allow-suspended')->name('api.v1.blocks.destroy');
 
     // Employment (IW-094) — behind the `employment` module.
     Route::get('/me/worker-profile', [EmploymentController::class, 'profile'])->middleware('actor:allow-suspended')->name('api.v1.worker-profile.show');

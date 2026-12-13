@@ -269,6 +269,17 @@ return [
         'not_provider' => 'Activate equipment rental for this profile first.',
         'not_verified' => 'Your rental business must be verified before you can do this.',
     ],
+    'safety' => [
+        'blocked' => "You can't contact this account.",
+        'self' => 'You cannot block yourself.',
+        'invalid_target' => 'This item cannot be reported.',
+        'own_content' => 'You cannot report your own listing or account.',
+        'too_many' => 'You have sent many reports today. Please try again tomorrow or contact support.',
+        'already_reported' => 'You have already reported this. Our team is reviewing it.',
+        'resolved' => 'This report has already been resolved.',
+        'invalid_outcome' => 'Choose actioned or dismissed.',
+        'note_required' => 'A note is required.',
+    ],
     'employment' => [
         'invalid_district' => 'Choose a district in Sri Lanka.',
         'invalid_skill' => 'Choose skills from the list.',

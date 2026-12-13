@@ -22,6 +22,7 @@ use App\Domain\Labour\Models\LabourWorker;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
+use App\Domain\Trust\Services\SafetyService;
 use App\Support\Api\DomainException;
 use App\Support\Money;
 use Illuminate\Database\QueryException;
@@ -273,6 +274,7 @@ class LabourService
             if ($r->status !== 'open' || $r->expires_at->isPast() || $r->customer_actor_id === $actor->id) {
                 throw new DomainException('labour.not_open', 409);
             }
+            SafetyService::guard($actor->id, $r->customer_actor_id);
             $valid = Carbon::parse($data['valid_until'], 'Asia/Colombo');
             if ($valid->toDateString() < today('Asia/Colombo')->toDateString() || $valid->toDateString() > $r->end_date->toDateString()) {
                 throw new DomainException('labour.invalid_dates', 422);
@@ -457,6 +459,8 @@ class LabourService
     {
         $o = $this->offerParticipant($user, $actor, $offerId);
         $this->access->authorize($user, $actor, OrgAbility::ViewActivity);
+        $r0 = LabourRequest::query()->find($o->request_id);
+        SafetyService::guard($actor->id, $actor->id === $o->provider_actor_id ? $r0?->customer_actor_id : $o->provider_actor_id);
         $m = new LabourMessage;
         $m->forceFill(['offer_id' => $o->id, 'sender_actor_id' => $actor->id, 'sender_user_id' => $user->id, 'body' => trim($body)])->save();
         $r = LabourRequest::query()->find($o->request_id);
