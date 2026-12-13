@@ -16,6 +16,8 @@ import '../providers/my_provider_profile_screen.dart';
 import '../labour/labour_feed_screen.dart';
 import '../labour/labour_requests_screen.dart';
 import '../materials/material_orders_screen.dart';
+import '../property/my_property_listings_screen.dart';
+import '../property/property_search_screen.dart';
 import '../materials/materials_screen.dart';
 import '../materials/my_material_products_screen.dart';
 import '../rentals/my_rental_items_screen.dart';
@@ -271,6 +273,31 @@ class _HomeTab extends StatelessWidget {
               final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
               if (id != null) {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
+              }
+            },
+          ),
+        // Industrial property (IW-081m): shown only while staff have switched the property module on.
+        if (state.config.moduleOn('property', 'customer', fallback: false))
+          ListTile(
+            key: const Key('property-link'),
+            leading: const Icon(Icons.warehouse_outlined),
+            title: Text(t.prFind),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PropertySearchScreen(actorId: id)));
+              }
+            },
+          ),
+        if (state.config.moduleOn('property', 'provider', fallback: false))
+          ListTile(
+            key: const Key('list-property-link'),
+            leading: const Icon(Icons.add_business_outlined),
+            title: Text(t.prMyListings),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyPropertyListingsScreen(actorId: id)));
               }
             },
           ),
