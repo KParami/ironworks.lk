@@ -15,6 +15,7 @@ import '../providers/my_provider_profile_screen.dart';
 import '../requests/request_feed_screen.dart';
 import '../reviews/my_reviews_screen.dart';
 import 'home_sections_view.dart';
+import '../materials/material_rfq_screens.dart';
 
 /// Service Provider Mode home dashboard (ADR-017). Shows verification state first;
 /// work areas are placeholders until their API tickets exist (IW-030/032/037/039). Verification opens IW-017m.
@@ -161,6 +162,21 @@ class ProviderHome extends StatelessWidget {
                 final id = actor['id'] as String?;
                 if (id != null) {
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
+                }
+              },
+            ),
+          ),
+        if (state.config.moduleOn('materials', 'provider', fallback: false))
+          Card(
+            child: ListTile(
+              key: const Key('provider-material-rfqs'),
+              leading: const Icon(Icons.request_quote_outlined),
+              title: Text(t.rfqFeed),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final id = actor['id'] as String?;
+                if (id != null) {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RfqFeedScreen(actorId: id)));
                 }
               },
             ),

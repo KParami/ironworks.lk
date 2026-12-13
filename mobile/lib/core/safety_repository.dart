@@ -13,7 +13,7 @@ class SafetyRepository {
 
   List<Map<String, dynamic>> _list(Map<String, dynamic> res) => (res['data'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
 
-  static const conversationKinds = ['quote', 'rental_booking', 'material_order', 'labour_offer', 'property_inquiry', 'job_application'];
+  static const conversationKinds = ['quote', 'rental_booking', 'material_order', 'material_quote', 'labour_offer', 'property_inquiry', 'job_application'];
 
   /// For a conversation, [targetType] is `conversation`, [targetId] the thread id and [conversationKind] its kind; the
   /// server works out the other side. [includeMessages] copies the latest 20 messages for staff (the reporter's choice).

@@ -2116,5 +2116,143 @@
         "type": "String"
       }
     }
+  },
+  "rfqOpen": "Open for quotes",
+  "rfqClosed": "Closed for new quotes",
+  "rfqAwarded": "Supplier chosen",
+  "rfqCancelled": "Cancelled",
+  "mqActive": "Active",
+  "mqAccepted": "Accepted",
+  "mqDeclined": "Not chosen",
+  "mqWithdrawn": "Withdrawn",
+  "rfqDelivery": "Delivery to site",
+  "rfqCollection": "I will collect",
+  "rfqEither": "Either",
+  "rfqMine": "My quote requests",
+  "rfqNew": "New quote request",
+  "rfqIntro": "List the materials you need and suppliers will send priced quotes. Choosing one is free; payment is between you and the supplier.",
+  "rfqNone": "You have no quote requests yet.",
+  "rfqTitle": "What is it for? (e.g. Steel for warehouse roof)",
+  "rfqLines": "Materials needed",
+  "rfqCategory": "Type",
+  "rfqSpec": "Description and size / grade",
+  "rfqQuantity": "Quantity",
+  "rfqUnit": "Unit",
+  "rfqRemoveLine": "Remove",
+  "rfqAddLine": "Add another material",
+  "rfqTown": "Town or area",
+  "rfqRequiredBy": "Needed by",
+  "rfqClosesIn": "Take quotes for",
+  "rfqAlternatives": "Similar alternatives are fine",
+  "rfqSiteAccess": "Site access (private)",
+  "rfqSiteAccessHelp": "Shown only to the supplier you choose, e.g. gate, lorry size limits.",
+  "rfqNotes": "Notes (optional)",
+  "rfqSend": "Send request",
+  "mqAlternative": "alternative",
+  "mqNotAvailable": "Not available",
+  "mqGoods": "Goods",
+  "mqDeliveryFee": "Delivery",
+  "mqLoadingFee": "Loading / unloading",
+  "mqDiscount": "Discount",
+  "mqTax": "Tax",
+  "mqTaxNote": "Tax note (e.g. VAT included)",
+  "mqTotal": "Total",
+  "mqValidUntil": "Valid until",
+  "mqAvailableFrom": "Available from",
+  "mqFulfilment": "Delivery or collection",
+  "mqAcceptTitle": "Accept this quote?",
+  "mqAccept": "Accept",
+  "rfqCloseNow": "Stop taking quotes",
+  "rfqCancel": "Cancel request",
+  "rfqNoQuotes": "No quotes yet.",
+  "rfqFeed": "Material quote requests",
+  "rfqFeedNone": "No open requests right now.",
+  "rfqAlternativesOk": "The customer accepts similar alternatives.",
+  "mqMine": "My quote",
+  "mqWithdraw": "Withdraw quote",
+  "mqSendQuote": "Send quote",
+  "mqNewVersion": "Send a new version",
+  "mqTotalsHelp": "Answer every line. Totals are calculated by IRONWORKS from your prices.",
+  "mqAvailable": "I can supply this",
+  "mqUnitPrice": "Unit price (LKR)",
+  "mqOfferedSpec": "Brand / grade offered (optional)",
+  "mqAnswerAll": "Give a unit price for each line you can supply, and supply at least one.",
+  "rfqQuotesCount": "{count} quotes",
+  "@rfqQuotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rfqDays": "{days} days",
+  "@rfqDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rfqLinesCount": "{count} lines",
+  "@rfqLinesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mqVersion": "version {version}",
+  "@mqVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "mqAcceptBody": "Accept version {version} from {name} for {total}? Other quotes will be declined. Payment is between you and the supplier.",
+  "@mqAcceptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialRfq": "New material quote request: {title}",
+  "@notifMaterialRfq": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialQuote": "New quote for: {title}",
+  "@notifMaterialQuote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialQuoteUpdate": "Quote request decided: {title}",
+  "@notifMaterialQuoteUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMaterialQuoteMessage": "New message about the quote: {title}",
+  "@notifMaterialQuoteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

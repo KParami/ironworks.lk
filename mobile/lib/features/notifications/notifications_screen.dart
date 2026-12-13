@@ -18,6 +18,7 @@ import '../reviews/my_reviews_screen.dart';
 import '../employment/application_screen.dart';
 import '../property/property_saved_screens.dart';
 import '../employment/job_search_screen.dart';
+import '../materials/material_rfq_screens.dart';
 
 /// In-app notification centre (IW-035): new requests, quotes, decisions, messages and reviews. Tapping opens the item.
 class NotificationsScreen extends StatefulWidget {
@@ -77,6 +78,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'material_order' => t.notifMaterialOrder(title),
       'material_update' => t.notifMaterialUpdate(title),
       'material_message' => t.notifMaterialMessage(title),
+      'material_rfq' => t.notifMaterialRfq(title),
+      'material_quote' => t.notifMaterialQuote(title),
+      'material_quote_update' => t.notifMaterialQuoteUpdate(title),
+      'material_quote_message' => t.notifMaterialQuoteMessage(title),
       'labour_request' => t.notifLabourRequest(title),
       'labour_offer' => t.notifLabourOffer(title),
       'labour_update' => t.notifLabourUpdate(title),
@@ -109,6 +114,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'new_review' => MyReviewsScreen(actorId: widget.actorId),
       'rental_request' || 'rental_update' || 'rental_message' when d['booking_id'] != null =>
         RentalBookingScreen(actorId: widget.actorId, bookingId: d['booking_id'] as String),
+      'material_rfq' when d['rfq_id'] is String => SupplierRfqScreen(actorId: widget.actorId, rfqId: d['rfq_id'] as String),
+      'material_quote' when d['rfq_id'] is String => RfqDetailScreen(actorId: widget.actorId, rfqId: d['rfq_id'] as String),
+      'material_quote_update' => RfqFeedScreen(actorId: widget.actorId),
+      'material_quote_message' => state.providerMode ? RfqFeedScreen(actorId: widget.actorId) : MyRfqsScreen(actorId: widget.actorId),
       'material_order' || 'material_update' || 'material_message' when d['order_id'] != null =>
         MaterialOrderScreen(actorId: widget.actorId, orderId: d['order_id'] as String),
       'lease_update' when d['lease_id'] is String => LeaseScreen(actorId: widget.actorId, leaseId: d['lease_id'] as String),

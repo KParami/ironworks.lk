@@ -55,4 +55,33 @@ class MaterialsRepository {
 
   Future<List<Map<String, dynamic>>> adjust(String actorId, String id, String change, String reason, String? note) async =>
       _list(await api.post('/me/material-products/$id/stock', body: {'change': change, 'reason': reason, 'note': ?note}, headers: _h(actorId)));
+
+  // Requests for quotation (IW-098). Totals of a quote are always computed by the server.
+  Future<Map<String, dynamic>> createRfq(String actorId, Map<String, Object?> data, IdempotencyKey key) =>
+      api.post('/material-rfqs', body: data, headers: _h(actorId, key));
+
+  Future<List<Map<String, dynamic>>> myRfqs(String actorId) async => _list(await api.get('/me/material-rfqs', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> myRfq(String actorId, String id) => api.get('/me/material-rfqs/$id', headers: _h(actorId));
+
+  Future<Map<String, dynamic>> rfqAction(String actorId, String id, String action) => api.post('/me/material-rfqs/$id/$action', headers: _h(actorId));
+
+  Future<Map<String, dynamic>> acceptQuote(String actorId, String rfqId, String versionId, IdempotencyKey key) =>
+      api.post('/me/material-rfqs/$rfqId/accept', body: {'version_id': versionId}, headers: _h(actorId, key));
+
+  Future<List<Map<String, dynamic>>> rfqFeed(String actorId, {String? district}) async =>
+      _list(await api.get('/material-rfqs${district == null || district.isEmpty ? '' : '?district=$district'}', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> rfqForSupplier(String actorId, String id) => api.get('/material-rfqs/$id', headers: _h(actorId));
+
+  Future<Map<String, dynamic>> submitQuote(String actorId, String rfqId, Map<String, Object?> data) =>
+      api.post('/material-rfqs/$rfqId/quotes', body: data, headers: _h(actorId));
+
+  Future<Map<String, dynamic>> withdrawQuote(String actorId, String quoteId) => api.post('/material-quotes/$quoteId/withdraw', headers: _h(actorId));
+
+  Future<List<Map<String, dynamic>>> quoteMessages(String actorId, String quoteId) async =>
+      _list(await api.get('/material-quotes/$quoteId/messages', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> sendQuoteMessage(String actorId, String quoteId, String body) =>
+      api.post('/material-quotes/$quoteId/messages', body: {'body': body}, headers: _h(actorId));
 }
