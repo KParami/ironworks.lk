@@ -3,10 +3,10 @@
 Updated: 2026-12-08. Keep this short; update it in every PR.
 
 ## Where we are
-- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend: IW-081 (ADD-58).
-- Backend suite: 350 tests passing (CI, PHP 8.4). Flutter: CI green incl. APK build. No device testing by Claude.
+- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend merged (#61, ADD-58); security deps #62. App IW-081m in review (ADD-59).
+- Backend suite: 353 tests passing in CI (PHP 8.4). Claude's workspace has only PHP 8.3, so after the Symfony 8 update backend tests run in CI only. Flutter: CI green incl. APK build. No device testing by Claude.
 - All business modules ship **switched off**; staff switch them on in the admin (two staff for maker-checker).
-- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-58).
+- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-59).
 
 ## Owner decisions (2026-12-08)
 - Build the remaining modules first ("structure"), **visual design last**. Logo draft: `docs/brand/` (temporary).

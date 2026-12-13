@@ -1585,5 +1585,228 @@
       }
     }
   },
-  "labStatusAwarded": "Workers booked"
+  "labStatusAwarded": "Workers booked",
+  "notifPropertyInquiry": "New inquiry about your property: {title}",
+  "@notifPropertyInquiry": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPropertyMessage": "New message about property: {title}",
+  "@notifPropertyMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPropertyUpdate": "Property update: {title}",
+  "@notifPropertyUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "prAddressHidden": "Exact address not shared yet",
+  "prAddressHiddenHelp": "The owner can share it with you, and it is shown after a viewing is confirmed.",
+  "prAdvance": "Advance",
+  "prAgent": "Agent",
+  "prAnswer": "Answer",
+  "prAny": "Any",
+  "prApprox": "approximate location",
+  "prAreaNeeded": "Area needed ({unit})",
+  "@prAreaNeeded": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "prAreaNeededShort": "Area needed",
+  "prAskDetails": "Ask for details",
+  "prAskOwner": "Ask the owner",
+  "prAskOwnerButton": "Ask the owner",
+  "prAvailableFrom": "Available from",
+  "prAvailableFromRequired": "Choose the date it is available from.",
+  "prBudget": "Budget (LKR)",
+  "prCancelViewing": "Cancel viewing",
+  "prCancelledBecause": "Cancelled: {reason}",
+  "@prCancelledBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prChanges": "Changes requested",
+  "prClearHeight": "Clear height",
+  "prClearHeightField": "Clear height (m)",
+  "prCloseInquiry": "Close this inquiry",
+  "prConfirm": "Confirm",
+  "prDays": "{n} days",
+  "@prDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prDecline": "Decline",
+  "prDeclinedBecause": "Declined: {reason}",
+  "@prDeclinedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prDeposit": "Deposit",
+  "prDescription": "Description (no phone numbers)",
+  "prDocks": "Loading docks",
+  "prDraft": "Draft",
+  "prDurationMonths": "Duration (months)",
+  "prEdit": "Edit",
+  "prEditReview": "Changes to a published listing are checked by our team again before they show.",
+  "prExactAddress": "Exact address (private)",
+  "prExactAddressHelp": "Not shown publicly. Only seekers you choose, or with a confirmed viewing, see it.",
+  "prExpired": "Expired",
+  "prExpiresOn": "Confirm availability by {date}",
+  "@prExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prFacilities": "Facilities",
+  "prFavorites": "Favourites",
+  "prFind": "Warehouses and industrial space",
+  "prFireSafety": "Fire and safety",
+  "prFloorArea": "Floor area",
+  "prFloorCapacity": "Floor capacity",
+  "prFloorCapacityField": "Floor capacity (as declared by you)",
+  "prFrom": "From {name}",
+  "@prFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prInquiriesCount": "{count} open inquiries",
+  "@prInquiriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prInquiryPrivacy": "Your phone number is not shared. The owner replies here.",
+  "prIntendedUse": "What will you use it for?",
+  "prIntro": "Find warehouses, factories, workshops and yards to rent or lease. Locations are approximate until the owner shares the address.",
+  "prIqAnswered": "Answered",
+  "prIqClosed": "Closed",
+  "prIqDeclined": "Declined",
+  "prIqDetails": "Details requested",
+  "prIqOpen": "Waiting for the owner",
+  "prKva": "Power (kVA)",
+  "prLandArea": "Land area",
+  "prLease": "Lease",
+  "prMessage": "Message (optional)",
+  "prMinLease": "Minimum lease (months)",
+  "prMonths": "{n} months",
+  "@prMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prMonthsInvalid": "Enter 1 to 600 months.",
+  "prMoveIn": "Move-in date",
+  "prMyInquiries": "My property inquiries",
+  "prMyListings": "My property listings",
+  "prNegotiable": "Negotiable",
+  "prNewListing": "New listing",
+  "prNo": "No",
+  "prNoGuarantee": "Details are declared by the owner. IRONWORKS.LK does not guarantee title, approvals or structural safety. Check before you sign anything.",
+  "prNoInquiries": "No inquiries yet.",
+  "prNoListings": "You have no listings yet.",
+  "prNone": "No properties match. Try fewer filters.",
+  "prNotice": "Notice period",
+  "prNoticeField": "Notice period (days)",
+  "prNumberInvalid": "Enter a number.",
+  "prOccAvailable": "Available",
+  "prOccHeld": "On hold",
+  "prOccLeased": "Leased",
+  "prOccNegotiating": "Under negotiation",
+  "prOccUnavailable": "Not available",
+  "prOccupancy": "Availability",
+  "prOffice": "Office",
+  "prOtherTime": "Offer another time",
+  "prOwner": "Owner",
+  "prOwnerDeclared": "owner-declared",
+  "prOwnerIntro": "List warehouses, factories, workshops and yards for rent or lease. Our team checks each listing before it is shown. Reconfirm availability when asked, or the listing expires.",
+  "prParking": "Parking spaces",
+  "prPaused": "Paused by our team",
+  "prPerDay": "day",
+  "prPerMonth": "month",
+  "prPerYear": "year",
+  "prPermittedUses": "Permitted uses",
+  "prPrice": "Price",
+  "prPricePeriod": "Rent is per",
+  "prProposeViewing": "Propose a viewing",
+  "prProposedToYou": "Proposed to you",
+  "prPublished": "Published",
+  "prPurpose": "Purpose",
+  "prPurposeRequired": "Choose rent, lease or both.",
+  "prReceived": "Inquiries received",
+  "prReconfirm": "Still available",
+  "prRejected": "Rejected",
+  "prRent": "Rent",
+  "prRentField": "Rent (LKR)",
+  "prRentRequired": "Enter the rent, or choose negotiable.",
+  "prRoadWidth": "Access road",
+  "prRoadWidthField": "Access road width (ft)",
+  "prSecurity": "Security",
+  "prSendInquiry": "Send inquiry",
+  "prServiceCharge": "Service charge",
+  "prShareAddress": "Share exact address",
+  "prShareAddressBody": "Only this seeker will see the exact address. This is recorded.",
+  "prStaffNote": "Our team: {note}",
+  "@prStaffNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "prSubmit": "Send for review",
+  "prSubmitted": "Waiting for review",
+  "prThreePhase": "Three-phase power",
+  "prTown": "Town",
+  "prTruck": "Truck access",
+  "prType": "Property type",
+  "prUnknownCosts": "Costs shown as 'ask the owner' are not known yet.",
+  "prUnknownCostsOwner": "Leave a cost empty if you do not know it yet. We never fill in amounts for you.",
+  "prUpfrontKnown": "Known upfront (deposit + advance)",
+  "prUtilities": "Utilities (who pays)",
+  "prVerified": "Authority to list checked",
+  "prViewingNote": "A viewing is not a rental or lease agreement.",
+  "prViewings": "Viewings",
+  "prVwCancelled": "Cancelled",
+  "prVwCompleted": "Completed",
+  "prVwConfirmed": "Confirmed",
+  "prVwDeclined": "Declined",
+  "prVwExpired": "Expired",
+  "prVwNoShow": "Did not come",
+  "prVwProposed": "Proposed",
+  "prWaitingOther": "Waiting for the other side",
+  "prWater": "Water",
+  "prWithdraw": "Withdraw",
+  "prWithdrawn": "Withdrawn",
+  "prYes": "Yes"
 }
