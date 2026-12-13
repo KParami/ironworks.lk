@@ -94,7 +94,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-097 | Property search part 2: radius on public points, compare up to 4, saved searches with daily alerts; website (ADD-73) | `feature/IW-097-property-search-2` | Merged PR #76 | PropertyTest, SitePropertyTest |
 | IW-097m | App saved searches, compare, saved-search notifications (ADD-74) | `feature/IW-097m-property-search-app` | Merged PR #77 | property_test (CI) |
 | IW-098 | Materials part 2 backend: RFQ/BOQ, immutable supplier quote versions, exact-version award, messages (ADD-75) | `feature/IW-098-material-rfq` | Merged PR #78 | MaterialRfqTest |
-| IW-098m | App material quote requests: customer BOQ form and accept, supplier feed and quote form, messages, notifications (ADD-76) | `feature/IW-098m-material-rfq-app` | In review | material_rfq_test (CI) |
+| IW-098m | App material quote requests: customer BOQ form and accept, supplier feed and quote form, messages, notifications (ADD-76) | `feature/IW-098m-material-rfq-app` | Merged PR #79 | material_rfq_test (CI) |
+| IW-098w | Website material quote requests for customers: form, compare, accept, messages (ADD-77) | `feature/IW-098w-material-rfq-site` | In review | SiteRfqTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
