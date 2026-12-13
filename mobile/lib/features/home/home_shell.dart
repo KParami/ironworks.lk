@@ -37,6 +37,7 @@ import '../verification/verification_screen.dart';
 import 'mode_switch.dart';
 import 'home_sections_view.dart';
 import 'provider_home.dart';
+import '../safety/safety_menu.dart';
 
 /// Signed-in shell with the one bottom bar used in every mode (ADD-05, UX5-02):
 /// Home · Search · Post · Activity · Messages. Unbuilt tabs say so plainly.
@@ -408,6 +409,18 @@ class _HomeTab extends StatelessWidget {
           title: Text(t.helpSupport),
           onTap: () => onAction('support'),
         ),
+        if (state.config.moduleOn('safety', state.providerMode ? 'provider' : 'customer', fallback: false))
+          ListTile(
+            key: const Key('blocked-accounts-link'),
+            leading: const Icon(Icons.block),
+            title: Text(t.sfBlockedAccounts),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedAccountsScreen(actorId: id)));
+              }
+            },
+          ),
         ListTile(
           key: const Key('privacy-centre-link'),
           leading: const Icon(Icons.privacy_tip_outlined),

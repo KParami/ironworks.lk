@@ -8,6 +8,7 @@ import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
 import 'property_common.dart';
 import 'property_inquiry_screen.dart';
+import '../safety/safety_menu.dart';
 
 /// One listing (public shape — never the exact address) with favourite and "ask the owner" (WH-04/05).
 class PropertyDetailScreen extends StatefulWidget {
@@ -89,6 +90,9 @@ class _PropertyDetailScreenState extends State<PropertyDetailScreen> {
               icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
               onPressed: _toggleFavorite,
             ),
+          if (l != null)
+            SafetyMenu(actorId: widget.actorId, targetType: 'property_listing', targetId: widget.listingId,
+                ownerActorId: (l['owner'] as Map?)?['actor_id'] as String?, ownerName: (l['owner'] as Map?)?['name'] as String?),
         ],
       ),
       body: ListView(

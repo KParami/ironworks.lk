@@ -9,6 +9,7 @@ import '../rentals/rental_common.dart';
 import 'application_screen.dart';
 import 'job_common.dart';
 import 'worker_profile_screen.dart';
+import '../safety/safety_menu.dart';
 
 /// Vacancy board for workers (WORK5-01): verified employers only, district/town only, applying is free.
 class JobSearchScreen extends StatefulWidget {
@@ -201,7 +202,11 @@ class _VacancyScreenState extends State<VacancyScreen> {
     final t = AppLocalizations.of(context);
     final v = _v;
     return Scaffold(
-      appBar: AppBar(title: Text(v?['number'] as String? ?? t.jbFindJobs)),
+      appBar: AppBar(title: Text(v?['number'] as String? ?? t.jbFindJobs), actions: [
+        if (v != null)
+          SafetyMenu(actorId: widget.actorId, targetType: 'job_vacancy', targetId: widget.vacancyId,
+              ownerActorId: (v['employer'] as Map?)?['actor_id'] as String?, ownerName: (v['employer'] as Map?)?['name'] as String?),
+      ]),
       body: ListView(
         key: const Key('jb-vacancy'),
         padding: const EdgeInsets.all(16),

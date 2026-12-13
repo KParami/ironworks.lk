@@ -8,6 +8,7 @@ import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
 import 'material_common.dart';
 import 'material_order_screen.dart';
+import '../safety/safety_menu.dart';
 
 /// One product and a direct order (FR-MAT-06). The total (goods + delivery) is shown before ordering; the server
 /// reserves the stock and saves the price.
@@ -124,7 +125,11 @@ class _MaterialProductScreenState extends State<MaterialProductScreen> {
     final fee = _fulfil == 'deliver' && p?['delivery_fee'] != null ? _cents(p!['delivery_fee'] as String) : 0;
     final attrs = (p?['attributes'] as Map?)?.cast<String, dynamic>() ?? const {};
     return Scaffold(
-      appBar: AppBar(title: Text((p?['name'] as String?) ?? t.buyMaterials)),
+      appBar: AppBar(title: Text((p?['name'] as String?) ?? t.buyMaterials), actions: [
+        if (p != null)
+          SafetyMenu(actorId: widget.actorId, targetType: 'material_product', targetId: widget.productId,
+              ownerActorId: (p['supplier'] as Map?)?['actor_id'] as String?, ownerName: (p['supplier'] as Map?)?['name'] as String?),
+      ]),
       body: p == null
           ? (_error != null
               ? ListView(padding: const EdgeInsets.all(16), children: [ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))])

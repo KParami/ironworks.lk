@@ -15,6 +15,8 @@ import '../requests/provider_request_screen.dart';
 import '../requests/quote_thread_screen.dart';
 import '../requests/request_detail_screen.dart';
 import '../reviews/my_reviews_screen.dart';
+import '../employment/application_screen.dart';
+import '../employment/job_search_screen.dart';
 
 /// In-app notification centre (IW-035): new requests, quotes, decisions, messages and reviews. Tapping opens the item.
 class NotificationsScreen extends StatefulWidget {
@@ -82,6 +84,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'property_update' => t.notifPropertyUpdate(title),
       'property_message' => t.notifPropertyMessage(title),
       'lease_update' => t.notifLeaseUpdate(title),
+      'job_match' => t.notifJobMatch(title),
+      'job_application' => t.notifJobApplication(title),
+      'job_update' => t.notifJobUpdate(title),
+      'job_message' => t.notifJobMessage(title),
+      'report_update' => t.notifReportUpdate(d['number'] as String? ?? ''),
       _ => '',
     };
   }
@@ -106,6 +113,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'property_inquiry' || 'property_update' || 'property_message' || 'lease_update' when d['inquiry_id'] is String =>
         PropertyInquiryScreen(actorId: widget.actorId, inquiryId: d['inquiry_id'] as String),
       'property_update' => MyPropertyListingsScreen(actorId: widget.actorId),
+      'job_match' when d['vacancy_id'] is String => VacancyScreen(actorId: widget.actorId, vacancyId: d['vacancy_id'] as String),
+      'job_application' || 'job_update' || 'job_message' when d['application_id'] is String =>
+        ApplicationScreen(actorId: widget.actorId, applicationId: d['application_id'] as String),
       'labour_request' when requestId != null => LabourProviderRequestScreen(actorId: widget.actorId, requestId: requestId),
       'labour_offer' when requestId != null => LabourRequestScreen(actorId: widget.actorId, requestId: requestId),
       'labour_update' when requestId != null => LabourWorkScreen(actorId: widget.actorId, requestId: requestId),
