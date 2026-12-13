@@ -36,7 +36,7 @@ class LabourRepository {
       api.post('/labour-assignments/$assignmentId/changes', body: data, headers: _h(actorId));
 
   Future<Map<String, dynamic>> decideChange(String actorId, String changeId, String decision, {String? note}) =>
-      api.post('/labour-changes/$changeId/$decision', body: {if (note != null) 'note': note}, headers: _h(actorId));
+      api.post('/labour-changes/$changeId/$decision', body: {'note': ?note}, headers: _h(actorId));
 
   Future<Map<String, dynamic>> removeWorker(String actorId, String assignmentId, String fromDate, String reason) =>
       api.post('/labour-assignments/$assignmentId/remove', body: {'from_date': fromDate, 'reason': reason}, headers: _h(actorId));
