@@ -7,6 +7,7 @@ import 'package:ironworks_app/app.dart';
 import 'package:ironworks_app/core/api_client.dart';
 import 'package:ironworks_app/core/app_state.dart';
 import 'package:ironworks_app/core/token_store.dart';
+import 'package:ironworks_app/features/safety/safety_menu.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,9 +61,9 @@ class SafetyBackend {
             return jsonResponse(key.endsWith('v1') ? v : {'data': [v]}, 200);
           case 'POST /api/v1/reports':
             return jsonResponse({'id': 'r1', 'number': 'RPT-27-AAA111', 'status': 'received'}, 201);
-          case 'PUT /api/v1/me/blocks/e1':
+          case 'POST /api/v1/me/blocks':
             blocked = true;
-            return jsonResponse({'actor_id': 'e1', 'blocked': true}, 200);
+            return jsonResponse({'actor_id': 'e1', 'name': 'Perera Engineering', 'blocked': true}, 200);
           case 'GET /api/v1/me/blocks':
             return jsonResponse({'data': [if (blocked) {'actor_id': 'e1', 'name': 'Perera Engineering', 'created_at': '2027-03-01T00:00:00Z'}]}, 200);
           case 'DELETE /api/v1/me/blocks/e1':
@@ -127,7 +128,7 @@ void main() {
     expect(find.text('Block Perera Engineering?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('sf-block-ok')));
     await tester.pumpAndSettle();
-    expect(b.calls, contains('PUT /api/v1/me/blocks/e1'));
+    expect(b.bodies['POST /api/v1/me/blocks'], {'target_type': 'job_vacancy', 'target_id': 'v1'});
 
     // Back home → blocked accounts → unblock.
     await tester.pageBack();
@@ -149,5 +150,33 @@ void main() {
     expect(find.byKey(const Key('blocked-accounts-link')), findsNothing);
     await openVacancy(tester);
     expect(find.byKey(const Key('sf-menu')), findsNothing);
+  });
+
+  testWidgets('conversation report can attach messages; block needs no account id', (tester) async {
+    final b = await start(tester);
+    final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
+    nav.push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(actions: const [SafetyMenu.conversation(actorId: 'a1', kind: 'job_application', id: 'j1')]))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sf-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sf-report')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sf-r-abusive')));
+    await tester.tap(find.byKey(const Key('sf-include')));
+    await tester.tap(find.byKey(const Key('sf-send')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/reports'], {
+      'target_type': 'conversation', 'target_id': 'j1', 'conversation_kind': 'job_application', 'reason': 'abusive', 'include_messages': true,
+    });
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sf-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sf-block')));
+    await tester.pumpAndSettle();
+    expect(find.text('Block this person?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sf-block-ok')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/me/blocks'], {'target_type': 'conversation', 'target_id': 'j1', 'conversation_kind': 'job_application'});
   });
 }

@@ -8,6 +8,7 @@ import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
 import 'labour_common.dart';
 import 'labour_work_screen.dart';
+import '../safety/safety_menu.dart';
 
 /// Provider view of one labour request: send or change an offer naming my workers and their day rates (FR-LAB-04).
 /// The customer's identity is never shown. Workers already committed on these dates are refused by the server.
@@ -155,6 +156,7 @@ class _LabourProviderRequestScreenState extends State<LabourProviderRequestScree
                         title: r['title'] as String? ?? t.messagesTitle,
                         load: () => state.labour.messages(widget.actorId, mine['id'] as String),
                         send: (body) => state.labour.send(widget.actorId, mine['id'] as String, body),
+                        actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'labour_offer', id: mine['id'] as String)],
                       ),
                     )),
                     child: Text(t.messagesTitle),

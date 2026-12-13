@@ -8,6 +8,7 @@ import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
 import 'lease_screens.dart';
 import 'property_common.dart';
+import '../safety/safety_menu.dart';
 
 /// One inquiry, for the seeker or the owner (WH-05): answer / ask details / decline / share address (owner),
 /// close (seeker), viewings (propose, alternative, confirm, decline, cancel, completed, no-show) and messages.
@@ -240,6 +241,7 @@ class _PropertyInquiryScreenState extends State<PropertyInquiryScreen> {
                     title: (i['listing'] as Map?)?['title'] as String? ?? t.messagesTitle,
                     load: () => state.property.messages(widget.actorId, widget.inquiryId),
                     send: (body) => state.property.send(widget.actorId, widget.inquiryId, body),
+                    actions: [SafetyMenu.conversation(actorId: widget.actorId, kind: 'property_inquiry', id: widget.inquiryId)],
                   ),
                 )),
               ),

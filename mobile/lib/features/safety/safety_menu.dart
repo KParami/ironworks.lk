@@ -18,16 +18,24 @@ String reportReasonName(AppLocalizations t, String r) => switch (r) {
       _ => t.sfReasonOther,
     };
 
-/// "⋮" menu for a listing or account page (TRUST5-05): report this item, block its owner.
+/// "⋮" menu for a listing, profile or conversation (TRUST5-05): report it, block its owner / the other side.
 /// Shown only while the `safety` module is on and never on the person's own content.
 class SafetyMenu extends StatelessWidget {
-  const SafetyMenu({super.key, required this.actorId, required this.targetType, required this.targetId, this.ownerActorId, this.ownerName});
+  const SafetyMenu({super.key, required this.actorId, required this.targetType, required this.targetId, this.ownerActorId, this.ownerName, this.conversationKind});
+
+  /// Menu for a two-party conversation; the server works out who the other side is.
+  const SafetyMenu.conversation({super.key, required this.actorId, required String kind, required String id, this.ownerName})
+      : targetType = 'conversation',
+        targetId = id,
+        ownerActorId = null,
+        conversationKind = kind;
 
   final String actorId;
   final String targetType;
   final String targetId;
   final String? ownerActorId;
   final String? ownerName;
+  final String? conversationKind;
 
   @override
   Widget build(BuildContext context) {
@@ -42,28 +50,29 @@ class SafetyMenu extends StatelessWidget {
       tooltip: t.sfMore,
       onSelected: (v) async {
         if (v == 'report') {
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReportScreen(actorId: actorId, targetType: targetType, targetId: targetId)));
-        } else if (v == 'block' && ownerActorId != null) {
-          await confirmBlock(context, actorId, ownerActorId!, ownerName ?? '');
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ReportScreen(actorId: actorId, targetType: targetType, targetId: targetId, conversationKind: conversationKind)));
+        } else if (v == 'block') {
+          await confirmBlock(context, actorId, targetType, targetId, ownerName, conversationKind: conversationKind);
         }
       },
       itemBuilder: (_) => [
         PopupMenuItem(key: const Key('sf-report'), value: 'report', child: Text(t.sfReport)),
-        if (ownerActorId != null) PopupMenuItem(key: const Key('sf-block'), value: 'block', child: Text(t.sfBlock)),
+        PopupMenuItem(key: const Key('sf-block'), value: 'block', child: Text(t.sfBlock)),
       ],
     );
   }
 }
 
 /// Ask, then block. Explains what a block does before it happens.
-Future<bool> confirmBlock(BuildContext context, String actorId, String otherActorId, String name) async {
+Future<bool> confirmBlock(BuildContext context, String actorId, String targetType, String targetId, String? name, {String? conversationKind}) async {
   final t = AppLocalizations.of(context);
   final state = AppScope.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(t.sfBlockTitle(name)),
+      title: Text(name == null || name.isEmpty ? t.sfBlockOther : t.sfBlockTitle(name)),
       content: Text(t.sfBlockBody),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
@@ -75,7 +84,7 @@ Future<bool> confirmBlock(BuildContext context, String actorId, String otherActo
     return false;
   }
   try {
-    await state.safety.block(actorId, otherActorId);
+    await state.safety.blockTarget(actorId, targetType, targetId, conversationKind: conversationKind);
     messenger.showSnackBar(SnackBar(content: Text(t.sfBlocked)));
     return true;
   } catch (e) {
@@ -88,11 +97,12 @@ Future<bool> confirmBlock(BuildContext context, String actorId, String otherActo
 
 /// Report form: reason (scam, fee request and unsafe are treated as urgent by staff) and optional details.
 class ReportScreen extends StatefulWidget {
-  const ReportScreen({super.key, required this.actorId, required this.targetType, required this.targetId});
+  const ReportScreen({super.key, required this.actorId, required this.targetType, required this.targetId, this.conversationKind});
 
   final String actorId;
   final String targetType;
   final String targetId;
+  final String? conversationKind;
 
   @override
   State<ReportScreen> createState() => _ReportScreenState();
@@ -102,6 +112,7 @@ class _ReportScreenState extends State<ReportScreen> {
   final _key = IdempotencyKey();
   final _details = TextEditingController();
   String? _reason;
+  bool _includeMessages = false;
   bool _busy = false;
   bool _sent = false;
   String? _error;
@@ -125,7 +136,8 @@ class _ReportScreenState extends State<ReportScreen> {
     });
     try {
       final d = _details.text.trim();
-      await state.safety.report(widget.actorId, widget.targetType, widget.targetId, _reason!, d.isEmpty ? null : d, _key);
+      await state.safety.report(widget.actorId, widget.targetType, widget.targetId, _reason!, d.isEmpty ? null : d, _key,
+          conversationKind: widget.conversationKind, includeMessages: _includeMessages);
       if (mounted) {
         setState(() => _sent = true);
       }
@@ -161,6 +173,13 @@ class _ReportScreenState extends State<ReportScreen> {
               for (final r in SafetyRepository.reasons)
                 ChoiceChip(key: Key('sf-r-$r'), label: Text(reportReasonName(t, r)), selected: _reason == r, onSelected: (_) => setState(() => _reason = r)),
             ]),
+            if (widget.conversationKind != null)
+              CheckboxListTile(
+                key: const Key('sf-include'),
+                value: _includeMessages,
+                title: Text(t.sfIncludeMessages),
+                onChanged: (v) => setState(() => _includeMessages = v == true),
+              ),
             TextField(key: const Key('sf-details'), controller: _details, maxLength: 2000, maxLines: 4, decoration: InputDecoration(labelText: t.sfDetails)),
             if (_error != null) ErrorBanner(message: _error!),
             FilledButton(key: const Key('sf-send'), onPressed: _busy ? null : _send, child: Text(t.sfSend)),

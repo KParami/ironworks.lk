@@ -2084,5 +2084,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sfIncludeMessages": "Attach the latest messages of this conversation (up to 20) so our team can check them",
+  "sfBlockOther": "Block this person?"
 }

@@ -1172,5 +1172,7 @@
   "notifJobApplication": "புதிய விண்ணப்பம்: {title}",
   "notifJobUpdate": "விண்ணப்பப் புதுப்பிப்பு: {title}",
   "notifJobMessage": "புதிய செய்தி: {title}",
-  "notifReportUpdate": "உங்கள் புகார் {number} மதிப்பாய்வு செய்யப்பட்டது. நன்றி."
+  "notifReportUpdate": "உங்கள் புகார் {number} மதிப்பாய்வு செய்யப்பட்டது. நன்றி.",
+  "sfIncludeMessages": "எங்கள் குழு சரிபார்க்க இந்த உரையாடலின் சமீபத்திய செய்திகளை (20 வரை) இணைக்கவும்",
+  "sfBlockOther": "இவரைத் தடுக்கவா?"
 }
