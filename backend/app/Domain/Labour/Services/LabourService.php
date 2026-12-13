@@ -14,6 +14,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Labour\Models\LabourAssignment;
 use App\Domain\Labour\Models\LabourAttendance;
+use App\Domain\Labour\Models\LabourCheckLocation;
 use App\Domain\Labour\Models\LabourMessage;
 use App\Domain\Labour\Models\LabourOffer;
 use App\Domain\Labour\Models\LabourOfferWorker;
@@ -43,6 +44,12 @@ use Illuminate\Support\Str;
 class LabourService
 {
     /** Day fraction counted for each attendance state. */
+    /** What a customer can provide on site (IW-100, FR-LAB-03). */
+    public const PROVIDES = ['transport', 'meals', 'accommodation'];
+
+    /** Offline entries older than this are refused: the device must sync within a week. */
+    public const OFFLINE_MAX_DAYS = 7;
+
     public const DAY_SHARE = ['present' => 1000, 'late' => 1000, 'left_early' => 1000, 'half_day' => 500, 'absent' => 0];
 
     public function __construct(
@@ -70,7 +77,9 @@ class LabourService
             'experience_years' => (int) ($data['experience_years'] ?? 0), 'district' => $data['district'],
             'day_rate' => Money::fromCents(Money::toCents((string) $data['day_rate'])),
             'overtime_rate' => ($data['overtime_rate'] ?? null) === null || $data['overtime_rate'] === '' ? null : Money::fromCents(Money::toCents((string) $data['overtime_rate'])),
-            'notes' => $this->nullable($data['notes'] ?? null), 'active' => (bool) ($data['active'] ?? true)])->save();
+            'notes' => $this->nullable($data['notes'] ?? null), 'active' => (bool) ($data['active'] ?? true),
+            'certificates' => $this->certificates($data['certificates'] ?? []), 'work_radius_km' => $data['work_radius_km'] ?? null,
+            'shift' => $data['shift'] ?? 'any', 'available_from' => $this->nullable($data['available_from'] ?? null)])->save();
         $this->audit->record($id === null ? 'labour_worker.created' : 'labour_worker.updated', $user, $w, []);
 
         return $w;
@@ -126,11 +135,15 @@ class LabourService
                 'facilities' => $this->nullable($data['facilities'] ?? null), 'safety' => $this->nullable($data['safety'] ?? null),
                 'budget_day_rate' => ($data['budget_day_rate'] ?? null) === null || $data['budget_day_rate'] === '' ? null : Money::fromCents(Money::toCents((string) $data['budget_day_rate'])),
                 'status' => 'open', 'expires_at' => $expires->lt($startAt) ? $expires : $startAt,
+                'shift' => $data['shift'] ?? 'day', 'urgent' => (bool) ($data['urgent'] ?? false), 'long_term' => (bool) ($data['long_term'] ?? false),
+                'qualifications' => $this->nullable($data['qualifications'] ?? null),
+                'provides' => array_values(array_intersect(self::PROVIDES, (array) ($data['provides'] ?? []))),
             ])->save();
             $this->audit->record('labour.requested', $user, $r, ['positions' => count($positions)]);
             // Tell providers who have an active worker with one of these skills in the same district.
             $skills = array_keys($positions);
             $providers = LabourWorker::query()->where('active', true)->where('district', $r->district)
+                ->where(fn ($q) => $q->whereNull('available_from')->orWhere('available_from', '<=', $r->end_date->toDateString()))
                 ->where(fn ($q) => collect($skills)->each(fn ($s) => $q->orWhereJsonContains('skills', $s)))
                 ->where('actor_id', '!=', $actor->id)->distinct()->limit(50)->pluck('actor_id');
             foreach ($providers as $p) {
@@ -311,7 +324,7 @@ class LabourService
             ->where('customer_actor_id', '!=', $actor->id)
             ->when($district !== null, fn ($q) => $q->where('district', $district))
             ->where(fn ($q) => collect($skills)->each(fn ($s) => $q->orWhereRaw('positions @> ?::jsonb', [json_encode([['skill' => $s]])])))
-            ->orderBy('start_date')->limit(100)->get();
+            ->orderByDesc('urgent')->orderBy('start_date')->limit(100)->get();
     }
 
     public function requestForProvider(User $user, Actor $actor, string $id): LabourRequest
@@ -354,6 +367,10 @@ class LabourService
                 $count[$skill] = ($count[$skill] ?? 0) + 1;
                 if ($count[$skill] > $wanted[$skill]) {
                     throw new DomainException('labour.too_many_workers_for_skill', 422);
+                }
+                // A worker who is only free after the first work day cannot be offered for the whole request.
+                if ($w->available_from !== null && $w->available_from->toDateString() > $r->start_date->toDateString()) {
+                    throw new DomainException('labour.worker_unavailable', 409);
                 }
                 $busy = LabourAssignment::query()->where('worker_id', $w->id)->whereNull('released_at')
                     ->where('start_date', '<=', $r->end_date->toDateString())->where('end_date', '>=', $r->start_date->toDateString())->exists();
@@ -419,7 +436,9 @@ class LabourService
             $verified = app(LabourChangeService::class)->checkSiteCode($as0->request_id, Carbon::parse($data['work_date'], 'Asia/Colombo')->toDateString(), (string) $data['site_code']);
         }
 
-        return DB::transaction(function () use ($user, $actor, $assignmentId, $data, $verified) {
+        [$deviceAt, $location] = $this->deviceFields($data);
+
+        return DB::transaction(function () use ($user, $actor, $assignmentId, $data, $verified, $deviceAt, $location) {
             $as = LabourAssignment::query()->find($assignmentId);
             $o = $as === null ? null : LabourOffer::query()->where('provider_actor_id', $actor->id)->find($as->offer_id);
             if ($o === null) {
@@ -430,9 +449,14 @@ class LabourService
             if ($d < $as->start_date->toDateString() || $d > $as->end_date->toDateString() || $d > today('Asia/Colombo')->toDateString() || $as->released_at !== null) {
                 throw new DomainException('labour.invalid_dates', 422);
             }
+            // Offline entries are recorded on or after the work day; a location is from the work day itself.
+            if (($deviceAt !== null && $deviceAt->copy()->setTimezone('Asia/Colombo')->toDateString() < $d)
+                || ($location !== null && $location['captured_at']->copy()->setTimezone('Asia/Colombo')->toDateString() !== $d)) {
+                throw new DomainException('labour.device_time', 422);
+            }
             $values = ['status' => $data['status'], 'check_in' => $this->nullable($data['check_in'] ?? null), 'check_out' => $this->nullable($data['check_out'] ?? null),
                 'overtime_hours' => $this->nullable($data['overtime_hours'] ?? null) ?? '0', 'note' => $this->nullable($data['note'] ?? null),
-                'site_code_verified' => $verified];
+                'site_code_verified' => $verified, 'recorded_offline' => $deviceAt !== null, 'device_recorded_at' => $deviceAt, 'location_recorded' => $location !== null];
             $a = LabourAttendance::query()->where('assignment_id', $as->id)->where('work_date', $day->toDateString())->lockForUpdate()->first();
             if ($a === null) {
                 $a = new LabourAttendance;
@@ -446,15 +470,21 @@ class LabourService
                 $history = $a->history ?? [];
                 $history[] = ['revision' => $a->revision, 'status' => $a->status, 'check_in' => $a->check_in, 'check_out' => $a->check_out,
                     'overtime_hours' => (string) $a->overtime_hours, 'note' => $a->note, 'review' => $a->review, 'customer_note' => $a->customer_note,
-                    'site_code_verified' => $a->site_code_verified,
+                    'site_code_verified' => $a->site_code_verified, 'recorded_offline' => $a->recorded_offline, 'location_recorded' => $a->location_recorded,
                     'at' => $a->updated_at->utc()->toIso8601ZuluString()];
                 $a->forceFill($values + ['history' => $history, 'revision' => $a->revision + 1, 'review' => 'pending', 'customer_note' => null,
                     'overtime_approved' => false, 'recorded_by_user_id' => $user->id])->save();
             }
+            // A location belongs to one recording: an edit replaces it, or removes it when none is sent.
+            LabourCheckLocation::query()->where('attendance_id', $a->id)->delete();
+            if ($location !== null) {
+                (new LabourCheckLocation)->forceFill(['attendance_id' => $a->id, 'lat' => $location['lat'], 'lng' => $location['lng'],
+                    'accuracy_m' => $location['accuracy_m'], 'captured_at' => $location['captured_at'], 'consented_by_user_id' => $user->id])->save();
+            }
             $r = LabourRequest::query()->find($as->request_id);
             $this->notifications->notify($r->customer_actor_id, 'labour_update', $this->label($r));
 
-            return $a;
+            return $a->load('location');
         });
     }
 
@@ -486,44 +516,121 @@ class LabourService
         if (! $customer && $mine === null) {
             throw new DomainException('not_found', 404);
         }
-        $assignments = LabourAssignment::query()->with(['worker', 'attendance' => fn ($q) => $q->orderBy('work_date')])->where('request_id', $r->id)
+        $assignments = LabourAssignment::query()->with(['worker', 'attendance' => fn ($q) => $q->with('location')->orderBy('work_date')])->where('request_id', $r->id)
             ->when(! $customer, fn ($q) => $q->where('offer_id', $mine->id))->orderBy('start_date')->get();
 
         return [$r, $customer ? $accepted->first() : $mine, $assignments, $customer ? $accepted : collect([$mine])];
     }
 
-    /** Timesheet from confirmed days and approved overtime only (FR-LAB-08). Amounts in cents. */
+    /**
+     * Timesheet from confirmed days and approved overtime only (FR-LAB-08), per worker and per week (Monday start) and month.
+     * Period amounts are differences of the running, rounded worker amount, so periods always add up to the worker totals.
+     */
     public function timesheet(Collection $assignments): array
     {
         $rows = [];
         $total = 0;
+        $periods = ['week' => [], 'month' => []];
         foreach ($assignments as $as) {
+            $rate = Money::toCents((string) $as->day_rate);
+            $otRate = $as->overtime_rate === null ? null : Money::toCents((string) $as->overtime_rate);
             $milliDays = 0;
             $otCenti = 0;
             $pending = 0;
             $disputed = 0;
-            foreach ($as->attendance as $a) {
+            $before = 0;
+            foreach ($as->attendance->sortBy(fn ($a) => $a->work_date->toDateString()) as $a) {
                 if ($a->review === 'confirmed') {
-                    $milliDays += self::DAY_SHARE[$a->status];
-                    if ($a->overtime_approved) {
-                        $otCenti += (int) round(((float) $a->overtime_hours) * 100);
+                    $share = self::DAY_SHARE[$a->status];
+                    $ot = $a->overtime_approved ? (int) round(((float) $a->overtime_hours) * 100) : 0;
+                    $milliDays += $share;
+                    $otCenti += $ot;
+                    $now = $this->amount($rate, $otRate, $milliDays, $otCenti);
+                    foreach (['week' => $a->work_date->copy()->startOfWeek(Carbon::MONDAY)->toDateString(), 'month' => $a->work_date->format('Y-m')] as $kind => $key) {
+                        $p = $periods[$kind][$key] ?? ['period' => $key, 'milli' => 0, 'ot' => 0, 'cents' => 0];
+                        $p['milli'] += $share;
+                        $p['ot'] += $ot;
+                        $p['cents'] += $now - $before;
+                        $periods[$kind][$key] = $p;
                     }
+                    $before = $now;
                 } elseif ($a->review === 'pending') {
                     $pending++;
                 } else {
                     $disputed++;
                 }
             }
-            $days = intdiv(Money::toCents((string) $as->day_rate) * $milliDays + 500, 1000);
-            $ot = $as->overtime_rate === null ? 0 : intdiv(Money::toCents((string) $as->overtime_rate) * $otCenti + 50, 100);
-            $total += $days + $ot;
+            $amount = $this->amount($rate, $otRate, $milliDays, $otCenti);
+            $total += $amount;
             $rows[] = ['assignment_id' => $as->id, 'worker' => $as->worker->name, 'skill' => $as->skill, 'day_rate' => $as->day_rate,
-                'overtime_rate' => $as->overtime_rate, 'days' => rtrim(rtrim(number_format($milliDays / 1000, 3, '.', ''), '0'), '.'),
-                'overtime_hours' => rtrim(rtrim(number_format($otCenti / 100, 2, '.', ''), '0'), '.'), 'amount' => Money::fromCents($days + $ot),
+                'overtime_rate' => $as->overtime_rate, 'days' => $this->trim3($milliDays / 1000),
+                'overtime_hours' => rtrim(rtrim(number_format($otCenti / 100, 2, '.', ''), '0'), '.'), 'amount' => Money::fromCents($amount),
                 'pending_days' => $pending, 'disputed_days' => $disputed];
         }
+        $out = fn (array $list) => collect($list)->sortKeys()->map(fn ($p) => ['period' => $p['period'], 'days' => $this->trim3($p['milli'] / 1000),
+            'overtime_hours' => rtrim(rtrim(number_format($p['ot'] / 100, 2, '.', ''), '0'), '.'), 'amount' => Money::fromCents($p['cents'])])->values()->all();
 
-        return ['rows' => $rows, 'total' => Money::fromCents($total)];
+        return ['rows' => $rows, 'total' => Money::fromCents($total), 'weeks' => $out($periods['week']), 'months' => $out($periods['month'])];
+    }
+
+    private function amount(int $rate, ?int $otRate, int $milliDays, int $otCenti): int
+    {
+        return intdiv($rate * $milliDays + 500, 1000) + ($otRate === null ? 0 : intdiv($otRate * $otCenti + 50, 100));
+    }
+
+    private function trim3(float $v): string
+    {
+        return rtrim(rtrim(number_format($v, 3, '.', ''), '0'), '.');
+    }
+
+    /** Deletes consented check-in locations older than the retention setting (FR-LAB-05). */
+    public function purgeLocations(): int
+    {
+        $days = (int) $this->setting('labour.location_retention_days');
+
+        return LabourCheckLocation::query()->where('created_at', '<', now()->subDays($days))->delete();
+    }
+
+    /**
+     * Offline device time and consented location, checked before any write. Never invented by the server: without a
+     * device time the entry counts as online; without consent a location is refused, never stored.
+     *
+     * @return array{0: ?Carbon, 1: ?array{lat: string, lng: string, accuracy_m: int, captured_at: Carbon}}
+     */
+    private function deviceFields(array $data): array
+    {
+        $deviceAt = null;
+        if (($data['device_recorded_at'] ?? null) !== null) {
+            $deviceAt = Carbon::parse($data['device_recorded_at'])->utc();
+            if ($deviceAt->gt(now()->addMinutes(5)) || $deviceAt->lt(now()->subDays(self::OFFLINE_MAX_DAYS))) {
+                throw new DomainException('labour.device_time', 422);
+            }
+        }
+        $location = null;
+        if (($data['location'] ?? null) !== null) {
+            if (($data['location_consent'] ?? false) !== true) {
+                throw new DomainException('labour.location_consent', 422);
+            }
+            $lat = round((float) $data['location']['lat'], 4);
+            $lng = round((float) $data['location']['lng'], 4);
+            if ($lat < 5.7 || $lat > 10.0 || $lng < 79.4 || $lng > 82.1) {
+                throw new DomainException('labour.location_outside', 422);
+            }
+            $at = Carbon::parse($data['location']['captured_at'])->utc();
+            if ($at->gt(now()->addMinutes(5)) || $at->lt(now()->subDays(self::OFFLINE_MAX_DAYS))) {
+                throw new DomainException('labour.device_time', 422);
+            }
+            $location = ['lat' => number_format($lat, 4, '.', ''), 'lng' => number_format($lng, 4, '.', ''), 'accuracy_m' => (int) $data['location']['accuracy_m'], 'captured_at' => $at];
+        }
+
+        return [$deviceAt, $location];
+    }
+
+    /** @return list<array{name: string, issuer: ?string, expires_on: ?string}> */
+    private function certificates(array $list): array
+    {
+        return collect($list)->take(10)->map(fn ($c) => ['name' => trim((string) $c['name']), 'issuer' => $this->nullable($c['issuer'] ?? null),
+            'expires_on' => $this->nullable($c['expires_on'] ?? null)])->values()->all();
     }
 
     /** @return Collection<int, LabourMessage> */

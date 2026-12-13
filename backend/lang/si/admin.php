@@ -310,6 +310,7 @@ return [
             'materials_max_open_rfqs' => 'ද්‍රව්‍ය: ගිණුමකට විවෘත මිල ඉල්ලීම්',
             'labour_request_days' => 'කම්කරු: ඉල්ලීමක් offers සඳහා විවෘතව තිබෙන දින',
             'labour_max_open_requests' => 'කම්කරු: එක් පාරිභෝගික පැතිකඩකට විවෘත ඉල්ලීම්',
+            'labour_location_retention_days' => 'කම්කරු: check-in ස්ථානය තබා ගන්නා දින',
             'property_reconfirm_days' => 'දේපළ: ලැයිස්තුවක් තවමත් ලබා ගත හැකි බව හිමිකරු නැවත තහවුරු කළ යුතු දින ගණන',
             'property_max_open_inquiries' => 'දේපළ: එක් සොයන්නෙකුට විවෘත විමසීම් ගණන',
             'property_review_edits' => 'දේපළ: ප්‍රකාශිත ලැයිස්තුවක වෙනස්කම් නැවත සමාලෝචනයට යයි',

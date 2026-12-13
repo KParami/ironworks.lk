@@ -3361,7 +3361,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}}}
+            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}, certificates: {type: array, maxItems: 10, description: 'self-declared, text only, not checked by IRONWORKS.LK', items: {type: object, required: [name], properties: {name: {type: string, maxLength: 80}, issuer: {type: [string, 'null'], maxLength: 80}, expires_on: {type: [string, 'null'], format: date}}}}, work_radius_km: {type: [integer, 'null'], minimum: 1, maximum: 300}, shift: {type: string, enum: [day, night, any]}, available_from: {type: [string, 'null'], format: date}}}
       responses:
         '201':
           description: OK
@@ -3385,7 +3385,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}}}
+            schema: {type: object, required: [name, skills, district, day_rate], properties: {name: {type: string, maxLength: 80}, skills: {type: array, items: {type: string}, maxItems: 10}, experience_years: {type: integer}, district: {type: string}, day_rate: {type: string, description: decimal LKR}, overtime_rate: {type: [string, 'null']}, notes: {type: [string, 'null']}, active: {type: boolean}, certificates: {type: array, maxItems: 10, description: 'self-declared, text only, not checked by IRONWORKS.LK', items: {type: object, required: [name], properties: {name: {type: string, maxLength: 80}, issuer: {type: [string, 'null'], maxLength: 80}, expires_on: {type: [string, 'null'], format: date}}}}, work_radius_km: {type: [integer, 'null'], minimum: 1, maximum: 300}, shift: {type: string, enum: [day, night, any]}, available_from: {type: [string, 'null'], format: date}}}
       responses:
         '200':
           description: OK
@@ -3512,7 +3512,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [work_date, status], properties: {site_code: {type: string, description: 'the customer site code of that day (marks site_code_verified)'}, work_date: {type: string, format: date}, status: {type: string, enum: [present, late, absent, half_day, left_early]}, check_in: {type: string, pattern: '^\\d{2}:\\d{2}$'}, check_out: {type: string}, overtime_hours: {type: string}, note: {type: string}}}
+            schema: {type: object, required: [work_date, status], properties: {site_code: {type: string, description: 'the customer site code of that day (marks site_code_verified)'}, work_date: {type: string, format: date}, status: {type: string, enum: [present, late, absent, half_day, left_early]}, check_in: {type: string, pattern: '^\\d{2}:\\d{2}$'}, check_out: {type: string}, overtime_hours: {type: string}, note: {type: string}, device_recorded_at: {type: string, format: date-time, description: 'set only for entries made offline on the device; within the last 7 days and on/after work_date (Colombo)'}, location_consent: {type: boolean, description: 'must be true when location is sent'}, location: {type: object, description: 'optional check-in location with consent; inside Sri Lanka; rounded to 4 decimals; deleted after labour.location_retention_days', required: [lat, lng, accuracy_m, captured_at], properties: {lat: {type: number}, lng: {type: number}, accuracy_m: {type: integer, minimum: 1, maximum: 5000}, captured_at: {type: string, format: date-time}}}}}
       responses:
         '200':
           description: OK
@@ -3553,7 +3553,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [title, description, positions, district, start_date, end_date, hours], properties: {title: {type: string}, description: {type: string}, positions: {type: array, items: {type: object, properties: {skill: {type: string}, quantity: {type: integer, minimum: 1, maximum: 50}}}}, district: {type: string}, area: {type: string}, start_date: {type: string, format: date}, end_date: {type: string, format: date}, hours: {type: string}, facilities: {type: string}, safety: {type: string}, budget_day_rate: {type: string}}}
+            schema: {type: object, required: [title, description, positions, district, start_date, end_date, hours], properties: {title: {type: string}, description: {type: string}, positions: {type: array, items: {type: object, properties: {skill: {type: string}, quantity: {type: integer, minimum: 1, maximum: 50}}}}, district: {type: string}, area: {type: string}, start_date: {type: string, format: date}, end_date: {type: string, format: date}, hours: {type: string}, facilities: {type: string}, safety: {type: string}, budget_day_rate: {type: string}, shift: {type: string, enum: [day, night]}, urgent: {type: boolean}, long_term: {type: boolean}, qualifications: {type: string, maxLength: 500}, provides: {type: array, items: {type: string, enum: [transport, meals, accommodation]}}}}
       responses:
         '201':
           description: OK
@@ -3685,7 +3685,7 @@ paths:
     get:
       tags: [Labour]
       operationId: labourWork
-      description: "Assignments, attendance and timesheet (confirmed days and approved overtime only), for the customer or the accepted provider."
+      description: "Assignments, attendance and timesheet (confirmed days and approved overtime only, with weeks (Monday start) and months that add up to the worker totals), for the customer or the accepted provider. Attendance carries recorded_offline, device_recorded_at, location_recorded and the consented location while it is kept."
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - {name: requestId, in: path, required: true, schema: {type: string, format: uuid}}

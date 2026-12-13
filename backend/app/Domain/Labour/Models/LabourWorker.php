@@ -14,5 +14,5 @@ class LabourWorker extends Model
 
     protected $guarded = ['*'];
 
-    protected $casts = ['skills' => 'array', 'active' => 'boolean', 'experience_years' => 'integer'];
+    protected $casts = ['skills' => 'array', 'active' => 'boolean', 'experience_years' => 'integer', 'certificates' => 'array', 'work_radius_km' => 'integer', 'available_from' => 'date'];
 }

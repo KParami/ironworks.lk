@@ -15,7 +15,8 @@ class LabourRequest extends Model
 
     protected $guarded = ['*'];
 
-    protected $casts = ['positions' => 'array', 'start_date' => 'date', 'end_date' => 'date', 'expires_at' => 'datetime', 'hidden_at' => 'datetime'];
+    protected $casts = ['positions' => 'array', 'start_date' => 'date', 'end_date' => 'date', 'expires_at' => 'datetime', 'hidden_at' => 'datetime',
+        'urgent' => 'boolean', 'long_term' => 'boolean', 'provides' => 'array'];
 
     /** @return HasMany<LabourOffer, $this> */
     public function offers(): HasMany

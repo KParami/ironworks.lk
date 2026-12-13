@@ -310,6 +310,7 @@ return [
             'materials_max_open_rfqs' => 'Materials: open quote requests per account',
             'labour_request_days' => 'Labour: days a request stays open for offers',
             'labour_max_open_requests' => 'Labour: open requests per customer profile',
+            'labour_location_retention_days' => 'Labour: days a check-in location is kept',
             'property_reconfirm_days' => 'Property: days before an owner must reconfirm a listing is still available',
             'property_max_open_inquiries' => 'Property: open inquiries per seeker',
             'property_review_edits' => 'Property: changes to a published listing go back to review',

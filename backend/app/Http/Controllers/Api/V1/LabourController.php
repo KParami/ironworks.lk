@@ -44,7 +44,12 @@ class LabourController extends Controller
         return ['name' => ['required', 'string', 'min:2', 'max:80', self::TEXT], 'skills' => ['required', 'array', 'min:1', 'max:10'], 'skills.*' => ['string', 'regex:/^[A-Z]\.[0-9]{2}$/'],
             'experience_years' => ['nullable', 'integer', 'min:0', 'max:60'], 'district' => ['required', 'string', 'regex:/^LK-[0-9]{2}$/'],
             'day_rate' => self::MONEY, 'overtime_rate' => ['nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,2})?$/'], 'notes' => ['nullable', 'string', 'max:500', self::TEXT],
-            'active' => ['nullable', 'boolean']];
+            'active' => ['nullable', 'boolean'],
+            // Part 3 (IW-100): self-declared certificates (text only), radius, shift, available from.
+            'certificates' => ['nullable', 'array', 'max:10'], 'certificates.*.name' => ['required', 'string', 'min:2', 'max:80', self::TEXT],
+            'certificates.*.issuer' => ['nullable', 'string', 'max:80', self::TEXT], 'certificates.*.expires_on' => ['nullable', 'date_format:Y-m-d'],
+            'work_radius_km' => ['nullable', 'integer', 'min:1', 'max:300'], 'shift' => ['nullable', Rule::in(['day', 'night', 'any'])],
+            'available_from' => ['nullable', 'date_format:Y-m-d']];
     }
 
     public function workers(Request $request): JsonResponse
@@ -109,7 +114,12 @@ class LabourController extends Controller
         $d = $request->validate(['work_date' => ['required', 'date_format:Y-m-d'], 'status' => ['required', Rule::in(array_keys(LabourService::DAY_SHARE))],
             'check_in' => ['nullable', 'date_format:H:i'], 'check_out' => ['nullable', 'date_format:H:i'],
             'overtime_hours' => ['nullable', 'string', 'regex:/^(\d|1[0-2])(\.(0|25|5|50|75))?$/'], 'note' => ['nullable', 'string', 'max:300', self::TEXT],
-            'site_code' => ['nullable', 'string', 'regex:/^\d{6}$/']]);
+            'site_code' => ['nullable', 'string', 'regex:/^\d{6}$/'],
+            // Part 3 (IW-100): entered offline on the device, and an optional check-in location given with consent.
+            'device_recorded_at' => ['nullable', 'date'],
+            'location' => ['nullable', 'array:lat,lng,accuracy_m,captured_at'], 'location.lat' => ['required_with:location', 'numeric'],
+            'location.lng' => ['required_with:location', 'numeric'], 'location.accuracy_m' => ['required_with:location', 'integer', 'min:1', 'max:5000'],
+            'location.captured_at' => ['required_with:location', 'date'], 'location_consent' => ['nullable', 'boolean']]);
 
         return response()->json($this->present->attendance($this->labour->recordAttendance($ctx->user, $ctx->actor, $assignmentId, $d)));
     }
@@ -128,6 +138,9 @@ class LabourController extends Controller
             'start_date' => ['required', 'date_format:Y-m-d'], 'end_date' => ['required', 'date_format:Y-m-d'], 'hours' => ['required', 'string', 'max:40', self::TEXT],
             'facilities' => ['nullable', 'string', 'max:500', self::TEXT], 'safety' => ['nullable', 'string', 'max:500', self::TEXT],
             'budget_day_rate' => ['nullable', 'string', 'regex:/^\d{1,9}(\.\d{1,2})?$/'],
+            'shift' => ['nullable', Rule::in(['day', 'night'])], 'urgent' => ['nullable', 'boolean'], 'long_term' => ['nullable', 'boolean'],
+            'qualifications' => ['nullable', 'string', 'max:500', self::TEXT], 'provides' => ['nullable', 'array', 'max:3'],
+            'provides.*' => ['string', 'distinct', Rule::in(LabourService::PROVIDES)],
         ]);
 
         return response()->json($this->present->request($this->labour->createRequest($ctx->user, $ctx->actor, $d), true), 201);

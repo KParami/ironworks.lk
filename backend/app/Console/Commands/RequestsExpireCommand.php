@@ -25,6 +25,7 @@ class RequestsExpireCommand extends Command
         $this->info('Expired rental bookings: '.$rentals->expire());
         $this->info('Expired material orders: '.$materials->expire());
         $this->info('Expired labour requests: '.$labour->expire());
+        $this->info('Check-in locations deleted: '.$labour->purgeLocations());
         $p = $property->expire();
         $this->info("Property listings expired: {$p['expired']}, reminded: {$p['reminded']}; viewing proposals expired: {$p['viewings']}");
         $t = $leases->tick();
