@@ -19,7 +19,11 @@ class LabourRequestFormScreen extends StatefulWidget {
 class _LabourRequestFormScreenState extends State<LabourRequestFormScreen> {
   final _form = GlobalKey<FormState>();
   final _key = IdempotencyKey();
-  final Map<String, String> _v = {'title': '', 'description': '', 'area': '', 'hours': '', 'facilities': '', 'safety': '', 'budget_day_rate': ''};
+  final Map<String, String> _v = {'title': '', 'description': '', 'area': '', 'hours': '', 'facilities': '', 'safety': '', 'budget_day_rate': '', 'qualifications': ''};
+  String _shift = 'day';
+  bool _urgent = false;
+  bool _longTerm = false;
+  final Set<String> _provides = {};
   final List<({String? skill, int quantity})> _positions = [(skill: null, quantity: 1)];
   String? _district;
   String? _start;
@@ -85,6 +89,8 @@ class _LabourRequestFormScreenState extends State<LabourRequestFormScreen> {
         'positions': [for (final p in _positions) {'skill': p.skill, 'quantity': p.quantity}],
         'district': _district, 'area': opt('area'), 'start_date': _start, 'end_date': _end, 'hours': _v['hours']!.trim(),
         'facilities': opt('facilities'), 'safety': opt('safety'), 'budget_day_rate': opt('budget_day_rate'),
+        'shift': _shift, 'urgent': _urgent, 'long_term': _longTerm, 'qualifications': opt('qualifications'),
+        'provides': [for (final p in const ['transport', 'meals', 'accommodation']) if (_provides.contains(p)) p],
       }, _key);
       nav.pop(r['id'] as String?);
     } catch (e) {
@@ -214,6 +220,25 @@ class _LabourRequestFormScreenState extends State<LabourRequestFormScreen> {
             field('facilities', t.labFacilities, max: 500, lines: 2),
             field('safety', t.labSafety, max: 500, lines: 2),
             field('budget_day_rate', t.labBudget, max: 12, re: _money),
+            Text(t.labShift, style: Theme.of(context).textTheme.titleSmall),
+            Wrap(spacing: 6, children: [
+              for (final sh in const ['day', 'night'])
+                ChoiceChip(key: Key('lr-shift-$sh'), label: Text(shiftName(t, sh)), selected: _shift == sh, onSelected: (_) => setState(() => _shift = sh)),
+            ]),
+            field('qualifications', t.labQualifications, max: 500, lines: 2),
+            Text(t.labProvides, style: Theme.of(context).textTheme.titleSmall),
+            Wrap(spacing: 6, children: [
+              for (final p in const ['transport', 'meals', 'accommodation'])
+                FilterChip(
+                  key: Key('lr-prov-$p'),
+                  label: Text(providesName(t, p)),
+                  selected: _provides.contains(p),
+                  onSelected: (on) => setState(() => on ? _provides.add(p) : _provides.remove(p)),
+                ),
+            ]),
+            SwitchListTile(key: const Key('lr-urgent'), contentPadding: EdgeInsets.zero, title: Text(t.labUrgent), subtitle: Text(t.labUrgentHelp),
+                value: _urgent, onChanged: (v) => setState(() => _urgent = v)),
+            SwitchListTile(key: const Key('lr-long'), contentPadding: EdgeInsets.zero, title: Text(t.labLongTerm), value: _longTerm, onChanged: (v) => setState(() => _longTerm = v)),
             Text(t.labPaymentNote, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
             FilledButton(key: const Key('lr-save'), onPressed: _busy ? null : _save, child: Text(t.postRequest)),

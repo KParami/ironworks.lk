@@ -95,7 +95,7 @@ class _LabourFeedScreenState extends State<LabourFeedScreen> {
               child: ListTile(
                 key: Key('lab-f-${r['id']}'),
                 title: Text(r['title'] as String? ?? ''),
-                subtitle: Text('${positionsLine(r)}\n${datesLine(r)} · ${(r['district'] as Map?)?['name'] ?? ''}'),
+                subtitle: Text('${r['urgent'] == true ? '${t.labUrgent} · ' : ''}${positionsLine(r)}\n${datesLine(r)} · ${(r['district'] as Map?)?['name'] ?? ''}'),
                 isThreeLine: true,
                 onTap: () => _open(r['id'] as String),
               ),

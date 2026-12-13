@@ -1,11 +1,15 @@
 import 'api_client.dart';
 import 'idempotency.dart';
+import 'labour_offline_queue.dart';
 
 /// Labour supply (docs/api/openapi tag Labour; IW-092). Nothing is public; every call acts for X-Actor-Id.
 class LabourRepository {
   LabourRepository(this.api);
 
   final ApiClient api;
+
+  /// Days recorded without a connection, sent later (IW-100m).
+  final LabourOfflineQueue queue = LabourOfflineQueue();
 
   static const attendanceStates = ['present', 'late', 'half_day', 'left_early', 'absent'];
 

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api_client.dart';
 import '../../core/app_state.dart';
 import '../../core/billing_repository.dart';
+import '../../core/labour_offline_queue.dart';
 import '../../core/labour_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
@@ -23,6 +25,10 @@ class LabourWorkScreen extends StatefulWidget {
 class _LabourWorkScreenState extends State<LabourWorkScreen> {
   Map<String, dynamic>? _w;
   List<Map<String, dynamic>> _incidents = [];
+  List<Map<String, dynamic>> _queued = [];
+  String? _notice;
+  bool _flushing = false;
+  String _period = 'week';
   String? _error;
   bool _busy = false;
 
@@ -43,9 +49,12 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
       } catch (_) {
         // Keep the last list; the error is not shown because attendance is the main task here.
       }
+      final ids = {for (final a in ((w['assignments'] as List?) ?? const []).cast<Map<String, dynamic>>()) a['id']};
+      final queued = (await repo.queue.items(widget.actorId)).where((e) => ids.contains(e['assignment_id'])).toList();
       if (mounted) {
         setState(() {
           _w = w;
+          _queued = queued;
           _incidents = incidents;
           _error = null;
         });
@@ -171,8 +180,86 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
       ),
     );
     if (data != null) {
-      await _run(() => state.labour.recordDay(widget.actorId, a['id'] as String, data));
+      await _send(a['id'] as String, data);
     }
+  }
+
+  /// Sends a day; without a connection it is kept on this phone with the device time and sent later.
+  Future<void> _send(String assignmentId, Map<String, Object?> data) async {
+    final t = AppLocalizations.of(context);
+    final repo = AppScope.of(context).labour;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await repo.recordDay(widget.actorId, assignmentId, data);
+      await _load();
+    } on ApiException catch (e) {
+      if (e.isOffline) {
+        // A site code cannot be checked offline; the day is sent without it.
+        await repo.queue.add(widget.actorId, assignmentId, {...data}..remove('site_code'));
+        final queued = await repo.queue.items(widget.actorId);
+        if (mounted) {
+          setState(() {
+            _queued = queued.where((q) => (_w?['assignments'] as List? ?? const []).any((a) => (a as Map)['id'] == q['assignment_id'])).toList();
+            _notice = t.labSavedOffline;
+          });
+        }
+      } else if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = errorText(context, e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  /// Sends every waiting day of this request, oldest first. Stops at the first connection failure; a refused day stays
+  /// with the server's reason so the person can correct or discard it.
+  Future<void> _flush() async {
+    final t = AppLocalizations.of(context);
+    final repo = AppScope.of(context).labour;
+    setState(() {
+      _flushing = true;
+      _error = null;
+      _notice = null;
+    });
+    var sent = 0;
+    for (final q in List<Map<String, dynamic>>.of(_queued)) {
+      try {
+        await repo.recordDay(widget.actorId, q['assignment_id'] as String, (q['data'] as Map).cast<String, Object?>());
+        await repo.queue.remove(widget.actorId, q['id'] as String);
+        sent++;
+      } on ApiException catch (e) {
+        if (e.isOffline) {
+          if (mounted) {
+            setState(() => _notice = t.labStillOffline);
+          }
+          break;
+        }
+        await repo.queue.markFailed(widget.actorId, q['id'] as String, e.message.isEmpty ? e.code : e.message);
+      }
+    }
+    if (mounted) {
+      setState(() => _flushing = false);
+      await _load();
+      if (mounted && sent > 0) {
+        setState(() => _notice = t.labSentQueued(sent));
+      }
+    }
+  }
+
+  Future<void> _discard(Map<String, dynamic> q) async {
+    final repo = AppScope.of(context).labour;
+    await repo.queue.remove(widget.actorId, q['id'] as String);
+    await _load();
   }
 
   Future<void> _confirm(Map<String, dynamic> d) async {
@@ -425,6 +512,33 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             if (_error != null) ErrorBanner(message: _error!),
+            if (_notice != null) Card(key: const Key('lab-notice'), child: ListTile(leading: const Icon(Icons.cloud_off_outlined), title: Text(_notice!))),
+            if (_queued.isNotEmpty)
+              Card(
+                key: const Key('lab-queue'),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.labQueued(_queued.length), style: Theme.of(context).textTheme.titleSmall),
+                    Text(t.labQueuedHelp, style: Theme.of(context).textTheme.bodySmall),
+                    for (final q in _queued)
+                      ListTile(
+                        key: Key('lab-q-${q['id']}'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text('${(q['data'] as Map)['work_date']} · ${attendanceName(t, (q['data'] as Map)['status'] as String?)}'),
+                        subtitle: Text([
+                          workerOf(q['assignment_id']),
+                          if (DateTime.tryParse((q['data'] as Map)['device_recorded_at'] as String? ?? '')?.isBefore(DateTime.now().subtract(LabourOfflineQueue.maxAge)) ?? false)
+                            t.labQueuedTooOld,
+                          if (q['error'] != null) q['error'] as String,
+                        ].join(' · ')),
+                        trailing: IconButton(key: Key('lab-q-del-${q['id']}'), tooltip: t.labDiscard, icon: const Icon(Icons.delete_outline),
+                            onPressed: _busy || _flushing ? null : () => _discard(q)),
+                      ),
+                    FilledButton.tonal(key: const Key('lab-q-send'), onPressed: _busy || _flushing ? null : _flush, child: Text(t.labSendNow)),
+                  ]),
+                ),
+              ),
             if (w == null && _error == null) const Center(child: CircularProgressIndicator()),
             if (w != null) ...[
               Text((w['request'] as Map?)?['title'] as String? ?? '', style: Theme.of(context).textTheme.titleLarge),
@@ -455,6 +569,9 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                             attendanceReview(t, d['review'] as String?),
                             if (d['check_in'] != null) '${d['check_in']}–${d['check_out'] ?? ''}',
                             if (d['site_code_verified'] == true) t.labCodeVerified,
+                            if (d['recorded_offline'] == true) t.labEnteredOffline(localTime(d['device_recorded_at'] as String?)),
+                            if (d['location'] != null) t.labLocationAt((d['location'] as Map)['lat'] as String, (d['location'] as Map)['lng'] as String, (d['location'] as Map)['accuracy_m'] as int)
+                            else if (d['location_recorded'] == true) t.labLocationDeleted,
                             if ((d['revision'] as int? ?? 1) > 1) t.labRevision(d['revision'] as int),
                             if (d['customer_note'] != null) t.labCustomerSaid(d['customer_note'] as String),
                             if (d['note'] != null) d['note'] as String,
@@ -527,6 +644,21 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
                       : null,
                   trailing: Text('LKR ${formatLkr(row['amount'] as String?)}'),
                 ),
+              if (((sheet?['weeks'] as List?) ?? const []).isNotEmpty) ...[
+                Wrap(spacing: 6, children: [
+                  ChoiceChip(key: const Key('sheet-week'), label: Text(t.labByWeek), selected: _period == 'week', onSelected: (_) => setState(() => _period = 'week')),
+                  ChoiceChip(key: const Key('sheet-month'), label: Text(t.labByMonth), selected: _period == 'month', onSelected: (_) => setState(() => _period = 'month')),
+                ]),
+                for (final p in ((sheet?[_period == 'week' ? 'weeks' : 'months'] as List?) ?? const []).cast<Map<String, dynamic>>())
+                  ListTile(
+                    key: Key('period-${p['period']}'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_period == 'week' ? t.labWeekOf(p['period'] as String) : p['period'] as String),
+                    subtitle: Text(t.labSheetLine(p['days'] as String, p['overtime_hours'] as String)),
+                    trailing: Text('LKR ${formatLkr(p['amount'] as String?)}'),
+                  ),
+              ],
               Text(t.labSheetTotal(formatLkr(sheet?['total'] as String?)), key: const Key('sheet-total'), style: Theme.of(context).textTheme.titleMedium),
               Text(t.labPaymentNote, style: Theme.of(context).textTheme.bodySmall),
             ],

@@ -28,6 +28,7 @@ class LabourBackend {
   bool offered = false;
   bool recorded = false;
   bool changePending = false;
+  bool offline = false;
   final List<Map<String, dynamic>> incidents = [];
 
   Map<String, dynamic> request({bool mine = true}) => {
@@ -41,7 +42,9 @@ class LabourBackend {
   Map<String, dynamic> offer() => {
         'id': 'o1', 'request_id': 'r1', 'status': offerStatus, 'day_total': '8500.50', 'total': '8500.50', 'terms': 'Wages weekly.', 'valid_until': today,
         'provider': {'actor_id': 'p1', 'name': 'Perera Labour', 'verification': {'scope': 'business'}},
-        'workers': [{'worker_id': 'w1', 'name': 'Sunil', 'skill': 'H.01', 'skill_title': 'Welders', 'experience_years': 6, 'day_rate': '4500.00'},
+        'workers': [{'worker_id': 'w1', 'name': 'Sunil', 'skill': 'H.01', 'skill_title': 'Welders', 'experience_years': 6, 'day_rate': '4500.00',
+            'certificates': [{'name': 'NVQ Level 3', 'issuer': 'TVEC', 'expires_on': null, 'expired': false, 'checked': false},
+              {'name': 'Working at height', 'issuer': null, 'expires_on': '2026-01-01', 'expired': true, 'checked': false}]},
           {'worker_id': 'w2', 'name': 'Nimal', 'skill': 'H.01', 'skill_title': 'Welders', 'experience_years': null, 'day_rate': '4000.50'}],
       };
 
@@ -136,6 +139,9 @@ class LabourBackend {
             offered = true;
             return jsonResponse(offer(), 200);
           case 'POST /api/v1/labour-assignments/as1/attendance':
+            if (offline) {
+              throw http.ClientException('no network');
+            }
             recorded = true;
             return jsonResponse(attendance(), 200);
         }
@@ -198,6 +204,12 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('lr-hours')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('lr-hours')), '8.00–17.00');
+    for (final k in const ['lr-shift-night', 'lr-prov-meals', 'lr-prov-transport', 'lr-urgent']) {
+      await tester.ensureVisible(find.byKey(Key(k)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(k)));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.byKey(const Key('lr-save')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('lr-save')));
@@ -205,6 +217,10 @@ void main() {
 
     final body = b.bodies['POST /api/v1/labour-requests']!;
     expect(body['positions'], [{'skill': 'H.01', 'quantity': 2}]);
+    expect(body['shift'], 'night');
+    expect(body['urgent'], isTrue);
+    expect(body['long_term'], isFalse);
+    expect(body['provides'], ['transport', 'meals']);
     expect(body['district'], 'LK-12');
     expect(body['start_date'], b.today);
     expect(body['end_date'], b.today);
@@ -400,5 +416,65 @@ void main() {
     expect(body['kind'], 'extension');
     expect(body['reason'], 'Roof needs one more day');
     expect(body['new_end_date'], ymd(DateTime.parse(b.today).add(const Duration(days: 1))));
+  });
+
+  testWidgets('customer sees stated certificates as not checked', (tester) async {
+    await start(tester);
+    await bringIntoView(tester, const Key('labour-link'));
+    await tester.tap(find.byKey(const Key('labour-link')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-r-r1')));
+    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lab-certs-w1'));
+    expect(find.text('Certificates (stated by provider, not checked): NVQ Level 3 (TVEC), Working at height — expired'), findsOneWidget);
+  });
+
+  testWidgets('provider records a day offline, it waits on the phone and is sent with the device time', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final b = await start(tester);
+    b.offered = true;
+    b.offerStatus = 'accepted';
+    b.status = 'awarded';
+    await bringIntoView(tester, const Key('supply-labour-link'));
+    await tester.tap(find.byKey(const Key('supply-labour-link')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-f-r1')));
+    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lab-prov-work'));
+    await tester.tap(find.byKey(const Key('lab-prov-work')));
+    await tester.pumpAndSettle();
+
+    b.offline = true;
+    await tester.tap(find.byKey(const Key('day-add-as1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('day-in')), '08:00');
+    await tester.enterText(find.byKey(const Key('day-code')), '482913');
+    await tester.tap(find.byKey(const Key('day-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lab-notice')), findsOneWidget);
+    expect(find.text('Waiting to send: 1'), findsOneWidget);
+    expect(find.byKey(Key('lab-q-as1|${b.today}')), findsOneWidget);
+    expect(b.recorded, isFalse);
+
+    // Still offline: nothing is lost.
+    await tester.tap(find.byKey(const Key('lab-q-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('Still no connection. Try again later.'), findsOneWidget);
+    expect(find.text('Waiting to send: 1'), findsOneWidget);
+
+    b.offline = false;
+    await tester.tap(find.byKey(const Key('lab-q-send')));
+    await tester.pumpAndSettle();
+    final body = b.bodies['POST /api/v1/labour-assignments/as1/attendance']!;
+    expect(body['work_date'], b.today);
+    expect(body['check_in'], '08:00');
+    expect(DateTime.tryParse(body['device_recorded_at'] as String), isNotNull);
+    // A site code cannot be checked offline, and no location is ever queued.
+    expect(body.containsKey('site_code'), isFalse);
+    expect(body.containsKey('location'), isFalse);
+    expect(find.byKey(const Key('lab-queue')), findsNothing);
+    expect(find.text('1 saved day(s) sent.'), findsOneWidget);
   });
 }
