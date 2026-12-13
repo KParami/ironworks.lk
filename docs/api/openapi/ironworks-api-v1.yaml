@@ -32,6 +32,7 @@ tags:
   - {name: Labour}
   - {name: Property}
   - {name: Lease}
+  - {name: Employment}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -4363,6 +4364,303 @@ paths:
             schema: {type: object, properties: {reason: {type: string, description: required to decline or cancel}}}
       responses:
         '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /vacancies:
+    get:
+      tags: [Employment]
+      operationId: searchVacancies
+      description: "Published vacancies of verified employers. Approximate workplace (district/town) only; no phone, NIC or exact address. Applying is always free."
+      security: []
+      parameters:
+        - {name: district, in: query, required: false, schema: {type: string}}
+        - {name: skill, in: query, required: false, schema: {type: string}}
+        - {name: employment_type, in: query, required: false, schema: {type: string}}
+        - {name: shift, in: query, required: false, schema: {type: string}}
+        - {name: work_type, in: query, required: false, schema: {type: string}}
+        - {name: q, in: query, required: false, schema: {type: string}}
+        - {name: page, in: query, required: false, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /vacancies/{vacancyId}:
+    get:
+      tags: [Employment]
+      operationId: getVacancy
+      description: "One published vacancy."
+      security: []
+      parameters:
+        - {name: vacancyId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /vacancies/{vacancyId}/apply:
+    post:
+      tags: [Employment]
+      operationId: applyToVacancy
+      description: "Worker applies. Only the profile fields listed in share are copied to the employer (headline always). One application per vacancy (409 employment.already_applied)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: vacancyId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {share: {type: array, items: {type: string, enum: [skills, experience_years, qualifications, languages, about, available_from]}}, note: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/worker-profile:
+    get:
+      tags: [Employment]
+      operationId: getWorkerProfile
+      description: "Own worker profile (private; shared only per application)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    put:
+      tags: [Employment]
+      operationId: saveWorkerProfile
+      description: "Create or update the worker profile. Needs the WORKER role."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [headline], properties: {headline: {type: string}, skills: {type: array, items: {type: string}}, experience_years: {type: integer}, qualifications: {type: string}, languages: {type: array, items: {type: string}}, available_from: {type: string, format: date}, districts: {type: array, items: {type: string}}, job_types: {type: array, items: {type: string}}, about: {type: string}, alerts: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/job-applications:
+    get:
+      tags: [Employment]
+      operationId: myJobApplications
+      description: "Applications made by the acting worker."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /me/vacancies:
+    get:
+      tags: [Employment]
+      operationId: myVacancies
+      description: "Vacancies of the acting employer, with application counts."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Employment]
+      operationId: createVacancy
+      description: "Create a draft vacancy. Needs the EMPLOYER role."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [title, duties, district, town, work_type, shift, employment_type, pay_basis], properties: {title: {type: string}, duties: {type: string}, source_locale: {type: string, enum: [en, si, ta]}, skills: {type: array, items: {type: string}}, district: {type: string}, town: {type: string}, work_type: {type: string, enum: [on_site, field, mixed]}, shift: {type: string, enum: [day, night, rotating, flexible]}, employment_type: {type: string, enum: [full_time, part_time, contract, temporary]}, pay_basis: {type: string, enum: [hour, day, month, negotiable]}, pay_min: {type: string, description: decimal string}, pay_max: {type: string, description: decimal string}, openings: {type: integer}, requirements: {type: string}, safety: {type: string}, benefits: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/vacancies/{vacancyId}:
+    put:
+      tags: [Employment]
+      operationId: updateVacancy
+      description: "Edit a draft or own vacancy (not while paused by staff)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: vacancyId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [title, duties, district, town, work_type, shift, employment_type, pay_basis], properties: {title: {type: string}, duties: {type: string}, source_locale: {type: string, enum: [en, si, ta]}, skills: {type: array, items: {type: string}}, district: {type: string}, town: {type: string}, work_type: {type: string, enum: [on_site, field, mixed]}, shift: {type: string, enum: [day, night, rotating, flexible]}, employment_type: {type: string, enum: [full_time, part_time, contract, temporary]}, pay_basis: {type: string, enum: [hour, day, month, negotiable]}, pay_min: {type: string, description: decimal string}, pay_max: {type: string, description: decimal string}, openings: {type: integer}, requirements: {type: string}, safety: {type: string}, benefits: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/vacancies/{vacancyId}/{action}:
+    post:
+      tags: [Employment]
+      operationId: vacancyAction
+      description: "publish (verified employer and no_application_fee confirmation required), pause, resume or close."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: vacancyId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [publish, pause, resume, close]}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {no_application_fee: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/vacancies/{vacancyId}/applications:
+    get:
+      tags: [Employment]
+      operationId: vacancyApplications
+      description: "Applications to an own vacancy; each shows only the fields the worker chose to share."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: vacancyId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /job-applications/{applicationId}:
+    get:
+      tags: [Employment]
+      operationId: getJobApplication
+      description: "One application, for its worker or employer only. Opening as employer marks it viewed."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: applicationId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /job-applications/{applicationId}/{action}:
+    post:
+      tags: [Employment]
+      operationId: moveJobApplication
+      description: "Employer: shortlist, interview (note required), offer (note required), reject. Worker: withdraw, accept or decline an offer."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: applicationId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [shortlist, interview, offer, reject, withdraw, accept, decline]}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {note: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /job-applications/{applicationId}/messages:
+    get:
+      tags: [Employment]
+      operationId: jobMessages
+      description: "Messages between the two sides."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: applicationId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Employment]
+      operationId: sendJobMessage
+      description: "Send a message (open applications only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: applicationId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string}}}
+      responses:
+        '201':
           description: OK
           content:
             application/json:

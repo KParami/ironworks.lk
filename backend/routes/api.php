@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContentController;
+use App\Http\Controllers\Api\V1\EmploymentController;
 use App\Http\Controllers\Api\V1\FileController;
 use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -52,6 +53,9 @@ Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->wher
 Route::get('/materials', [MaterialController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.materials.index');
 Route::get('/materials/{productId}', [MaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:120,1')->name('api.v1.materials.show');
 // Equipment rental (IW-091): public browsing and price check.
+// Employment vacancies (IW-094): public board, approximate workplace only.
+Route::get('/vacancies', [EmploymentController::class, 'search'])->middleware(['module:employment,customer', 'throttle:60,1'])->name('api.v1.vacancies.index');
+Route::get('/vacancies/{vacancyId}', [EmploymentController::class, 'show'])->whereUuid('vacancyId')->middleware(['module:employment,customer', 'throttle:120,1'])->name('api.v1.vacancies.show');
 // Industrial property (IW-081): public search and listing pages; never the exact address or point.
 Route::get('/properties', [PropertyController::class, 'search'])->middleware(['module:property,customer', 'throttle:60,1'])->name('api.v1.properties.index');
 Route::get('/properties/{listingId}', [PropertyController::class, 'show'])->whereUuid('listingId')->middleware(['module:property,customer', 'throttle:120,1'])->name('api.v1.properties.show');
@@ -210,6 +214,21 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/property-viewings/{viewingId}/{action}', [PropertyController::class, 'viewingAction'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'alternative', 'decline', 'cancel', 'completed', 'no_show'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.property-viewings.action');
     Route::get('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'messages'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.messages');
     Route::post('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'send'])->whereUuid('inquiryId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.property-inquiries.messages.send');
+
+    // Employment (IW-094) — behind the `employment` module.
+    Route::get('/me/worker-profile', [EmploymentController::class, 'profile'])->middleware('actor:allow-suspended')->name('api.v1.worker-profile.show');
+    Route::put('/me/worker-profile', [EmploymentController::class, 'saveProfile'])->middleware(['module:employment,customer', 'actor'])->name('api.v1.worker-profile.save');
+    Route::post('/vacancies/{vacancyId}/apply', [EmploymentController::class, 'apply'])->whereUuid('vacancyId')->middleware(['module:employment,customer', 'actor', 'idempotent', 'throttle:30,60'])->name('api.v1.vacancies.apply');
+    Route::get('/me/job-applications', [EmploymentController::class, 'myApplications'])->middleware('actor:allow-suspended')->name('api.v1.job-applications.mine');
+    Route::get('/me/vacancies', [EmploymentController::class, 'myVacancies'])->middleware('actor:allow-suspended')->name('api.v1.vacancies.mine');
+    Route::post('/me/vacancies', [EmploymentController::class, 'saveVacancy'])->middleware(['module:employment,provider', 'actor', 'throttle:30,60'])->name('api.v1.vacancies.store');
+    Route::put('/me/vacancies/{vacancyId}', [EmploymentController::class, 'saveVacancy'])->whereUuid('vacancyId')->middleware(['module:employment,provider', 'actor'])->name('api.v1.vacancies.update');
+    Route::post('/me/vacancies/{vacancyId}/{action}', [EmploymentController::class, 'vacancyAction'])->whereUuid('vacancyId')->whereIn('action', ['publish', 'pause', 'resume', 'close'])->middleware(['module:employment,provider', 'actor'])->name('api.v1.vacancies.action');
+    Route::get('/me/vacancies/{vacancyId}/applications', [EmploymentController::class, 'applicationsFor'])->whereUuid('vacancyId')->middleware('actor:allow-suspended')->name('api.v1.vacancies.applications');
+    Route::get('/job-applications/{applicationId}', [EmploymentController::class, 'application'])->whereUuid('applicationId')->middleware('actor:allow-suspended')->name('api.v1.job-applications.show');
+    Route::post('/job-applications/{applicationId}/{action}', [EmploymentController::class, 'move'])->whereUuid('applicationId')->whereIn('action', ['shortlist', 'interview', 'offer', 'reject', 'withdraw', 'accept', 'decline'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.job-applications.move');
+    Route::get('/job-applications/{applicationId}/messages', [EmploymentController::class, 'messages'])->whereUuid('applicationId')->middleware('actor:allow-suspended')->name('api.v1.job-applications.messages');
+    Route::post('/job-applications/{applicationId}/messages', [EmploymentController::class, 'send'])->whereUuid('applicationId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.job-applications.messages.send');
 
     // Lease offers and records (IW-090) — behind the `lease` module.
     Route::get('/lease-terms', [LeaseController::class, 'terms'])->middleware('module:lease')->name('api.v1.lease-terms');

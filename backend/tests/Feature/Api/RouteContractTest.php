@@ -27,6 +27,8 @@ class RouteContractTest extends TestCase
         // Building materials (IW-093): listed products, public fields only.
         'GET /materials', 'GET /materials/{productId}',
         'GET /properties', 'GET /properties/{listingId}',
+        // Employment (IW-094): published vacancies, approximate workplace only.
+        'GET /vacancies', 'GET /vacancies/{vacancyId}',
     ];
 
     /** @return array<string, true> "METHOD /path" from the OpenAPI file (simple line parser for our layout). */

@@ -78,6 +78,7 @@
       <a href="{{ route('admin.materials.index') }}" @if (request()->routeIs('admin.materials.*')) aria-current="page" @endif>{{ __('admin.nav.materials') }}</a>
       <a href="{{ route('admin.labour.index') }}" @if (request()->routeIs('admin.labour.*')) aria-current="page" @endif>{{ __('admin.nav.labour') }}</a>
       <a href="{{ route('admin.property.index') }}" @if (request()->routeIs('admin.property.*')) aria-current="page" @endif>{{ __('admin.nav.property') }}</a>
+      <a href="{{ route('admin.employment.index') }}" @if (request()->routeIs('admin.employment.*')) aria-current="page" @endif>{{ __('admin.nav.employment') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
       <a href="{{ route('admin.providers.index') }}" @if (request()->routeIs('admin.providers.*')) aria-current="page" @endif>{{ __('admin.nav.providers') }}</a>
