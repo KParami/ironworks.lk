@@ -92,7 +92,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-096 | Report/block part 2: provider profiles, conversations with consented evidence, block by target; website boxes (ADD-71) | `feature/IW-096-report-block-2` | Merged PR #74 | SafetyTest, SiteSafetyTest |
 | IW-096m | App report/block on all conversations and provider profiles, attach-messages option, block by target (ADD-72) | `feature/IW-096m-report-block-app` | Merged PR #75 | safety_test (CI) |
 | IW-097 | Property search part 2: radius on public points, compare up to 4, saved searches with daily alerts; website (ADD-73) | `feature/IW-097-property-search-2` | Merged PR #76 | PropertyTest, SitePropertyTest |
-| IW-097m | App saved searches, compare, saved-search notifications (ADD-74) | `feature/IW-097m-property-search-app` | In review | property_test (CI) |
+| IW-097m | App saved searches, compare, saved-search notifications (ADD-74) | `feature/IW-097m-property-search-app` | Merged PR #77 | property_test (CI) |
+| IW-098 | Materials part 2 backend: RFQ/BOQ, immutable supplier quote versions, exact-version award, messages (ADD-75) | `feature/IW-098-material-rfq` | In review | MaterialRfqTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

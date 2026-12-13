@@ -56,6 +56,7 @@ class SafetyService
         'quote' => ['SELECT q.provider_actor_id AS a, r.customer_actor_id AS b FROM quotes q JOIN service_requests r ON r.id = q.request_id WHERE q.id = ?', 'quote_messages', 'quote_id'],
         'rental_booking' => ['SELECT provider_actor_id AS a, customer_actor_id AS b FROM rental_bookings WHERE id = ?', 'rental_messages', 'booking_id'],
         'material_order' => ['SELECT supplier_actor_id AS a, customer_actor_id AS b FROM material_orders WHERE id = ?', 'material_messages', 'order_id'],
+        'material_quote' => ['SELECT q.supplier_actor_id AS a, r.customer_actor_id AS b FROM material_quotes q JOIN material_rfqs r ON r.id = q.rfq_id WHERE q.id = ?', 'material_quote_messages', 'quote_id'],
         'labour_offer' => ['SELECT o.provider_actor_id AS a, r.customer_actor_id AS b FROM labour_offers o JOIN labour_requests r ON r.id = o.request_id WHERE o.id = ?', 'labour_messages', 'offer_id'],
         'property_inquiry' => ['SELECT l.actor_id AS a, i.seeker_actor_id AS b FROM property_inquiries i JOIN property_listings l ON l.id = i.listing_id WHERE i.id = ?', 'property_messages', 'inquiry_id'],
         'job_application' => ['SELECT v.employer_actor_id AS a, j.worker_actor_id AS b FROM job_applications j JOIN job_vacancies v ON v.id = j.vacancy_id WHERE j.id = ?', 'job_messages', 'application_id'],

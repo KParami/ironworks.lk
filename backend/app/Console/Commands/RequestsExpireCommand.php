@@ -6,6 +6,7 @@ use App\Domain\Employment\Services\EmploymentService;
 use App\Domain\Jobs\Services\RequestService;
 use App\Domain\Labour\Services\LabourService;
 use App\Domain\Materials\Services\MaterialService;
+use App\Domain\Materials\Services\RfqService;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Property\Services\LeaseService;
 use App\Domain\Property\Services\PropertyService;
@@ -18,7 +19,7 @@ class RequestsExpireCommand extends Command
 
     protected $description = 'Close service requests whose quoting period ended, expire unanswered rental, material and labour requests, and delete read notifications older than 90 days';
 
-    public function handle(RequestService $requests, RentalService $rentals, MaterialService $materials, LabourService $labour, PropertyService $property, LeaseService $leases, EmploymentService $jobs, NotificationService $notifications): int
+    public function handle(RequestService $requests, RentalService $rentals, MaterialService $materials, LabourService $labour, PropertyService $property, LeaseService $leases, EmploymentService $jobs, RfqService $rfqs, NotificationService $notifications): int
     {
         $this->info('Expired requests: '.$requests->expire());
         $this->info('Expired rental bookings: '.$rentals->expire());
@@ -29,6 +30,7 @@ class RequestsExpireCommand extends Command
         $t = $leases->tick();
         $this->info("Leases started: {$t['activated']}; lease offers expired: {$t['expired_offers']}");
         $this->info('Vacancies expired: '.$jobs->expire());
+        $this->info('Material quote requests closed: '.$rfqs->closeDue());
         $this->info('Old notifications deleted: '.$notifications->purge());
 
         return self::SUCCESS;

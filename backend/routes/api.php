@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LabourController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\MaterialController;
+use App\Http\Controllers\Api\V1\MaterialRfqController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
@@ -163,6 +164,20 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/material-orders/{orderId}/issues', [MaterialController::class, 'act'])->whereUuid('orderId')->defaults('action', 'issues')->middleware('actor')->name('api.v1.material-orders.issues');
     Route::post('/material-issues/{issueId}/agree', [MaterialController::class, 'answerIssue'])->whereUuid('issueId')->defaults('action', 'agree')->middleware('actor')->name('api.v1.material-issues.agree');
     Route::post('/material-issues/{issueId}/reject', [MaterialController::class, 'answerIssue'])->whereUuid('issueId')->defaults('action', 'reject')->middleware('actor')->name('api.v1.material-issues.reject');
+    // Material requests for quotation (IW-098).
+    Route::post('/material-rfqs', [MaterialRfqController::class, 'store'])->middleware(['module:materials,customer', 'actor', 'idempotent', 'throttle:20,60'])->name('api.v1.material-rfqs.store');
+    Route::get('/me/material-rfqs', [MaterialRfqController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.material-rfqs.mine');
+    Route::get('/me/material-rfqs/{rfqId}', [MaterialRfqController::class, 'show'])->whereUuid('rfqId')->middleware('actor:allow-suspended')->name('api.v1.material-rfqs.show');
+    Route::post('/me/material-rfqs/{rfqId}/{action}', [MaterialRfqController::class, 'action'])->whereUuid('rfqId')->whereIn('action', ['close', 'cancel'])->middleware('actor')->name('api.v1.material-rfqs.action');
+    Route::post('/me/material-rfqs/{rfqId}/accept', [MaterialRfqController::class, 'accept'])->whereUuid('rfqId')->middleware(['actor', 'idempotent'])->name('api.v1.material-rfqs.accept');
+    Route::get('/material-rfqs', [MaterialRfqController::class, 'feed'])->middleware(['module:materials,provider', 'actor:allow-suspended'])->name('api.v1.material-rfqs.feed');
+    Route::get('/material-rfqs/{rfqId}', [MaterialRfqController::class, 'forSupplier'])->whereUuid('rfqId')->middleware('actor:allow-suspended')->name('api.v1.material-rfqs.supplier');
+    Route::post('/material-rfqs/{rfqId}/quotes', [MaterialRfqController::class, 'submit'])->whereUuid('rfqId')->middleware(['module:materials,provider', 'actor', 'throttle:60,60'])->name('api.v1.material-quotes.submit');
+    Route::get('/me/material-quotes', [MaterialRfqController::class, 'myQuotes'])->middleware('actor:allow-suspended')->name('api.v1.material-quotes.mine');
+    Route::get('/material-quotes/{quoteId}', [MaterialRfqController::class, 'quote'])->whereUuid('quoteId')->middleware('actor:allow-suspended')->name('api.v1.material-quotes.show');
+    Route::post('/material-quotes/{quoteId}/withdraw', [MaterialRfqController::class, 'withdraw'])->whereUuid('quoteId')->middleware('actor')->name('api.v1.material-quotes.withdraw');
+    Route::get('/material-quotes/{quoteId}/messages', [MaterialRfqController::class, 'messages'])->whereUuid('quoteId')->middleware('actor:allow-suspended')->name('api.v1.material-quotes.messages');
+    Route::post('/material-quotes/{quoteId}/messages', [MaterialRfqController::class, 'send'])->whereUuid('quoteId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.material-quotes.messages.send');
     Route::get('/material-orders/{orderId}/messages', [MaterialController::class, 'messages'])->whereUuid('orderId')->middleware('actor:allow-suspended')->name('api.v1.material-orders.messages');
     Route::post('/material-orders/{orderId}/messages', [MaterialController::class, 'send'])->whereUuid('orderId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.material-orders.messages.send');
     // Equipment rental (IW-091): provider items, units and calendar; bookings for both sides.
