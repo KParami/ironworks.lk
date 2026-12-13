@@ -30,6 +30,7 @@ tags:
   - {name: Rentals}
   - {name: Materials}
   - {name: Labour}
+  - {name: Property}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -3722,6 +3723,442 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /properties:
+    get:
+      tags: [Property]
+      operationId: searchProperties
+      description: "Published listings of verified owners. Approximate point only; never the exact address or coordinates."
+      security: []
+      parameters:
+        - {name: district, in: query, required: false, schema: {type: string}}
+        - {name: town, in: query, required: false, schema: {type: string}}
+        - {name: category, in: query, required: false, schema: {type: string}}
+        - {name: purpose, in: query, required: false, schema: {type: string}}
+        - {name: min_area, in: query, required: false, schema: {type: number}}
+        - {name: max_area, in: query, required: false, schema: {type: number}}
+        - {name: max_rent, in: query, required: false, schema: {type: number}}
+        - {name: period, in: query, required: false, schema: {type: string}}
+        - {name: three_phase, in: query, required: false, schema: {type: boolean}}
+        - {name: truck_access, in: query, required: false, schema: {type: boolean}}
+        - {name: verified, in: query, required: false, schema: {type: boolean}}
+        - {name: available_by, in: query, required: false, schema: {type: string}}
+        - {name: q, in: query, required: false, schema: {type: string}}
+        - {name: sort, in: query, required: false, schema: {type: string}}
+        - {name: page, in: query, required: false, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /properties/{listingId}:
+    get:
+      tags: [Property]
+      operationId: showProperty
+      description: "One published listing (public shape)."
+      security: []
+      parameters:
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-listings:
+    get:
+      tags: [Property]
+      operationId: listMyPropertyListings
+      description: "My listings with status, exact address and open inquiries (owner only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Property]
+      operationId: createPropertyListing
+      description: "Create a draft listing (PROPERTY_PROVIDER; pending owners may prepare drafts)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [category, for_rent, for_lease, title, description, district, town, floor_area, available_from, price_period], description: 'exact_address, lat and lng are private (encrypted; public point is coarsened to about 2 km)', properties: {category: {type: string}, for_rent: {type: boolean}, for_lease: {type: boolean}, lister: {type: string, enum: [owner, agent]}, title: {type: string}, description: {type: string}, district: {type: string}, town: {type: string}, lat: {type: number}, lng: {type: number}, exact_address: {type: string}, floor_area: {type: number}, area_unit: {type: string, enum: [sqft, sqm]}, available_from: {type: string, format: date}, price_period: {type: string, enum: [day, month, year, negotiable]}, rent: {type: string}, deposit: {type: string}, advance: {type: string}, service_charge: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-listings/{listingId}:
+    get:
+      tags: [Property]
+      operationId: showMyPropertyListing
+      description: "My listing (owner shape)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    put:
+      tags: [Property]
+      operationId: updatePropertyListing
+      description: "Edit my listing; a published listing goes back to review."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [category, for_rent, for_lease, title, description, district, town, floor_area, available_from, price_period], description: 'exact_address, lat and lng are private (encrypted; public point is coarsened to about 2 km)', properties: {category: {type: string}, for_rent: {type: boolean}, for_lease: {type: boolean}, lister: {type: string, enum: [owner, agent]}, title: {type: string}, description: {type: string}, district: {type: string}, town: {type: string}, lat: {type: number}, lng: {type: number}, exact_address: {type: string}, floor_area: {type: number}, area_unit: {type: string, enum: [sqft, sqm]}, available_from: {type: string, format: date}, price_period: {type: string, enum: [day, month, year, negotiable]}, rent: {type: string}, deposit: {type: string}, advance: {type: string}, service_charge: {type: string}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-listings/{listingId}/{action}:
+    post:
+      tags: [Property]
+      operationId: propertyListingAction
+      description: "submit (verified owner) | withdraw | reconfirm availability."
+      parameters:
+        - {name: action, in: path, required: true, schema: {type: string, enum: [submit, withdraw, reconfirm]}}
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-listings/{listingId}/occupancy:
+    put:
+      tags: [Property]
+      operationId: setPropertyOccupancy
+      description: "Set occupancy (independent of moderation status)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [occupancy], properties: {occupancy: {type: string, enum: [available, under_negotiation, held, leased, unavailable]}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-inquiries/received:
+    get:
+      tags: [Property]
+      operationId: listReceivedPropertyInquiries
+      description: "Inquiries about my listings."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listing, in: query, required: false, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-favorites:
+    get:
+      tags: [Property]
+      operationId: listPropertyFavorites
+      description: "My favourite listings."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /properties/{listingId}/favorite:
+    put:
+      tags: [Property]
+      operationId: addPropertyFavorite
+      description: "Add to favourites."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    delete:
+      tags: [Property]
+      operationId: removePropertyFavorite
+      description: "Remove from favourites."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /properties/{listingId}/inquiries:
+    post:
+      tags: [Property]
+      operationId: createPropertyInquiry
+      description: "Ask the owner about a listing; one open inquiry per seeker and listing."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [purpose, intended_use], properties: {purpose: {type: string, enum: [rent, lease]}, area_needed: {type: number}, move_in: {type: string, format: date}, duration_months: {type: integer}, budget: {type: string}, intended_use: {type: string}, message: {type: string}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/property-inquiries:
+    get:
+      tags: [Property]
+      operationId: listMyPropertyInquiries
+      description: "My inquiries as a seeker; exact address only when disclosed or after a confirmed viewing."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-inquiries/{inquiryId}:
+    get:
+      tags: [Property]
+      operationId: showPropertyInquiry
+      description: "An inquiry, for the seeker or the owner."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-inquiries/{inquiryId}/{action}:
+    post:
+      tags: [Property]
+      operationId: propertyInquiryAction
+      description: "Owner: answer | request_details | decline | share_address (consent logged). Seeker: close."
+      parameters:
+        - {name: action, in: path, required: true, schema: {type: string, enum: [answer, request_details, decline, share_address, close]}}
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {text: {type: string, description: required to answer, request details or decline}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-inquiries/{inquiryId}/viewings:
+    post:
+      tags: [Property]
+      operationId: proposePropertyViewing
+      description: "Propose a viewing time (not a tenancy commitment)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [starts_at], properties: {starts_at: {type: string, format: date-time}, minutes: {type: integer, minimum: 15, maximum: 240}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-viewings/{viewingId}/{action}:
+    post:
+      tags: [Property]
+      operationId: propertyViewingAction
+      description: "confirm | alternative (owner) | decline | cancel (reason) | completed | no_show (owner, after start). Confirmed exclusive viewings cannot overlap."
+      parameters:
+        - {name: action, in: path, required: true, schema: {type: string, enum: [confirm, alternative, decline, cancel, completed, no_show]}}
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: viewingId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, description: required to cancel}, starts_at: {type: string, format: date-time, description: required for alternative}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-inquiries/{inquiryId}/messages:
+    get:
+      tags: [Property]
+      operationId: listPropertyMessages
+      description: "Messages between seeker and owner."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      tags: [Property]
+      operationId: sendPropertyMessage
+      description: "Send a message (module messaging)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
       requestBody:
         required: true
         content:

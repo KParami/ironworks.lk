@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyController;
+use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\PublicConfigController;
 use App\Http\Controllers\Api\V1\RentalController;
@@ -50,6 +51,9 @@ Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->wher
 Route::get('/materials', [MaterialController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.materials.index');
 Route::get('/materials/{productId}', [MaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:120,1')->name('api.v1.materials.show');
 // Equipment rental (IW-091): public browsing and price check.
+// Industrial property (IW-081): public search and listing pages; never the exact address or point.
+Route::get('/properties', [PropertyController::class, 'search'])->middleware(['module:property,customer', 'throttle:60,1'])->name('api.v1.properties.index');
+Route::get('/properties/{listingId}', [PropertyController::class, 'show'])->whereUuid('listingId')->middleware(['module:property,customer', 'throttle:120,1'])->name('api.v1.properties.show');
 Route::get('/rentals', [RentalController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.rentals.index');
 Route::get('/rentals/{itemId}', [RentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:120,1')->name('api.v1.rentals.show');
 Route::get('/rentals/{itemId}/price', [RentalController::class, 'price'])->whereUuid('itemId')->middleware('throttle:60,1')->name('api.v1.rentals.price');
@@ -185,6 +189,26 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/rental-bookings/{bookingId}/complete', [RentalController::class, 'act'])->whereUuid('bookingId')->defaults('action', 'complete')->middleware('actor')->name('api.v1.rental-bookings.complete');
     Route::post('/rental-charges/{chargeId}/accept', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'accept')->middleware('actor')->name('api.v1.rental-charges.accept');
     Route::post('/rental-charges/{chargeId}/dispute', [RentalController::class, 'charge'])->whereUuid('chargeId')->defaults('action', 'dispute')->middleware('actor')->name('api.v1.rental-charges.dispute');
+
+    // Industrial property (IW-081).
+    Route::get('/me/property-listings', [PropertyController::class, 'mine'])->middleware('actor:allow-suspended')->name('api.v1.property-listings.mine');
+    Route::post('/me/property-listings', [PropertyController::class, 'save'])->middleware(['module:property,provider', 'actor', 'throttle:30,60'])->name('api.v1.property-listings.store');
+    Route::get('/me/property-listings/{listingId}', [PropertyController::class, 'ownShow'])->whereUuid('listingId')->middleware('actor:allow-suspended')->name('api.v1.property-listings.show');
+    Route::put('/me/property-listings/{listingId}', [PropertyController::class, 'save'])->whereUuid('listingId')->middleware(['module:property,provider', 'actor'])->name('api.v1.property-listings.update');
+    Route::post('/me/property-listings/{listingId}/{action}', [PropertyController::class, 'ownerAction'])->whereUuid('listingId')->whereIn('action', ['submit', 'withdraw', 'reconfirm'])->middleware(['module:property,provider', 'actor'])->name('api.v1.property-listings.action');
+    Route::put('/me/property-listings/{listingId}/occupancy', [PropertyController::class, 'occupancy'])->whereUuid('listingId')->middleware('actor')->name('api.v1.property-listings.occupancy');
+    Route::get('/me/property-inquiries/received', [PropertyController::class, 'received'])->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.received');
+    Route::get('/me/property-favorites', [PropertyController::class, 'favorites'])->middleware('actor:allow-suspended')->name('api.v1.property-favorites.index');
+    Route::put('/properties/{listingId}/favorite', [PropertyController::class, 'favorite'])->whereUuid('listingId')->middleware(['module:property,customer', 'actor'])->name('api.v1.property-favorites.add');
+    Route::delete('/properties/{listingId}/favorite', [PropertyController::class, 'favorite'])->whereUuid('listingId')->middleware('actor')->name('api.v1.property-favorites.remove');
+    Route::post('/properties/{listingId}/inquiries', [PropertyController::class, 'inquire'])->whereUuid('listingId')->middleware(['module:property,customer', 'actor', 'idempotent', 'throttle:20,60'])->name('api.v1.property-inquiries.store');
+    Route::get('/me/property-inquiries', [PropertyController::class, 'myInquiries'])->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.mine');
+    Route::get('/property-inquiries/{inquiryId}', [PropertyController::class, 'inquiry'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.show');
+    Route::post('/property-inquiries/{inquiryId}/{action}', [PropertyController::class, 'inquiryAction'])->whereUuid('inquiryId')->whereIn('action', ['answer', 'request_details', 'decline', 'share_address', 'close'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.property-inquiries.action');
+    Route::post('/property-inquiries/{inquiryId}/viewings', [PropertyController::class, 'proposeViewing'])->whereUuid('inquiryId')->middleware(['module:property,customer', 'actor', 'throttle:30,60'])->name('api.v1.property-viewings.store');
+    Route::post('/property-viewings/{viewingId}/{action}', [PropertyController::class, 'viewingAction'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'alternative', 'decline', 'cancel', 'completed', 'no_show'])->middleware(['actor', 'throttle:60,1'])->name('api.v1.property-viewings.action');
+    Route::get('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'messages'])->whereUuid('inquiryId')->middleware('actor:allow-suspended')->name('api.v1.property-inquiries.messages');
+    Route::post('/property-inquiries/{inquiryId}/messages', [PropertyController::class, 'send'])->whereUuid('inquiryId')->middleware(['module:messaging', 'actor', 'throttle:60,1'])->name('api.v1.property-inquiries.messages.send');
 
     // Labour supply (IW-092) — never public.
     Route::get('/me/labour-workers', [LabourController::class, 'workers'])->middleware('actor:allow-suspended')->name('api.v1.labour-workers.index');

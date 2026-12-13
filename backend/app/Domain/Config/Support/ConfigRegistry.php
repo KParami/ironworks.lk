@@ -13,7 +13,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
  */
 final class ConfigRegistry
 {
-    public const SCHEMA_VERSION = 14; // 14: labour supply (IW-092); 13: building materials (IW-093); 12: equipment rental (IW-091); 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
+    public const SCHEMA_VERSION = 15; // 15: industrial property (IW-081); 14: labour supply (IW-092); 13: building materials (IW-093); 12: equipment rental (IW-091); 11: advert rules (IW-071b); 5: retention (IW-018); 6: privacy due days (IW-018b); 7: verification validity (IW-017); 8: company, billing, mail sender (IW-028a); 9: support SLA (IW-043); 10: payment methods (IW-072)
     // 4: // 4: open districts (IW-023)
     // 3: // 3: theme tokens + home sections per mode (IW-027)
     // 2: // 2: per-module, per-mode switches replace the two boolean feature keys (IW-026)
@@ -128,6 +128,10 @@ final class ConfigRegistry
         // Labour supply (IW-092): how long a request stays open for offers, open requests per customer.
         $defs[] = new ConfigDefinition('labour.request_days', ConfigDefinition::INT, 14, false, 'labour', ['min' => 1, 'max' => 60]);
         $defs[] = new ConfigDefinition('labour.max_open_requests', ConfigDefinition::INT, 5, false, 'labour', ['min' => 1, 'max' => 50]);
+        // Industrial property (IW-081): days before an owner must reconfirm availability, open inquiries per seeker, re-review after edits.
+        $defs[] = new ConfigDefinition('property.reconfirm_days', ConfigDefinition::INT, 30, false, 'property', ['min' => 7, 'max' => 90]);
+        $defs[] = new ConfigDefinition('property.max_open_inquiries', ConfigDefinition::INT, 10, false, 'property', ['min' => 1, 'max' => 50]);
+        $defs[] = new ConfigDefinition('property.review_edits', ConfigDefinition::BOOL, true, false, 'property');
         // Email sender shown to people (OD-24: hosting mailbox). SMTP host/user/password live only in the server .env.
         $defs[] = new ConfigDefinition('mail.from_name', ConfigDefinition::TEXT, 'IRONWORKS.LK', false, 'mail', ['max_length' => 80]);
         $defs[] = new ConfigDefinition('mail.from_address', ConfigDefinition::EMAIL, '', false, 'mail');
