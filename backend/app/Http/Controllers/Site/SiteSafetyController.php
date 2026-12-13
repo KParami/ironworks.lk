@@ -9,6 +9,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Rentals\Services\RentalPresenter;
 use App\Domain\Trust\Models\ActorBlock;
 use App\Domain\Trust\Services\SafetyService;
+use App\Http\Controllers\Api\V1\SafetyController as ApiSafety;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -42,9 +43,11 @@ class SiteSafetyController extends Controller
         $this->on();
         [$user, $actor] = $this->me($request);
         $d = $request->validate([
-            'target_type' => ['required', Rule::in(array_keys(SafetyService::TARGETS))], 'target_id' => ['required', 'uuid'],
+            ...ApiSafety::targetRules(),
             'reason' => ['required', Rule::in(SafetyService::REASONS)], 'details' => ['nullable', 'string', 'max:2000', 'not_regex:/[<>]/'],
+            'include_messages' => ['nullable', 'boolean'],
         ]);
+        $d['include_messages'] = $request->boolean('include_messages');
         try {
             $this->safety->report($user, $actor, $d);
         } catch (DomainException $e) {
@@ -60,6 +63,25 @@ class SiteSafetyController extends Controller
         [$user, $actor] = $this->me($request);
         try {
             $this->safety->block($user, $actor, $actorId);
+        } catch (DomainException $e) {
+            if ($e->status === 404) {
+                abort(404);
+            }
+
+            return back()->withErrors(['safety' => __('errors.'.$e->errorCode)]);
+        }
+
+        return back()->with('status', __('site.sf_blocked'));
+    }
+
+    /** Block the owner of a listing/profile or the other side of a conversation. */
+    public function blockTarget(Request $request): RedirectResponse
+    {
+        $this->on();
+        [$user, $actor] = $this->me($request);
+        $d = $request->validate(ApiSafety::targetRules());
+        try {
+            $this->safety->blockTarget($user, $actor, $d['target_type'], $d['target_id'], $d['conversation_kind'] ?? null);
         } catch (DomainException $e) {
             if ($e->status === 404) {
                 abort(404);

@@ -47,4 +47,5 @@
     </form>
   @endif
 </div>
+@include('site.safety._conversation', ['kind' => 'job_application', 'id' => $a['id']])
 @endsection

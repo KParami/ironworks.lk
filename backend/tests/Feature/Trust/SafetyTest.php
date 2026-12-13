@@ -6,6 +6,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
+use App\Domain\Providers\Models\ProviderProfile;
 use App\Domain\Staff\Services\StaffAccountService;
 use App\Domain\Staff\Support\StaffRole;
 use App\Domain\Staff\Support\Totp;
@@ -179,9 +180,57 @@ class SafetyTest extends TestCase
             }
         }
         // Every module that sends messages or starts contact checks blocks (review guard: a new module must add it).
+        $this->assertSame(array_keys(SafetyService::CONVERSATIONS), ['quote', 'rental_booking', 'material_order', 'labour_offer', 'property_inquiry', 'job_application']);
         foreach (['Jobs/Services/RequestService.php' => 2, 'Rentals/Services/RentalService.php' => 2, 'Property/Services/PropertyService.php' => 2,
             'Labour/Services/LabourService.php' => 2, 'Materials/Services/MaterialService.php' => 2, 'Employment/Services/EmploymentService.php' => 2] as $file => $n) {
             $this->assertSame($n, substr_count((string) file_get_contents(app_path('Domain/'.$file)), 'SafetyService::guard('), $file);
         }
+    }
+
+    public function test_conversation_report_with_consented_messages_and_block_without_account_id(): void
+    {
+        $w = $this->worker;
+        $e = $this->employer;
+        $a = $this->postJson("/api/v1/vacancies/{$this->vacancy}/apply", [], $this->h($w, true))->assertCreated()->json('id');
+        $this->postJson("/api/v1/job-applications/{$a}/messages", ['body' => 'Hello, is the job still open?'], $this->h($w))->assertCreated();
+        $this->postJson("/api/v1/job-applications/{$a}/messages", ['body' => 'Yes. Pay LKR 5,000 registration first.'], $this->h($e))->assertCreated();
+        $conv = ['target_type' => 'conversation', 'target_id' => $a, 'conversation_kind' => 'job_application'];
+
+        // Kind is required; strangers get 404 (no existence oracle).
+        $this->postJson('/api/v1/reports', ['target_type' => 'conversation', 'target_id' => $a, 'reason' => 'scam'], $this->h($w, true))->assertStatus(422);
+        $stranger = $this->withRole('+94700002009', 'WORKER');
+        $this->postJson('/api/v1/reports', $conv + ['reason' => 'scam'], $this->h($stranger, true))->assertNotFound();
+        $this->postJson('/api/v1/me/blocks', $conv, $this->h($stranger))->assertNotFound();
+
+        $r = $this->postJson('/api/v1/reports', $conv + ['reason' => 'fee_request', 'include_messages' => true], $this->h($w, true))
+            ->assertCreated()->assertJsonPath('messages_attached', true)->json();
+        $row = SafetyReport::query()->findOrFail($r['id']);
+        $this->assertSame($e->personalActor->id, $row->target_actor_id);
+        $this->assertSame('job_application:'.$a, $row->context);
+        $this->assertSame(['reporter', 'other'], array_column($row->evidence, 'from'));
+        $this->assertStringNotContainsString($e->personalActor->id, json_encode($row->evidence));
+        // Without consent nothing is copied.
+        $plain = $this->postJson('/api/v1/reports', $conv + ['reason' => 'abusive'], $this->h($e, true))->assertCreated()->assertJsonPath('messages_attached', false)->json('id');
+        $this->assertNull(SafetyReport::query()->findOrFail($plain)->evidence);
+
+        // Staff see the consented messages only on that report.
+        $this->moderator();
+        $this->get(self::ADMIN.'/reports')->assertOk()->assertSee('Pay LKR 5,000 registration first.')->assertSee('Job application conversation');
+
+        // Block the other side from inside the conversation.
+        $this->postJson('/api/v1/me/blocks', $conv, $this->h($w))->assertOk()->assertJsonPath('actor_id', $e->personalActor->id);
+        $this->postJson("/api/v1/job-applications/{$a}/messages", ['body' => 'Hi'], $this->h($e))->assertForbidden()->assertJsonPath('error.code', 'safety.blocked');
+        // Listing owners can also be blocked by listing id; own listing cannot.
+        $this->postJson('/api/v1/me/blocks', ['target_type' => 'job_vacancy', 'target_id' => $this->vacancy], $this->h($e))->assertStatus(409)->assertJsonPath('error.code', 'safety.self');
+    }
+
+    public function test_provider_profile_can_be_reported(): void
+    {
+        $profile = ProviderProfile::query()->forceCreate(['actor_id' => $this->employer->personalActor->id, 'public_name' => 'Perera Engineering']);
+        $this->postJson('/api/v1/reports', ['target_type' => 'provider_profile', 'target_id' => $profile->id, 'reason' => 'fake'], $this->h($this->worker, true))->assertCreated();
+        $this->assertSame($this->employer->personalActor->id, SafetyReport::query()->sole()->target_actor_id);
+        $this->postJson('/api/v1/reports', ['target_type' => 'provider_profile', 'target_id' => $profile->id, 'reason' => 'fake'], $this->h($this->employer, true))->assertStatus(409);
+        $this->moderator();
+        $this->get(self::ADMIN.'/reports')->assertOk()->assertSee('Perera Engineering');
     }
 }

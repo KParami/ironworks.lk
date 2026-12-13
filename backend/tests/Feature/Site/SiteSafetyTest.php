@@ -3,6 +3,7 @@
 namespace Tests\Feature\Site;
 
 use App\Domain\Catalog\Models\Category;
+use App\Domain\Employment\Models\JobApplication;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
 use App\Domain\Trust\Models\ActorBlock;
@@ -92,5 +93,29 @@ class SiteSafetyTest extends TestCase
         $this->get(self::SITE.'/?lang=en')->assertDontSee(route('site.safety.blocks'), false);
         $this->post(self::SITE.'/report', ['target_type' => 'job_vacancy', 'target_id' => $this->vacancy, 'reason' => 'scam'])->assertNotFound();
         $this->post(self::SITE."/blocks/{$this->employer->personalActor->id}")->assertNotFound();
+    }
+
+    public function test_report_and_block_from_inside_a_conversation(): void
+    {
+        $this->signIn('+94700000974');
+        $this->post(self::SITE.'/my-worker-profile', ['become_worker' => '1']);
+        $this->post(self::SITE.'/my-worker-profile', ['headline' => 'Welder']);
+        $this->post(self::SITE."/jobs/{$this->vacancy}/apply", ['share' => []])->assertRedirect();
+        $a = JobApplication::query()->sole();
+        $this->post(self::SITE."/my-job-applications/{$a->id}/message", ['body' => 'When is the interview?']);
+        $this->get(self::SITE."/my-job-applications/{$a->id}?lang=en")->assertOk()->assertSee(__('site.sf_conv_title', [], 'en'))->assertSee(__('site.sf_include_messages', [], 'en'));
+
+        $this->post(self::SITE.'/report', ['target_type' => 'conversation', 'target_id' => $a->id, 'conversation_kind' => 'job_application', 'reason' => 'abusive', 'include_messages' => '1'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $r = SafetyReport::query()->sole();
+        $this->assertSame($this->employer->personalActor->id, $r->target_actor_id);
+        $this->assertSame('When is the interview?', $r->evidence[0]['body']);
+
+        $this->post(self::SITE.'/blocks', ['target_type' => 'conversation', 'target_id' => $a->id, 'conversation_kind' => 'job_application'])->assertRedirect();
+        $this->assertSame($this->employer->personalActor->id, ActorBlock::query()->sole()->blocked_actor_id);
+        // Someone outside the conversation gets 404.
+        $this->post(self::SITE.'/sign-out');
+        $this->signIn('+94700000975');
+        $this->post(self::SITE.'/blocks', ['target_type' => 'conversation', 'target_id' => $a->id, 'conversation_kind' => 'job_application'])->assertNotFound();
     }
 }

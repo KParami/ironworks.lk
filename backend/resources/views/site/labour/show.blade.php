@@ -64,5 +64,6 @@
       <button class="btn" type="submit">{{ __('site.send') }}</button>
     </form>
   </div>
+  @include('site.safety._conversation', ['kind' => 'labour_offer', 'id' => $thread['id']])
 @endif
 @endsection

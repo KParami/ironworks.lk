@@ -14,6 +14,7 @@ use App\Domain\Labour\Models\LabourRequest;
 use App\Domain\Materials\Models\MaterialProduct;
 use App\Domain\Notifications\Services\NotificationService;
 use App\Domain\Property\Models\PropertyListing;
+use App\Domain\Providers\Models\ProviderProfile;
 use App\Domain\Rentals\Models\RentalItem;
 use App\Domain\Reviews\Models\Review;
 use App\Domain\Staff\Models\StaffUser;
@@ -22,6 +23,7 @@ use App\Domain\Trust\Models\ActorBlock;
 use App\Domain\Trust\Models\SafetyReport;
 use App\Support\Api\DomainException;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,7 +45,23 @@ class SafetyService
         'service_request' => [ServiceRequest::class, 'customer_actor_id'],
         'labour_request' => [LabourRequest::class, 'customer_actor_id'],
         'review' => [Review::class, 'customer_actor_id'],
+        'provider_profile' => [ProviderProfile::class, 'actor_id'],
     ];
+
+    /**
+     * Conversations that can be reported or blocked from inside (IW-096): kind => [parties query (a, b), message table, thread column].
+     * The other party is always worked out here, so clients never need the other person's account id.
+     */
+    public const CONVERSATIONS = [
+        'quote' => ['SELECT q.provider_actor_id AS a, r.customer_actor_id AS b FROM quotes q JOIN service_requests r ON r.id = q.request_id WHERE q.id = ?', 'quote_messages', 'quote_id'],
+        'rental_booking' => ['SELECT provider_actor_id AS a, customer_actor_id AS b FROM rental_bookings WHERE id = ?', 'rental_messages', 'booking_id'],
+        'material_order' => ['SELECT supplier_actor_id AS a, customer_actor_id AS b FROM material_orders WHERE id = ?', 'material_messages', 'order_id'],
+        'labour_offer' => ['SELECT o.provider_actor_id AS a, r.customer_actor_id AS b FROM labour_offers o JOIN labour_requests r ON r.id = o.request_id WHERE o.id = ?', 'labour_messages', 'offer_id'],
+        'property_inquiry' => ['SELECT l.actor_id AS a, i.seeker_actor_id AS b FROM property_inquiries i JOIN property_listings l ON l.id = i.listing_id WHERE i.id = ?', 'property_messages', 'inquiry_id'],
+        'job_application' => ['SELECT v.employer_actor_id AS a, j.worker_actor_id AS b FROM job_applications j JOIN job_vacancies v ON v.id = j.vacancy_id WHERE j.id = ?', 'job_messages', 'application_id'],
+    ];
+
+    public const EVIDENCE_LIMIT = 20;
 
     public const REASONS = ['scam', 'fee_request', 'fake', 'unsafe', 'abusive', 'discrimination', 'spam', 'wrong_info', 'other'];
 
@@ -118,18 +136,78 @@ class SafetyService
         return ActorBlock::query()->where('blocker_actor_id', $actor->id)->latest('created_at')->get();
     }
 
+    /** Block the owner of a listing/profile, or the other side of a conversation, without the client knowing their account id. */
+    public function blockTarget(User $user, Actor $actor, string $type, string $id, ?string $conversationKind): ActorBlock
+    {
+        $other = $type === 'conversation' ? $this->otherParty($actor, (string) $conversationKind, $id) : $this->ownerOf($type, $id);
+        if ($other === null) {
+            throw new DomainException('safety.invalid_target', 422);
+        }
+
+        return $this->block($user, $actor, $other);
+    }
+
+    private function ownerOf(string $type, string $id): ?string
+    {
+        if ($type === 'conversation') {
+            throw new DomainException('safety.invalid_target', 422);
+        }
+        [$class, $ownerColumn] = self::TARGETS[$type] ?? throw new DomainException('safety.invalid_target', 422);
+        $target = $class::query()->find($id) ?? throw new DomainException('not_found', 404);
+
+        return $target->getAttribute($ownerColumn);
+    }
+
+    /** The other side of a conversation the actor takes part in; 404 for anyone else (no existence oracle). */
+    private function otherParty(Actor $actor, string $kind, string $id): string
+    {
+        [$sql] = self::CONVERSATIONS[$kind] ?? throw new DomainException('safety.invalid_target', 422);
+        $row = DB::selectOne($sql, [$id]);
+        if ($row === null || ! in_array($actor->id, [$row->a, $row->b], true) || $row->a === $row->b) {
+            throw new DomainException('not_found', 404);
+        }
+
+        return $row->a === $actor->id ? $row->b : $row->a;
+    }
+
+    /**
+     * The latest messages of a conversation, copied with the reporter's consent. Senders are recorded only as
+     * "reporter" or "other"; no account ids, phone numbers or files.
+     *
+     * @return list<array{from: string, body: string, at: string}>
+     */
+    private function snapshot(Actor $actor, string $kind, string $id): array
+    {
+        [, $table, $column] = self::CONVERSATIONS[$kind];
+        $rows = DB::table($table)->where($column, $id)->orderByDesc('created_at')->limit(self::EVIDENCE_LIMIT)->get(['sender_actor_id', 'body', 'created_at']);
+
+        return $rows->reverse()->map(fn ($m) => ['from' => $m->sender_actor_id === $actor->id ? 'reporter' : 'other', 'body' => mb_substr((string) $m->body, 0, 2000),
+            'at' => Carbon::parse($m->created_at)->utc()->toIso8601ZuluString()])->values()->all();
+    }
+
     // ------------------------------------------------------------------ reports
 
-    /** @param array{target_type: string, target_id: string, reason: string, details?: ?string, context?: ?string} $d */
+    /** @param array{target_type: string, target_id: string, reason: string, details?: ?string, conversation_kind?: ?string, include_messages?: bool} $d */
     public function report(User $user, Actor $actor, array $d): SafetyReport
     {
         // Not "mutating": a suspended account can still report abuse.
         $this->access->authorize($user, $actor, OrgAbility::ViewActivity, false);
-        [$class, $ownerColumn] = self::TARGETS[$d['target_type']] ?? throw new DomainException('safety.invalid_target', 422);
-        $target = $class::query()->find($d['target_id']) ?? throw new DomainException('not_found', 404);
-        $owner = $target->getAttribute($ownerColumn);
-        if ($owner === $actor->id) {
-            throw new DomainException('safety.own_content', 409);
+        $evidence = null;
+        if ($d['target_type'] === 'conversation') {
+            $kind = (string) ($d['conversation_kind'] ?? '');
+            $owner = $this->otherParty($actor, $kind, $d['target_id']);
+            $targetId = $d['target_id'];
+            $d['context'] = $kind.':'.$targetId;
+            if (! empty($d['include_messages'])) {
+                $evidence = $this->snapshot($actor, $kind, $targetId);
+            }
+        } else {
+            $owner = $this->ownerOf($d['target_type'], $d['target_id']);
+            $targetId = $d['target_id'];
+            if ($owner === $actor->id) {
+                throw new DomainException('safety.own_content', 409);
+            }
+            $d['context'] = null;   // a thread reference is only taken from a conversation report
         }
         $limit = (int) $this->config->effectiveValues()['safety.max_reports_per_day'];
         if (SafetyReport::query()->where('reporter_actor_id', $actor->id)->where('created_at', '>=', now()->subDay())->count() >= $limit) {
@@ -140,9 +218,10 @@ class SafetyService
         $r = new SafetyReport;
         $r->forceFill([
             'number' => 'RPT-'.now('Asia/Colombo')->format('y').'-'.strtoupper(Str::random(6)), 'reporter_user_id' => $user->id, 'reporter_actor_id' => $actor->id,
-            'target_type' => $d['target_type'], 'target_id' => $target->getKey(), 'target_actor_id' => $owner, 'reason' => $d['reason'],
+            'target_type' => $d['target_type'], 'target_id' => $targetId, 'target_actor_id' => $owner, 'reason' => $d['reason'],
             'details' => $details === '' ? null : $details, 'context' => $context === '' ? null : $context,
             'urgent' => in_array($d['reason'], self::URGENT, true), 'status' => 'open',
+            'evidence' => $evidence,
         ]);
         try {
             DB::transaction(fn () => $r->save());
@@ -152,7 +231,7 @@ class SafetyService
             }
             throw $e;
         }
-        $this->audit->record('safety.reported', $user, $r, ['type' => $r->target_type, 'reason' => $r->reason]);
+        $this->audit->record('safety.reported', $user, $r, ['type' => $r->target_type, 'reason' => $r->reason, 'evidence' => $evidence !== null]);
 
         return $r;
     }

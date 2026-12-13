@@ -31,17 +31,27 @@ class SafetyController extends Controller
     public static function present(SafetyReport $r): array
     {
         return ['id' => $r->id, 'number' => $r->number, 'target_type' => $r->target_type, 'target_id' => $r->target_id, 'reason' => $r->reason,
+            'messages_attached' => $r->evidence !== null,
             'status' => in_array($r->status, SafetyReport::OPEN, true) ? 'received' : 'reviewed',
             'created_at' => $r->created_at->utc()->toIso8601ZuluString(), 'reviewed_at' => $r->resolved_at?->utc()->toIso8601ZuluString()];
+    }
+
+    /** @return array<string, mixed> */
+    public static function targetRules(): array
+    {
+        return [
+            'target_type' => ['required', Rule::in([...array_keys(SafetyService::TARGETS), 'conversation'])], 'target_id' => ['required', 'uuid'],
+            'conversation_kind' => ['required_if:target_type,conversation', 'nullable', Rule::in(array_keys(SafetyService::CONVERSATIONS))],
+        ];
     }
 
     public function report(Request $request): JsonResponse
     {
         $ctx = $this->ctx($request);
         $d = $request->validate([
-            'target_type' => ['required', Rule::in(array_keys(SafetyService::TARGETS))], 'target_id' => ['required', 'uuid'],
+            ...$this->targetRules(),
             'reason' => ['required', Rule::in(SafetyService::REASONS)], 'details' => ['nullable', 'string', 'max:2000', 'not_regex:/[<>]/'],
-            'context' => ['nullable', 'string', 'max:80', 'regex:/^[a-z_]+:[0-9a-f-]{36}$/'],
+            'include_messages' => ['nullable', 'boolean'],
         ]);
 
         return response()->json(self::present($this->safety->report($ctx->user, $ctx->actor, $d)), 201);
@@ -69,6 +79,16 @@ class SafetyController extends Controller
         $this->safety->block($ctx->user, $ctx->actor, $actorId);
 
         return response()->json(['actor_id' => $actorId, 'blocked' => true]);
+    }
+
+    /** Block the owner of a listing or profile, or the other side of a conversation (no account id needed). */
+    public function blockTarget(Request $request): JsonResponse
+    {
+        $ctx = $this->ctx($request);
+        $d = $request->validate(self::targetRules());
+        $b = $this->safety->blockTarget($ctx->user, $ctx->actor, $d['target_type'], $d['target_id'], $d['conversation_kind'] ?? null);
+
+        return response()->json(['actor_id' => $b->blocked_actor_id, 'name' => RentalPresenter::providerName($b->blocked_actor_id), 'blocked' => true]);
     }
 
     public function unblock(Request $request, string $actorId): Response

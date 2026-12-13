@@ -220,6 +220,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/reports', [SafetyController::class, 'report'])->middleware(['module:safety', 'actor:allow-suspended', 'idempotent', 'throttle:30,60'])->name('api.v1.reports.store');
     Route::get('/me/reports', [SafetyController::class, 'myReports'])->middleware('actor:allow-suspended')->name('api.v1.reports.mine');
     Route::get('/me/blocks', [SafetyController::class, 'blocks'])->middleware('actor:allow-suspended')->name('api.v1.blocks.index');
+    Route::post('/me/blocks', [SafetyController::class, 'blockTarget'])->middleware(['module:safety', 'actor:allow-suspended', 'throttle:60,60'])->name('api.v1.blocks.target');
     Route::put('/me/blocks/{actorId}', [SafetyController::class, 'block'])->whereUuid('actorId')->middleware(['module:safety', 'actor:allow-suspended', 'throttle:60,60'])->name('api.v1.blocks.store');
     Route::delete('/me/blocks/{actorId}', [SafetyController::class, 'unblock'])->whereUuid('actorId')->middleware('actor:allow-suspended')->name('api.v1.blocks.destroy');
 

@@ -25,6 +25,9 @@ class SafetyController extends Controller
     /** Human summary of the reported item (titles and names only; no contact details). */
     public static function summary(SafetyReport $r): string
     {
+        if ($r->target_type === 'conversation') {
+            return __('admin.safety.kind_'.explode(':', (string) $r->context)[0]);
+        }
         [$class] = SafetyService::TARGETS[$r->target_type];
         $t = $class::query()->find($r->target_id);
         if ($t === null) {
@@ -34,6 +37,7 @@ class SafetyController extends Controller
         return match ($r->target_type) {
             'actor' => RentalPresenter::providerName($t->getKey()),
             'review' => mb_substr((string) $t->getAttribute('body'), 0, 200),
+            'provider_profile' => (string) $t->getAttribute('public_name'),
             default => (string) ($t->getAttribute('title') ?? $t->getAttribute('name') ?? ''),
         };
     }

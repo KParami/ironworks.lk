@@ -4683,7 +4683,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [target_type, target_id, reason], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review]}, target_id: {type: string, format: uuid}, reason: {type: string, enum: [scam, fee_request, fake, unsafe, abusive, discrimination, spam, wrong_info, other]}, details: {type: string, maxLength: 2000}, context: {type: string, description: 'thread reference such as property_inquiry:<uuid>'}}}
+            schema: {type: object, required: [target_type, target_id, reason], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}, reason: {type: string, enum: [scam, fee_request, fake, unsafe, abusive, discrimination, spam, wrong_info, other]}, details: {type: string, maxLength: 2000}, include_messages: {type: boolean, description: 'conversation only: copy the latest 20 messages as evidence for staff (reporter consent)'}}}
       responses:
         '201':
           description: OK
@@ -4726,6 +4726,28 @@ paths:
               schema: {type: object}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Safety]
+      operationId: blockTarget
+      description: "Block the owner of a listing or profile, or the other side of a conversation the caller takes part in, without knowing their account id. Non-parties get 404."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [target_type, target_id], properties: {target_type: {type: string, enum: [actor, rental_item, material_product, property_listing, job_vacancy, service_request, labour_request, review, provider_profile, conversation]}, target_id: {type: string, format: uuid}, conversation_kind: {type: string, enum: [quote, rental_booking, material_order, labour_offer, property_inquiry, job_application], description: required when target_type is conversation}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /me/blocks/{actorId}:
     put:
       tags: [Safety]
