@@ -16,6 +16,8 @@ import '../providers/my_provider_profile_screen.dart';
 import '../labour/labour_feed_screen.dart';
 import '../labour/labour_requests_screen.dart';
 import '../materials/material_orders_screen.dart';
+import '../employment/job_search_screen.dart';
+import '../employment/my_vacancies_screen.dart';
 import '../property/my_property_listings_screen.dart';
 import '../property/property_search_screen.dart';
 import '../materials/materials_screen.dart';
@@ -298,6 +300,31 @@ class _HomeTab extends StatelessWidget {
               final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
               if (id != null) {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyPropertyListingsScreen(actorId: id)));
+              }
+            },
+          ),
+        // Employment (IW-094m): shown only while staff have switched the employment module on.
+        if (state.config.moduleOn('employment', 'customer', fallback: false))
+          ListTile(
+            key: const Key('jobs-link'),
+            leading: const Icon(Icons.work_outline),
+            title: Text(t.jbFindJobs),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => JobSearchScreen(actorId: id)));
+              }
+            },
+          ),
+        if (state.config.moduleOn('employment', 'provider', fallback: false))
+          ListTile(
+            key: const Key('post-jobs-link'),
+            leading: const Icon(Icons.post_add_outlined),
+            title: Text(t.jbMyVacancies),
+            onTap: () {
+              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+              if (id != null) {
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyVacanciesScreen(actorId: id)));
               }
             },
           ),
