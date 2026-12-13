@@ -70,21 +70,33 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
 
   Future<void> _accept(Map<String, dynamic> o) async {
     final t = AppLocalizations.of(context);
+    var keepOpen = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.labAcceptTitle),
-        content: Text(t.labAcceptBody(formatLkr(o['total'] as String?))),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
-          FilledButton(key: const Key('lab-accept-ok'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(t.acceptQuote)),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(t.labAcceptTitle),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(t.labAcceptBody(formatLkr(o['total'] as String?))),
+            CheckboxListTile(
+              key: const Key('lab-keep-open'),
+              contentPadding: EdgeInsets.zero,
+              value: keepOpen,
+              title: Text(t.labKeepOpen),
+              onChanged: (v) => setD(() => keepOpen = v == true),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
+            FilledButton(key: const Key('lab-accept-ok'), onPressed: () => Navigator.of(ctx).pop(true), child: Text(t.acceptQuote)),
+          ],
+        ),
       ),
     );
     if (ok == true && mounted) {
       final state = AppScope.of(context);
       final key = _acceptKeys.putIfAbsent(o['id'] as String, IdempotencyKey.new);
-      await _run(() => state.labour.accept(widget.actorId, o['id'] as String, key));
+      await _run(() => state.labour.accept(widget.actorId, o['id'] as String, key, keepOpen: keepOpen));
     }
   }
 
@@ -94,6 +106,7 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
     final state = AppScope.of(context);
     final r = _r;
     final offers = ((r?['offers'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final someAccepted = offers.any((o) => o['status'] == 'accepted');
     return Scaffold(
       appBar: AppBar(title: Text(r?['number'] as String? ?? t.labMyRequests)),
       body: RefreshIndicator(
@@ -114,7 +127,21 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
               Text('${(r['district'] as Map?)?['name'] ?? ''}${r['area'] == null ? '' : ' · ${r['area']}'}'),
               const SizedBox(height: 8),
               Text(r['description'] as String? ?? ''),
-              if (r['status'] == 'awarded')
+              if (r['status'] == 'open' && someAccepted) ...[
+                Card(
+                  key: const Key('lab-partial'),
+                  child: ListTile(
+                    leading: const Icon(Icons.group_add_outlined),
+                    title: Text(t.labPartlyFilled),
+                    trailing: TextButton(
+                      key: const Key('lab-finish'),
+                      onPressed: _busy ? null : () => _run(() => state.labour.finishHiring(widget.actorId, widget.requestId)),
+                      child: Text(t.labFinishHiring),
+                    ),
+                  ),
+                ),
+              ],
+              if (r['status'] == 'awarded' || someAccepted)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: FilledButton.icon(
@@ -161,7 +188,7 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
                     ]),
                   ),
                 ),
-              if (r['status'] == 'open')
+              if (r['status'] == 'open' && !someAccepted)
                 TextButton(key: const Key('lab-cancel'), onPressed: _busy ? null : () => _run(() => state.labour.cancel(widget.actorId, widget.requestId)), child: Text(t.cancelRequest)),
               Text(t.labPaymentNote, style: Theme.of(context).textTheme.bodySmall),
             ],

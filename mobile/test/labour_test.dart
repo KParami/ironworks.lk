@@ -27,6 +27,8 @@ class LabourBackend {
   String review = 'pending';
   bool offered = false;
   bool recorded = false;
+  bool changePending = false;
+  final List<Map<String, dynamic>> incidents = [];
 
   Map<String, dynamic> request({bool mine = true}) => {
         'id': 'r1', 'number': 'LAB-26-ABC123', 'mine': mine, 'title': 'Welders for warehouse roof', 'description': 'Truss fabrication on site.',
@@ -51,10 +53,17 @@ class LabourBackend {
   Map<String, dynamic> work({bool mine = true}) => {
         'request': request(mine: mine), 'offer': offer(),
         'assignments': [{'id': 'as1', 'worker': 'Sunil', 'skill': 'H.01', 'skill_title': 'Welders', 'start_date': today, 'end_date': today, 'day_rate': '4500.00',
-          'overtime_rate': '700.00', 'attendance': [if (recorded) attendance()]}],
+          'overtime_rate': '700.00', 'released': false, 'release_reason': null, 'attendance': [if (recorded) attendance()]}],
+        'remaining': {'H.01': status == 'open' ? 1 : 0},
+        'changes': [if (changePending) change('pending')],
         'timesheet': {'rows': [{'assignment_id': 'as1', 'worker': 'Sunil', 'skill': 'H.01', 'day_rate': '4500.00', 'overtime_rate': '700.00',
           'days': review == 'confirmed' ? '1' : '0', 'overtime_hours': review == 'confirmed' ? '2' : '0', 'amount': review == 'confirmed' ? '5900.00' : '0.00',
           'pending_days': recorded && review == 'pending' ? 1 : 0, 'disputed_days': 0}], 'total': review == 'confirmed' ? '5900.00' : '0.00'},
+      };
+
+  Map<String, dynamic> change(String st) => {
+        'id': 'c1', 'assignment_id': 'as1', 'kind': 'replacement', 'proposed_by': 'provider', 'status': st, 'new_worker': 'Kamal', 'from_date': today,
+        'new_end_date': null, 'reason': 'Sunil is sick', 'decision_note': null, 'created_at': '2026-12-14T03:00:00Z', 'decided_at': null,
       };
 
   MockClient client() => MockClient((req) async {
@@ -86,11 +95,27 @@ class LabourBackend {
           case 'GET /api/v1/labour-requests/r1':
             return jsonResponse({...request(), 'offers': [offer()]}, 200);
           case 'POST /api/v1/labour-offers/o1/accept':
-            status = 'awarded';
+            status = bodies[key]?['keep_open'] == true ? 'open' : 'awarded';
             offerStatus = 'accepted';
             return jsonResponse(offer(), 200);
           case 'GET /api/v1/labour-requests/r1/work':
             return jsonResponse(work(mine: !offered), 200);
+          case 'POST /api/v1/labour-requests/r1/finish':
+            status = 'awarded';
+            return jsonResponse(request(), 200);
+          case 'POST /api/v1/labour-requests/r1/site-code':
+            return jsonResponse({'code': '482913', 'work_date': today}, 200);
+          case 'GET /api/v1/labour-requests/r1/incidents':
+            return jsonResponse({'data': incidents}, 200);
+          case 'POST /api/v1/labour-requests/r1/incidents':
+            final i = {'id': 'i1', 'request_id': 'r1', 'reported_by': 'customer', ...bodies[key]!, 'created_at': '2026-12-14T03:00:00Z'};
+            incidents.add(i);
+            return jsonResponse(i, 201);
+          case 'POST /api/v1/labour-changes/c1/approve':
+            changePending = false;
+            return jsonResponse(change('approved'), 200);
+          case 'POST /api/v1/labour-assignments/as1/changes':
+            return jsonResponse({...change('pending'), 'proposed_by': 'provider'}, 201);
           case 'POST /api/v1/labour-attendance/d1/confirm':
             review = 'confirmed';
             return jsonResponse(attendance(), 200);
@@ -265,5 +290,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(b.bodies['POST /api/v1/labour-assignments/as1/attendance'],
         {'work_date': b.today, 'status': 'present', 'check_in': '08:00', 'check_out': '19:00', 'overtime_hours': '2'});
+  });
+
+  testWidgets('customer keeps looking, finishes hiring, shares the site code, approves a change and reports an incident', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final b = await start(tester);
+    await bringIntoView(tester, const Key('labour-link'));
+    await tester.tap(find.byKey(const Key('labour-link')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-r-r1')));
+    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lab-accept-o1'));
+    await tester.tap(find.byKey(const Key('lab-accept-o1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-keep-open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-accept-ok')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/labour-offers/o1/accept'], {'keep_open': true});
+    // Still open for the remaining worker; cancelling is no longer offered once someone is hired.
+    expect(find.byKey(const Key('lab-partial')), findsOneWidget);
+    expect(find.byKey(const Key('lab-cancel')), findsNothing);
+
+    b.changePending = true;
+    await bringIntoView(tester, const Key('lab-work'));
+    await tester.tap(find.byKey(const Key('lab-work')));
+    await tester.pumpAndSettle();
+    expect(find.text('Still needed: 1 worker(s)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lab-site-code')));
+    await tester.pumpAndSettle();
+    expect(find.text('482913'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sunil → Kamal from ${b.today}'), findsOneWidget);
+    await bringIntoView(tester, const Key('ch-ok-c1'));
+    await tester.tap(find.byKey(const Key('ch-ok-c1')));
+    await tester.pumpAndSettle();
+    expect(b.calls, contains('POST /api/v1/labour-changes/c1/approve'));
+    expect(find.byKey(const Key('ch-c1')), findsNothing);
+
+    await bringIntoView(tester, const Key('inc-report'));
+    await tester.tap(find.byKey(const Key('inc-report')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('inc-what')), 'short');
+    await tester.tap(find.byKey(const Key('inc-ok')));
+    await tester.pumpAndSettle();
+    expect(b.calls, isNot(contains('POST /api/v1/labour-requests/r1/incidents')));
+    await bringIntoView(tester, const Key('inc-report'));
+    await tester.tap(find.byKey(const Key('inc-report')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('inc-what')), 'A worker slipped on the scaffold ladder.');
+    await tester.tap(find.byKey(const Key('inc-ok')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/labour-requests/r1/incidents'],
+        {'kind': 'near_miss', 'occurred_on': b.today, 'description': 'A worker slipped on the scaffold ladder.'});
+    expect(find.byKey(const Key('inc-i1')), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lab-finish'));
+    await tester.tap(find.byKey(const Key('lab-finish')));
+    await tester.pumpAndSettle();
+    expect(b.calls, contains('POST /api/v1/labour-requests/r1/finish'));
+    expect(find.byKey(const Key('lab-partial')), findsNothing);
+  });
+
+  testWidgets('provider enters the site code and proposes an extension', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final b = await start(tester);
+    b.offered = true;
+    b.offerStatus = 'accepted';
+    b.status = 'awarded';
+    await bringIntoView(tester, const Key('supply-labour-link'));
+    await tester.tap(find.byKey(const Key('supply-labour-link')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('lab-f-r1')));
+    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('lab-prov-work'));
+    await tester.tap(find.byKey(const Key('lab-prov-work')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lab-site-code')), findsNothing);
+    expect(find.byKey(const Key('as-remove-as1')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('day-add-as1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('day-code')), '12345');
+    await tester.tap(find.byKey(const Key('day-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('The site code has 6 digits.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('day-code')), '482913');
+    await tester.tap(find.byKey(const Key('day-save')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/labour-assignments/as1/attendance']!['site_code'], '482913');
+
+    await bringIntoView(tester, const Key('as-extend-as1'));
+    await tester.tap(find.byKey(const Key('as-extend-as1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ask-text')), 'Roof needs one more day');
+    await tester.tap(find.byKey(const Key('ask-ok')));
+    await tester.pumpAndSettle();
+    final body = b.bodies['POST /api/v1/labour-assignments/as1/changes']!;
+    expect(body['kind'], 'extension');
+    expect(body['reason'], 'Roof needs one more day');
+    expect(body['new_end_date'], ymd(DateTime.parse(b.today).add(const Duration(days: 1))));
   });
 }

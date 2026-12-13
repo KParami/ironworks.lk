@@ -2254,5 +2254,124 @@
         "type": "String"
       }
     }
-  }
+  },
+  "labClose": "Close",
+  "labKeepOpen": "Keep looking for the remaining workers",
+  "labPartlyFilled": "Some workers are hired. The request stays open for the rest.",
+  "labFinishHiring": "Finish hiring",
+  "labStillNeeded": "Still needed: {count} worker(s)",
+  "@labStillNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labSiteCodeButton": "Today's site code",
+  "labSiteCodeTitle": "Site code for {date}",
+  "@labSiteCodeTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labSiteCodeShare": "Tell this code to the provider in person at the site. It works only today. A new code replaces the old one.",
+  "labSiteCodeField": "Site code (optional)",
+  "labSiteCodeHelp": "Ask the customer for today's 6-digit code to mark this day as checked on site.",
+  "labSiteCodeInvalid": "The site code has 6 digits.",
+  "labCodeVerified": "Checked with site code",
+  "labReleased": "Released",
+  "labExtend": "Extend",
+  "labExtendTo": "Extend until {date}",
+  "@labExtendTo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labReplace": "Replace worker",
+  "labReplaceTitle": "Replace {name}",
+  "@labReplaceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labNoReplacement": "No other worker with this skill on your list.",
+  "labNewWorker": "New worker",
+  "labFromDate": "From date",
+  "labPropose": "Propose",
+  "labRemove": "Remove worker",
+  "labRemoveTitle": "Remove {name} from {date}",
+  "@labRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labChanges": "Changes",
+  "labApprove": "Approve",
+  "labDecline": "Decline",
+  "labDeclineChange": "Why are you declining this change?",
+  "labCancelChange": "Withdraw",
+  "labChPending": "Waiting for the other side",
+  "labChApproved": "Approved",
+  "labChDeclined": "Declined",
+  "labChCancelled": "Withdrawn",
+  "labChReplacement": "{worker} → {newWorker} from {date}",
+  "@labChReplacement": {
+    "placeholders": {
+      "worker": {
+        "type": "String"
+      },
+      "newWorker": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labChExtension": "{worker}: extend until {date}",
+  "@labChExtension": {
+    "placeholders": {
+      "worker": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labChRemoval": "{worker}: removed from {date}",
+  "@labChRemoval": {
+    "placeholders": {
+      "worker": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labIncidents": "Safety incidents",
+  "labIncidentReport": "Report a safety incident",
+  "labIncidentEmergency": "In an emergency call 1990 (ambulance) or 119 (police) first. This report is a record, not an emergency service.",
+  "labIncidentKind": "What happened",
+  "labIncidentWhat": "Describe what happened",
+  "labIncidentAction": "Action taken (optional)",
+  "labIncidentSend": "Send report",
+  "labIncidentTooShort": "Please describe the incident in at least 10 characters.",
+  "labIncInjury": "Injury",
+  "labIncNearMiss": "Near miss",
+  "labIncUnsafe": "Unsafe condition",
+  "labIncDamage": "Property damage",
+  "labIncOther": "Other"
 }
