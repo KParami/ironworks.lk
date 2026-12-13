@@ -7,6 +7,7 @@ import '../labour/labour_provider_request_screen.dart';
 import '../labour/labour_request_screen.dart';
 import '../labour/labour_work_screen.dart';
 import '../materials/material_order_screen.dart';
+import '../property/lease_screens.dart';
 import '../property/my_property_listings_screen.dart';
 import '../property/property_inquiry_screen.dart';
 import '../rentals/rental_booking_screen.dart';
@@ -80,6 +81,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'property_inquiry' => t.notifPropertyInquiry(title),
       'property_update' => t.notifPropertyUpdate(title),
       'property_message' => t.notifPropertyMessage(title),
+      'lease_update' => t.notifLeaseUpdate(title),
       _ => '',
     };
   }
@@ -100,7 +102,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         RentalBookingScreen(actorId: widget.actorId, bookingId: d['booking_id'] as String),
       'material_order' || 'material_update' || 'material_message' when d['order_id'] != null =>
         MaterialOrderScreen(actorId: widget.actorId, orderId: d['order_id'] as String),
-      'property_inquiry' || 'property_update' || 'property_message' when d['inquiry_id'] is String =>
+      'lease_update' when d['lease_id'] is String => LeaseScreen(actorId: widget.actorId, leaseId: d['lease_id'] as String),
+      'property_inquiry' || 'property_update' || 'property_message' || 'lease_update' when d['inquiry_id'] is String =>
         PropertyInquiryScreen(actorId: widget.actorId, inquiryId: d['inquiry_id'] as String),
       'property_update' => MyPropertyListingsScreen(actorId: widget.actorId),
       'labour_request' when requestId != null => LabourProviderRequestScreen(actorId: widget.actorId, requestId: requestId),

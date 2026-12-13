@@ -5,6 +5,7 @@ import '../../core/property_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
+import 'lease_screens.dart';
 import 'property_common.dart';
 import 'property_inquiries_screen.dart';
 
@@ -80,6 +81,13 @@ class _MyPropertyListingsScreenState extends State<MyPropertyListingsScreen> {
       appBar: AppBar(
         title: Text(t.prMyListings),
         actions: [
+          if (AppScope.of(context).config.moduleOn('lease', 'provider', fallback: false))
+            IconButton(
+              key: const Key('pr-leases'),
+              tooltip: t.lsMyLeases,
+              icon: const Icon(Icons.description_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyLeasesScreen(actorId: widget.actorId))),
+            ),
           IconButton(
             key: const Key('pr-received'),
             tooltip: t.prReceived,
