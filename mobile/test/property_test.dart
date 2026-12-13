@@ -112,6 +112,12 @@ Future<PropertyBackend> start(WidgetTester tester, {String listingStatus = 'draf
   return b;
 }
 
+/// Scrolls the current page up until the widget is built and visible (bringIntoView only scrolls down).
+Future<void> scrollUp(WidgetTester tester, Key key) async {
+  await tester.scrollUntilVisible(find.byKey(key), -200, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('seeker filters, asks the owner and sees the address only after confirming a viewing', (tester) async {
     final b = await start(tester);
@@ -131,13 +137,15 @@ void main() {
     await bringIntoView(tester, const Key('pr-ask'));
     await tester.tap(find.byKey(const Key('pr-ask')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pi-lease')));
+    await bringIntoView(tester, const Key('pi-duration_months'));
+    await tester.enterText(find.byKey(const Key('pi-duration_months')), '24');
+    await bringIntoView(tester, const Key('pi-send'));
     await tester.tap(find.byKey(const Key('pi-send')));
     await tester.pumpAndSettle();
     expect(b.inquired, isFalse); // intended use is required
-    await tester.tap(find.byKey(const Key('pi-lease')));
+    await scrollUp(tester, const Key('pi-intended_use'));
     await tester.enterText(find.byKey(const Key('pi-intended_use')), 'Storage of steel sections');
-    await bringIntoView(tester, const Key('pi-duration_months'));
-    await tester.enterText(find.byKey(const Key('pi-duration_months')), '24');
     await bringIntoView(tester, const Key('pi-send'));
     await tester.tap(find.byKey(const Key('pi-send')));
     await tester.pumpAndSettle();
@@ -195,11 +203,9 @@ void main() {
     await tester.tap(find.byKey(const Key('pf-save')));
     await tester.pumpAndSettle();
     expect(b.calls, isNot(contains('POST /api/v1/me/property-listings')));
-    await tester.ensureVisible(find.byKey(const Key('pf-rent')));
-    await tester.pumpAndSettle();
+    await scrollUp(tester, const Key('pf-rent'));
     await tester.enterText(find.byKey(const Key('pf-rent')), '450000');
-    await tester.ensureVisible(find.byKey(const Key('pf-save')));
-    await tester.pumpAndSettle();
+    await bringIntoView(tester, const Key('pf-save'));
     await tester.tap(find.byKey(const Key('pf-save')));
     await tester.pumpAndSettle();
 
