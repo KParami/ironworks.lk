@@ -1808,5 +1808,102 @@
   "prWater": "Water",
   "prWithdraw": "Withdraw",
   "prWithdrawn": "Withdrawn",
-  "prYes": "Yes"
+  "prYes": "Yes",
+  "notifLeaseUpdate": "Lease update: {title}",
+  "@notifLeaseUpdate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "lsAccept": "Accept this version",
+  "lsAccepted": "Accepted — waiting for owner",
+  "lsAcknowledge": "I have read these terms and accept version {version} of the offer. I understand this app record does not replace a legal lease agreement.",
+  "@lsAcknowledge": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "lsActive": "Active",
+  "lsAddRecord": "Add a record",
+  "lsAddress": "Address",
+  "lsAmount": "Amount (LKR)",
+  "lsCancel": "Cancel lease",
+  "lsCancelled": "Cancelled",
+  "lsConditions": "Other conditions",
+  "lsConfirmed": "Confirmed",
+  "lsDatesInvalid": "Choose start, end and valid-until dates. The offer must be valid until the start date or earlier.",
+  "lsDeclined": "Declined",
+  "lsDisputed": "Disputed",
+  "lsEarlierVersions": "{count} earlier versions",
+  "@lsEarlierVersions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lsEnd": "Last day",
+  "lsEnded": "Ended",
+  "lsFees": "Other fees",
+  "lsInclusions": "Included",
+  "lsKDispute": "Dispute",
+  "lsKHandover": "Handover",
+  "lsKNote": "Note",
+  "lsKPayment": "Payment declared",
+  "lsKRenewal": "Renewal request",
+  "lsKReturn": "Premises returned",
+  "lsKStatus": "Status",
+  "lsKTermination": "Termination notice",
+  "lsMaintenance": "Maintenance",
+  "lsMyLeases": "My leases",
+  "lsNoOffersOwner": "No lease offer sent yet.",
+  "lsNoOffersSeeker": "The owner has not sent a lease offer yet.",
+  "lsNone": "No leases yet.",
+  "lsNotAgreement": "This app record is not a lease agreement. Complete the legal formalities (written agreement, stamp duty, registration) separately.",
+  "lsOfferExpired": "Expired",
+  "lsOfferSent": "Open",
+  "lsOfferSuperseded": "Replaced by a newer version",
+  "lsOfferWithdrawn": "Withdrawn",
+  "lsOffers": "Lease offer",
+  "lsPaymentNote": "Only a record of what you say was paid. IRONWORKS.LK does not collect or hold money.",
+  "lsPeriod": "Lease period",
+  "lsRecordText": "Details",
+  "lsRecords": "Lease records",
+  "lsRecordsNote": "Records cannot be edited or deleted later.",
+  "lsRenewal": "Renewal",
+  "lsRestrictions": "Restrictions",
+  "lsSchedule": "Payment schedule",
+  "lsSendNewVersion": "Send a new version",
+  "lsSendOffer": "Send lease offer",
+  "lsStart": "First day",
+  "lsSystem": "System",
+  "lsTenant": "Tenant",
+  "lsTerms": "Lease terms",
+  "lsTermsAcknowledged": "Lease terms version {version} acknowledged",
+  "@lsTermsAcknowledged": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "lsTermsMissing": "Lease terms are not published yet, so offers cannot be accepted.",
+  "lsUnit": "Premises / unit",
+  "lsValidUntil": "Offer valid until",
+  "lsVersion": "Version {version} · {status}",
+  "@lsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "lsVersionNote": "Sending again creates a new version. Earlier versions stay unchanged."
 }

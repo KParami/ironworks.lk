@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import 'lease_screens.dart';
 import 'property_common.dart';
 import 'property_detail_screen.dart';
 import 'property_inquiries_screen.dart';
@@ -86,6 +87,13 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
       appBar: AppBar(
         title: Text(t.prFind),
         actions: [
+          if (AppScope.of(context).config.moduleOn('lease', 'customer', fallback: false))
+            IconButton(
+              key: const Key('pr-my-leases'),
+              tooltip: t.lsMyLeases,
+              icon: const Icon(Icons.description_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyLeasesScreen(actorId: widget.actorId))),
+            ),
           IconButton(
             key: const Key('pr-my-inquiries'),
             tooltip: t.prMyInquiries,

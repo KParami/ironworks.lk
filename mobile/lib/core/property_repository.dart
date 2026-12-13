@@ -69,4 +69,28 @@ class PropertyRepository {
 
   Future<List<Map<String, dynamic>>> received(String actorId, {String? listingId}) async =>
       _list(await api.get('/me/property-inquiries/received${listingId == null ? '' : '?listing=$listingId'}', headers: _h(actorId)));
+
+  // lease (IW-090) — behind the `lease` module
+  Future<Map<String, dynamic>> leaseTerms() => api.get('/lease-terms');
+
+  Future<List<Map<String, dynamic>>> leaseOffers(String actorId, String inquiryId) async =>
+      _list(await api.get('/property-inquiries/$inquiryId/lease-offers', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> sendLeaseOffer(String actorId, String inquiryId, Map<String, Object?> data) =>
+      api.post('/property-inquiries/$inquiryId/lease-offers', body: data, headers: _h(actorId));
+
+  Future<Map<String, dynamic>> closeLeaseOffer(String actorId, String offerId, String action) => api.post('/lease-offers/$offerId/$action', headers: _h(actorId));
+
+  Future<Map<String, dynamic>> acceptLeaseOffer(String actorId, String offerId, int version, int termsVersion, String locale, IdempotencyKey key) =>
+      api.post('/lease-offers/$offerId/accept',
+          body: {'version': version, 'terms_version': termsVersion, 'acknowledge': true, 'locale': locale}, headers: _h(actorId, key));
+
+  Future<List<Map<String, dynamic>>> myLeases(String actorId) async => _list(await api.get('/me/leases', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> lease(String actorId, String id) => api.get('/leases/$id', headers: _h(actorId));
+
+  Future<Map<String, dynamic>> leaseTransition(String actorId, String id, String action, {String? reason}) =>
+      api.post('/leases/$id/$action', body: {'reason': ?reason}, headers: _h(actorId));
+
+  Future<Map<String, dynamic>> leaseRecord(String actorId, String id, Map<String, Object?> data) => api.post('/leases/$id/records', body: data, headers: _h(actorId));
 }

@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
+import 'lease_screens.dart';
 import 'property_common.dart';
 
 /// One inquiry, for the seeker or the owner (WH-05): answer / ask details / decline / share address (owner),
@@ -225,6 +226,10 @@ class _PropertyInquiryScreenState extends State<PropertyInquiryScreen> {
                 ),
               if (open && !active)
                 OutlinedButton.icon(key: const Key('pv-propose'), icon: const Icon(Icons.event_outlined), label: Text(t.prProposeViewing), onPressed: _busy ? null : _propose),
+              if (state.config.moduleOn('lease', owner ? 'provider' : 'customer', fallback: false)) ...[
+                const Divider(height: 32),
+                LeaseOffersSection(actorId: widget.actorId, inquiryId: widget.inquiryId, owner: owner, open: open),
+              ],
               const Divider(height: 32),
               OutlinedButton.icon(
                 key: const Key('pq-messages'),
