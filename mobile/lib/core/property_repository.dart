@@ -21,6 +21,23 @@ class PropertyRepository {
 
   Future<Map<String, dynamic>> listing(String id) => api.get('/properties/$id', auth: false);
 
+  /// Up to four listings side by side (IW-097). Hidden or unknown ids are skipped by the server.
+  Future<List<Map<String, dynamic>>> compare(List<String> ids) async =>
+      _list(await api.get('/properties/compare?${ids.take(4).map((i) => 'ids[]=${Uri.encodeQueryComponent(i)}').join('&')}', auth: false));
+
+  // saved searches (IW-097)
+  Future<List<Map<String, dynamic>>> savedSearches(String actorId) async => _list(await api.get('/me/saved-searches', headers: _h(actorId)));
+
+  Future<Map<String, dynamic>> saveSearch(String actorId, String name, Map<String, String> filters, {bool alerts = true}) => api.post('/me/saved-searches',
+      body: {'name': name, 'alerts': alerts, 'filters': {for (final e in filters.entries) if (e.value.isNotEmpty) e.key: e.value}}, headers: _h(actorId));
+
+  Future<Map<String, dynamic>> updateSearch(String actorId, String id, {bool? alerts}) =>
+      api.patch('/me/saved-searches/$id', body: {'alerts': ?alerts}, headers: _h(actorId));
+
+  Future<void> deleteSearch(String actorId, String id) async {
+    await api.delete('/me/saved-searches/$id', headers: _h(actorId));
+  }
+
   // seeker
   Future<List<Map<String, dynamic>>> favorites(String actorId) async => _list(await api.get('/me/property-favorites', headers: _h(actorId)));
 

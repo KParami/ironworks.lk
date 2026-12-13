@@ -2086,5 +2086,35 @@
     }
   },
   "sfIncludeMessages": "Attach the latest messages of this conversation (up to 20) so our team can check them",
-  "sfBlockOther": "Block this person?"
+  "sfBlockOther": "Block this person?",
+  "prSavedSearches": "Saved searches",
+  "prSavedHelp": "Tap a search to run it. With alerts on you get at most one notice a day about new places.",
+  "prSavedNone": "You have no saved searches yet.",
+  "prAlertsOn": "Alerts on",
+  "prAlertsOff": "Alerts off",
+  "prDeleteSearch": "Delete",
+  "prSaveSearch": "Save this search",
+  "prSaveSearchHint": "Name, e.g. Gampaha warehouses",
+  "prSearchSaved": "Search saved.",
+  "prCompare": "Compare",
+  "prCompareHelp": "Tick two to four places to compare them.",
+  "prCompareCount": "Compare ({count})",
+  "@prCompareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifSavedSearch": "{count} new places match \"{title}\"",
+  "@notifSavedSearch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }
