@@ -27,6 +27,14 @@
       <td>{{ __('admin.safety.reason_'.$r->reason) }}
         @if ($r->details)<br><span class="prewrap">{{ $r->details }}</span>@endif
         @if ($r->context)<br><span class="muted">{{ __('admin.safety.context') }}: <code>{{ $r->context }}</code></span>@endif
+        @if ($r->evidence)
+          <details><summary>{{ __('admin.safety.evidence', ['n' => count($r->evidence)]) }}</summary>
+            <p class="muted">{{ __('admin.safety.evidence_note') }}</p>
+            @foreach ($r->evidence as $m)
+              <p><strong>{{ __('admin.safety.from_'.$m['from']) }}</strong> · {{ \Illuminate\Support\Carbon::parse($m['at'])->timezone('Asia/Colombo')->format('Y-m-d H:i') }}<br><span class="prewrap">{{ $m['body'] }}</span></p>
+            @endforeach
+          </details>
+        @endif
         @if ($r->resolution_note)<br><span class="pill">{{ __('admin.safety.filter_'.$r->status) }}: {{ $r->resolution_note }}</span>@endif</td>
       <td>
         @if ($me->hasPermission($P::ModerationAct) && in_array($r->status, \App\Domain\Trust\Models\SafetyReport::OPEN, true))

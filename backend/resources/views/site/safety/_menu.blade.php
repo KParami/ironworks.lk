@@ -15,11 +15,10 @@
     <p class="muted">{{ __('site.sf_private') }}</p>
     <button class="btn secondary" type="submit">{{ __('site.sf_send') }}</button>
   </form>
-  @if ($ownerId)
-    <form method="post" action="{{ route('site.safety.block', $ownerId) }}">@csrf
-      <p class="muted">{{ __('site.sf_block_help') }}</p>
-      <button class="link" type="submit">{{ __('site.sf_block', ['name' => $ownerName]) }}</button>
-    </form>
-  @endif
+  <form method="post" action="{{ route('site.safety.block-target') }}">@csrf
+    <input type="hidden" name="target_type" value="{{ $type }}"><input type="hidden" name="target_id" value="{{ $id }}">
+    <p class="muted">{{ __('site.sf_block_help') }}</p>
+    <button class="link" type="submit">{{ __('site.sf_block', ['name' => $ownerName]) }}</button>
+  </form>
 </details>
 @endif

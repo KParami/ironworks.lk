@@ -102,4 +102,5 @@
   @endif
 </div>
 @endif
+@include('site.safety._conversation', ['kind' => 'property_inquiry', 'id' => $i['id']])
 @endsection

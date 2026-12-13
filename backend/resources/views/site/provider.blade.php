@@ -40,4 +40,5 @@
   @if ($siteUser)<a class="btn" href="{{ route('site.requests.create', ['category' => $p['services'][0]['category'] ?? null]) }}">{{ __('site.new_request') }}</a>
   @else<a class="btn" href="{{ route('site.sign-in') }}">{{ __('site.sign_in') }}</a>@endif
 </div>
+@include('site.safety._menu', ['type' => 'provider_profile', 'id' => $p['id'], 'ownerId' => $ownerActorId, 'ownerName' => $p['public_name'] ?? ''])
 @endsection

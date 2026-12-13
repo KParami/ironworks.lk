@@ -230,6 +230,7 @@ Route::middleware('site')->name('site.')->group(function () {
         // Report and block (IW-095w).
         Route::post('/report', [SiteSafetyController::class, 'report'])->middleware('throttle:30,60')->name('safety.report');
         Route::get('/my-blocks', [SiteSafetyController::class, 'blocks'])->name('safety.blocks');
+        Route::post('/blocks', [SiteSafetyController::class, 'blockTarget'])->middleware('throttle:60,60')->name('safety.block-target');
         Route::post('/blocks/{actorId}', [SiteSafetyController::class, 'block'])->whereUuid('actorId')->middleware('throttle:60,60')->name('safety.block');
         Route::post('/blocks/{actorId}/remove', [SiteSafetyController::class, 'unblock'])->whereUuid('actorId')->middleware('throttle:60,60')->name('safety.unblock');
         // Employment, worker side (IW-094w).

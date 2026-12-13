@@ -70,7 +70,7 @@ class SiteController extends Controller
     {
         $p = $directory->find($providerId) ?? abort(404);
 
-        return view('site.provider', ['p' => $directory->toPublic($p, App::getLocale()) + ['reviews' => $directory->reviews($p)]]);
+        return view('site.provider', ['p' => $directory->toPublic($p, App::getLocale()) + ['reviews' => $directory->reviews($p)], 'ownerActorId' => $p->actor_id]);
     }
 
     /** Advert click: counted, then sent on to the advertiser's https link. Only live campaigns; nothing else redirects. */

@@ -25,5 +25,5 @@ class SafetyReport extends Model
 
     protected $guarded = ['*'];
 
-    protected $casts = ['urgent' => 'boolean', 'resolved_at' => 'datetime'];
+    protected $casts = ['urgent' => 'boolean', 'resolved_at' => 'datetime', 'evidence' => 'array'];
 }

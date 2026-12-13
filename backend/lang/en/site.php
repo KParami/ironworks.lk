@@ -599,4 +599,7 @@ return [
     'sf_r_spam' => 'Spam',
     'sf_r_wrong_info' => 'Wrong information',
     'sf_r_other' => 'Other',
+    'sf_conv_title' => 'Report or block this person',
+    'sf_include_messages' => 'Attach the latest messages of this conversation (up to 20) so our team can check them',
+    'sf_block_other' => 'Block this person',
 ];
