@@ -1,0 +1,30 @@
+Lease Offers and Lease Records — Terms (DRAFT)
+
+DRAFT FOR LEGAL REVIEW. These terms must be reviewed by a Sri Lankan lawyer and approved before the lease feature is switched on. Text in [square brackets] must be completed or confirmed by counsel.
+
+1. What this feature is
+IRONWORKS.LK, operated by {{company.legal_name}}, lets a property owner or authorised agent send a written lease offer to a seeker, and lets the seeker accept an exact version of that offer. The app keeps a record of the offer, every change to it, the acceptance, the owner's confirmation and later events such as handover, notices and return of the premises.
+
+2. The app record is not a lease agreement
+An acceptance in the app is a record of what the parties agreed to negotiate on these terms. It does not replace a written lease agreement, stamp duty, registration, notarial execution or any other formality required by Sri Lankan law [counsel to list: e.g. Prevention of Frauds Ordinance, Stamp Duty, Registration of Documents Ordinance, Rent Act where applicable]. The parties must complete those formalities themselves, with their own lawyers where needed.
+
+3. Who may offer
+Only an owner or agent whose authority to list has been checked by our team may send an offer. Our check is limited to the documents provided; we do not guarantee title, approvals, zoning, structural safety or fitness for any use.
+
+4. Offers and versions
+Each offer shows the premises or unit, start and end dates, rent and payment schedule, deposit, advance, other fees, inclusions, restrictions, maintenance responsibilities, notice period, renewal terms and any other conditions. A changed offer is a new version; earlier versions are kept unchanged. The seeker accepts one exact version. An offer can expire or be withdrawn before it is accepted.
+
+5. Confirmation and exclusivity
+After the seeker accepts, the owner confirms or declines. The same premises cannot be held for two overlapping lease periods in the app. If two acceptances arrive at the same time, only the first is recorded.
+
+6. Money
+Rent, deposits and other payments are made directly between the parties. {{company.trading_name}} does not collect, hold or refund rent or deposits. Payment entries in the app are declarations by the parties only.
+
+7. Handover, notices and return
+Either party may record handover details (keys, meter readings, condition notes), notices, renewal requests, termination and the return of the premises. These records are kept as written and cannot be edited later.
+
+8. Disputes
+We may help the parties communicate but we do not decide disputes about the lease. [Counsel to set out: governing law, courts or mediation, limitation of liability, notice addresses.]
+
+9. Contact
+{{company.legal_name}}, {{company.address}}. Email {{support.email}}.

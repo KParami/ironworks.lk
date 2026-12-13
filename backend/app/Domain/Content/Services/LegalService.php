@@ -50,7 +50,8 @@ class LegalService
                 $d = new LegalDocument;
                 $d->forceFill(['kind' => $kind, 'version' => (int) LegalDocument::query()->where('kind', $kind)->max('version') + 1]);
             }
-            $d->forceFill(['title' => $data['title'], 'body' => $data['body'], 'requires_acceptance' => $data['requires_acceptance'],
+            $d->forceFill(['title' => $data['title'], 'body' => $data['body'],
+                'requires_acceptance' => $data['requires_acceptance'] && ! in_array($kind, LegalDocument::TRANSACTIONAL, true),
                 'change_note' => $data['change_note'], 'drafted_by_staff_id' => $staff->id])->save();
             $this->audit->record('legal.draft_saved', $staff, $d, ['kind' => $kind, 'version' => $d->version]);
 
@@ -98,7 +99,7 @@ class LegalService
     {
         $accepted = PolicyAcceptance::query()->where('user_id', $user->id)->pluck('document_id')->all();
 
-        return LegalDocument::query()->where('status', 'published')->where('requires_acceptance', true)->whereNotIn('id', $accepted)->orderBy('kind')->get();
+        return LegalDocument::query()->where('status', 'published')->where('requires_acceptance', true)->whereNotIn('kind', LegalDocument::TRANSACTIONAL)->whereNotIn('id', $accepted)->orderBy('kind')->get();
     }
 
     public function accept(User $user, string $kind, int $version, string $locale, string $channel): PolicyAcceptance

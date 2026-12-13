@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Property\Models\PropertyLease;
 use App\Domain\Property\Models\PropertyListing;
 use App\Domain\Property\Services\PropertyPresenter;
 use App\Domain\Property\Services\PropertyService;
@@ -33,6 +34,19 @@ class PropertyController extends Controller
             'status' => $status, 'me' => Auth::guard('staff')->user(), 'page' => $page,
             'items' => collect($page->items())->map(fn (PropertyListing $l) => $present->listing($l) + ['status' => $l->status, 'staff_note' => $l->staff_note])->all(),
             'counts' => PropertyListing::query()->selectRaw('status, count(*) AS n')->groupBy('status')->pluck('n', 'status'),
+        ]);
+    }
+
+    /** Lease records by status (read-only). Staff see dates, parties and status — not the lease records' text, and cannot change terms. */
+    public function leases(Request $request): View
+    {
+        $statuses = ['accepted', 'confirmed', 'active', 'disputed', 'ended', 'declined', 'cancelled'];
+        $status = in_array($request->query('status'), $statuses, true) ? $request->query('status') : 'disputed';
+
+        return view('admin.property.leases', [
+            'status' => $status, 'statuses' => $statuses,
+            'page' => PropertyLease::query()->with('listing')->where('status', $status)->latest()->paginate(30)->withQueryString(),
+            'counts' => PropertyLease::query()->selectRaw('status, count(*) AS n')->groupBy('status')->pluck('n', 'status'),
         ]);
     }
 

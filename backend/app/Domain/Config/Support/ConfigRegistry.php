@@ -37,6 +37,7 @@ final class ConfigRegistry
         'labour' => ['customer' => false, 'provider' => false],
         'materials' => ['customer' => false, 'provider' => false],
         'property' => ['customer' => false, 'provider' => false],
+        'lease' => ['customer' => false, 'provider' => false],   // IW-090: needs counsel-approved lease terms (legal kind lease_terms)
         'advertising' => ['customer' => false, 'provider' => false],
     ];
 

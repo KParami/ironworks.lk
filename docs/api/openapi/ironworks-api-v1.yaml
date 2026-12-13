@@ -31,6 +31,7 @@ tags:
   - {name: Materials}
   - {name: Labour}
   - {name: Property}
+  - {name: Lease}
   - {name: Files}
   - {name: Privacy}
   - {name: Verification}
@@ -4166,6 +4167,202 @@ paths:
             schema: {type: object, required: [body], properties: {body: {type: string, maxLength: 2000}}}
       responses:
         '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /lease-terms:
+    get:
+      tags: [Lease]
+      operationId: currentLeaseTerms
+      description: "Current admin-published lease terms (legal kind lease_terms) a seeker must acknowledge; published=false when none."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /property-inquiries/{inquiryId}/lease-offers:
+    post:
+      tags: [Lease]
+      operationId: sendLeaseOffer
+      description: "Owner sends a new offer version (verified owner); the previous sent version is superseded and kept unchanged."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [unit, start_date, end_date, rent, rent_period, payment_schedule, valid_until], properties: {unit: {type: string}, start_date: {type: string, format: date}, end_date: {type: string, format: date}, rent: {type: string}, rent_period: {type: string, enum: [day, month, year]}, payment_schedule: {type: string}, deposit: {type: string}, advance: {type: string}, fees: {type: string}, inclusions: {type: string}, restrictions: {type: string}, maintenance: {type: string}, notice_days: {type: integer}, renewal: {type: string}, conditions: {type: string}, valid_until: {type: string, format: date}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      tags: [Lease]
+      operationId: listLeaseOffers
+      description: "All offer versions for an inquiry, newest first (parties only)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: inquiryId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /lease-offers/{offerId}/{action}:
+    post:
+      tags: [Lease]
+      operationId: closeLeaseOffer
+      description: "Owner withdraws or seeker declines a sent offer."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [withdraw, decline]}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /lease-offers/{offerId}/accept:
+    post:
+      tags: [Lease]
+      operationId: acceptLeaseOffer
+      description: "Seeker accepts an exact version and acknowledges the current lease terms; overlapping holds on the premises are refused (409 lease.overlap)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: offerId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [version, terms_version, acknowledge], properties: {version: {type: integer, description: exact offer version being accepted}, terms_version: {type: integer, description: version of the published lease terms shown}, acknowledge: {type: boolean, description: the app record is not a substitute for legal formalities}, locale: {type: string, enum: [en, si, ta]}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/leases:
+    get:
+      tags: [Lease]
+      operationId: listMyLeases
+      description: "Lease records where I am owner or seeker."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /leases/{leaseId}:
+    get:
+      tags: [Lease]
+      operationId: showLease
+      description: "A lease record with its append-only events."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: leaseId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /leases/{leaseId}/records:
+    post:
+      tags: [Lease]
+      operationId: addLeaseRecord
+      description: "Append a record (handover, note, payment declaration, renewal request, termination notice, return, dispute)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: leaseId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [kind, body], properties: {kind: {type: string, enum: [handover, note, payment_declared, renewal_request, termination_notice, return, dispute]}, body: {type: string}, amount: {type: string, description: declaration only; no money is collected}, event_date: {type: string, format: date}}}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /leases/{leaseId}/{action}:
+    post:
+      tags: [Lease]
+      operationId: leaseTransition
+      description: "Owner confirms or declines an accepted lease; either party cancels before the start date (reason)."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+        - {name: leaseId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [confirm, decline, cancel]}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {reason: {type: string, description: required to decline or cancel}}}
+      responses:
+        '200':
           description: OK
           content:
             application/json:

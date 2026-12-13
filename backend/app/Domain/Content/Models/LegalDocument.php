@@ -22,7 +22,10 @@ class LegalDocument extends Model
 {
     use HasUuids;
 
-    public const KINDS = ['terms', 'privacy', 'community', 'ads', 'refunds', 'cookies'];
+    public const KINDS = ['terms', 'privacy', 'community', 'ads', 'refunds', 'cookies', 'lease_terms'];
+
+    /** Kinds accepted inside a specific transaction (e.g. a lease), never shown as a sitewide "please accept" prompt. */
+    public const TRANSACTIONAL = ['lease_terms'];
 
     protected $guarded = ['*'];
 

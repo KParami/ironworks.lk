@@ -77,7 +77,8 @@ class ContentDraftsTest extends TestCase
 
         $editor = $this->member([StaffRole::ContentEditor], 'editor@example.test');
         $this->artisan('ironworks:content-drafts', ['--staff' => 'editor@example.test'])->assertSuccessful();
-        $this->assertSame(6, LegalDocument::query()->where('status', 'draft')->where('drafted_by_staff_id', $editor->id)->count());
+        $this->assertSame(count(LegalDocument::KINDS), LegalDocument::query()->where('status', 'draft')->where('drafted_by_staff_id', $editor->id)->count());
+        $this->assertFalse(LegalDocument::query()->where('kind', 'lease_terms')->value('requires_acceptance')); // never a sitewide prompt
         $this->assertSame(0, LegalDocument::query()->where('status', 'published')->count());
         $this->assertSame(['privacy', 'terms'], LegalDocument::query()->where('requires_acceptance', true)->orderBy('kind')->pluck('kind')->all());
         $this->assertSame(8, HelpArticle::query()->where('published', false)->count());
@@ -88,7 +89,7 @@ class ContentDraftsTest extends TestCase
         // Running it again changes nothing; staff edits to drafts and articles are kept.
         LegalDocument::query()->where('kind', 'cookies')->update(['change_note' => 'edited by staff']);
         $this->artisan('ironworks:content-drafts', ['--staff' => 'editor@example.test'])->assertSuccessful();
-        $this->assertSame(6, LegalDocument::query()->count());
+        $this->assertSame(count(LegalDocument::KINDS), LegalDocument::query()->count());
         $this->assertSame('edited by staff', LegalDocument::query()->where('kind', 'cookies')->value('change_note'));
         $this->assertSame(8, HelpArticle::query()->count());
     }
