@@ -194,7 +194,7 @@ class _LabourProviderRequestScreenState extends State<LabourProviderRequestScree
                           subtitle: Text(takenElsewhere
                               ? t.labWorkerTaken
                               : later
-                                  ? t.labAvailableFromLine(from ?? '')
+                                  ? t.labAvailableFromLine(from)
                                   : '${w['experience_years'] == null ? '' : '${t.labYears(w['experience_years'] as int)} · '}LKR ${formatLkr(w['day_rate'] as String?)}'),
                           onChanged: takenElsewhere || later || (!picked && full)
                               ? null

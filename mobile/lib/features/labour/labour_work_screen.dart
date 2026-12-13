@@ -87,7 +87,6 @@ class _LabourWorkScreenState extends State<LabourWorkScreen> {
 
   Future<void> _recordDay(Map<String, dynamic> a, {Map<String, dynamic>? existing}) async {
     final t = AppLocalizations.of(context);
-    final state = AppScope.of(context);
     final today = ymd(colomboToday());
     final last = (a['end_date'] as String).compareTo(today) < 0 ? a['end_date'] as String : today;
     var date = existing?['work_date'] as String? ?? last;

@@ -165,7 +165,7 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
                       Text((o['provider'] as Map?)?['name'] as String? ?? '', style: Theme.of(context).textTheme.titleSmall),
                       if ((o['provider'] as Map?)?['verification'] != null) Text(t.labVerifiedProvider),
                       Text(labourOfferStatus(t, o['status'] as String?)),
-                      for (final w in ((o['workers'] as List?) ?? const []).cast<Map<String, dynamic>>())
+                      for (final w in ((o['workers'] as List?) ?? const []).cast<Map<String, dynamic>>()) ...[
                         Text('• ${w['name']} — ${w['skill_title'] ?? w['skill']}${w['experience_years'] == null ? '' : ' · ${t.labYears(w['experience_years'] as int)}'} · LKR ${formatLkr(w['day_rate'] as String?)}'),
                         if (((w['certificates'] as List?) ?? const []).isNotEmpty)
                           Padding(
@@ -173,6 +173,7 @@ class _LabourRequestScreenState extends State<LabourRequestScreen> {
                             child: Text(t.labCertsStated(certificatesLine(t, w['certificates'] as List?)), key: Key('lab-certs-${w['worker_id']}'),
                                 style: Theme.of(context).textTheme.bodySmall),
                           ),
+                      ],
                       Text(t.labPerDay(formatLkr(o['day_total'] as String?))),
                       Text(t.labOfferTotal(formatLkr(o['total'] as String?)), key: Key('lab-total-${o['id']}')),
                       if (o['terms'] != null) Text(o['terms'] as String),

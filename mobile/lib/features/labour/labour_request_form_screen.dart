@@ -5,6 +5,7 @@ import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
+import 'labour_common.dart';
 
 /// New labour request: several skills × number of workers, district/area only (never the exact site), dates and hours (FR-LAB-03).
 class LabourRequestFormScreen extends StatefulWidget {
