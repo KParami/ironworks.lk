@@ -262,6 +262,11 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/labour/{requestId}/work', [SiteLabourController::class, 'work'])->whereUuid('requestId')->name('labour.work');
         Route::post('/labour-offers/{offerId}/{action}', [SiteLabourController::class, 'offer'])->whereUuid('offerId')->whereIn('action', ['accept', 'message'])->middleware('throttle:30,1')->name('labour.offer');
         Route::post('/labour-days/{attendanceId}/{action}', [SiteLabourController::class, 'review'])->whereUuid('attendanceId')->whereIn('action', ['confirm', 'dispute'])->middleware('throttle:60,1')->name('labour.review');
+        Route::post('/labour/{requestId}/finish', [SiteLabourController::class, 'finish'])->whereUuid('requestId')->middleware('throttle:30,1')->name('labour.finish');
+        Route::post('/labour/{requestId}/site-code', [SiteLabourController::class, 'siteCode'])->whereUuid('requestId')->middleware('throttle:20,60')->name('labour.site-code');
+        Route::post('/labour/{requestId}/incidents', [SiteLabourController::class, 'incident'])->whereUuid('requestId')->middleware('throttle:30,60')->name('labour.incident');
+        Route::post('/labour-workers/{assignmentId}/{action}', [SiteLabourController::class, 'assignment'])->whereUuid('assignmentId')->whereIn('action', ['extend', 'remove'])->middleware('throttle:30,60')->name('labour.assignment');
+        Route::post('/labour-changes/{changeId}/{decision}', [SiteLabourController::class, 'change'])->whereUuid('changeId')->whereIn('decision', ['approve', 'decline', 'cancel'])->middleware('throttle:30,1')->name('labour.change');
         Route::post('/rentals/{itemId}/book', [SiteRentalController::class, 'book'])->whereUuid('itemId')->middleware(['module:rentals,customer', 'throttle:10,60'])->name('rentals.book');
         Route::get('/my-rentals', [SiteRentalController::class, 'mine'])->name('rentals.mine');
         Route::get('/my-rentals/{bookingId}', [SiteRentalController::class, 'booking'])->whereUuid('bookingId')->name('rentals.booking');

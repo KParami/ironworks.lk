@@ -15,8 +15,15 @@
     <li>{{ $r['district']['name'] }}@if ($r['area']) · {{ $r['area'] }}@endif</li>
   </ul>
   <p class="prewrap">{{ $r['description'] }}</p>
-  @if ($r['status'] === 'awarded')<p><a class="btn" href="{{ route('site.labour.work', $r['id']) }}">{{ __('site.lab_work') }}</a></p>@endif
-  @if ($r['status'] === 'open')
+  @php($hired = collect($offers)->contains('status', 'accepted'))
+  @if ($r['status'] === 'open' && $hired)
+    <div class="notice" id="partly-filled">
+      <p>{{ __('site.lab_partly_filled') }}</p>
+      <form method="post" action="{{ route('site.labour.finish', $r['id']) }}">@csrf <button class="btn secondary" type="submit">{{ __('site.lab_finish') }}</button></form>
+    </div>
+  @endif
+  @if ($r['status'] === 'awarded' || $hired)<p><a class="btn" href="{{ route('site.labour.work', $r['id']) }}">{{ __('site.lab_work') }}</a></p>@endif
+  @if ($r['status'] === 'open' && ! $hired)
     <form method="post" action="{{ route('site.labour.cancel', $r['id']) }}">@csrf <button class="link" type="submit">{{ __('site.cancel_request') }}</button></form>
   @endif
   <p class="muted">{{ __('site.lab_pay_note') }}</p>
@@ -39,6 +46,7 @@
     @if ($r['status'] === 'open' && $o['status'] === 'active')
       <form method="post" action="{{ route('site.labour.offer', [$o['id'], 'accept']) }}">@csrf
         <p class="muted">{{ __('site.lab_accept_note') }}</p>
+        <label><input type="checkbox" name="keep_open" value="1"> {{ __('site.lab_keep_open') }}</label>
         <button class="btn" type="submit">{{ __('site.lab_accept') }}</button>
       </form>
     @endif
