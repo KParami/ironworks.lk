@@ -78,7 +78,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-092m | App labour supply screens (customer request/compare/accept/attendance review/timesheet; provider workers/offers/attendance) | PR #55 | Merged | Flutter tests (CI only) |
 | IW-092w | Website labour supply for customers (request, compare, accept, messages, attendance review, timesheet) | PR #56 | Merged | backend tests |
 | IW-081 | Industrial property part 1 backend + admin: listings, moderation, approximate location, search, favourites, inquiries, viewings (no overlap), reconfirmation/expiry | PR #61 | Merged | backend tests |
-| IW-081m | App industrial property: search, listing, inquiry, viewings, messages; owner listings and form | `feature/IW-081m-property-app` | In review | Flutter tests (CI only) |
+| IW-081m | App industrial property: search, listing, inquiry, viewings, messages; owner listings and form | PR #63 | Merged | Flutter tests (CI only) |
+| IW-081w | Website industrial property for seekers: search, listing, inquiry, viewings, messages | `feature/IW-081w-property-site` | In review | backend tests |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

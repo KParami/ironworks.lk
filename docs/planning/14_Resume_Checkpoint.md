@@ -3,10 +3,10 @@
 Updated: 2026-12-08. Keep this short; update it in every PR.
 
 ## Where we are
-- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend merged (#61, ADD-58); security deps #62. App IW-081m in review (ADD-59).
+- `main` has everything merged up to the labour module (PR #54–#56), dependency updates (#57), PHP 8.4 / PHPUnit 13 (#58). Property part 1 backend merged (#61, ADD-58); security deps #62. App merged (#63, ADD-59). Website IW-081w (ADD-60).
 - Backend suite: 353 tests passing in CI (PHP 8.4). Claude's workspace has only PHP 8.3, so after the Symfony 8 update backend tests run in CI only. Flutter: CI green incl. APK build. No device testing by Claude.
 - All business modules ship **switched off**; staff switch them on in the admin (two staff for maker-checker).
-- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-59).
+- Ticket status: `docs/planning/13_Progress_Tracker.md`. Decisions: `docs/IMPLEMENTATION_ADDENDUM.md` (last: ADD-60).
 
 ## Owner decisions (2026-12-08)
 - Build the remaining modules first ("structure"), **visual design last**. Logo draft: `docs/brand/` (temporary).
@@ -15,7 +15,7 @@ Updated: 2026-12-08. Keep this short; update it in every PR.
 - Payments: bank transfer, cash deposit, LankaQR only.
 
 ## Next tickets, in order
-1. **Property listings**: backend + admin (IW-081, ADD-58) → app (IW-081m) → website (IW-081w).
+1. ~~Property listings part 1~~ done (backend, app, website). Part 2 later: photos (OD-12), map, saved searches, compare.
 2. **Lease**: own switch (default off), fill-in draft terms; needs counsel before switch-on.
 3. **Employment** (EMPLOYER/WORKER): new module switch, default off; OD-14 open.
 4. **Report / Block** (trust & safety) across all modules.

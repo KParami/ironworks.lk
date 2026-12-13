@@ -1,0 +1,131 @@
+<?php
+
+namespace Tests\Feature\Site;
+
+use App\Domain\Catalog\Models\Category;
+use App\Domain\Identity\Models\ActorRole;
+use App\Domain\Identity\Models\User;
+use App\Domain\Property\Models\PropertyInquiry;
+use App\Domain\Property\Models\PropertyViewing;
+use App\Domain\Property\Services\PropertyService;
+use App\Domain\Staff\Services\StaffAccountService;
+use App\Domain\Staff\Support\StaffRole;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\Feature\Admin\StaffTestHelpers;
+use Tests\Feature\Api\ApiTestHelpers;
+use Tests\Support\PublishesConfig;
+use Tests\TestCase;
+
+/** IW-081w: public property pages (approximate location only) and the seeker's inquiry/viewing pages. */
+class SitePropertyTest extends TestCase
+{
+    use ApiTestHelpers, PublishesConfig, RefreshDatabase, StaffTestHelpers;
+
+    private const SITE = 'http://localhost';
+
+    private User $owner;
+
+    private string $listing;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(Carbon::parse('2027-03-01 09:00', 'Asia/Colombo'));
+        config(['ironworks.otp.test_code' => '246810']);
+        Category::query()->where('module', 'property')->update(['enabled' => true]);
+        $this->setModule('property', true, true);
+        $o = $this->person('+94700000981');
+        $this->postJson("/api/v1/actors/{$o->personalActor->id}/roles", ['role' => 'PROPERTY_PROVIDER'], $this->oh(true, $o))->assertSuccessful();
+        ActorRole::query()->where('actor_id', $o->personalActor->id)->update(['status' => ActorRole::STATUS_ACTIVE, 'activated_at' => now()]);
+        $this->listing = $this->postJson('/api/v1/me/property-listings', [
+            'category' => 'J.01', 'for_rent' => true, 'for_lease' => true, 'title' => 'Warehouse near Ja-Ela junction',
+            'description' => 'Clear-span warehouse with two loading bays and a wide road.', 'district' => 'LK-12', 'town' => 'Ja-Ela',
+            'lat' => 7.093411, 'lng' => 79.993256, 'exact_address' => 'No. 12, Industrial Road, Ja-Ela', 'floor_area' => '12000',
+            'available_from' => '2027-03-15', 'price_period' => 'month', 'rent' => '450000', 'deposit' => '900000',
+        ], $this->oh(false, $o))->assertCreated()->json('id');
+        $this->postJson("/api/v1/me/property-listings/{$this->listing}/submit", [], $this->oh(false, $o))->assertOk();
+        app(PropertyService::class)->moderate(app(StaffAccountService::class)->create('mod@example.test', 'Mod', self::phrase(), [StaffRole::Moderator]), $this->listing, 'approve', null);
+        $this->owner = $o;
+        $this->flushHeaders();
+    }
+
+    private function oh(bool $idem = false, ?User $u = null): array
+    {
+        $u ??= $this->owner;
+
+        return $this->as($u, $idem) + ['X-Actor-Id' => $u->personalActor->id];
+    }
+
+    private function signIn(string $phone): void
+    {
+        $this->post(self::SITE.'/sign-in', ['phone' => $phone]);
+        $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+    }
+
+    public function test_public_pages_show_approximate_location_only_in_three_languages(): void
+    {
+        foreach (['en', 'si', 'ta'] as $l) {
+            $this->get(self::SITE."/properties?lang={$l}")->assertOk()->assertSee('Warehouse near Ja-Ela junction')->assertSee(__('site.pr_nav', [], $l));
+            $page = $this->get(self::SITE."/properties/{$this->listing}?lang={$l}")->assertOk()->assertSee('450,000.00')
+                ->assertSee(__('site.pr_ask_owner', [], $l))->assertSee(__('site.pr_sign_in_to_ask', [], $l))->getContent();
+            $this->assertStringNotContainsString('Industrial Road', $page);
+            $this->assertStringNotContainsString('7.0934', $page);
+        }
+        $this->get(self::SITE.'/properties?district=LK-11')->assertOk()->assertDontSee('Warehouse near Ja-Ela junction');
+        $this->get(self::SITE.'/properties?purpose=lease&three_phase=1')->assertOk()->assertDontSee('Warehouse near Ja-Ela junction');
+
+        $this->setModule('property', false, false);
+        $this->get(self::SITE.'/?lang=en')->assertDontSee(route('site.property.index'), false);
+        $this->get(self::SITE.'/properties')->assertNotFound();
+        $this->get(self::SITE."/properties/{$this->listing}")->assertNotFound();
+    }
+
+    public function test_seeker_inquires_confirms_viewing_and_then_sees_the_address(): void
+    {
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'rent', 'intended_use' => 'Storage'])->assertRedirect();
+        $this->assertSame(0, PropertyInquiry::query()->count());
+
+        $this->signIn('+94700000982');
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'rent', 'intended_use' => '<b>x</b>'])->assertSessionHasErrors('intended_use');
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'lease', 'intended_use' => 'Storage of steel', 'duration_months' => 24])->assertRedirect();
+        $i = PropertyInquiry::query()->sole();
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'lease', 'intended_use' => 'Storage again'])->assertSessionHasErrors('form');
+        $page = $this->get(self::SITE."/my-property-inquiries/{$i->id}?lang=en")->assertOk()->assertSee(__('site.pr_address_hidden', [], 'en'))->getContent();
+        $this->assertStringNotContainsString('Industrial Road', $page);
+        $this->get(self::SITE.'/my-property-inquiries')->assertOk()->assertSee($i->number);
+
+        // Seeker proposes 5 March 10:00 Colombo time; owner confirms in the app.
+        $this->post(self::SITE."/my-property-inquiries/{$i->id}/viewing", ['starts_at' => '2027-03-05T10:00', 'minutes' => 60])->assertRedirect();
+        $v = PropertyViewing::query()->sole();
+        $this->assertSame('2027-03-05 04:30', $v->starts_at->utc()->format('Y-m-d H:i'));
+        $this->post(self::SITE."/property-viewings/{$v->id}/confirm")->assertSessionHasErrors('form');   // cannot confirm own proposal
+        $this->postJson("/api/v1/property-viewings/{$v->id}/confirm", [], $this->oh())->assertOk();
+        $this->get(self::SITE."/my-property-inquiries/{$i->id}")->assertOk()->assertSee('No. 12, Industrial Road, Ja-Ela');
+
+        $this->post(self::SITE."/my-property-inquiries/{$i->id}/message", ['body' => 'Is there a night guard?'])->assertRedirect();
+        $this->getJson("/api/v1/property-inquiries/{$i->id}/messages", $this->oh())->assertJsonPath('data.0.body', 'Is there a night guard?');
+        $this->post(self::SITE."/property-viewings/{$v->id}/cancel", ['reason' => ''])->assertSessionHasErrors();
+        $this->post(self::SITE."/property-viewings/{$v->id}/cancel", ['reason' => 'Plans changed'])->assertRedirect();
+        $this->assertSame('cancelled', $v->fresh()->status);
+        $this->post(self::SITE."/my-property-inquiries/{$i->id}/close")->assertRedirect();
+        $this->assertSame('closed', $i->fresh()->status);
+    }
+
+    public function test_other_people_cannot_see_or_act_on_an_inquiry(): void
+    {
+        $this->signIn('+94700000983');
+        $this->post(self::SITE."/properties/{$this->listing}/inquire", ['purpose' => 'rent', 'intended_use' => 'Workshop'])->assertRedirect();
+        $i = PropertyInquiry::query()->sole();
+        $v = $this->postJson("/api/v1/property-inquiries/{$i->id}/viewings", ['starts_at' => '2027-03-05T10:00:00+05:30'], $this->oh())->assertCreated()->json('id');
+
+        $this->post(self::SITE.'/sign-out');
+        $this->signIn('+94700000984');
+        $this->get(self::SITE."/my-property-inquiries/{$i->id}")->assertNotFound();
+        $this->post(self::SITE."/my-property-inquiries/{$i->id}/message", ['body' => 'Hello'])->assertNotFound();
+        $this->post(self::SITE."/my-property-inquiries/{$i->id}/close")->assertNotFound();
+        $this->post(self::SITE."/property-viewings/{$v}/confirm")->assertNotFound();
+        $this->assertSame('proposed', PropertyViewing::query()->find($v)->status);
+        $this->get(self::SITE.'/my-property-inquiries')->assertOk()->assertDontSee($i->number);
+    }
+}

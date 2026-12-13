@@ -27,6 +27,7 @@ use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\Site\SiteLabourController;
 use App\Http\Controllers\Site\SiteMaterialController;
+use App\Http\Controllers\Site\SitePropertyController;
 use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
 use Illuminate\Support\Facades\Route;
@@ -179,6 +180,9 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
     Route::get('/materials', [SiteMaterialController::class, 'index'])->middleware('throttle:60,1')->name('materials.index');
     Route::get('/materials/{productId}', [SiteMaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:60,1')->name('materials.show');
+    // Industrial property, public pages (IW-081w): approximate location only.
+    Route::get('/properties', [SitePropertyController::class, 'index'])->middleware('throttle:60,1')->name('property.index');
+    Route::get('/properties/{listingId}', [SitePropertyController::class, 'show'])->whereUuid('listingId')->middleware('throttle:60,1')->name('property.show');
     Route::get('/rentals', [SiteRentalController::class, 'index'])->middleware('throttle:60,1')->name('rentals.index');
     Route::get('/rentals/{itemId}', [SiteRentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:60,1')->name('rentals.show');
     Route::get('/legal/{kind}', [SiteContentController::class, 'legal'])->where('kind', '[a-z]+')->name('legal');
@@ -198,6 +202,12 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/my-orders', [SiteMaterialController::class, 'mine'])->name('materials.mine');
         Route::get('/my-orders/{orderId}', [SiteMaterialController::class, 'showOrder'])->whereUuid('orderId')->name('materials.order');
         Route::post('/my-orders/{orderId}/{action}', [SiteMaterialController::class, 'act'])->whereUuid('orderId')->whereIn('action', ['cancel', 'received', 'issue', 'message'])->middleware('throttle:30,1')->name('materials.act');
+        // Industrial property, seeker side (IW-081w).
+        Route::post('/properties/{listingId}/inquire', [SitePropertyController::class, 'inquire'])->whereUuid('listingId')->middleware(['module:property,customer', 'throttle:20,60'])->name('property.inquire');
+        Route::get('/my-property-inquiries', [SitePropertyController::class, 'mine'])->name('property.mine');
+        Route::get('/my-property-inquiries/{inquiryId}', [SitePropertyController::class, 'inquiry'])->whereUuid('inquiryId')->name('property.inquiry');
+        Route::post('/my-property-inquiries/{inquiryId}/{action}', [SitePropertyController::class, 'act'])->whereUuid('inquiryId')->whereIn('action', ['close', 'message', 'viewing'])->middleware('throttle:30,1')->name('property.act');
+        Route::post('/property-viewings/{viewingId}/{action}', [SitePropertyController::class, 'viewing'])->whereUuid('viewingId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('throttle:30,1')->name('property.viewing');
         // Labour supply, customer side (IW-092w).
         Route::get('/labour', [SiteLabourController::class, 'mine'])->name('labour.mine');
         Route::get('/labour/new', [SiteLabourController::class, 'create'])->name('labour.create');

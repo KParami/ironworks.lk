@@ -54,7 +54,8 @@ class PublicSite
         View::share(['cspNonce' => $nonce, 'siteUser' => $user, 'site' => $values, 'siteLegal' => $legal, 'sitePendingPolicies' => $pendingPolicies,
             'siteRentals' => app(FeatureGate::class)->enabled('rentals', 'customer'),
             'siteMaterials' => app(FeatureGate::class)->enabled('materials', 'customer'),
-            'siteLabour' => app(FeatureGate::class)->enabled('labour', 'customer')]);
+            'siteLabour' => app(FeatureGate::class)->enabled('labour', 'customer'),
+            'siteProperty' => app(FeatureGate::class)->enabled('property', 'customer')]);
         $request->attributes->set(AuthSession::class, $session);
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
