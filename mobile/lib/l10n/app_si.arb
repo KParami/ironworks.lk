@@ -1174,5 +1174,18 @@
   "notifJobMessage": "නව පණිවිඩයක්: {title}",
   "notifReportUpdate": "ඔබේ {number} වාර්තාව සලකා බැලුවා. ස්තූතියි.",
   "sfIncludeMessages": "අපේ කණ්ඩායමට පරීක්ෂා කිරීමට මෙම සංවාදයේ අලුත්ම පණිවිඩ (20 දක්වා) අමුණන්න",
-  "sfBlockOther": "මෙම පුද්ගලයා අවහිර කරන්නද?"
+  "sfBlockOther": "මෙම පුද්ගලයා අවහිර කරන්නද?",
+  "prSavedSearches": "සුරැකි සෙවීම්",
+  "prSavedHelp": "සෙවීමක් ධාවනය කිරීමට එය තට්ටු කරන්න. දැනුම් දීම් ක්‍රියාත්මක නම් නව ස්ථාන ගැන දිනකට වරක් පමණ දැනුම් දීමක් ලැබේ.",
+  "prSavedNone": "ඔබට තවම සුරැකි සෙවීම් නැත.",
+  "prAlertsOn": "දැනුම් දීම් ක්‍රියාත්මකයි",
+  "prAlertsOff": "දැනුම් දීම් නැත",
+  "prDeleteSearch": "මකන්න",
+  "prSaveSearch": "මෙම සෙවීම සුරකින්න",
+  "prSaveSearchHint": "නම, උදා: ගම්පහ ගබඩා",
+  "prSearchSaved": "සෙවීම සුරැකුණා.",
+  "prCompare": "සසඳන්න",
+  "prCompareHelp": "සැසඳීමට ස්ථාන දෙකක් සිට හතරක් දක්වා තෝරන්න.",
+  "prCompareCount": "සසඳන්න ({count})",
+  "notifSavedSearch": "\"{title}\" ට ගැළපෙන නව ස්ථාන {count}"
 }

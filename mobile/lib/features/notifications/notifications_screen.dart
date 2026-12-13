@@ -16,6 +16,7 @@ import '../requests/quote_thread_screen.dart';
 import '../requests/request_detail_screen.dart';
 import '../reviews/my_reviews_screen.dart';
 import '../employment/application_screen.dart';
+import '../property/property_saved_screens.dart';
 import '../employment/job_search_screen.dart';
 
 /// In-app notification centre (IW-035): new requests, quotes, decisions, messages and reviews. Tapping opens the item.
@@ -89,6 +90,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'job_update' => t.notifJobUpdate(title),
       'job_message' => t.notifJobMessage(title),
       'report_update' => t.notifReportUpdate(d['number'] as String? ?? ''),
+      'saved_search_match' => t.notifSavedSearch((d['count'] as num?)?.toInt() ?? 0, title),
       _ => '',
     };
   }
@@ -113,6 +115,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       'property_inquiry' || 'property_update' || 'property_message' || 'lease_update' when d['inquiry_id'] is String =>
         PropertyInquiryScreen(actorId: widget.actorId, inquiryId: d['inquiry_id'] as String),
       'property_update' => MyPropertyListingsScreen(actorId: widget.actorId),
+      'saved_search_match' => SavedSearchesScreen(actorId: widget.actorId),
       'job_match' when d['vacancy_id'] is String => VacancyScreen(actorId: widget.actorId, vacancyId: d['vacancy_id'] as String),
       'job_application' || 'job_update' || 'job_message' when d['application_id'] is String =>
         ApplicationScreen(actorId: widget.actorId, applicationId: d['application_id'] as String),

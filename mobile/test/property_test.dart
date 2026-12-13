@@ -23,6 +23,8 @@ class PropertyBackend {
   String viewingStatus = 'proposed';
   String listingStatus = 'draft';
   bool inquired = false;
+  bool twoResults = false;
+  List<Map<String, dynamic>> saved = [];
 
   Map<String, dynamic> listing() => {
         'id': 'l1', 'number': 'PRP-27-ABC123', 'category': {'code': 'J.01', 'title': 'Warehouse rent'}, 'for_rent': true, 'for_lease': true,
@@ -77,7 +79,22 @@ class PropertyBackend {
           case 'GET /api/v1/geo/districts':
             return jsonResponse({'data': [{'code': 'LK-1', 'districts': [{'code': 'LK-12', 'name': {'en': 'Gampaha', 'si': 'ගම්පහ', 'ta': 'கம்பஹா'}, 'open': true}]}]}, 200);
           case 'GET /api/v1/properties':
-            return jsonResponse({'data': [listing()], 'meta': {'page': 1, 'last_page': 1, 'total': 1}}, 200);
+            return jsonResponse({'data': [listing(), if (twoResults) {...listing(), 'id': 'l2', 'title': 'Workshop in Kadawatha', 'town': 'Kadawatha'}],
+              'meta': {'page': 1, 'last_page': 1, 'total': 1}}, 200);
+          case 'GET /api/v1/properties/compare':
+            return jsonResponse({'data': [listing(), {...listing(), 'id': 'l2', 'title': 'Workshop in Kadawatha', 'town': 'Kadawatha', 'three_phase': false}]}, 200);
+          case 'GET /api/v1/me/saved-searches':
+            return jsonResponse({'data': saved}, 200);
+          case 'POST /api/v1/me/saved-searches':
+            final body = jsonDecode(req.body) as Map<String, dynamic>;
+            saved = [{'id': 's1', 'name': body['name'], 'filters': body['filters'], 'alerts': true, 'last_alert_at': null, 'created_at': '2027-03-01T00:00:00Z'}];
+            return jsonResponse(saved.first, 201);
+          case 'PATCH /api/v1/me/saved-searches/s1':
+            saved = [{...saved.first, 'alerts': (jsonDecode(req.body) as Map)['alerts']}];
+            return jsonResponse(saved.first, 200);
+          case 'DELETE /api/v1/me/saved-searches/s1':
+            saved = [];
+            return http.Response('', 204);
           case 'GET /api/v1/properties/l1':
             return jsonResponse(listing(), 200);
           case 'POST /api/v1/properties/l1/inquiries':
@@ -225,5 +242,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(b.calls, contains('POST /api/v1/me/property-listings/l1/submit'));
     expect(find.textContaining('Waiting for review'), findsOneWidget);
+  });
+
+  testWidgets('save a search, reuse it from the saved list, and compare two places', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final b = await start(tester);
+    b.twoResults = true;
+    await bringIntoView(tester, const Key('property-link'));
+    await tester.tap(find.byKey(const Key('property-link')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pr-save-search')), findsNothing);   // no filters yet
+
+    await tester.tap(find.byKey(const Key('pr-f-purpose-rent')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pr-f-3ph')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pr-save-search')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('ask-text')), 'Rent with power');
+    await tester.tap(find.byKey(const Key('ask-ok')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/me/saved-searches'], {'name': 'Rent with power', 'alerts': true, 'filters': {'purpose': 'rent', 'three_phase': '1'}});
+
+    // Clear the filters, then bring them back from the saved list.
+    await tester.tap(find.byKey(const Key('pr-f-purpose-')));
+    await tester.tap(find.byKey(const Key('pr-f-3ph')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pr-saved')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ps-alerts-s1')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['PATCH /api/v1/me/saved-searches/s1'], {'alerts': false});
+    await tester.tap(find.text('Rent with power'));
+    await tester.pumpAndSettle();
+    expect(b.calls.last, 'GET /api/v1/properties?purpose=rent&three_phase=1');
+
+    // Compare appears once two are ticked.
+    expect(find.byKey(const Key('pr-compare')), findsNothing);
+    await tester.tap(find.byKey(const Key('pr-cmp-l1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pr-compare')), findsNothing);
+    await tester.tap(find.byKey(const Key('pr-cmp-l2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pr-compare')));
+    await tester.pumpAndSettle();
+    expect(Uri.decodeQueryComponent(b.calls.last), 'GET /api/v1/properties/compare?ids[]=l1&ids[]=l2');
+    expect(find.byKey(const Key('pc-table')), findsOneWidget);
+    expect(find.text('Workshop in Kadawatha'), findsOneWidget);
   });
 }
