@@ -48,4 +48,5 @@
     <button class="btn" type="submit">{{ __('site.send') }}</button>
   </form>
 </div>
+@include('site.safety._conversation', ['kind' => 'job_application', 'id' => $a['id'], 'biz' => true])
 @endsection

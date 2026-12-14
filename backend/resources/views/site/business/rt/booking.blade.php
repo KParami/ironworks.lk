@@ -103,4 +103,5 @@
     <button class="btn" type="submit">{{ __('site.send') }}</button>
   </form>
 </div>
+@include('site.safety._conversation', ['kind' => 'rental_booking', 'id' => $b['id'], 'biz' => true])
 @endsection

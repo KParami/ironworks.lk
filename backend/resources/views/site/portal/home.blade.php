@@ -56,7 +56,7 @@
     <section class="card pt-section" id="section-billing" aria-labelledby="h-billing">
       <h2 id="h-billing">{{ __('site.pt_billing') }}</h2>
       <dl class="pt-stats"><div class="pt-stat" id="stat-unpaid_invoices"><dt>{{ __('site.pt_st_unpaid_invoices') }}</dt><dd>{{ $unpaid }}</dd></div></dl>
-      <p class="pt-links" id="links-billing"><a href="{{ route('site.biz.billing') }}">{{ __('site.adw_invoices') }}</a><a href="{{ route('site.biz.ads') }}">{{ __('site.adw_ads') }}</a></p>
+      <p class="pt-links" id="links-billing"><a href="{{ route('site.biz.billing') }}">{{ __('site.adw_invoices') }}</a><a href="{{ route('site.biz.safety.blocks') }}" id="biz-blocks">{{ __('site.sf_blocked_accounts') }}</a><a href="{{ route('site.biz.ads') }}">{{ __('site.adw_ads') }}</a></p>
     </section>
   @endif
 </div>

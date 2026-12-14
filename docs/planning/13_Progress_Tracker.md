@@ -127,7 +127,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-110e | App welcome screens: wordmark, picture row, scrollable language screen (ADD-106) | `feature/IW-110e-app-welcome` | Merged (#109) | widget_test (CI) |
 | IW-111 | CI uploads the debug APK as a download (owner-approved CI change, ADD-107) | `feature/IW-111-ci-debug-apk-artifact` | Merged (#110) | CI |
 | IW-112 | Laptop-only demo data command (ADD-108) | `feature/IW-112-local-demo-data` | Merged (#111) | DemoDataTest |
-| IW-107 | Admin category display order ▲▼ (ADD-109) | `feature/IW-107-admin-category-order` | In review | CategoriesTest |
+| IW-107 | Admin category display order ▲▼ (ADD-109) | `feature/IW-107-admin-category-order` | Merged (#112) | CategoriesTest |
+| IW-051i | Website My business: seller-side report/block + blocked list (ADD-110) | `feature/IW-051i-my-business-safety` | In review | SiteBusinessSafetyTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

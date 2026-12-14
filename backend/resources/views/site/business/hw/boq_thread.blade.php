@@ -27,4 +27,5 @@
     <button class="btn" type="submit">{{ __('site.send') }}</button>
   </form>
 </div>
+@include('site.safety._conversation', ['kind' => 'material_quote', 'id' => $q['id'], 'biz' => true])
 @endsection
