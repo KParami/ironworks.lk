@@ -774,8 +774,8 @@ return [
     'mq_accept_help' => 'හරියටම මෙම අනුවාදය පිළිගනී. අනෙක් මිල ගණන් ප්‍රතික්ෂේප වේ. ගෙවීම ඔබ සහ සැපයුම්කරු අතරයි.',
     'mq_open' => 'සියලු අනුවාද සහ පණිවිඩ',
     // Seller portal (IW-051a) — draft translation, needs native review.
-    'pt_nav' => 'විකුණුම් portal එක',
-    'pt_title' => 'විකුණුම් portal එක',
+    'pt_nav' => 'මගේ ව්‍යාපාරය',
+    'pt_title' => 'මගේ ව්‍යාපාරය',
     'pt_choose_title' => 'Profile එකක් තෝරන්න',
     'pt_choose_intro' => 'වැඩ කරන්න ඕන ව්‍යාපාරික හෝ පුද්ගලික profile එක තෝරන්න. ඕනෑම වෙලාවක මාරු කරන්න පුළුවන්.',
     'pt_personal' => 'පුද්ගලික profile එක',

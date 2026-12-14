@@ -224,11 +224,11 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::post('/sign-out', [SiteController::class, 'signOut'])->name('sign-out');
     Route::middleware('site.auth')->group(function () {
         Route::get('/account', [SiteController::class, 'account'])->name('account');
-        // Seller portal (IW-051a, SUR-04, ADD-92): choose a profile, then the dashboard. Never indexed, never cached.
-        Route::get('/portal/choose', [PortalController::class, 'choose'])->name('portal.choose');
-        Route::post('/portal/choose', [PortalController::class, 'select'])->middleware('throttle:30,1')->name('portal.select');
+        // My business — seller pages on the website (IW-051a, SUR-04, ADD-92/93). One selling profile opens directly. Never indexed, never cached.
+        Route::get('/my-business/choose', [PortalController::class, 'choose'])->name('portal.choose');
+        Route::post('/my-business/choose', [PortalController::class, 'select'])->middleware('throttle:30,1')->name('portal.select');
         Route::middleware('portal')->group(function () {
-            Route::get('/portal', [PortalController::class, 'home'])->name('portal.home');
+            Route::get('/my-business', [PortalController::class, 'home'])->name('portal.home');
         });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');

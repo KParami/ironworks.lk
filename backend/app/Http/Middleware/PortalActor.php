@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Seller portal pages (IW-051a, SUR-04). Runs after `site` and `site.auth`. The chosen profile is kept in the website
  * session but is never trusted: on every request the person must still be allowed to act as it (own profile, or an
  * active member of the business) and it must still hold a selling role. Otherwise the choice is dropped and the person
- * is sent to choose again. Suspended accounts/profiles keep read access (FR-ID-08) but cannot change anything.
+ * is sent to choose again (or, with exactly one selling profile, that one is used). Suspended accounts/profiles keep read access (FR-ID-08) but cannot change anything.
  */
 class PortalActor
 {
@@ -33,8 +33,13 @@ class PortalActor
         $actor = is_string($id) ? Actor::query()->with(['roles', 'organization'])->find($id) : null;
         if ($actor === null || ! $this->access->canActAs($user, $actor) || PortalRoles::of($actor) === []) {
             $request->session()->forget(self::SESSION_KEY);
-
-            return redirect()->route('site.portal.choose');
+            // One selling profile: open it directly, no extra step (owner 2026-12-14, ADD-93). Otherwise ask which one.
+            $profiles = PortalRoles::actorsFor($user);
+            if ($profiles->count() !== 1 || ! $request->isMethodSafe()) {
+                return redirect()->route('site.portal.choose');
+            }
+            $actor = $profiles->first();
+            $request->session()->put(self::SESSION_KEY, $actor->id);
         }
         if (! $request->isMethodSafe() && (! $user->isActive() || $actor->isSuspended())) {
             return back()->with('status', __('site.pt_read_only'));
