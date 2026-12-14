@@ -84,7 +84,7 @@ class SiteLabourPart3Test extends TestCase
             ->assertSee('Transport')->assertSee('Meals')->assertSee('NVQ Level 3 welding')
             ->assertSee(__('site.lab_certs_stated', [], 'en'))->assertSee('NVQ Level 3 Welding (TVEC)')->assertSee('First aid')->assertSee('— expired', false);
         // The radius (25 km) stays with the provider: check the visible text only, not the id (a random UUID may contain "25").
-        $this->assertStringNotContainsString('25', (string) str($page->getContent())->between('id="certs-', '</span>')->after('">'));
+        $this->assertStringNotContainsString('25', (string) str($page->getContent())->betweenFirst('id="certs-', '</span>')->after('">'));
         $this->post(self::SITE."/labour-offers/{$offer}/accept")->assertRedirect();
         $as = LabourAssignment::query()->sole();
 
