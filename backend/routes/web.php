@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\BusinessEmployerController;
 use App\Http\Controllers\Site\BusinessHardwareController;
 use App\Http\Controllers\Site\BusinessLabourController;
 use App\Http\Controllers\Site\BusinessPropertyController;
@@ -322,6 +323,16 @@ Route::middleware('site')->name('site.')->group(function () {
             Route::get('/my-business/leases/{leaseId}', [BusinessPropertyController::class, 'lease'])->whereUuid('leaseId')->name('biz.pr.lease');
             Route::post('/my-business/leases/{leaseId}/records', [BusinessPropertyController::class, 'leaseRecord'])->whereUuid('leaseId')->middleware('throttle:60,60')->name('biz.pr.lease.record');
             Route::post('/my-business/leases/{leaseId}/{action}', [BusinessPropertyController::class, 'leaseTransition'])->whereUuid('leaseId')->whereIn('action', ['confirm', 'decline', 'cancel'])->middleware('throttle:30,1')->name('biz.pr.lease.act');
+            // Employer (IW-051g): vacancies and applications.
+            Route::get('/my-business/vacancies', [BusinessEmployerController::class, 'vacancies'])->name('biz.em.vacancies');
+            Route::get('/my-business/vacancies/new', [BusinessEmployerController::class, 'newVacancy'])->name('biz.em.vacancy.new');
+            Route::post('/my-business/vacancies', [BusinessEmployerController::class, 'saveVacancy'])->middleware('throttle:30,60')->name('biz.em.vacancy.store');
+            Route::get('/my-business/vacancies/{vacancyId}', [BusinessEmployerController::class, 'vacancy'])->whereUuid('vacancyId')->name('biz.em.vacancy');
+            Route::post('/my-business/vacancies/{vacancyId}', [BusinessEmployerController::class, 'saveVacancy'])->whereUuid('vacancyId')->middleware('throttle:60,1')->name('biz.em.vacancy.update');
+            Route::post('/my-business/vacancies/{vacancyId}/{action}', [BusinessEmployerController::class, 'vacancyAction'])->whereUuid('vacancyId')->whereIn('action', ['publish', 'pause', 'resume', 'close'])->middleware('throttle:30,1')->name('biz.em.vacancy.act');
+            Route::get('/my-business/applications/{applicationId}', [BusinessEmployerController::class, 'application'])->whereUuid('applicationId')->name('biz.em.application');
+            Route::post('/my-business/applications/{applicationId}/message', [BusinessEmployerController::class, 'message'])->whereUuid('applicationId')->middleware('throttle:60,1')->name('biz.em.application.message');
+            Route::post('/my-business/applications/{applicationId}/{action}', [BusinessEmployerController::class, 'move'])->whereUuid('applicationId')->whereIn('action', ['shortlist', 'interview', 'offer', 'reject'])->middleware('throttle:30,1')->name('biz.em.application.move');
         });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
