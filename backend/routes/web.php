@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\BusinessAdsBillingController;
 use App\Http\Controllers\Site\BusinessEmployerController;
 use App\Http\Controllers\Site\BusinessHardwareController;
 use App\Http\Controllers\Site\BusinessLabourController;
@@ -333,6 +334,19 @@ Route::middleware('site')->name('site.')->group(function () {
             Route::get('/my-business/applications/{applicationId}', [BusinessEmployerController::class, 'application'])->whereUuid('applicationId')->name('biz.em.application');
             Route::post('/my-business/applications/{applicationId}/message', [BusinessEmployerController::class, 'message'])->whereUuid('applicationId')->middleware('throttle:60,1')->name('biz.em.application.message');
             Route::post('/my-business/applications/{applicationId}/{action}', [BusinessEmployerController::class, 'move'])->whereUuid('applicationId')->whereIn('action', ['shortlist', 'interview', 'offer', 'reject'])->middleware('throttle:30,1')->name('biz.em.application.move');
+            // Adverts and invoices (IW-051h): any selling profile, people who may manage billing.
+            Route::get('/my-business/ads', [BusinessAdsBillingController::class, 'ads'])->name('biz.ads');
+            Route::get('/my-business/ads/new', [BusinessAdsBillingController::class, 'newAd'])->name('biz.ad.new');
+            Route::post('/my-business/ads', [BusinessAdsBillingController::class, 'saveAd'])->middleware('throttle:20,60')->name('biz.ad.store');
+            Route::get('/my-business/ads/{campaignId}', [BusinessAdsBillingController::class, 'ad'])->whereUuid('campaignId')->name('biz.ad');
+            Route::post('/my-business/ads/{campaignId}', [BusinessAdsBillingController::class, 'saveAd'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('biz.ad.update');
+            Route::post('/my-business/ads/{campaignId}/{action}', [BusinessAdsBillingController::class, 'adAction'])->whereUuid('campaignId')->whereIn('action', ['submit', 'cancel', 'pause', 'resume'])->middleware('throttle:30,1')->name('biz.ad.act');
+            Route::get('/my-business/billing', [BusinessAdsBillingController::class, 'billing'])->name('biz.billing');
+            Route::post('/my-business/billing/profile', [BusinessAdsBillingController::class, 'saveProfile'])->middleware('throttle:30,1')->name('biz.billing.profile');
+            Route::get('/my-business/billing/lankaqr.png', [BusinessAdsBillingController::class, 'lankaQr'])->middleware('throttle:60,1')->name('biz.billing.qr');
+            Route::get('/my-business/invoices/{invoiceId}', [BusinessAdsBillingController::class, 'invoice'])->whereUuid('invoiceId')->name('biz.invoice');
+            Route::get('/my-business/invoices/{invoiceId}/print', [BusinessAdsBillingController::class, 'print'])->whereUuid('invoiceId')->name('biz.invoice.print');
+            Route::post('/my-business/invoices/{invoiceId}/payments', [BusinessAdsBillingController::class, 'pay'])->whereUuid('invoiceId')->middleware('throttle:10,60')->name('biz.invoice.pay');
         });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
