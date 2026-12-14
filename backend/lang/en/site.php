@@ -1358,4 +1358,8 @@ return [
     'home_sell_2' => 'Your products, machines and places in one place',
     'home_sell_3' => 'Clear invoices; bank transfer or LankaQR',
     'home_sell_4' => 'A checked badge customers can trust',
+    'home_cats_body' => 'Everything for a build in one place — from the first weld to the last sheet on the roof.',
+    'home_cta_title' => 'Have a job in mind? Get prices this week.',
+    'home_cta_body' => 'Choose a service, describe the job once, and compare quotes from providers near you.',
+    'home_cta_btn' => 'Browse services',
 ];
