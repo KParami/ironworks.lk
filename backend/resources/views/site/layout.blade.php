@@ -77,6 +77,18 @@
   .pt-stat dt { font-size:.85rem; line-height:1.3; }
   .pt-stat dd { margin:4px 0 0; font-size:1.6rem; font-weight:800; }
   .pt-roles { margin:8px 0; padding-left:20px; }
+  .bz-nav { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+  .bz-nav a[aria-current="page"] { font-weight:700; text-decoration:none; border-bottom:2px solid var(--accent); }
+  .bz-row { display:flex; gap:12px; justify-content:space-between; align-items:center; text-decoration:none; color:inherit; padding:16px 20px; }
+  .bz-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .bz-3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
+  .bz-svc { border:1px solid var(--line); border-radius:10px; margin:0 0 10px; padding:8px 12px 12px; display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr; gap:8px; }
+  .bz-svc legend { font-weight:600; font-size:.9rem; }
+  .bz-checks { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:4px 12px; }
+  .bz-checks label { font-weight:400; margin:4px 0; }
+  .bz-checks input, .bz-svc input[type=checkbox] { width:auto; }
+  .pt-links { display:flex; gap:14px; flex-wrap:wrap; margin:8px 0 0; }
+  @media (max-width: 720px) { .bz-svc { grid-template-columns:1fr; } }
   footer { border-top:1px solid var(--line); margin-top:40px; }
   footer .bar { color:var(--ink); font-size:.9rem; display:block; }
 </style>
