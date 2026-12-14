@@ -733,6 +733,12 @@ return [
     'mq_valid_until' => 'Valid until',
     'mq_available_from' => 'Available from',
     'mq_accept' => 'Accept this quote',
+    'mq_ordered' => 'Quote accepted. Your order is confirmed — the supplier was told.',
+    'mq_view_order' => 'View the order',
+    'mq_from_request' => 'from request :number',
+    'mq_breakdown' => 'Items LKR :items · loading LKR :loading · discount LKR :discount · tax LKR :tax',
+    'mq_item' => 'Item',
+    'mq_whole_order' => 'Whole order',
     'mq_accept_help' => 'Accepts exactly this version. Other quotes will be declined. Payment is between you and the supplier.',
     'mq_open' => 'All versions and messages',
 ];

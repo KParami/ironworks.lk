@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** A direct order for one product (FR-MAT-06/07). */
+/** A direct order for one product (FR-MAT-06/07), or the order made from an accepted quote with one line per item (IW-101). */
 class MaterialOrder extends Model
 {
     use HasUuids;
@@ -28,6 +28,17 @@ class MaterialOrder extends Model
     public function deliveries(): HasMany
     {
         return $this->hasMany(MaterialDelivery::class, 'order_id');
+    }
+
+    /** @return HasMany<MaterialOrderLine, $this> */
+    public function lines(): HasMany
+    {
+        return $this->hasMany(MaterialOrderLine::class, 'order_id')->orderBy('line_no');
+    }
+
+    public function fromQuote(): bool
+    {
+        return $this->quote_version_id !== null;
     }
 
     /** @return HasMany<MaterialIssue, $this> */

@@ -166,14 +166,15 @@ class MaterialController extends Controller
             'cancel' => $this->materials->cancel($u, $a, $orderId, $reason()),
             'preparing', 'ready', 'dispatched' => $this->materials->advance($u, $a, $orderId, $action),
             'deliveries' => (function () use ($request, $u, $a, $orderId) {
-                $d = $request->validate(['quantity' => self::QTY, 'vehicle' => ['nullable', 'string', 'max:30', self::TEXT], 'note' => ['nullable', 'string', 'max:500', self::TEXT]]);
+                $d = $request->validate(['quantity' => self::QTY, 'vehicle' => ['nullable', 'string', 'max:30', self::TEXT], 'note' => ['nullable', 'string', 'max:500', self::TEXT],
+                    'line_id' => ['nullable', 'uuid']]);
 
-                return $this->materials->recordDelivery($u, $a, $orderId, $d['quantity'], $d['vehicle'] ?? null, $d['note'] ?? null);
+                return $this->materials->recordDelivery($u, $a, $orderId, $d['quantity'], $d['vehicle'] ?? null, $d['note'] ?? null, $d['line_id'] ?? null);
             })(),
             'received' => $this->materials->confirmReceived($u, $a, $orderId),
             'issues' => $this->materials->reportIssue($u, $a, $orderId, $request->validate([
                 'kind' => ['required', Rule::in(['wrong', 'damaged', 'missing', 'quality', 'other'])], 'quantity' => ['nullable', 'string', 'regex:/^\d{1,11}(\.\d{1,3})?$/'],
-                'description' => ['required', 'string', 'min:5', 'max:1000', self::TEXT], 'wants' => ['required', Rule::in(['replacement', 'refund', 'return', 'other'])]])),
+                'description' => ['required', 'string', 'min:5', 'max:1000', self::TEXT], 'wants' => ['required', Rule::in(['replacement', 'refund', 'return', 'other'])], 'line_id' => ['nullable', 'uuid']])),
             default => throw new DomainException('not_found', 404),
         };
 

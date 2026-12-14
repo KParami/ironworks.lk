@@ -5,6 +5,7 @@ namespace Tests\Feature\Site;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
+use App\Domain\Materials\Models\MaterialOrder;
 use App\Domain\Materials\Models\MaterialQuote;
 use App\Domain\Materials\Models\MaterialQuoteVersion;
 use App\Domain\Materials\Models\MaterialRfq;
@@ -80,9 +81,19 @@ class SiteRfqTest extends TestCase
         $this->get(self::SITE."/material-quotes/{$q->id}")->assertOk()->assertSee('Can you deliver on the 10th?');
 
         $v = MaterialQuoteVersion::query()->sole();
-        $this->post(self::SITE."/my-quote-requests/{$r->id}/accept", ['version_id' => $v->id])->assertRedirect(route('site.rfqs.show', $r->id));
-        $this->assertSame('awarded', $r->fresh()->status);
-        $this->get(self::SITE."/my-quote-requests/{$r->id}?lang=en")->assertSee(__('site.rfq_st_awarded', [], 'en'))->assertDontSee(__('site.mq_accept', [], 'en'));
+        // IW-101: accepting makes a confirmed order; the customer lands on it, with every quoted line.
+        $res = $this->post(self::SITE."/my-quote-requests/{$r->id}/accept", ['version_id' => $v->id]);
+        $o = MaterialOrder::query()->sole();
+        $res->assertRedirect(route('site.materials.order', $o->id));
+        $this->assertSame(['awarded', 'confirmed', 0], [$r->fresh()->status, $o->status, (int) $o->product_id]);
+        $this->get(self::SITE."/my-quote-requests/{$r->id}?lang=en")->assertSee(__('site.rfq_st_awarded', [], 'en'))->assertDontSee(__('site.mq_accept', [], 'en'))
+            ->assertSee(__('site.mq_view_order', [], 'en'));
+        foreach (['en', 'si', 'ta'] as $l) {
+            $this->get(self::SITE."/my-orders/{$o->id}?lang={$l}")->assertOk()->assertSee(__('site.mq_item', [], $l))->assertSee('491,060.00')
+                ->assertSee(__('site.mq_from_request', ['number' => $r->number], $l));
+        }
+        // Problems need something delivered first.
+        $this->post(self::SITE."/my-orders/{$o->id}/issue", ['kind' => 'damaged', 'description' => 'Bent bars.', 'wants' => 'refund'])->assertSessionHasErrors('form');
         $this->get(self::SITE.'/my-quote-requests?lang=en')->assertOk()->assertSee('Steel for warehouse roof');
     }
 

@@ -382,6 +382,7 @@ return [
         'price_required' => 'Enter the price per unit, or choose “ask for price”.',
         'no_fulfilment' => 'Allow collection, or give a delivery fee (0 for free delivery).',
         'invalid_quantity' => 'Check the quantity.',
+        'invalid_line' => 'Choose an item of this order.',
         'stock_negative' => 'Stock cannot go below zero.',
         'own_product' => 'You cannot order your own product.',
         'quote_only' => 'Ask this supplier for a price; it cannot be ordered directly.',

@@ -16,6 +16,7 @@ use App\Domain\Materials\Models\MaterialDelivery;
 use App\Domain\Materials\Models\MaterialIssue;
 use App\Domain\Materials\Models\MaterialMessage;
 use App\Domain\Materials\Models\MaterialOrder;
+use App\Domain\Materials\Models\MaterialOrderLine;
 use App\Domain\Materials\Models\MaterialProduct;
 use App\Domain\Materials\Models\MaterialStockMove;
 use App\Domain\Notifications\Services\NotificationService;
@@ -278,25 +279,35 @@ class MaterialService
         });
     }
 
-    /** @param array{kind: string, quantity?: ?string, description: string, wants: string} $data */
+    /** @param array{kind: string, quantity?: ?string, description: string, wants: string, line_id?: ?string} $data */
     public function reportIssue(User $user, Actor $actor, string $id, array $data): MaterialIssue
     {
         $this->access->authorize($user, $actor, OrgAbility::ConfirmAwards);
 
         return DB::transaction(function () use ($user, $actor, $id, $data) {
             $o = $this->locked($id, customer: $actor);
-            if (! in_array($o->status, ['dispatched', 'delivered', 'disputed'], true) || Quantity::toMilli((string) $o->delivered_qty) === 0 && $data['kind'] !== 'missing') {
+            // Quote orders: the issue may name one line, and "something arrived" means any line has deliveries.
+            $line = $this->line($o, $data['line_id'] ?? null);
+            $delivered = $o->fromQuote()
+                ? MaterialOrderLine::query()->where('order_id', $o->id)->where('delivered_qty', '>', 0)->exists()
+                : Quantity::toMilli((string) $o->delivered_qty) > 0;
+            $shipped = in_array($o->status, ['dispatched', 'delivered', 'disputed'], true);
+            $ok = $o->fromQuote()
+                ? in_array($o->status, ['confirmed', 'preparing', 'ready', 'dispatched', 'delivered', 'disputed'], true) && ($delivered || ($data['kind'] === 'missing' && $shipped))
+                : $shipped && ($delivered || $data['kind'] === 'missing');
+            if (! $ok) {
                 throw new DomainException('materials.not_delivered', 409);
             }
             if (MaterialIssue::query()->where('order_id', $o->id)->count() >= 10) {
                 throw new DomainException('materials.too_many_issues', 409);
             }
             $qty = ($data['quantity'] ?? null) === null || $data['quantity'] === '' ? null : Quantity::toMilli((string) $data['quantity']);
-            if ($qty !== null && ($qty <= 0 || $qty > Quantity::toMilli((string) $o->quantity))) {
+            $limit = $line !== null ? (string) $line->quantity : ($o->fromQuote() ? null : (string) $o->quantity);
+            if ($qty !== null && ($qty <= 0 || $limit === null || $qty > Quantity::toMilli($limit))) {
                 throw new DomainException('materials.invalid_quantity', 422);
             }
             $i = new MaterialIssue;
-            $i->forceFill(['order_id' => $o->id, 'kind' => $data['kind'], 'quantity' => $qty === null ? null : Quantity::fromMilli($qty),
+            $i->forceFill(['order_id' => $o->id, 'order_line_id' => $line?->id, 'kind' => $data['kind'], 'quantity' => $qty === null ? null : Quantity::fromMilli($qty),
                 'description' => trim($data['description']), 'wants' => $data['wants'], 'status' => 'open'])->save();
             $o->forceFill(['status' => 'disputed'])->save();
             $this->audit->record('material.issue_reported', $user, $i, ['order' => $o->number, 'kind' => $i->kind]);
@@ -352,14 +363,20 @@ class MaterialService
     }
 
     /** Record goods handed over or delivered (partial allowed). Never more than ordered (also a DB CHECK). */
-    public function recordDelivery(User $user, Actor $actor, string $id, string $quantity, ?string $vehicle, ?string $note): MaterialDelivery
+    public function recordDelivery(User $user, Actor $actor, string $id, string $quantity, ?string $vehicle, ?string $note, ?string $lineId = null): MaterialDelivery
     {
         $this->supplier($user, $actor, OrgAbility::UpdateDeliveries, false);
 
-        return DB::transaction(function () use ($user, $actor, $id, $quantity, $vehicle, $note) {
+        return DB::transaction(function () use ($user, $actor, $id, $quantity, $vehicle, $note, $lineId) {
             $o = $this->locked($id, supplier: $actor);
             if (! in_array($o->status, ['confirmed', 'preparing', 'ready', 'dispatched', 'disputed'], true)) {
                 throw new DomainException('materials.wrong_state', 409);
+            }
+            if ($o->fromQuote()) {
+                return $this->deliverLine($user, $o, $lineId, $quantity, $vehicle, $note);
+            }
+            if ($lineId !== null) {
+                throw new DomainException('materials.invalid_line', 422);
             }
             $q = Quantity::toMilli($quantity);
             $done = Quantity::toMilli((string) $o->delivered_qty) + $q;
@@ -412,7 +429,7 @@ class MaterialService
     public function orderFor(User $user, Actor $actor, string $id): MaterialOrder
     {
         $this->access->authorize($user, $actor, OrgAbility::ViewActivity, false);
-        $o = MaterialOrder::query()->with(['deliveries', 'issues'])->find($id);
+        $o = MaterialOrder::query()->with(['deliveries', 'issues', 'lines'])->find($id);
         if ($o === null || ! in_array($actor->id, [$o->customer_actor_id, $o->supplier_actor_id], true)) {
             throw new DomainException('not_found', 404);
         }
@@ -558,6 +575,43 @@ class MaterialService
             $this->move($o->product_id, $o->id, $left, 'release', null, $user, 'materials.stock_negative');
         }
         $o->stock_held = false;
+    }
+
+    /** Delivery of one line of a quote order; the order is delivered once every line is complete. */
+    private function deliverLine(User $user, MaterialOrder $o, ?string $lineId, string $quantity, ?string $vehicle, ?string $note): MaterialDelivery
+    {
+        $line = $this->line($o, $lineId) ?? throw new DomainException('materials.invalid_line', 422);
+        $line = MaterialOrderLine::query()->lockForUpdate()->find($line->id);
+        $q = Quantity::toMilli($quantity);
+        $done = Quantity::toMilli((string) $line->delivered_qty) + $q;
+        if ($q <= 0 || $done > Quantity::toMilli((string) $line->quantity)) {
+            throw new DomainException('materials.over_delivery', 422);
+        }
+        $line->forceFill(['delivered_qty' => Quantity::fromMilli($done)])->save();
+        $d = new MaterialDelivery;
+        $d->forceFill(['order_id' => $o->id, 'order_line_id' => $line->id, 'quantity' => Quantity::fromMilli($q), 'vehicle' => $this->nullable($vehicle),
+            'note' => $this->nullable($note), 'recorded_by_user_id' => $user->id])->save();
+        $complete = ! MaterialOrderLine::query()->where('order_id', $o->id)->whereColumn('delivered_qty', '<', 'quantity')->exists();
+        if ($complete) {
+            $o->forceFill(['delivered_qty' => $o->quantity] + ($o->status !== 'disputed' ? ['status' => 'delivered'] : []))->save();
+        }
+        $this->audit->record('material.delivered', $user, $o, ['line' => $line->line_no, 'quantity' => $d->quantity, 'line_delivered' => $line->delivered_qty]);
+        $this->notifications->notify($o->customer_actor_id, 'material_update', $this->label($o));
+
+        return $d;
+    }
+
+    /** A line of this quote order, or null when none is named; a line of another order or of a product order is refused. */
+    private function line(MaterialOrder $o, ?string $lineId): ?MaterialOrderLine
+    {
+        if ($lineId === null || $lineId === '') {
+            return null;
+        }
+        if (! $o->fromQuote()) {
+            throw new DomainException('materials.invalid_line', 422);
+        }
+
+        return MaterialOrderLine::query()->where('order_id', $o->id)->find($lineId) ?? throw new DomainException('materials.invalid_line', 422);
     }
 
     /** @return array<string, string> */

@@ -12,6 +12,8 @@ use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
+use App\Domain\Materials\Models\MaterialOrder;
+use App\Domain\Materials\Models\MaterialOrderLine;
 use App\Domain\Materials\Models\MaterialProduct;
 use App\Domain\Materials\Models\MaterialQuote;
 use App\Domain\Materials\Models\MaterialQuoteLine;
@@ -159,7 +161,7 @@ class RfqService
     public function accept(User $user, Actor $actor, string $rfqId, string $versionId): MaterialRfq
     {
         $this->access->authorize($user, $actor, OrgAbility::PostRequests);
-        $r = DB::transaction(function () use ($actor, $rfqId, $versionId) {
+        $r = DB::transaction(function () use ($user, $actor, $rfqId, $versionId) {
             $r = MaterialRfq::query()->where('customer_actor_id', $actor->id)->lockForUpdate()->find($rfqId) ?? throw new DomainException('not_found', 404);
             if (! in_array($r->status, ['open', 'closed'], true)) {
                 throw new DomainException('materials.rfq_state', 409);
@@ -182,13 +184,51 @@ class RfqService
             $q->forceFill(['status' => 'accepted'])->save();
             MaterialQuote::query()->where('rfq_id', $r->id)->where('id', '!=', $q->id)->where('status', 'active')->update(['status' => 'declined', 'updated_at' => now()]);
             $r->forceFill(['status' => 'awarded', 'accepted_version_id' => $v->id, 'awarded_at' => now()])->save();
+            $o = $this->orderFromQuote($user, $actor, $r, $q, $v);
 
-            return $r;
+            return [$r, $o];
         });
+        [$r, $o] = $r;
         $this->audit->record('material_rfq.awarded', $user, $r, ['version' => $versionId]);
+        $this->audit->record('material.ordered_from_quote', $user, $o, ['rfq' => $r->number, 'version' => $versionId]);
         $this->notifySuppliers($r, 'material_quote_update', ['outcome' => 'decided']);
+        $this->notifications->notify($o->supplier_actor_id, 'material_order', ['order_id' => $o->id, 'number' => $o->number, 'title' => mb_substr($o->product_name, 0, 80), 'status' => $o->status]);
 
         return $r;
+    }
+
+    /**
+     * The accepted version becomes a confirmed order (IW-101): the supplier already committed to these prices, so there is
+     * no second confirmation and no expiry. One line per available quoted item; money copied exactly from the version.
+     */
+    private function orderFromQuote(User $user, Actor $actor, MaterialRfq $r, MaterialQuote $q, MaterialQuoteVersion $v): MaterialOrder
+    {
+        $fee = Money::toCents((string) $v->delivery_fee);
+        $total = Money::toCents((string) $v->total);
+        $goods = $total - $fee;
+        if ($goods <= 0) {
+            throw new DomainException('materials.quote_state', 409);
+        }
+        $o = new MaterialOrder;
+        $o->forceFill([
+            'number' => 'MAT-'.now('Asia/Colombo')->format('y').'-'.strtoupper(Str::random(6)),
+            'product_id' => null, 'rfq_id' => $r->id, 'quote_version_id' => $v->id,
+            'supplier_actor_id' => $q->supplier_actor_id, 'customer_actor_id' => $actor->id, 'created_by_user_id' => $user->id,
+            'product_name' => mb_substr($r->title, 0, 120), 'unit' => 'lot', 'quantity' => '1', 'delivered_qty' => '0',
+            'unit_price' => Money::fromCents($goods), 'goods_amount' => Money::fromCents($goods),
+            'fulfilment' => $v->fulfilment === 'delivery' ? 'deliver' : 'collect', 'delivery_fee' => Money::fromCents($fee), 'total' => Money::fromCents($total),
+            'site_district' => $r->district, 'site_area' => $r->town, 'needed_by' => $r->required_by, 'note' => null,
+            'status' => 'confirmed', 'confirmed_at' => now(), 'stock_held' => false, 'expires_at' => null,
+        ])->save();
+        $items = MaterialRfqItem::query()->where('rfq_id', $r->id)->get()->keyBy('id');
+        foreach (MaterialQuoteLine::query()->where('version_id', $v->id)->where('available', true)->get() as $l) {
+            $item = $items[$l->rfq_item_id];
+            (new MaterialOrderLine)->forceFill(['order_id' => $o->id, 'line_no' => $item->line_no, 'description' => $item->description,
+                'offered_spec' => $l->offered_spec, 'alternative' => $l->alternative, 'unit' => $item->unit, 'quantity' => $l->quantity,
+                'delivered_qty' => '0', 'unit_price' => $l->unit_price, 'line_total' => $l->line_total])->save();
+        }
+
+        return $o;
     }
 
     // ------------------------------------------------------------------ supplier
