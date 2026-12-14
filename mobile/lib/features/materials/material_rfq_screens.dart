@@ -10,6 +10,7 @@ import '../../ui/thread_screen.dart';
 import '../rentals/rental_common.dart';
 import '../safety/safety_menu.dart';
 import 'material_common.dart';
+import 'material_order_screen.dart';
 
 String rfqStatusName(AppLocalizations t, String? s) => switch (s) {
       'open' => t.rfqOpen,
@@ -478,6 +479,12 @@ class _RfqDetailScreenState extends State<RfqDetailScreen> {
     );
     if (ok == true) {
       await _run(() => repo.acceptQuote(widget.actorId, widget.rfqId, version['id'] as String, _acceptKey));
+      // The accepted quote is now a confirmed order (IW-101m): go straight to it.
+      final orderId = _r?['order_id'] as String?;
+      if (mounted && _error == null && orderId != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).mqOrdered)));
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialOrderScreen(actorId: widget.actorId, orderId: orderId)));
+      }
     }
   }
 
@@ -504,6 +511,15 @@ class _RfqDetailScreenState extends State<RfqDetailScreen> {
               LabeledLine(t.rfqRequiredBy, r['required_by'] as String?),
               LabeledLine(t.mqFulfilment, fulfilmentName(t, r['fulfilment'] as String?)),
               RfqLines(rfq: r),
+              // IW-101m: the accepted quote is now an order.
+              if (r['order_id'] != null)
+                FilledButton.icon(
+                  key: const Key('rfq-order'),
+                  icon: const Icon(Icons.local_shipping_outlined),
+                  label: Text(t.mqViewOrder),
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => MaterialOrderScreen(actorId: widget.actorId, orderId: r['order_id'] as String))),
+                ),
               Wrap(spacing: 8, children: [
                 if (status == 'open') OutlinedButton(key: const Key('rfq-close'), onPressed: _busy ? null : () => _run(() => repo.rfqAction(widget.actorId, widget.rfqId, 'close')), child: Text(t.rfqCloseNow)),
                 if (status == 'open' || status == 'closed')

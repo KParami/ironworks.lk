@@ -1347,5 +1347,12 @@
   "labLocationDeleted": "இருப்பிடம் பதிவாகியிருந்தது (இப்போது நீக்கப்பட்டது)",
   "labByWeek": "வாரப்படி",
   "labByMonth": "மாதப்படி",
-  "labWeekOf": "{date} முதல் வாரம்"
+  "labWeekOf": "{date} முதல் வாரம்",
+  "mqViewOrder": "ஆர்டரைப் பார்க்கவும்",
+  "mqFromRequest": "கோரிக்கை",
+  "mqBreakdown": "பொருட்கள் LKR {items} · ஏற்றுதல் LKR {loading} · தள்ளுபடி LKR {discount} · வரி LKR {tax}",
+  "mqLineProgress": "{quantity} {unit} இல் {done} ஒப்படைக்கப்பட்டது",
+  "mqItem": "பொருள்",
+  "mqWholeOrder": "முழு ஆர்டர்",
+  "mqOrdered": "விலைப்புள்ளி ஏற்கப்பட்டது. உங்கள் ஆர்டர் உறுதி — விநியோகஸ்தருக்குத் தெரிவிக்கப்பட்டது."
 }

@@ -22,6 +22,25 @@ class RfqBackend {
   final Map<String, Map<String, dynamic>> bodies = {};
   final Map<String, String?> idemKeys = {};
   String status = 'none';
+  String orderSide = 'customer';
+  String lineDelivered = '0';
+
+  Map<String, dynamic> order() => {
+        'id': 'o1', 'number': 'MAT-27-QQQ111', 'side': orderSide, 'status': 'confirmed', 'source': 'quote',
+        'product': {'id': null, 'name': 'Steel for warehouse roof'}, 'supplier_name': 'Lanka Steel', 'unit': 'lot', 'quantity': '1', 'delivered_qty': '0',
+        'unit_price': '486160.00', 'goods_amount': '486160.00', 'fulfilment': 'deliver', 'delivery_fee': '5000.00', 'total': '491160.00',
+        'site_district': {'code': 'LK-12', 'name': 'Gampaha'}, 'site_area': 'Ja-Ela', 'needed_by': '2027-03-20', 'note': null, 'reason': null, 'cancelled_by': null,
+        'expires_at': null, 'created_at': '2027-03-01T00:00:00Z',
+        'rfq': {'id': 'r1', 'number': 'RFQ-27-ABC123', 'site_access': 'Gate 2'},
+        'quote': {'version': 2, 'items_total': '487660.00', 'loading_fee': '1500.00', 'discount': '3000.00', 'tax': '0.00', 'tax_note': null, 'delivery_fee': '5000.00',
+          'total': '491160.00', 'notes': null},
+        'lines': [
+          {'id': 'l1', 'line_no': 1, 'description': 'Box bar 1x1 inch', 'offered_spec': 'Lanka Steel 1.6 mm', 'alternative': false, 'unit': 'length',
+            'quantity': '120', 'delivered_qty': lineDelivered, 'unit_price': '2450.50', 'line_total': '294060.00'},
+        ],
+        'deliveries': [if (lineDelivered != '0') {'id': 'd1', 'line_id': 'l1', 'quantity': lineDelivered, 'vehicle': null, 'note': null, 'at': '2027-03-02T00:00:00Z', 'customer_ack_at': null}],
+        'issues': [],
+      };
 
   Map<String, dynamic> rfq({String side = 'owner'}) => {
         'id': 'r1', 'number': 'RFQ-27-ABC123', 'title': 'Steel for warehouse roof', 'notes': null, 'source_locale': 'en',
@@ -32,7 +51,7 @@ class RfqBackend {
           {'id': 'i1', 'line_no': 1, 'category': {'code': 'I.01', 'title': 'Steel bars'}, 'description': 'Box bar 1x1 inch', 'quantity': '120.000', 'unit': 'length'},
           {'id': 'i2', 'line_no': 2, 'category': {'code': 'I.02', 'title': 'Roofing'}, 'description': 'Roofing sheet 0.47 mm', 'quantity': '60.000', 'unit': 'sheet'},
         ],
-        'quotes_count': 1, 'accepted_version_id': status == 'awarded' ? 'v2' : null, 'created_at': '2027-03-01T00:00:00Z',
+        'quotes_count': 1, 'accepted_version_id': status == 'awarded' ? 'v2' : null, 'order_id': status == 'awarded' && side == 'owner' ? 'o1' : null, 'created_at': '2027-03-01T00:00:00Z',
       };
 
   Map<String, dynamic> quote() => {
@@ -85,6 +104,11 @@ class RfqBackend {
           case 'POST /api/v1/me/material-rfqs/r1/accept':
             status = 'awarded';
             return jsonResponse(rfq(), 200);
+          case 'GET /api/v1/material-orders/o1':
+            return jsonResponse(order(), 200);
+          case 'POST /api/v1/material-orders/o1/deliveries':
+            lineDelivered = bodies[key]!['quantity'] as String;
+            return jsonResponse(order(), 200);
           case 'GET /api/v1/material-rfqs/r1':
             return jsonResponse({...rfq(side: 'supplier'), 'my_quote': null}, 200);
           case 'POST /api/v1/material-rfqs/r1/quotes':
@@ -166,7 +190,42 @@ void main() {
     await tester.tap(find.byKey(const Key('mq-accept-ok')));
     await tester.pumpAndSettle();
     expect(b.bodies['POST /api/v1/me/material-rfqs/r1/accept'], {'version_id': 'v2'});
+    // The accepted quote is a confirmed order: the app goes straight to it, with the quoted lines and breakdown.
+    expect(find.byKey(const Key('mat-order')), findsOneWidget);
+    expect(find.byKey(const Key('mat-line-l1')), findsOneWidget);
+    expect(find.text('0 of 120 length handed over'), findsOneWidget);
+    expect(find.byKey(const Key('mat-breakdown')), findsOneWidget);
+    // Nothing handed over yet: no problem report, and no site note on the customer side.
+    expect(find.byKey(const Key('mat-issue')), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.textContaining('Supplier chosen'), findsOneWidget);
+    expect(find.byKey(const Key('rfq-order')), findsOneWidget);
+  });
+
+  testWidgets('supplier records a delivery against a quoted line', (tester) async {
+    final b = await start(tester);
+    b.status = 'awarded';
+    b.orderSide = 'supplier';
+    await bringIntoView(tester, const Key('materials-link'));
+    await tester.tap(find.byKey(const Key('materials-link')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mat-rfqs')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rfq-r1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rfq-order')));
+    await tester.pumpAndSettle();
+    expect(find.text('Gate 2'), findsOneWidget);   // site note for the accepted supplier
+    await tester.tap(find.byKey(const Key('mat-deliver')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('del-line')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('del-qty')), '60');
+    await tester.tap(find.byKey(const Key('del-save')));
+    await tester.pumpAndSettle();
+    expect(b.bodies['POST /api/v1/material-orders/o1/deliveries'], {'quantity': '60', 'line_id': 'l1'});
+    expect(find.text('60 of 120 length handed over'), findsOneWidget);
+    expect(find.text('#1 Box bar 1x1 inch: 60 length'), findsOneWidget);
   });
 
   testWidgets('supplier answers every line; totals are left to the server', (tester) async {

@@ -92,6 +92,13 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
     final deliveries = (o['deliveries'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
     final issues = (o['issues'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
     final openIssues = issues.any((i) => i['status'] == 'open');
+    // IW-101m: an order made from an accepted quote has lines; deliveries and problems name one.
+    final fromQuote = o['source'] == 'quote';
+    final lines = (o['lines'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+    final byId = {for (final l in lines) l['id']: l};
+    String lineLabel(Map<String, dynamic> l) => '#${l['line_no']} ${l['description']}';
+    final anyDelivered = lines.any((l) => l['delivered_qty'] != '0');
+    final quote = (o['quote'] as Map?)?.cast<String, dynamic>();
     Widget btn(String key, String label, VoidCallback onTap, {bool primary = false}) => Padding(
           padding: const EdgeInsets.only(top: 8),
           child: primary
@@ -106,8 +113,17 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
         Text((o['product'] as Map?)?['name'] as String? ?? '', style: Theme.of(context).textTheme.titleLarge),
         Chip(key: const Key('mat-status'), label: Text(orderStatusName(t, status))),
         LabeledLine(t.supplierLabel, o['supplier_name'] as String?),
-        LabeledLine(t.quantity, '${o['quantity']} $unit'),
-        LabeledLine(t.deliveredSoFar, '${o['delivered_qty']} $unit'),
+        if (fromQuote) LabeledLine(t.mqFromRequest, (o['rfq'] as Map?)?['number'] as String?),
+        if (!fromQuote) ...[
+          LabeledLine(t.quantity, '${o['quantity']} $unit'),
+          LabeledLine(t.deliveredSoFar, '${o['delivered_qty']} $unit'),
+        ],
+        if (quote != null)
+          Text(
+            t.mqBreakdown(formatLkr(quote['items_total'] as String?), formatLkr(quote['loading_fee'] as String?), formatLkr(quote['discount'] as String?),
+                formatLkr(quote['tax'] as String?)),
+            key: const Key('mat-breakdown'),
+          ),
         LabeledLine(t.goodsLabel, 'LKR ${formatLkr(o['goods_amount'] as String?)}'),
         if (o['fulfilment'] == 'deliver') LabeledLine(t.deliveryFee, 'LKR ${formatLkr(o['delivery_fee'] as String?)}'),
         LabeledLine(t.totalLabel, 'LKR ${formatLkr(o['total'] as String?)}'),
@@ -116,15 +132,30 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
         LabeledLine(t.neededBy, o['needed_by'] as String?),
         LabeledLine(t.noteOptional, o['note'] as String?),
         LabeledLine(t.reason, o['reason'] as String?),
+        if (supplier && (o['rfq'] as Map?)?['site_access'] != null) LabeledLine(t.rfqSiteAccess, (o['rfq'] as Map)['site_access'] as String?),
         Text(t.paySupplierDirectly, style: Theme.of(context).textTheme.bodySmall),
+        for (final l in lines)
+          Card(
+            key: Key('mat-line-${l['id']}'),
+            child: ListTile(
+              title: Text(lineLabel(l)),
+              subtitle: Text([
+                if (l['offered_spec'] != null) '${l['offered_spec']}${l['alternative'] == true ? ' · ${t.mqAlternative}' : ''}',
+                t.mqLineProgress(l['delivered_qty'] as String, l['quantity'] as String, unitName(t, l['unit'] as String?)),
+              ].join('\n')),
+              trailing: Text('LKR ${formatLkr(l['line_total'] as String?)}'),
+            ),
+          ),
         for (final d in deliveries)
-          Card(child: ListTile(leading: const Icon(Icons.local_shipping_outlined), title: Text('${d['quantity']} $unit'), subtitle: Text([d['vehicle'] as String? ?? '', d['note'] as String? ?? ''].where((s) => s.isNotEmpty).join(' · ')))),
+          Card(child: ListTile(leading: const Icon(Icons.local_shipping_outlined), title: Text(byId[d['line_id']] == null
+                ? '${d['quantity']} $unit'
+                : '${lineLabel(byId[d['line_id']]!)}: ${d['quantity']} ${unitName(t, byId[d['line_id']]!['unit'] as String?)}'), subtitle: Text([d['vehicle'] as String? ?? '', d['note'] as String? ?? ''].where((s) => s.isNotEmpty).join(' · ')))),
         for (final i in issues)
           Card(
             child: ListTile(
               key: Key('issue-${i['id']}'),
               leading: const Icon(Icons.report_problem_outlined),
-              title: Text('${issueKindName(t, i['kind'] as String?)} · ${issueWantsName(t, i['wants'] as String?)}'),
+              title: Text([issueKindName(t, i['kind'] as String?), issueWantsName(t, i['wants'] as String?), if (byId[i['line_id']] != null) lineLabel(byId[i['line_id']]!)].join(' · ')),
               subtitle: Text([i['description'] as String? ?? '', switch (i['status']) { 'agreed' => t.issueAgreed, 'rejected' => t.issueRejected, _ => t.issueOpen }, i['supplier_note'] as String? ?? '']
                   .where((s) => s.isNotEmpty)
                   .join('\n')),
@@ -170,9 +201,9 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
             }
           }),
         if (!supplier && ['delivered', 'disputed'].contains(status) && !openIssues) btn('mat-received', t.confirmReceived, () => _act('received'), primary: true),
-        if (!supplier && ['dispatched', 'delivered', 'disputed'].contains(status))
+        if (!supplier && (['dispatched', 'delivered', 'disputed'].contains(status) || (fromQuote && anyDelivered && ['confirmed', 'preparing', 'ready'].contains(status))))
           btn('mat-issue', t.reportProblem, () async {
-            final data = await Navigator.of(context).push(MaterialPageRoute<Map<String, Object?>>(builder: (_) => const _IssueForm()));
+            final data = await Navigator.of(context).push(MaterialPageRoute<Map<String, Object?>>(builder: (_) => _IssueForm(lines: lines)));
             if (data != null) {
               await _act('issues', data);
             }
@@ -192,7 +223,8 @@ class _MaterialOrderScreenState extends State<MaterialOrderScreen> {
         if (supplier && o['fulfilment'] == 'deliver' && ['confirmed', 'preparing', 'ready'].contains(status)) btn('mat-dispatch', t.markDispatched, () => _act('dispatched')),
         if (supplier && ['confirmed', 'preparing', 'ready', 'dispatched', 'disputed'].contains(status) && o['delivered_qty'] != o['quantity'])
           btn('mat-deliver', t.recordHandedOver, () async {
-            final data = await Navigator.of(context).push(MaterialPageRoute<Map<String, Object?>>(builder: (_) => _DeliveryForm(unit: unit)));
+            final open = [for (final l in lines) if (l['delivered_qty'] != l['quantity']) l];
+            final data = await Navigator.of(context).push(MaterialPageRoute<Map<String, Object?>>(builder: (_) => _DeliveryForm(unit: unit, lines: open)));
             if (data != null) {
               await _act('deliveries', data, true);
             }
@@ -220,9 +252,12 @@ final _qtyRe = RegExp(r'^\d{1,11}(\.\d{1,3})?$');
 final _markup = RegExp('[<>]');
 
 class _DeliveryForm extends StatefulWidget {
-  const _DeliveryForm({required this.unit});
+  const _DeliveryForm({required this.unit, this.lines = const []});
 
   final String unit;
+
+  /// Lines still open on a quote order; empty for a product order.
+  final List<Map<String, dynamic>> lines;
 
   @override
   State<_DeliveryForm> createState() => _DeliveryFormState();
@@ -233,10 +268,19 @@ class _DeliveryFormState extends State<_DeliveryForm> {
   String _qty = '';
   String _vehicle = '';
   String _note = '';
+  String? _line;
+
+  @override
+  void initState() {
+    super.initState();
+    _line = widget.lines.isEmpty ? null : widget.lines.first['id'] as String;
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final chosen = widget.lines.where((l) => l['id'] == _line).firstOrNull;
+    final unit = chosen == null ? widget.unit : unitName(t, chosen['unit'] as String?);
     return Scaffold(
       appBar: AppBar(title: Text(t.recordHandedOver)),
       body: Form(
@@ -244,10 +288,26 @@ class _DeliveryFormState extends State<_DeliveryForm> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (widget.lines.isNotEmpty)
+              DropdownButtonFormField<String>(
+                key: const Key('del-line'),
+                initialValue: _line,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.mqItem),
+                items: [
+                  for (final l in widget.lines)
+                    DropdownMenuItem(
+                      value: l['id'] as String,
+                      child: Text('#${l['line_no']} ${l['description']} (${t.mqLineProgress(l['delivered_qty'] as String, l['quantity'] as String, unitName(t, l['unit'] as String?))})',
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _line = v),
+              ),
             TextFormField(
               key: const Key('del-qty'),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: '${t.quantity} (${widget.unit})'),
+              decoration: InputDecoration(labelText: '${t.quantity} ($unit)'),
               onChanged: (v) => _qty = v.trim(),
               validator: (v) => _qtyRe.hasMatch((v ?? '').trim()) ? null : t.invalidQuantity,
             ),
@@ -260,7 +320,7 @@ class _DeliveryFormState extends State<_DeliveryForm> {
               key: const Key('del-save'),
               onPressed: () {
                 if (_form.currentState?.validate() ?? false) {
-                  Navigator.of(context).pop(<String, Object?>{'quantity': _qty, if (_vehicle.isNotEmpty) 'vehicle': _vehicle, if (_note.isNotEmpty) 'note': _note});
+                  Navigator.of(context).pop(<String, Object?>{'quantity': _qty, 'line_id': ?_line, if (_vehicle.isNotEmpty) 'vehicle': _vehicle, if (_note.isNotEmpty) 'note': _note});
                 }
               },
               child: Text(t.save),
@@ -273,7 +333,10 @@ class _DeliveryFormState extends State<_DeliveryForm> {
 }
 
 class _IssueForm extends StatefulWidget {
-  const _IssueForm();
+  const _IssueForm({this.lines = const []});
+
+  /// Lines of a quote order: the problem may name one.
+  final List<Map<String, dynamic>> lines;
 
   @override
   State<_IssueForm> createState() => _IssueFormState();
@@ -285,6 +348,7 @@ class _IssueFormState extends State<_IssueForm> {
   String _wants = 'replacement';
   String _qty = '';
   String _desc = '';
+  String? _line;
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +360,19 @@ class _IssueFormState extends State<_IssueForm> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (widget.lines.isNotEmpty)
+              DropdownButtonFormField<String?>(
+                key: const Key('issue-line'),
+                initialValue: _line,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.mqItem),
+                items: [
+                  DropdownMenuItem<String?>(child: Text(t.mqWholeOrder)),
+                  for (final l in widget.lines)
+                    DropdownMenuItem<String?>(value: l['id'] as String, child: Text('#${l['line_no']} ${l['description']}', overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (v) => setState(() => _line = v),
+              ),
             DropdownButtonFormField<String>(
               key: const Key('issue-kind'),
               initialValue: _kind,
@@ -330,7 +407,7 @@ class _IssueFormState extends State<_IssueForm> {
               key: const Key('issue-save'),
               onPressed: () {
                 if (_form.currentState?.validate() ?? false) {
-                  Navigator.of(context).pop(<String, Object?>{'kind': _kind, if (_qty.isNotEmpty) 'quantity': _qty, 'description': _desc, 'wants': _wants});
+                  Navigator.of(context).pop(<String, Object?>{'kind': _kind, if (_qty.isNotEmpty) 'quantity': _qty, 'description': _desc, 'wants': _wants, 'line_id': ?_line});
                 }
               },
               child: Text(t.send),
