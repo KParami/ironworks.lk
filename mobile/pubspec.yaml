@@ -26,6 +26,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
-  # Illustrated category icons (tools/design/render_app_illustrations.py; IW-110a).
+  # Sample photos (IW-110f): placeholders cut from the owner's sample screens — confirm rights or replace before launch (ADD-118).
   assets:
-    - assets/ill/
+    - assets/photos/

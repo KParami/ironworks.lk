@@ -40,7 +40,7 @@ class AppTheme {
             brightness: Brightness.dark,
             primary: const Color(0xFFFB923C),
             secondary: const Color(0xFFFB923C),
-            onSecondary: const Color(0xFF1E2640),
+            onSecondary: const Color(0xFF111111),
           ),
           tokens,
         ),
@@ -147,7 +147,7 @@ class AppTheme {
           (states) => TextStyle(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
-            color: states.contains(WidgetState.selected) ? scheme.onSurface : scheme.onSurfaceVariant,
+            color: states.contains(WidgetState.selected) ? (dark ? scheme.onSurface : Brand.action) : scheme.onSurfaceVariant,
           ),
         ),
       ),

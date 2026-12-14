@@ -1403,5 +1403,12 @@
   "devServerOk": "සම්බන්ධ වුණා. සුරකින්න, ඉන්පසු ඇප් එක වසා නැවත විවෘත කරන්න.",
   "devServerTimeout": "පිළිතුරක් නැත. දුරකථනය සහ laptop එක එකම Wi-Fi එකේද, Windows Firewall එක port 8000 ට ඉඩ දෙනවාද බලන්න.",
   "devServerUnreachable": "මෙම ලිපිනයට ළඟා විය නොහැක. laptop server එක --host=0.0.0.0 සමඟ ධාවනය වෙනවාද, ලිපිනය (IPv4) හරිද?",
-  "devServerHttp": "server එක දෝෂ {code} සමඟ පිළිතුරු දුන්නා. laptop window එකේ දෝෂය බලන්න."
+  "devServerHttp": "server එක දෝෂ {code} සමඟ පිළිතුරු දුන්නා. laptop window එකේ දෝෂය බලන්න.",
+  "adView": "බලන්න",
+  "homeSeeAll": "සියල්ල",
+  "homeFindSpecialist": "විශේෂඥයෙක් සොයන්න",
+  "homeSpecWelding": "වෙල්ඩින්",
+  "homeSpecGates": "ගේට්ටු සහ ග්‍රිල්",
+  "homeSpecRoofing": "වහල",
+  "homeSpecSteel": "වානේ ගොඩනැගිලි"
 }

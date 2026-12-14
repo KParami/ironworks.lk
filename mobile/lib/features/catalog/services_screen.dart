@@ -8,7 +8,11 @@ import '../providers/providers_screen.dart';
 
 /// Browse service categories in the chosen language (IW-024). Requests for a chosen service follow (IW-032).
 class ServicesScreen extends StatefulWidget {
-  const ServicesScreen({super.key});
+  const ServicesScreen({super.key, this.family, this.title});
+
+  /// Open on one service family (home photo tiles, IW-110f); null shows every family.
+  final String? family;
+  final String? title;
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
@@ -68,6 +72,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
       final q = _query.trim().toLowerCase();
       final shown = <Map<String, dynamic>>[];
       for (final f in _families!) {
+        if (widget.family != null && f['code'] != widget.family) {
+          continue;
+        }
         final children = (f['children'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
         final familyHit = q.isEmpty || (f['title'] as String? ?? '').toLowerCase().contains(q);
         final hits = familyHit ? children : children.where((c) => (c['title'] as String? ?? '').toLowerCase().contains(q)).toList();
@@ -93,7 +100,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               child: Card(
               child: ExpansionTile(
                 key: Key('family-${f['code']}'),
-                initiallyExpanded: q.isNotEmpty,
+                initiallyExpanded: q.isNotEmpty || widget.family != null,
                 shape: const Border(),
                 collapsedShape: const Border(),
                 leading: Container(
@@ -122,6 +129,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ],
       );
     }
-    return Scaffold(appBar: AppBar(title: Text(t.servicesTitle)), body: body);
+    return Scaffold(appBar: AppBar(title: Text(widget.title ?? t.servicesTitle)), body: body);
   }
 }

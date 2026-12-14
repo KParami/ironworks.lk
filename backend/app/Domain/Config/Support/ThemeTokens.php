@@ -16,9 +16,9 @@ final class ThemeTokens
     public static function defaults(): array
     {
         return [
-            // OD-04 direction (proposed), as in the app/website design canvas (IW-050r): navy, industrial orange, soft grey, white. All pairs ≥ 4.5:1.
-            'light' => ['primary' => '#1E2640', 'on_primary' => '#FFFFFF', 'secondary' => '#C2410C', 'on_secondary' => '#FFFFFF',
-                'background' => '#F6F7FB', 'on_background' => '#1E2640', 'surface' => '#FFFFFF', 'on_surface' => '#1E2640'],
+            // OD-04 direction (proposed), IW-050t/IW-110f: black and white like the logo, one industrial orange. All pairs ≥ 4.5:1.
+            'light' => ['primary' => '#111111', 'on_primary' => '#FFFFFF', 'secondary' => '#C2410C', 'on_secondary' => '#FFFFFF',
+                'background' => '#FFFFFF', 'on_background' => '#111111', 'surface' => '#FFFFFF', 'on_surface' => '#111111'],
             'dark' => ['primary' => '#FB923C', 'on_primary' => '#1C1007', 'secondary' => '#D1D5DB', 'on_secondary' => '#18191C',
                 'background' => '#17181B', 'on_background' => '#E5E7EB', 'surface' => '#222428', 'on_surface' => '#E5E7EB'],
         ];

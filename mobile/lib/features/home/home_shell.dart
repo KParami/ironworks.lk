@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/idempotency.dart';
 import '../../core/remote_config.dart';
+import '../../ui/brand.dart';
 import '../../ui/illustrations.dart';
 import '../../ui/labels.dart';
 import '../../ui/menu.dart';
@@ -135,10 +136,17 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
+      // Black top bar with the wordmark in customer mode, like the website (IW-110f); provider mode keeps its own colour.
       appBar: AppBar(
-        title: Text(t.appTitle),
-        backgroundColor: provider ? scheme.tertiaryContainer : null,
-        actions: const [ModeSwitchButton()],
+        title: provider ? Text(t.appTitle) : const BrandWordmark(size: 22, onDark: true, align: TextAlign.start),
+        backgroundColor: provider ? scheme.tertiaryContainer : (Theme.of(context).brightness == Brightness.dark ? null : Brand.ink),
+        foregroundColor: provider ? null : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        actions: [
+          if (!provider && actorId != null)
+            IconButton(key: const Key('home-bell'), tooltip: t.navMessages, icon: const Icon(Icons.notifications_none_rounded), onPressed: () => setState(() => _index = 4)),
+          const ModeSwitchButton(),
+        ],
       ),
       body: SafeArea(child: pages[_index]),
       bottomNavigationBar: NavigationBar(
@@ -262,28 +270,33 @@ class _HomeTab extends StatelessWidget {
 
     Widget pad(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
 
+    final specialists = <(String, String, String)>[
+      ('D', 'welding', t.homeSpecWelding),
+      ('C', 'gates', t.homeSpecGates),
+      ('B', 'roofing', t.homeSpecRoofing),
+      ('A', 'steel', t.homeSpecSteel),
+    ];
+
     return ListView(
       key: const Key('customer-home'),
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 28),
       children: [
-        // Greeting and search on a soft orange wash (design board "Main").
+        // Black header joined to the top bar (IW-110f): greeting and the search, like the website hero.
         Container(
           key: const Key('home-hero'),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: dark ? [Theme.of(context).colorScheme.surface, Theme.of(context).colorScheme.surface] : const [Color(0xFFFFF4EC), Colors.white],
-            ),
+            color: dark ? Theme.of(context).colorScheme.surface : Brand.ink,
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
+              Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text(t.homeTagline, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 14),
+              Text(t.homeTagline, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xB3FFFFFF))),
+              const SizedBox(height: 16),
               _SearchPill(key: const Key('home-search'), label: t.servicesSearch, onTap: openServices),
             ],
           ),
@@ -301,9 +314,19 @@ class _HomeTab extends StatelessWidget {
         pad(HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction)),
         // Paid adverts, always labelled Sponsored (IW-071m); hidden while advertising is off.
         pad(const SponsoredBanner(placement: 'home_banner_app', mode: 'customer')),
-        SectionTitle(t.homeMainCategories),
+        SectionTitle(t.homeMainCategories, action: t.homeSeeAll, onAction: openServices),
         pad(TileGrid(children: tiles)),
-        // Get quotes: the main thing a customer does (design board "Main").
+        SectionTitle(t.homeFindSpecialist, action: t.homeSeeAll, onAction: openServices),
+        pad(_PhotoGrid(items: [
+          for (final (code, photo, label) in specialists)
+            _PhotoTile(
+              key: Key('spec-$code'),
+              photo: photo,
+              label: label,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ServicesScreen(family: code, title: label))),
+            ),
+        ])),
+        // Get quotes: the main thing a customer does.
         pad(_QuoteCard(onTap: () => onAction('post_job'))),
         pad(MenuGroup(title: t.homeMyActivity, children: activity)),
         pad(MenuGroup(title: t.homeEarn, children: earn)),
@@ -675,7 +698,7 @@ class _PostIcon extends StatelessWidget {
   }
 }
 
-/// Search field look-alike that opens the services search.
+/// Search field look-alike that opens the services search (white pill with a filter mark, IW-110f).
 class _SearchPill extends StatelessWidget {
   const _SearchPill({super.key, required this.label, required this.onTap});
 
@@ -690,18 +713,20 @@ class _SearchPill extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: scheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: scheme.outlineVariant)),
+        color: Theme.of(context).brightness == Brightness.dark ? scheme.surfaceContainerHighest : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: SizedBox(
-            height: 52,
+            height: 54,
             child: Row(children: [
-              const SizedBox(width: 14),
-              Icon(Icons.search, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 16),
+              Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
               const SizedBox(width: 10),
-              Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant))),
+              Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15))),
+              Container(width: 1, height: 26, color: scheme.outlineVariant),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Icon(Icons.tune_rounded, color: scheme.onSurface)),
             ]),
           ),
         ),
@@ -710,7 +735,91 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-/// Green "get quotes" card with the quotes picture (design board "Main").
+/// Two-by-two grid of photo tiles (IW-110f).
+class _PhotoGrid extends StatelessWidget {
+  const _PhotoGrid({required this.items});
+
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += 2) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(children: [
+          Expanded(child: items[i]),
+          const SizedBox(width: 12),
+          Expanded(child: i + 1 < items.length ? items[i + 1] : const SizedBox.shrink()),
+        ]),
+      ));
+    }
+    return Column(children: rows);
+  }
+}
+
+/// Photo with its name on a dark fade and a small arrow (sample photos in assets/photos, ADD-118).
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({super.key, required this.photo, required this.label, required this.onTap});
+
+  final String photo;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: AspectRatio(
+        aspectRatio: 1.45,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Material(
+            color: Brand.ink,
+            child: InkWell(
+              onTap: onTap,
+              child: Stack(fit: StackFit.expand, children: [
+                Image.asset('assets/photos/$photo.jpg', fit: BoxFit.cover, excludeFromSemantics: true,
+                    errorBuilder: (context, error, stack) => const ColoredBox(color: Brand.ink)),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [Color(0xCC000000), Color(0x00000000)],
+                      stops: [0, 0.65],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 12,
+                  right: 10,
+                  bottom: 10,
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16, height: 1.15)),
+                    ),
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: const Icon(Icons.north_east_rounded, size: 17, color: Brand.ink),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Get quotes" card (IW-110f): black card, orange button — the main thing a customer does.
 class _QuoteCard extends StatelessWidget {
   const _QuoteCard({required this.onTap});
 
@@ -719,37 +828,34 @@ class _QuoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       key: const Key('home-quote-card'),
-      color: dark ? null : const Color(0xFFE8F6EE),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: Brand.ink,
+      margin: const EdgeInsets.only(top: 4),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(18),
           child: Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-              child: const Illustration('quotes', size: 40),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.homeQuoteTitle, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 2),
-                Text(t.homeQuoteBody, style: Theme.of(context).textTheme.bodySmall),
+                Text(t.homeQuoteTitle, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 4),
+                Text(t.homeQuoteBody, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xB3FFFFFF))),
               ]),
             ),
-            const Icon(Icons.chevron_right),
+            const SizedBox(width: 12),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: Brand.action, borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+            ),
           ]),
         ),
       ),
     );
   }
 }
-

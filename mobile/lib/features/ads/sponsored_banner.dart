@@ -87,6 +87,15 @@ class _SponsoredBannerState extends State<SponsoredBanner> with AutomaticKeepAli
     }
   }
 
+  final PageController _pages = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -94,45 +103,104 @@ class _SponsoredBannerState extends State<SponsoredBanner> with AutomaticKeepAli
       return const SizedBox.shrink();
     }
     final t = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    // Photo banner carousel (IW-110f): swipe between adverts; the dots show where you are. No auto-scroll.
     return Column(
       key: Key('sponsored-${widget.placement}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final ad in _ads)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            margin: const EdgeInsets.only(top: 12),
-            child: InkWell(
-              key: Key('ad-${ad['campaign_id']}'),
-              onTap: () => _tap(ad),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    label: ad['headline'] as String? ?? '',
-                    image: true,
-                    child: AspectRatio(
-                      aspectRatio: ((ad['width'] as num?) ?? 3) / ((ad['height'] as num?) ?? 1),
-                      child: Image.memory(_images[ad['campaign_id']]!, fit: BoxFit.cover, gaplessPlayback: true),
-                    ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) => SizedBox(
+            height: (box.maxWidth / 1.9).clamp(150.0, 260.0),
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: _ads.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => _card(context, t, _ads[i]),
+            ),
+          ),
+        ),
+        if (_ads.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _ads.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: i == _page ? 22 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(color: i == _page ? scheme.secondary : scheme.outlineVariant, borderRadius: BorderRadius.circular(4)),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SponsoredChip(t.sponsored, key: const Key('sponsored-label')),
-                        const SizedBox(height: 4),
-                        Text(ad['headline'] as String? ?? '', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        if ((ad['body'] as String? ?? '').isNotEmpty) Text(ad['body'] as String),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
       ],
+    );
+  }
+
+  Widget _card(BuildContext context, AppLocalizations t, Map<String, dynamic> ad) {
+    final body = ad['body'] as String? ?? '';
+    final link = (ad['link_url'] as String? ?? '').isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Material(
+          color: const Color(0xFF111111),
+          child: InkWell(
+            key: Key('ad-${ad['campaign_id']}'),
+            onTap: () => _tap(ad),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Semantics(
+                  label: ad['headline'] as String? ?? '',
+                  image: true,
+                  child: Image.memory(_images[ad['campaign_id']]!, fit: BoxFit.cover, gaplessPlayback: true),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [Color(0xEE0B0B0C), Color(0x990B0B0C), Color(0x000B0B0C)], stops: [0, 0.5, 0.85]),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 90, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SponsoredChip(t.sponsored, key: const Key('sponsored-label')),
+                      const SizedBox(height: 8),
+                      Text(ad['headline'] as String? ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.3)),
+                      if (body.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(body, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13)),
+                      ],
+                      if (link) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(color: const Color(0xFFC2410C), borderRadius: BorderRadius.circular(12)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text(t.adView, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+                          ]),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
