@@ -112,7 +112,7 @@ const Map<String, Color> _tileBg = {
   'jobs': Color(0xFFFDECEF),
   'paint': Color(0xFFFDECEF),
   'buildings': Color(0xFFFDECEF),
-}
+};
 
 /// Picture for a service category code from the catalogue (A, A.13, C.12 …). Unknown codes use their family picture.
 String categoryArt(String? code) {
