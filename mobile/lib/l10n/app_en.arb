@@ -2543,5 +2543,25 @@
   "mcSupplier": "Supplier",
   "mcCompleted": "Completed orders on IRONWORKS.LK",
   "mcYes": "Yes",
-  "mcNo": "No"
+  "mcNo": "No",
+  "ncTitle": "SMS and email notifications",
+  "ncHelp": "Some updates can also come by SMS or email — only short lines such as “You have a new message”, never message text, amounts or addresses. Sign-in codes always come by SMS.",
+  "ncSms": "SMS notifications",
+  "ncEmail": "Email notifications",
+  "ncNoEmailYet": "Add and check an email below first.",
+  "ncEmailLabel": "Email",
+  "ncEmailHelp": "Used only for notifications. We send a link to check it. Leave empty and save to remove it.",
+  "ncEmailInvalid": "Enter a valid email address.",
+  "ncSaveEmail": "Save email",
+  "ncCheckInbox": "Check your email and open the link within 24 hours.",
+  "ncEmailRemoved": "Email removed.",
+  "ncVerified": "Checked",
+  "ncPending": "Waiting for the link sent to {email}.",
+  "@ncPending": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }
