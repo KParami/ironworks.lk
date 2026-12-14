@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Identity\Models\AuthSession;
+use App\Domain\Identity\Models\Device;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\TokenService;
 use App\Domain\Privacy\Services\AccountDeletionService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MeResource;
 use App\Support\Api\DomainException;
+use App\Support\Security\Secrets;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 /** The signed-in user's own account (FR-ID-02, FR-ID-07). Users can only ever see themselves. */
 class MeController extends Controller
@@ -40,6 +43,30 @@ class MeController extends Controller
         }
 
         return new MeResource($user->fresh());
+    }
+
+    /**
+     * The app reports this phone's current push token (or null to stop pushes) for the device of this session (IW-104).
+     * A token belongs to one install: it is removed from any other device row first. Stored encrypted; never returned.
+     */
+    public function pushToken(Request $request): Response
+    {
+        $d = $request->validate(['token' => ['present', 'nullable', 'string', 'min:20', 'max:4096']]);
+        /** @var AuthSession $session */
+        $session = $request->attributes->get(TokenService::REQUEST_SESSION);
+        $device = $session->device_id === null ? null : Device::query()->find($session->device_id);
+        if ($device === null) {
+            throw new DomainException('device.unknown', 409);
+        }
+        DB::transaction(function () use ($device, $d) {
+            $hash = $d['token'] === null ? null : Secrets::keyedHash('push', $d['token']);
+            if ($hash !== null) {
+                Device::query()->where('push_token_hash', $hash)->whereKeyNot($device->id)->update(['push_token' => null, 'push_token_hash' => null]);
+            }
+            $device->forceFill(['push_token' => $d['token'], 'push_token_hash' => $hash, 'last_seen_at' => now()])->save();
+        });
+
+        return response()->noContent();
     }
 
     public function sessions(Request $request): JsonResponse

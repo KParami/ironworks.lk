@@ -6,6 +6,7 @@ use App\Domain\Identity\Enums\OrgAbility;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
+use App\Domain\Notifications\Jobs\SendPush;
 use App\Domain\Notifications\Models\Notification;
 use Illuminate\Support\Collection;
 
@@ -24,7 +25,12 @@ class NotificationService
             ->whereRaw("data->>'key' = ?", [$dedupeKey])->exists()) {
             return; // one unread "new message" per conversation is enough
         }
-        (new Notification)->forceFill(['actor_id' => $actorId, 'kind' => $kind, 'created_at' => now(), 'data' => $data + ($dedupeKey === null ? [] : ['key' => $dedupeKey])])->save();
+        $n = (new Notification)->forceFill(['actor_id' => $actorId, 'kind' => $kind, 'created_at' => now(), 'data' => $data + ($dedupeKey === null ? [] : ['key' => $dedupeKey])]);
+        $n->save();
+        // Push to the phones (IW-104) only when a provider is switched on; after the surrounding transaction commits.
+        if (config('ironworks.push.driver', 'null') !== 'null') {
+            SendPush::dispatch($n->id)->afterCommit();
+        }
     }
 
     /** @param list<string> $actorIds @param array<string, string|int|null> $data */

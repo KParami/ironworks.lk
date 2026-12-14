@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Domain\Identity\Services\TokenService;
+use App\Infrastructure\Push\FakePushGateway;
+use App\Infrastructure\Push\FcmPushGateway;
+use App\Infrastructure\Push\NullPushGateway;
+use App\Infrastructure\Push\PushGateway;
 use App\Infrastructure\Scanning\FakeScanner;
 use App\Infrastructure\Scanning\MalwareScanner;
 use App\Infrastructure\Scanning\NullScanner;
@@ -27,6 +31,19 @@ class AppServiceProvider extends ServiceProvider
                     ? new FakeSmsGateway
                     : throw new InvalidArgumentException('The fake SMS driver is allowed only in local and testing environments.'),
                 default => throw new InvalidArgumentException('Unknown SMS driver.'),
+            };
+        });
+
+        // Push adapter (IW-104). 'null' until the owner approves a Firebase project; a selected but unconfigured 'fcm'
+        // stops the app from starting instead of silently not sending.
+        $this->app->singleton(PushGateway::class, function () {
+            return match (config('ironworks.push.driver')) {
+                'null', null, '' => new NullPushGateway,
+                'fake' => app()->environment(['local', 'testing'])
+                    ? new FakePushGateway
+                    : throw new InvalidArgumentException('The fake push driver is allowed only in local and testing environments.'),
+                'fcm' => FcmPushGateway::fromFile((string) config('ironworks.push.fcm_project'), (string) config('ironworks.push.fcm_credentials')),
+                default => throw new InvalidArgumentException('Unknown push driver.'),
             };
         });
 

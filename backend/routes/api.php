@@ -81,6 +81,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me', [MeController::class, 'show'])->name('api.v1.me.show');
     Route::patch('/me', [MeController::class, 'update'])->name('api.v1.me.update');
     Route::get('/me/sessions', [MeController::class, 'sessions'])->name('api.v1.me.sessions');
+    Route::put('/me/push-token', [MeController::class, 'pushToken'])->middleware('throttle:30,60')->name('api.v1.me.push-token');
     Route::post('/me/deletion', [MeController::class, 'requestDeletion'])->middleware('idempotent')->name('api.v1.me.deletion.request');
     Route::delete('/me/deletion', [MeController::class, 'cancelDeletion'])->name('api.v1.me.deletion.cancel');
     // Privacy centre (IW-018b): marketing consent per purpose, privacy requests.

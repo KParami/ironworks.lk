@@ -104,8 +104,9 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-100w | Website labour part 3 (customer): request details, stated certificates, offline/location marks, week/month totals (ADD-83) | `feature/IW-100w-labour-web` | Merged (#86) | SiteLabourPart3Test |
 | IW-101 | Materials: accepted quote → confirmed order with lines; per-line deliveries and problems; website order page (ADD-84) | `feature/IW-101-quote-orders` | Merged (#87) | MaterialQuoteOrderTest, SiteRfqTest |
 | IW-101m | App: open the order after accepting; lines, per-line delivery and problems (ADD-85) | `feature/IW-101m-quote-order-app` | Merged (#88) | test/material_rfq_test.dart (CI) |
-| IW-102 | Materials compare: API, website and app (ADD-86) | `feature/IW-102-material-compare` | In review | MaterialCompareTest, test/materials_test.dart (CI) |
-| IW-103 | Website SEO: canonical/hreflang/OG, noindex rules, robots.txt, sitemap.xml (ADD-87) | `feature/IW-103-seo` | In review | SiteSeoTest |
+| IW-102 | Materials compare: API, website and app (ADD-86) | `feature/IW-102-material-compare` | Merged (#89) | MaterialCompareTest, test/materials_test.dart (CI) |
+| IW-103 | Website SEO: canonical/hreflang/OG, noindex rules, robots.txt, sitemap.xml (ADD-87) | `feature/IW-103-seo` | Merged (#90) | SiteSeoTest |
+| IW-104 | Push notifications code (null/fake/FCM), generic texts, push-token endpoint — off until approved (ADD-88) | `feature/IW-104-push` | In review | PushTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
