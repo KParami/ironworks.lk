@@ -32,6 +32,9 @@
           <p class="pt-links" id="links-MATERIAL_SUPPLIER"><a href="{{ route('site.biz.hw.products') }}">{{ __('site.hw_products') }}</a>
             <a href="{{ route('site.biz.hw.orders') }}">{{ __('site.hw_orders') }}</a><a href="{{ route('site.biz.hw.boq') }}">{{ __('site.hw_boq') }}</a>
             <a href="{{ route('site.biz.hw.boq.quotes') }}">{{ __('site.hw_boq_quotes') }}</a></p>
+        @elseif ($sec['role'] === 'TOOL_RENTAL_PROVIDER')
+          <p class="pt-links" id="links-TOOL_RENTAL_PROVIDER"><a href="{{ route('site.biz.rt.items') }}">{{ __('site.rt_items') }}</a>
+            <a href="{{ route('site.biz.rt.bookings') }}">{{ __('site.rt_bookings') }}</a></p>
         @else
           <p class="muted">{{ __('site.pt_web_soon') }}</p>
         @endif

@@ -113,7 +113,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-051a | Seller portal core on the website: choose profile, dashboard per selling role, read-only when suspended (ADD-92, ADR-020) | `feature/IW-051a-portal-core` | Merged (#95) | SitePortalTest |
 | IW-051a2 | *My business* at `/my-business`, one selling profile opens directly (ADD-93) | `feature/IW-051a2-my-business` | Merged (#96) | SitePortalTest |
 | IW-051b | Website My business → Services: requests near you, quotes, messages, provider profile/services/districts (ADD-94) | `feature/IW-051b-my-business-services` | Merged (#97) | SiteBusinessServicesTest |
-| IW-051c | Website My business → Hardware: products/stock, supplier orders, BOQ quotes (ADD-95) | `feature/IW-051c-my-business-hardware` | In review | SiteBusinessHardwareTest |
+| IW-051c | Website My business → Hardware: products/stock, supplier orders, BOQ quotes (ADD-95) | `feature/IW-051c-my-business-hardware` | Merged (#98) | SiteBusinessHardwareTest |
+| IW-051d | Website My business → Machine hire: machines, units, blocks, bookings, handover/return, charges (ADD-96) | `feature/IW-051d-my-business-rentals` | In review | SiteBusinessRentalsTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
