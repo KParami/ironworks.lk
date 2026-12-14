@@ -7,6 +7,7 @@ import 'package:ironworks_app/app.dart';
 import 'package:ironworks_app/core/api_client.dart';
 import 'package:ironworks_app/core/app_state.dart';
 import 'package:ironworks_app/core/token_store.dart';
+import 'package:ironworks_app/ui/illustrations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,8 @@ http.Response jsonResponse(Object body, int status) =>
 /// /me answers follow docs/api/openapi Me (available_modes, provider_status per actor).
 class ModesBackend {
   String providerStatus = 'none';
+  List<Map<String, String>> extraRoles = [];
+  Map<String, dynamic>? config;
   final List<String> calls = [];
 
   Map<String, dynamic> me() => {
@@ -37,6 +40,7 @@ class ModesBackend {
             'provider_status': providerStatus,
             'roles': [
               {'role': 'CUSTOMER', 'status': 'active'},
+              ...extraRoles,
             ],
           },
         ],
@@ -45,6 +49,8 @@ class ModesBackend {
   MockClient client() => MockClient((req) async {
         calls.add('${req.method} ${req.url.path}');
         switch ('${req.method} ${req.url.path}') {
+          case 'GET /api/v1/config' when config != null:
+            return jsonResponse(config!, 200);
           case 'GET /api/v1/me':
             return jsonResponse(me(), 200);
           case 'GET /api/v1/me/invitations':
@@ -113,5 +119,36 @@ void main() {
     expect(find.byKey(const Key('provider-home')), findsOneWidget);
     expect(find.byKey(const Key('provider-active')), findsOneWidget);
     expect(find.text('සපයන්නා පුවරුව'), findsOneWidget);
+  });
+
+  testWidgets('provider home shows the big tiles for the profile roles (IW-110d)', (tester) async {
+    bool tile(String key) => find.byWidgetPredicate((w) => w is CategoryTile && w.key == Key(key)).evaluate().isNotEmpty;
+    final backend = ModesBackend()
+      ..providerStatus = 'active'
+      ..extraRoles = [
+        {'role': 'MATERIAL_SUPPLIER', 'status': 'active'},
+      ]
+      ..config = {
+        'version': 4,
+        'modules': {
+          'materials': {'customer': true, 'provider': true, 'min_app_version': '0.0.0'},
+        },
+      };
+    await start(tester, backend, prefs: {'iw_locale': 'en', 'iw_actor': 'a1', 'iw_mode': 'provider'});
+    expect(find.byKey(const Key('provider-home')), findsOneWidget);
+    // A supplier without the service role: products and price requests are tiles; service requests are not.
+    expect(tile('provider-materials'), isTrue);
+    expect(tile('provider-material-rfqs'), isTrue);
+    expect(tile('provider-requests'), isFalse);
+    expect(tile('provider-public-profile'), isTrue);
+  });
+
+  testWidgets('a provider with no specific role sees the service tiles (IW-110d)', (tester) async {
+    bool tile(String key) => find.byWidgetPredicate((w) => w is CategoryTile && w.key == Key(key)).evaluate().isNotEmpty;
+    final backend = ModesBackend()..providerStatus = 'active';
+    await start(tester, backend, prefs: {'iw_locale': 'en', 'iw_actor': 'a1', 'iw_mode': 'provider'});
+    expect(tile('provider-requests'), isTrue);
+    expect(tile('provider-quotes'), isTrue);
+    expect(tile('provider-materials'), isFalse); // materials module is off
   });
 }
