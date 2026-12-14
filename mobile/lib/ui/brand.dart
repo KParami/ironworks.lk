@@ -22,3 +22,27 @@ class Brand {
   static const double radius = 18;
   static const double tileRadius = 20;
 }
+
+/// Text wordmark "IRONWORKS.LK" in brand colours (the final logo, OD-04, can replace it later).
+class BrandWordmark extends StatelessWidget {
+  const BrandWordmark({super.key, this.size = 28});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      label: 'IRONWORKS.LK',
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: 'IRONWORKS', style: TextStyle(color: dark ? Colors.white : Brand.navy)),
+          const TextSpan(text: '.LK', style: TextStyle(color: Brand.orange)),
+        ]),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+      ),
+    );
+  }
+}
