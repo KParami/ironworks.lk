@@ -200,6 +200,39 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /me/email:
+    put:
+      tags: [Account]
+      operationId: setNotificationEmail
+      description: "Email for notifications (IW-106). A new address gets a one-time link (24 h) and is used only after it is opened; null removes the address. 202 with {email (verified), email_pending}. Never says whether another account uses the address."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email], properties: {email: {type: [string, 'null'], format: email, maxLength: 190}}}
+      responses:
+        '202': {description: Accepted}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/notification-channels:
+    patch:
+      tags: [Account]
+      operationId: setNotificationChannels
+      description: "Turns SMS and/or email notifications on or off for this person (IW-106). Which kinds go by SMS/email is chosen by the owner in Settings; texts are generic."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, properties: {sms: {type: boolean}, email: {type: boolean}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {notify_sms: {type: boolean}, notify_email: {type: boolean}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /me/push-token:
     put:
       tags: [Account]
@@ -5428,6 +5461,10 @@ components:
         status: {type: string, enum: [active, suspended, deletion_pending]}
         deletion_due_at: {type: [string, 'null'], format: date-time, description: 'Set while deletion is pending; cancel before this time'}
         phone_masked: {type: string, example: '+9470*****01'}
+        email: {type: [string, 'null'], description: 'verified email for notifications (IW-106)'}
+        email_pending: {type: [string, 'null'], description: 'address waiting for its link to be opened'}
+        notify_sms: {type: boolean}
+        notify_email: {type: boolean}
         actors:
           type: array
           items:

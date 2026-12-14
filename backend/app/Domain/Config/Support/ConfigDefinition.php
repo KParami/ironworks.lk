@@ -3,6 +3,7 @@
 namespace App\Domain\Config\Support;
 
 use App\Domain\Geo\Support\SriLankaGeo;
+use App\Domain\Notifications\Support\NotificationKinds;
 
 /** One typed setting (CFG-01, CFG3-01). Unknown keys are rejected; no code, SQL or HTML values. */
 final class ConfigDefinition
@@ -24,6 +25,8 @@ final class ConfigDefinition
     public const HOME = 'home';             // home screen sections for one mode (CFG-04)
 
     public const DISTRICTS = 'districts';   // list of open district codes (OD-05)
+
+    public const KINDS = 'kinds';           // list of notification kinds (IW-106)
 
     public const MODULE = 'module';         // {customer: bool, provider: bool, min_app_version: "x.y.z"} (CFG-05)
 
@@ -57,6 +60,8 @@ final class ConfigDefinition
             self::MODULE => $this->validateModule($value),
             self::THEME => ThemeTokens::validate($value),
             self::DISTRICTS => $this->validateDistricts($value),
+            self::KINDS => is_array($value) && array_is_list($value) && array_diff($value, NotificationKinds::ALL) === []
+                ? ['ok' => true, 'value' => array_values(array_intersect(NotificationKinds::ALL, $value))] : ['ok' => false, 'error' => 'kinds'],
             self::HOME => HomeSections::validate($value),
             default => ['ok' => false, 'error' => 'type'],
         };

@@ -22,6 +22,24 @@
       <button class="btn" type="submit">{{ __('site.save') }}</button>
     </form>
   </div>
+  <div class="card" id="notify-channels">
+    <h2>{{ __('site.notify_title') }}</h2>
+    <form method="post" action="{{ route('site.account.email') }}">@csrf
+      <label for="email">{{ __('site.email_label') }}</label>
+      <input id="email" name="email" type="email" maxlength="190" value="{{ old('email', $user->email) }}">
+      @error('email')<p class="error" role="alert">{{ $message }}</p>@enderror
+      @if ($user->email)<p class="muted">✓ {{ __('site.email_is_verified') }}</p>@endif
+      @if ($user->pending_email)<p class="notice">{{ __('site.email_pending', ['email' => $user->pending_email]) }}</p>@endif
+      <p class="muted">{{ __('site.email_help') }}</p>
+      <button class="btn secondary" type="submit">{{ __('site.save') }}</button>
+    </form>
+    <form method="post" action="{{ route('site.account.channels') }}">@csrf
+      <label><input type="checkbox" name="sms" value="1" @checked($user->notify_sms)> {{ __('site.notify_by_sms') }}</label>
+      <label><input type="checkbox" name="email" value="1" @checked($user->notify_email)> {{ __('site.notify_by_email') }}</label>
+      <p class="muted">{{ __('site.notify_help') }}</p>
+      <button class="btn secondary" type="submit">{{ __('site.save') }}</button>
+    </form>
+  </div>
   <div class="card">
     <h2>{{ __('site.profiles') }}</h2>
     <ul>

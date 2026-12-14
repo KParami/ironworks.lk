@@ -35,7 +35,7 @@ class User extends Authenticatable
 
     protected $fillable = ['phone_e164', 'phone_hash', 'email', 'preferred_locale', 'status'];
 
-    protected $hidden = ['phone_e164', 'phone_hash', 'remember_token'];
+    protected $hidden = ['phone_e164', 'phone_hash', 'remember_token', 'email_token_hash'];
 
     protected function casts(): array
     {
@@ -45,6 +45,10 @@ class User extends Authenticatable
             'deletion_requested_at' => 'datetime',
             'deletion_due_at' => 'datetime',
             'deleted_at' => 'datetime',
+            'notify_sms' => 'boolean',
+            'notify_email' => 'boolean',
+            'email_verified_at' => 'datetime',
+            'email_token_expires_at' => 'datetime',
         ];
     }
 

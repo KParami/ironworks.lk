@@ -6,6 +6,7 @@ use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\Device;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\TokenService;
+use App\Domain\Notifications\Services\ContactService;
 use App\Domain\Privacy\Services\AccountDeletionService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MeResource;
@@ -67,6 +68,24 @@ class MeController extends Controller
         });
 
         return response()->noContent();
+    }
+
+    /** Sets (starts the link check for) or removes the email used for notifications (IW-106). */
+    public function email(Request $request, ContactService $contact): JsonResponse
+    {
+        $d = $request->validate(['email' => ['present', 'nullable', 'string', 'max:190', 'email:rfc']]);
+        $contact->setEmail($request->user(), $d['email']);
+
+        return response()->json(['email' => $request->user()->fresh()->email, 'email_pending' => $request->user()->fresh()->pending_email], 202);
+    }
+
+    /** Turns SMS or email notifications on or off for this person (IW-106). */
+    public function channels(Request $request, ContactService $contact): JsonResponse
+    {
+        $d = $request->validate(['sms' => ['sometimes', 'boolean'], 'email' => ['sometimes', 'boolean']]);
+        $u = $contact->setChannels($request->user(), $d);
+
+        return response()->json(['notify_sms' => $u->notify_sms, 'notify_email' => $u->notify_email]);
     }
 
     public function sessions(Request $request): JsonResponse

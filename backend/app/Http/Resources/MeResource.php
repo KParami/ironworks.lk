@@ -32,6 +32,11 @@ class MeResource extends JsonResource
             'status' => $user->status,
             'deletion_due_at' => $user->deletion_due_at?->utc()->toIso8601String(),
             'phone_masked' => $user->maskedPhone(),
+            // Notification channels (IW-106): the verified address only; a pending one is shown so the app can say "check your email".
+            'email' => $user->email,
+            'email_pending' => $user->pending_email,
+            'notify_sms' => (bool) $user->notify_sms,
+            'notify_email' => (bool) $user->notify_email,
             'actors' => $actors->map(fn (Actor $a) => [
                 'id' => $a->id,
                 'type' => $a->owner_type->value,

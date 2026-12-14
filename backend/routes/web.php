@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\LabourController as AdminLabourController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
+use App\Http\Controllers\Admin\NotificationChannelController;
 use App\Http\Controllers\Admin\PrivacyRequestController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
@@ -176,6 +177,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/privacy/requests/{requestId}/close', [PrivacyRequestController::class, 'close'])->whereUuid('requestId')->middleware(['staff.can:privacy.manage', 'staff.step-up'])->name('privacy.requests.close');
 
         // Settings (IW-021): typed registry, drafts, approval by a different publisher, history and rollback.
+        // SMS/email notifications overview and test send (IW-106).
+        Route::get('/notifications', [NotificationChannelController::class, 'index'])->middleware('staff.can:config.view')->name('notifications.index');
+        Route::post('/notifications/test', [NotificationChannelController::class, 'test'])->middleware(['staff.can:config.approve', 'staff.step-up', 'throttle:5,60'])->name('notifications.test');
         Route::get('/settings', [SettingsController::class, 'index'])->middleware('staff.can:config.view')->name('settings.index');
         Route::post('/settings/drafts', [SettingsController::class, 'createDraft'])->middleware('staff.can:config.draft')->name('settings.drafts.create');
         Route::get('/settings/drafts/{draftId}', [SettingsController::class, 'showDraft'])->whereUuid('draftId')->middleware('staff.can:config.view')->name('settings.draft');
@@ -209,6 +213,9 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/rentals/{itemId}', [SiteRentalController::class, 'show'])->whereUuid('itemId')->middleware('throttle:60,1')->name('rentals.show');
     Route::get('/legal/{kind}', [SiteContentController::class, 'legal'])->where('kind', '[a-z]+')->name('legal');
     Route::get('/help', [SiteContentController::class, 'help'])->name('help');
+    // Email for notifications (IW-106): the check link and the one-click stop link.
+    Route::get('/email/verify', [SiteController::class, 'verifyEmail'])->middleware('throttle:20,1')->name('email.verify');
+    Route::get('/email/stop/{userId}', [SiteController::class, 'stopEmail'])->whereUuid('userId')->middleware(['signed', 'throttle:20,1'])->name('email.stop');
     Route::get('/sign-in', [SiteController::class, 'signIn'])->name('sign-in');
     Route::post('/sign-in', [SiteController::class, 'requestCode'])->middleware('throttle:10,1')->name('sign-in.request');
     Route::get('/sign-in/code', [SiteController::class, 'codeForm'])->name('sign-in.code');
@@ -219,6 +226,8 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');
+        Route::post('/account/email', [SiteController::class, 'accountEmail'])->middleware('throttle:5,60')->name('account.email');
+        Route::post('/account/notifications', [SiteController::class, 'accountChannels'])->middleware('throttle:30,60')->name('account.channels');
         // Customer requests on the website (IW-052).
         Route::post('/materials/{productId}/order', [SiteMaterialController::class, 'order'])->whereUuid('productId')->middleware(['module:materials,customer', 'throttle:20,60'])->name('materials.place');
         // Material requests for quotation, customer side (IW-098w).

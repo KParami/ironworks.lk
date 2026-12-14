@@ -81,7 +81,7 @@ class SettingsController extends Controller
                 ConfigDefinition::LOCALIZED => is_array($raw) ? array_map(fn ($v) => (string) $v, $raw) : $raw,
                 ConfigDefinition::THEME => is_array($raw) ? array_map(fn ($set) => is_array($set) ? array_map(fn ($c) => strtoupper((string) $c), $set) : $set, $raw) : $raw,
                 ConfigDefinition::HOME => $this->homeFromForm($raw),
-                ConfigDefinition::DISTRICTS => is_array($raw) ? array_values(array_filter($raw, fn ($c) => is_string($c) && $c !== '')) : $raw,
+                ConfigDefinition::DISTRICTS, ConfigDefinition::KINDS => is_array($raw) ? array_values(array_filter($raw, fn ($c) => is_string($c) && $c !== '')) : $raw,
                 ConfigDefinition::MODULE => is_array($raw) ? [
                     'customer' => ($raw['customer'] ?? '0') === '1',
                     'provider' => ($raw['provider'] ?? '0') === '1',

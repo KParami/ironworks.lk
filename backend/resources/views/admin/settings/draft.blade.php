@@ -17,7 +17,7 @@
   <tbody>
   @foreach ($definitions as $key => $def)
     @php($field = str_replace('.', '__', $key))
-    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module', 'theme', 'home', 'districts'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
+    @php($value = old($field) !== null && ! in_array($def->type, ['localized', 'module', 'theme', 'home', 'districts', 'kinds'], true) ? old($field) : ($draft->values[$key] ?? $def->default))
     <tr>
       <td>@if (in_array($key, $changed, true))<span class="pill">{{ __('admin.config.changed') }}</span> @endif{{ __('admin.config.keys.'.str_replace('.', '_', $key)) }}<br><code class="muted">{{ $key }}</code></td>
       <td>@include('admin.settings._value', ['def' => $def, 'value' => $live[$key]])</td>
@@ -37,6 +37,11 @@
               @endif
             @endforeach
             </fieldset>
+          @endforeach
+        @elseif ($def->type === 'kinds')
+          <input type="hidden" name="{{ $field }}[]" value="">
+          @foreach (\App\Domain\Notifications\Support\NotificationKinds::ALL as $k)
+            <label class="inline-check"><input type="checkbox" name="{{ $field }}[]" value="{{ $k }}" @checked(in_array($k, $value, true))> {{ __('admin.notify.kinds.'.$k) }}</label>
           @endforeach
         @elseif ($def->type === 'theme')
           @include('admin.settings._theme_editor', ['field' => $field, 'value' => $value])
