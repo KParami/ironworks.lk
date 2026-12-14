@@ -126,6 +126,7 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::get('/categories', [CategoryController::class, 'index'])->middleware('staff.can:content.publish|content.draft')->name('categories.index');
         Route::get('/categories/{categoryId}', [CategoryController::class, 'edit'])->whereUuid('categoryId')->middleware('staff.can:content.publish|content.draft')->name('categories.edit');
         Route::post('/categories/{categoryId}', [CategoryController::class, 'update'])->whereUuid('categoryId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('categories.update');
+        Route::post('/categories/{categoryId}/move/{direction}', [CategoryController::class, 'move'])->whereUuid('categoryId')->whereIn('direction', ['up', 'down'])->middleware(['staff.can:content.publish', 'staff.step-up', 'throttle:120,1'])->name('categories.move');
         // Provider public profiles (IW-030).
         Route::get('/providers', [AdminProviderController::class, 'index'])->middleware('staff.can:moderation.act|verification.review|support.cases')->name('providers.index');
         Route::post('/providers/{profileId}/hide', [AdminProviderController::class, 'hide'])->whereUuid('profileId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('providers.hide');

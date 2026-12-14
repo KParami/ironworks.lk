@@ -14,6 +14,7 @@
   .brand { font-weight:700; letter-spacing:.5px; }
   .langs a { margin-left:10px; }
   form.inline { display:inline; margin-left:10px; }
+  .move form.inline { margin-left:4px; } .move button { padding:2px 9px; min-width:32px; } .move button:disabled { opacity:.35; cursor:default; }
   main { max-width:720px; margin:32px auto; padding:0 16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:16px; }
   h1 { font-size:1.4rem; margin:0 0 12px; }

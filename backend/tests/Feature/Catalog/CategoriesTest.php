@@ -121,6 +121,62 @@ class CategoriesTest extends TestCase
         DB::table('categories')->where('id', $c->id)->update(['code' => 'bad code']);
     }
 
+    /** @return list<string> codes of the siblings of $code (or of all families), in display order */
+    private function order(?string $parentCode): array
+    {
+        $parent = $parentCode === null ? null : Category::query()->where('code', $parentCode)->value('id');
+
+        return Category::query()->when($parent === null, fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->where('parent_id', $parent))
+            ->orderBy('sort_order')->orderBy('code')->pluck('code')->all();
+    }
+
+    public function test_publisher_reorders_families_and_sub_categories_and_people_see_the_new_order(): void
+    {
+        $pub = $this->member([StaffRole::Publisher], 'pub-order@example.test');
+        Category::query()->update(['enabled' => true]);
+        $families = $this->order(null);
+        $this->assertSame('A', $families[0]);
+        $b = Category::query()->where('code', 'B')->sole();
+
+        $this->asStaff($pub)->get(self::ADMIN.'/categories')->assertOk()->assertSee('id="move-B"', false)->assertSee('id="move-C.12"', false);
+        $this->asStaff($pub, false)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertRedirect(); // step-up first
+        $this->assertSame($families, $this->order(null));
+        $this->asStaff($pub)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertSessionHas('status', __('admin.categories.moved'));
+        $this->assertSame(['B', 'A'], array_slice($this->order(null), 0, 2));
+        $this->asStaff($pub)->post(self::ADMIN."/categories/{$b->id}/move/up"); // already first: no change
+        $this->assertSame(['B', 'A'], array_slice($this->order(null), 0, 2));
+        $this->asStaff($pub)->post(self::ADMIN."/categories/{$b->id}/move/sideways")->assertNotFound();
+        $this->assertSame('B', $this->getJson('/api/v1/categories?locale=en')->assertOk()->json('data.0.code'));
+
+        $c12 = Category::query()->where('code', 'C.12')->sole();
+        $before = $this->order('C');
+        $pos = array_search('C.12', $before, true);
+        $this->asStaff($pub)->post(self::ADMIN."/categories/{$c12->id}/move/up")->assertSessionHas('status');
+        $after = $this->order('C');
+        $this->assertSame('C.12', $after[$pos - 1]);
+        $this->assertSame($before[$pos - 1], $after[$pos]);
+        $this->assertSame(count($before), count($after));
+        $this->assertSame($after, array_column(collect($this->getJson('/api/v1/categories?locale=en')->json('data'))->firstWhere('code', 'C')['children'], 'code'));
+        $this->assertDatabaseHas('audit_events', ['action' => 'category.reordered']);
+
+        // A re-import of the seed file keeps the order staff chose.
+        app(CategoryImporter::class)->import(base_path('database/data/service_categories_v1.csv'));
+        $this->assertSame(['B', 'A'], array_slice($this->order(null), 0, 2));
+        $this->assertSame($after, $this->order('C'));
+    }
+
+    public function test_staff_without_publish_rights_cannot_reorder(): void
+    {
+        $draft = $this->member([StaffRole::ContentEditor], 'editor-order@example.test');
+        $agent = $this->member([StaffRole::SupportAgent], 'agent-order@example.test');
+        $b = Category::query()->where('code', 'B')->sole();
+        $families = $this->order(null);
+        $this->asStaff($draft)->get(self::ADMIN.'/categories')->assertOk()->assertDontSee('id="move-B"', false);
+        $this->asStaff($draft)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertForbidden();
+        $this->asStaff($agent)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertForbidden();
+        $this->assertSame($families, $this->order(null));
+    }
+
     public function test_website_lists_services_in_the_chosen_language(): void
     {
         $si = Category::query()->where('code', 'B.03')->sole()->title['si'];
