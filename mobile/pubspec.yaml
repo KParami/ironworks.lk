@@ -26,3 +26,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Illustrated category icons (tools/design/render_app_illustrations.py; IW-110a).
+  assets:
+    - assets/ill/

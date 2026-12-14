@@ -20,6 +20,7 @@ import 'rentals_repository.dart';
 import 'providers_repository.dart';
 import 'requests_repository.dart';
 import 'config.dart';
+import 'dev_server.dart';
 import 'document_picker.dart';
 import 'remote_config.dart';
 import 'link_opener.dart';
@@ -108,7 +109,7 @@ class AppState extends ChangeNotifier {
   static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker, LinkOpener? links}) async {
     final prefs = await SharedPreferences.getInstance();
     final store = tokens ?? SecureTokenStore();
-    final client = api ?? ApiClient(baseUrl: AppConfig.apiBaseUrl, tokens: store);
+    final client = api ?? ApiClient(baseUrl: DevServer.baseUrl(prefs), tokens: store);
     final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker, links: links);
     await state.refreshConfig();
     await state.restoreSession();

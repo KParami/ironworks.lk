@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import '../providers/providers_screen.dart';
 
@@ -93,12 +94,22 @@ class _ServicesScreenState extends State<ServicesScreen> {
               child: ExpansionTile(
                 key: Key('family-${f['code']}'),
                 initiallyExpanded: q.isNotEmpty,
-                title: Text(f['title'] as String? ?? ''),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: tileColor(categoryArt(f['code'] as String?)), borderRadius: BorderRadius.circular(14)),
+                  child: Illustration(categoryArt(f['code'] as String?), size: 34),
+                ),
+                title: Text(f['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                 children: [
                   for (final c in (f['children'] as List<dynamic>).cast<Map<String, dynamic>>())
                     ListTile(
                       key: Key('category-${c['code']}'),
                       dense: true,
+                      leading: Illustration(categoryArt(c['code'] as String?), size: 30),
                       title: Text(c['title'] as String? ?? ''),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(

@@ -145,7 +145,7 @@ class _HomeShellState extends State<HomeShell> {
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: t.navHome),
           NavigationDestination(icon: const Icon(Icons.search), label: t.navSearch),
-          NavigationDestination(icon: const Icon(Icons.add_circle_outline), label: t.navPost),
+          NavigationDestination(icon: const _PostIcon(), label: t.navPost),
           NavigationDestination(icon: const Icon(Icons.list_alt), label: t.navActivity),
           NavigationDestination(icon: const Icon(Icons.chat_bubble_outline), label: t.navMessages),
         ],
@@ -801,6 +801,25 @@ class _AnnouncementCard extends StatelessWidget {
         title: Text(AppLocalizations.of(context).announcementLabel),
         subtitle: Text(text),
       ),
+    );
+  }
+}
+
+/// Round orange "+" in the middle of the bottom bar, as on the design boards (IW-110a).
+class _PostIcon extends StatelessWidget {
+  const _PostIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondary,
+        shape: BoxShape.circle,
+        boxShadow: const [BoxShadow(color: Color(0x40FF5A00), blurRadius: 10, offset: Offset(0, 3))],
+      ),
+      child: Icon(Icons.add, color: Theme.of(context).colorScheme.onSecondary, size: 26),
     );
   }
 }

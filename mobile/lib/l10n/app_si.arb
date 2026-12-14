@@ -1382,5 +1382,11 @@
   "ncCheckInbox": "ඔබේ email බලා පැය 24ක් ඇතුළත link එක විවෘත කරන්න.",
   "ncEmailRemoved": "Email ඉවත් කළා.",
   "ncVerified": "තහවුරුයි",
-  "ncPending": "{email} වෙත එවූ link එක බලාපොරොත්තුවෙන්."
+  "ncPending": "{email} වෙත එවූ link එක බලාපොරොත්තුවෙන්.",
+  "devServerTitle": "පරීක්ෂණ server ලිපිනය",
+  "devServerHelp": "පරීක්ෂණ build වලට පමණි. `php artisan serve --host=0.0.0.0` ධාවනය වන ඔබේ laptop එකේ ලිපිනය ලියන්න, උදා: http://192.168.1.20:8000/api/v1. දුරකථනය සහ laptop එක එකම Wi-Fi එකේ තිබිය යුතුය. සුරැකීමෙන් පසු ඇප් එක වසා නැවත විවෘත කරන්න.",
+  "devServerLabel": "Server ලිපිනය",
+  "devServerInvalid": "http(s)://ලිපිනය:port/api/v1 ආකාරයට ලියන්න",
+  "devServerSaved": "සුරැකුණා. ඇප් එක සම්පූර්ණයෙන් වසා නැවත විවෘත කරන්න.",
+  "devServerReset": "Build එකේ ලිපිනය භාවිත කරන්න"
 }
