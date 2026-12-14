@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Catalog\Services\CategoryService;
 use App\Domain\Config\Services\ConfigService;
 use App\Domain\Config\Services\FeatureGate;
 use App\Domain\Content\Models\LegalDocument;
@@ -61,6 +62,9 @@ class PublicSite
             'siteLease' => app(FeatureGate::class)->enabled('lease', 'customer'),
             'siteJobs' => app(FeatureGate::class)->enabled('employment', 'customer'),
             'siteSafety' => app(FeatureGate::class)->enabled('safety', 'customer'),
+            // Mega menu (IW-050v): only the main service families, each with its first few services (cached catalogue).
+            'siteMega' => array_map(fn (array $f) => ['code' => $f['code'], 'title' => $f['title'], 'count' => count($f['children']),
+                'children' => array_slice($f['children'], 0, 5)], app(CategoryService::class)->tree(App::getLocale(), 'service_request')),
             // Seller portal link (IW-051a): only for people with a profile that can open it.
             'sitePortal' => $user !== null && PortalRoles::actorsFor($user)->isNotEmpty()]);
         $request->attributes->set(AuthSession::class, $session);

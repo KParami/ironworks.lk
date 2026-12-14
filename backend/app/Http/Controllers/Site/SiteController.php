@@ -21,6 +21,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -52,7 +53,8 @@ class SiteController extends Controller
     /** All service categories in the chosen language (IW-024, SUR-01). */
     public function services(CategoryService $categories): View
     {
-        return view('site.services', ['families' => $categories->tree(App::getLocale())]);
+        // Only the service families here (IW-050v); materials, machines, workers, places and jobs have their own sections.
+        return view('site.services', ['families' => $categories->tree(App::getLocale(), 'service_request')]);
     }
 
     /** Provider directory (IW-031): listed profiles, public fields only, in the chosen language. */
@@ -152,7 +154,21 @@ class SiteController extends Controller
     {
         $user = $this->current($request)->user;
 
-        return view('site.account', ['user' => $user->load('profile'), 'actors' => $access->actorsFor($user)->load('organization')]);
+        // Dashboard counters (IW-050v): only the person's own records, counted on their personal profile.
+        $me = $user->personalActor->id;
+        $count = fn (string $table, string $column) => DB::table($table)->where($column, $me)->count();
+        $stats = [
+            'requests' => $count('service_requests', 'customer_actor_id'),
+            'rentals' => $count('rental_bookings', 'customer_actor_id'),
+            'orders' => $count('material_orders', 'customer_actor_id'),
+            'rfqs' => $count('material_rfqs', 'customer_actor_id'),
+            'labour' => $count('labour_requests', 'customer_actor_id'),
+            'places' => $count('property_inquiries', 'seeker_actor_id'),
+            'saved' => $count('property_favorites', 'actor_id'),
+            'jobs' => $count('job_applications', 'worker_actor_id'),
+        ];
+
+        return view('site.account', ['user' => $user->load('profile'), 'actors' => $access->actorsFor($user)->load('organization'), 'stats' => $stats]);
     }
 
     /** Email for notifications (IW-106): starts the link check, or removes it. */

@@ -13,6 +13,18 @@ final class SiteIcons
         return self::FAMILY[substr($code, 0, 1)] ?? 'i-services';
     }
 
+    /** Sample photo for a service family, where we have one (IW-050v, /img/site/photos). */
+    public static function photo(string $code): ?string
+    {
+        return ['A' => 'steel-tall', 'B' => 'roofing', 'C' => 'gates', 'D' => 'welding', 'G' => 'welding-machine', 'I' => 'steel', 'H' => 'welder'][substr($code, 0, 1)] ?? null;
+    }
+
+    /** One of six soft background tints, so a row of icons is not all one colour. */
+    public static function tint(string $code): string
+    {
+        return 't'.(ord(substr($code, 0, 1)) % 6);
+    }
+
     /** Icon for a selling role (My business). */
     public static function role(string $role): string
     {
