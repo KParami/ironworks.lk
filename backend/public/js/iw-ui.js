@@ -143,4 +143,13 @@
       f.submit();
     });
   }, true);
+
+  // Header menus (IW-050v): one open at a time; a click outside or Escape closes them.
+  var menus = function () { return document.querySelectorAll('details.menu[open], details.mega[open]'); };
+  document.addEventListener('click', function (e) {
+    menus().forEach(function (d) { if (!d.contains(e.target)) { d.removeAttribute('open'); } });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { menus().forEach(function (d) { d.removeAttribute('open'); var s = d.querySelector('summary'); if (s) { s.focus(); } }); }
+  });
 })();

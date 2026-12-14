@@ -2,11 +2,15 @@
 
 namespace App\Domain\Demo;
 
+use App\Domain\Ads\Models\AdCampaign;
+use App\Domain\Ads\Models\AdPlacement;
+use App\Domain\Ads\Services\AdService;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Config\Models\ConfigVersion;
 use App\Domain\Config\Services\ConfigService;
 use App\Domain\Config\Services\FeatureGate;
 use App\Domain\Config\Support\ConfigRegistry;
+use App\Domain\Files\Models\StoredFile;
 use App\Domain\Identity\Models\ActorRole;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccountService;
@@ -18,6 +22,7 @@ use App\Domain\Staff\Services\StaffAccountService;
 use App\Domain\Staff\Support\StaffRole;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -35,13 +40,21 @@ class DemoData
 {
     public const FIRST_PHONE = '+94700009001';
 
-    public const MODULES = ['rentals', 'labour', 'materials', 'property', 'employment'];
+    public const MODULES = ['rentals', 'labour', 'materials', 'property', 'employment', 'lease', 'safety', 'advertising'];
+
+    public const ADMIN_EMAIL = 'admin@demo.ironworks.test';
 
     /** @var array<string, string> user id => access token */
     private array $tokens = [];
 
     /** @var list<array{phone: string, name: string, role: string}> */
     public array $accounts = [];
+
+    /** Shown once by the command (IW-050v); never stored anywhere else. Null when the demo admin already existed. */
+    public ?string $adminPassword = null;
+
+    /** @var array<string, User> */
+    private array $people = [];
 
     public static function alreadyLoaded(): bool
     {
@@ -73,6 +86,28 @@ class DemoData
         $this->employer();
         $this->labour();
         $this->customerRequests();
+        $this->demoAdmin();
+        $this->sponsoredAds();
+    }
+
+    /**
+     * For a laptop that loaded demo data before IW-050v: add the demo admin and the demo adverts if they are missing.
+     */
+    public function addMissingExtras(): void
+    {
+        $this->enableCatalogueAndModules();
+        $this->demoAdmin();
+        if (AdCampaign::query()->where('title', 'like', 'Demo %')->exists()) {
+            return;
+        }
+        foreach (['+94700009001', '+94700009003', '+94700009004'] as $phone) {
+            $u = User::query()->where('phone_hash', PhoneHasher::hash($phone))->first();
+            if ($u === null) {
+                return;
+            }
+            $this->people[$phone] = $u;
+        }
+        $this->sponsoredAds();
     }
 
     private function enableCatalogueAndModules(): void
@@ -122,6 +157,7 @@ class DemoData
                 ->update(['status' => ActorRole::STATUS_ACTIVE, 'activated_at' => now()]);
         }
         $this->accounts[] = ['phone' => $phone, 'name' => $name, 'role' => $role];
+        $this->people[$phone] = $user;
 
         return $user;
     }
@@ -210,6 +246,71 @@ class DemoData
             $this->api($u, 'POST', '/api/v1/me/labour-workers', ['name' => $name, 'skills' => $skills, 'experience_years' => 6, 'district' => 'LK-12',
                 'day_rate' => $rate, 'overtime_rate' => $ot]);
         }
+    }
+
+    /**
+     * A super admin the owner can sign in with on this laptop (IW-050v). Random password, printed once by the command,
+     * never written to a file or log. MFA is still set up at the first sign-in (no shortcut around it).
+     */
+    private function demoAdmin(): void
+    {
+        if (StaffUser::query()->where('email', self::ADMIN_EMAIL)->exists()) {
+            return;
+        }
+        $this->adminPassword = 'Demo-'.Str::random(6).'-'.random_int(1000, 9999).'-Ab';
+        app(StaffAccountService::class)->create(self::ADMIN_EMAIL, 'Demo admin', $this->adminPassword, [StaffRole::SuperAdmin]);
+    }
+
+    /**
+     * Three free promotional adverts on the app and website home banners, with sample pictures (IW-050v), so the owner
+     * can see how sponsored banners look. They go through the real flow: campaign → picture → submit → a publisher
+     * approves it as free → a different finance approver confirms (two people, ADD-63). Laptop shortcuts, like the
+     * staff check above: the placement gets a price (finance sets this in the admin console) and the picture is
+     * recorded as already scanned (there is no file scanner on a laptop, OD-12).
+     */
+    private function sponsoredAds(): void
+    {
+        AdPlacement::query()->whereIn('code', ['home_banner_web', 'home_banner_app'])->whereNull('price_per_day')->update(['price_per_day' => '1000.00']);
+        $publisher = $this->staff('demo-publisher@example.test', 'Demo publisher', StaffRole::Publisher);
+        $finance = $this->staff('demo-finance@example.test', 'Demo finance approver', StaffRole::FinanceApprover);
+        $ads = [
+            ['+94700009003', 'welding', ['en' => 'Welders at your doorstep', 'si' => 'ඔබේ නිවසටම වෙල්ඩින්', 'ta' => 'உங்கள் வீட்டுக்கே வெல்டிங்'],
+                ['en' => 'Demo Nimal Welding · on-site repairs', 'si' => 'Demo Nimal Welding · ස්ථානීය අලුත්වැඩියා', 'ta' => 'Demo Nimal Welding · இடத்திலேயே பழுதுபார்ப்பு']],
+            ['+94700009001', 'gates', ['en' => 'Custom steel gates', 'si' => 'ඔබට ගැළපෙන වානේ ගේට්ටු', 'ta' => 'தனிப்பயன் எஃகு வாயில்கள்'],
+                ['en' => 'Demo Perera Steel Works · Kiribathgoda', 'si' => 'Demo Perera Steel Works · කිරිබත්ගොඩ', 'ta' => 'Demo Perera Steel Works · கிரிபத்கொட']],
+            ['+94700009004', 'steel', ['en' => 'Box steel, delivered', 'si' => 'බොක්ස් බාර් ගෙදරටම', 'ta' => 'பெட்டி எஃகு, வீட்டுக்கே'],
+                ['en' => 'Demo Kelani Hardware · all sizes', 'si' => 'Demo Kelani Hardware · සියලු ප්‍රමාණ', 'ta' => 'Demo Kelani Hardware · எல்லா அளவுகளும்']],
+        ];
+        $today = now('Asia/Colombo');
+        foreach ($ads as [$phone, $picture, $headline, $body]) {
+            $u = $this->people[$phone];
+            foreach (['home_banner_web' => 'web', 'home_banner_app' => 'app'] as $placement => $kind) {
+                $id = $this->api($u, 'POST', '/api/v1/ad-campaigns', ['placement' => $placement, 'title' => 'Demo '.$picture.' '.$kind, 'headline' => $headline, 'body' => $body,
+                    'districts' => [], 'start_on' => $today->toDateString(), 'end_on' => $today->copy()->addDays(29)->toDateString()], true)['id'];
+                $this->api($u, 'PUT', "/api/v1/ad-campaigns/{$id}/creative", ['file_id' => $this->scannedPicture($u, resource_path("demo/ads/{$picture}-{$kind}.jpg"))->id]);
+                $this->api($u, 'POST', "/api/v1/ad-campaigns/{$id}/submit", [], true);
+                app(AdService::class)->approve($publisher, $id, true, 'Demo promotion (laptop only)');
+                app(AdService::class)->approveFree($finance, $id);
+            }
+        }
+    }
+
+    private function scannedPicture(User $u, string $path): StoredFile
+    {
+        $bytes = (string) file_get_contents($path);
+        $f = new StoredFile(['owner_actor_id' => $u->personalActor->id, 'uploaded_by_user_id' => $u->id, 'purpose' => 'ad_creative', 'mime' => 'image/jpeg',
+            'declared_size_bytes' => strlen($bytes), 'upload_expires_at' => now()]);
+        $f->forceFill(['state' => StoredFile::CLEAN, 'storage_key' => 'clean/demo-'.Str::random(16), 'sha256' => hash('sha256', $bytes), 'size_bytes' => strlen($bytes), 'scanned_at' => now()])->save();
+        Storage::disk((string) config('ironworks.files.disk'))->put((string) $f->storage_key, $bytes);
+
+        return $f;
+    }
+
+    private function staff(string $email, string $name, StaffRole $role): StaffUser
+    {
+        // Nobody signs in with these; the random password is never shown or stored.
+        return StaffUser::query()->where('email', $email)->first()
+            ?? app(StaffAccountService::class)->create($email, $name, 'Demo-'.Str::random(28).'-x9', [$role]);
     }
 
     private function customerRequests(): void
