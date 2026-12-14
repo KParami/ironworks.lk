@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalog;
 
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Services\CategoryImporter;
+use App\Domain\Catalog\Services\CategoryService;
 use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Services\StaffAccountService;
 use App\Domain\Staff\Support\StaffRole;
@@ -175,6 +176,18 @@ class CategoriesTest extends TestCase
         $this->asStaff($draft)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertForbidden();
         $this->asStaff($agent)->post(self::ADMIN."/categories/{$b->id}/move/up")->assertForbidden();
         $this->assertSame($families, $this->order(null));
+    }
+
+    public function test_category_tree_works_from_a_real_cache_store(): void
+    {
+        // Database/redis stores never unserialize objects; the tree must come back whole from the cache (IW-050r).
+        config(['cache.default' => 'database']);
+        Category::query()->update(['enabled' => true]);
+        $first = app(CategoryService::class)->tree('en');
+        $second = app(CategoryService::class)->tree('en'); // from the cache
+        $this->assertNotSame([], $first);
+        $this->assertSame($first, $second);
+        $this->getJson('/api/v1/categories?locale=en')->assertOk()->assertJsonPath('data.0.code', $first[0]['code']);
     }
 
     public function test_website_lists_services_in_the_chosen_language(): void

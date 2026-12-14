@@ -3,7 +3,8 @@
 @section('content')
 <h1>{{ __('site.rentals') }}</h1>
 <p class="muted">{{ __('site.rentals_intro') }}</p>
-<form method="get" action="{{ route('site.rentals.index') }}" class="card">
+<form method="get" action="{{ route('site.rentals.index') }}" class="card filters">
+  <div class="f">
   <label for="category">{{ __('site.equipment_type') }}</label>
   <select id="category" name="category">
     <option value="">{{ __('site.any') }}</option>
@@ -13,16 +14,25 @@
       </optgroup>
     @endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="district">{{ __('site.district') }}</label>
   <select id="district" name="district">
     <option value="">{{ __('site.any') }}</option>
     @foreach ($districts as $code => $d)<option value="{{ $code }}" @selected(($filters['district'] ?? '') === $code)>{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="q">{{ __('site.search_words') }}</label>
   <input id="q" name="q" maxlength="60" value="{{ $filters['q'] ?? '' }}">
+  </div>
+  <div class="f">
   <label for="start">{{ __('site.from_date') }}</label><input id="start" name="start" type="date" value="{{ $filters['start'] ?? '' }}">
+  </div>
+  <div class="f">
   <label for="end">{{ __('site.to_date') }}</label><input id="end" name="end" type="date" value="{{ $filters['end'] ?? '' }}">
-  <button class="btn" type="submit">{{ __('site.search') }}</button>
+  </div>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
 </form>
 @if ($items === [])
   <p class="card">{{ __('site.no_rentals') }}</p>
@@ -30,7 +40,7 @@
   <div class="grid">
   @foreach ($items as $i)
     <article class="card">
-      <h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2>
+      <div class="card-head"><span class="ill sm bg-rental"><img src="/img/ill/rental.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
       <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>LKR {{ \App\Support\Money::format($i['rates']['day']) }}</strong> {{ __('site.per_day') }}</p>
       <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif</p>

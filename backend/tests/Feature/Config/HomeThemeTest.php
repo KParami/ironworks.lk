@@ -70,7 +70,7 @@ class HomeThemeTest extends TestCase
         $this->assertSame([], ConfigRegistry::validate(ConfigRegistry::defaults())['errors']);
         $this->getJson('/api/v1/config')->assertOk()
             ->assertJsonPath('schema_version', ConfigRegistry::SCHEMA_VERSION)
-            ->assertJsonPath('theme.light.primary', '#2B2D31')
+            ->assertJsonPath('theme.light.primary', '#1E2640') // navy, same as the app and website design (IW-050r)
             ->assertJsonPath('home.customer.0.type', 'quick_actions')
             ->assertJsonPath('home.customer.0.actions', ['post_job', 'find_providers', 'my_requests'])
             ->assertJsonPath('home.provider.0.actions', ['find_jobs', 'my_quotes', 'verification'])

@@ -4,24 +4,32 @@
 <h1>{{ __('site.jb_nav') }}</h1>
 <p class="muted">{{ __('site.jb_intro') }}</p>
 <p class="card" id="nofee"><strong>{{ __('site.jb_no_fee') }}</strong></p>
-<form method="get" action="{{ route('site.jobs.index') }}" class="card">
+<form method="get" action="{{ route('site.jobs.index') }}" class="card filters">
+  <div class="f">
   <label for="skill">{{ __('site.jb_skill') }}</label>
   <select id="skill" name="skill">
     <option value="">{{ __('site.any') }}</option>
     @foreach ($skills as $s)<option value="{{ $s['code'] }}" @selected(($filters['skill'] ?? '') === $s['code'])>{{ $s['title'] }}</option>@endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="district">{{ __('site.district') }}</label>
   <select id="district" name="district">
     <option value="">{{ __('site.any') }}</option>
     @foreach ($districts as $code => $d)<option value="{{ $code }}" @selected(($filters['district'] ?? '') === $code)>{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="employment_type">{{ __('site.jb_type') }}</label>
   <select id="employment_type" name="employment_type">
     <option value="">{{ __('site.any') }}</option>
     @foreach ($types as $ty)<option value="{{ $ty }}" @selected(($filters['employment_type'] ?? '') === $ty)>{{ __('site.jb_t_'.$ty) }}</option>@endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
-  <button class="btn" type="submit">{{ __('site.search') }}</button>
+  </div>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
 </form>
 @if ($items === [])
   <p class="card">{{ __('site.jb_none') }}</p>
@@ -29,7 +37,7 @@
   <div class="grid">
   @foreach ($items as $v)
     <article class="card">
-      <h2><a href="{{ route('site.jobs.show', $v['id']) }}">{{ $v['title'] }}</a></h2>
+      <div class="card-head"><span class="ill sm bg-jobs"><img src="/img/ill/jobs.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.jobs.show', $v['id']) }}">{{ $v['title'] }}</a></h2></div>
       <p class="muted">{{ $v['employer']['name'] }}@if ($v['employer']['verification']) · <span class="sponsored">✓ {{ __('site.jb_verified') }}</span>@endif</p>
       <p>{{ $v['town'] }}, {{ $v['district']['name'] }} · {{ __('site.jb_t_'.$v['employment_type']) }}</p>
       <p><strong>@include('site.jobs._pay', ['v' => $v])</strong></p>
