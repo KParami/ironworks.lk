@@ -2579,5 +2579,17 @@
   "homeQuoteBody": "Tell us what you need. Providers send prices; you choose.",
   "homeProviderWork": "Today's work",
   "homeProviderSell": "Sell, rent and hire out",
-  "homeProviderBusiness": "Business"
+  "homeProviderBusiness": "Business",
+  "devServerTest": "Test connection",
+  "devServerOk": "Connected. Save, then close and reopen the app.",
+  "devServerTimeout": "No answer. Check that the phone and laptop are on the same Wi-Fi and that Windows Firewall allows port 8000.",
+  "devServerUnreachable": "Cannot reach this address. Is the laptop server running with --host=0.0.0.0, and is the address (IPv4) right?",
+  "devServerHttp": "The server answered with error {code}. Check the laptop window for the error.",
+  "@devServerHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  }
 }

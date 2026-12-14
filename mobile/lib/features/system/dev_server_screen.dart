@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +22,8 @@ class _DevServerScreenState extends State<DevServerScreen> {
   final _controller = TextEditingController();
   SharedPreferences? _prefs;
   String? _error;
+  String? _result;
+  bool _testing = false;
 
   @override
   void initState() {
@@ -61,6 +67,37 @@ class _DevServerScreenState extends State<DevServerScreen> {
     messenger.showSnackBar(SnackBar(content: Text(t.devServerSaved)));
   }
 
+  /// Calls GET /config on the typed address and says in plain words what happened (IW-113).
+  Future<void> _test() async {
+    final t = AppLocalizations.of(context);
+    if (!DevServer.isValid(_controller.text)) {
+      setState(() => _error = t.devServerInvalid);
+      return;
+    }
+    setState(() {
+      _error = null;
+      _testing = true;
+      _result = null;
+    });
+    String result;
+    try {
+      final res = await http.get(Uri.parse('${DevServer.normalize(_controller.text)}/config')).timeout(const Duration(seconds: 8));
+      result = res.statusCode == 200 || res.statusCode == 304 ? t.devServerOk : t.devServerHttp(res.statusCode);
+    } on TimeoutException {
+      result = t.devServerTimeout;
+    } on SocketException {
+      result = t.devServerUnreachable;
+    } catch (_) {
+      result = t.devServerUnreachable;
+    }
+    if (mounted) {
+      setState(() {
+        _testing = false;
+        _result = result;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -81,6 +118,16 @@ class _DevServerScreenState extends State<DevServerScreen> {
                     autocorrect: false,
                     decoration: InputDecoration(labelText: t.devServerLabel, hintText: 'http://192.168.1.20:8000/api/v1', errorText: _error),
                   ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    key: const Key('dev-server-test'),
+                    onPressed: _testing ? null : _test,
+                    child: _testing ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.devServerTest),
+                  ),
+                  if (_result != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_result!, key: const Key('dev-server-result')),
+                  ],
                   const SizedBox(height: 16),
                   FilledButton(key: const Key('dev-server-save'), onPressed: _save, child: Text(t.save)),
                   const SizedBox(height: 8),

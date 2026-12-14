@@ -65,3 +65,16 @@ It prints the demo accounts (0700009001 … 0700009010). Sign in with one of the
 your own test number to browse as a customer. It works only when `APP_ENV=local`; on a server it refuses. Running it
 again changes nothing. To start over: `php artisan migrate:fresh` (this deletes everything in your local database),
 then `php artisan ironworks:demo-data`.
+
+
+## Phone cannot connect ("connection failed")
+
+1. Start the server for the phone, not only for the laptop: `php artisan serve --host=0.0.0.0 --port=8000`
+   (plain `php artisan serve` listens only inside the laptop).
+2. `ipconfig` → use the **IPv4 Address** of the Wi-Fi adapter, e.g. `http://192.168.1.20:8000/api/v1`.
+3. Windows: Settings → Network → Wi-Fi → your network → **Private**. Then once, in a Command Prompt opened
+   with *Run as administrator*:
+   `netsh advfirewall firewall add rule name="IRONWORKS dev 8000" dir=in action=allow protocol=TCP localport=8000 profile=private`
+4. On the phone's browser open `http://192.168.1.20:8000/api/v1/config` — you should see text starting with `{`.
+5. In the app: Test server address → **Test connection** → Save → close the app fully → open again.
+6. Remove the rule when you no longer need it: `netsh advfirewall firewall delete rule name="IRONWORKS dev 8000"`.
