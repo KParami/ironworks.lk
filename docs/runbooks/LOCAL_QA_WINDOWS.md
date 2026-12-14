@@ -50,3 +50,18 @@ Branch + `git log -1 --oneline`, the `Tests:` line, any FAILED names with the fi
 
 ## 6. Untracked `mobile\` folder after switching to an older backend-only branch
 Branches before PR #9 have no Flutter code. Git removes the tracked app files but leaves files it never tracked there (`build\`, `.dart_tool\`, `android\local.properties`, IDE files), so `git status` shows `mobile/` as untracked. This is harmless: do not delete it. When you switch back to a branch with the app (#9 or later), Git restores the tracked files and the leftovers become ignored again. If Git ever says "untracked working tree files would be overwritten", stop and send that message — do not use `--force`.
+
+
+## Demo content on your laptop (IW-112)
+
+To see the app and website with sample sellers, products, machines, warehouses and jobs:
+
+```
+cd /d E:\Projects\ironworks.lk\backend
+php artisan ironworks:demo-data
+```
+
+It prints the demo accounts (0700009001 … 0700009010). Sign in with one of them to see that seller's screens, or with
+your own test number to browse as a customer. It works only when `APP_ENV=local`; on a server it refuses. Running it
+again changes nothing. To start over: `php artisan migrate:fresh` (this deletes everything in your local database),
+then `php artisan ironworks:demo-data`.
