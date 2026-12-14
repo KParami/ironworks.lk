@@ -6,16 +6,24 @@
 <meta name="robots" content="noindex, nofollow">
 <title>@yield('title') · {{ __('admin.console') }}</title>
 <style nonce="{{ $cspNonce ?? '' }}">
-  /* Admin console (IW-050s): sidebar dashboard, same navy/orange look as the website. */
-  :root { --ink:#0F172A; --muted:#5B6576; --line:#E3E7ED; --brand:#0F1B2D; --accent:#C2410C; --orange:#EA580C; --bg:#F4F6F9; --soft:#F1F4F8; --danger:#B42318; --ok:#067647; }
+  /* Admin console (IW-050s; IW-050u: black, white and orange like the logo and the website). */
+  @font-face { font-family:"Inter"; src:url("/fonts/Inter-Regular.woff") format("woff"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Inter"; src:url("/fonts/Inter-Medium.woff") format("woff"); font-weight:500; font-display:swap; }
+  @font-face { font-family:"Inter"; src:url("/fonts/Inter-SemiBold.woff") format("woff"); font-weight:600; font-display:swap; }
+  @font-face { font-family:"Inter Display"; src:url("/fonts/InterDisplay-ExtraBold.woff") format("woff"); font-weight:800; font-display:swap; }
+  @font-face { font-family:"Anton"; src:url("/fonts/Anton-Regular.woff") format("woff"); font-weight:400; font-display:swap; }
+  :root { --ink:#111111; --muted:#5F6368; --line:#E8E8E6; --brand:#111111; --accent:#C2410C; --orange:#EA580C; --bg:#F6F6F4; --soft:#F1F1EF; --danger:#B42318; --ok:#067647; }
+  h1, .kpi strong { font-family:"Inter Display", "Inter", sans-serif; }
+  .sb-brand .wm { font-family:"Anton", "Arial Narrow", Impact, sans-serif; font-size:1.35rem; font-weight:400; letter-spacing:.5px; line-height:1; }
+  .sb-brand .wm i { color:var(--orange); font-style:normal; }
   * { box-sizing: border-box; }
   body { margin:0; font: 15px/1.55 Inter, "Segoe UI", system-ui, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Nirmala UI", sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
   a { color:var(--accent); }
   .shell { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
-  .sidebar { background:var(--brand); color:#AAB4C3; padding:18px 12px 28px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .sidebar { background:#0B0B0C; color:#9AA0A6; padding:18px 12px 28px; position:sticky; top:0; height:100vh; overflow-y:auto; }
   .sb-brand { display:flex; gap:10px; align-items:center; color:#fff; font-weight:800; padding:4px 8px 14px; text-decoration:none; }
   .sb-brand b { width:34px; height:34px; border-radius:9px; background:var(--orange); display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; color:#fff; flex-shrink:0; }
-  .sb-brand small { display:block; font-weight:500; color:#8794A8; font-size:.75rem; }
+  .sb-brand small { display:block; font-weight:500; color:#80868B; font-size:.75rem; margin-top:4px; }
   .sb-group { margin-top:14px; }
   .sb-group h2 { font-size:.68rem; letter-spacing:1.1px; text-transform:uppercase; color:#6B7A90; margin:0 0 4px 10px; font-weight:700; }
   .sidebar a.sb { display:flex; align-items:center; gap:10px; color:#C7CFDB; text-decoration:none; padding:7px 10px; border-radius:8px; font-size:.9rem; font-weight:500; }
@@ -32,7 +40,7 @@
   .content { padding:28px; min-width:0; }
   main { max-width:760px; }
   main.wide { max-width:1240px; }
-  .guest { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:radial-gradient(800px 400px at 80% -10%, rgba(234,88,12,.25), transparent 60%), var(--brand); }
+  .guest { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:radial-gradient(800px 400px at 80% -10%, rgba(234,88,12,.28), transparent 60%), #0B0B0C; }
   .guest .sb-brand { font-size:1.15rem; padding-bottom:20px; }
   .guest main { width:100%; max-width:440px; margin:0; }
   .guest .langs { background:rgba(255,255,255,.08); margin-top:18px; } .guest .langs a { color:#C7CFDB; }
@@ -40,7 +48,7 @@
   h1 { font-size:1.5rem; margin:0 0 14px; letter-spacing:-.4px; font-weight:800; }
   label { display:block; font-weight:600; margin:14px 0 6px; font-size:.9rem; }
   input, select, textarea { width:100%; padding:10px 12px; font-size:.97rem; border:1px solid #CBD5E1; border-radius:9px; font-family:inherit; background:#fff; color:var(--ink); }
-  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(15,27,45,.12); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(17,17,17,.08); }
   button:focus-visible, a:focus-visible { outline:3px solid #F2B705; outline-offset:2px; }
   input[type=checkbox], input[type=radio] { width:auto; accent-color:var(--accent); }
   button { font-family:inherit; }
@@ -158,7 +166,7 @@
 @endphp
 <div class="shell">
   <aside class="sidebar">
-    <a class="sb-brand" href="{{ route('admin.dashboard') }}"><b>IW</b><span>IRONWORKS.LK<small>{{ __('admin.console') }}</small></span></a>
+    <a class="sb-brand" href="{{ route('admin.dashboard') }}"><span><span class="wm">IRONWORKS<i>.LK</i></span><small>{{ __('admin.console') }}</small></span></a>
     <nav class="side" aria-label="{{ __('admin.navigation') }}">
       @foreach ($groups as $title => $items)
         <div class="sb-group"><h2>{{ $title }}</h2>
@@ -190,7 +198,7 @@
   $langs = ['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'];
 @endphp
 <div class="guest">
-  <span class="sb-brand"><b>IW</b><span>IRONWORKS.LK<small>{{ __('admin.console') }}</small></span></span>
+  <span class="sb-brand"><span><span class="wm">IRONWORKS<i>.LK</i></span><small>{{ __('admin.console') }}</small></span></span>
   <main class="@yield('main_class')">
     @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
     @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
