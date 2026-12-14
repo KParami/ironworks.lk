@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/illustrations.dart';
 
 /// Live adverts for one placement (IW-071m, FR-ADS-05). Every card says "Sponsored"; sponsored never means
 /// verified. Hidden when advertising is switched off for this mode, when there is nothing to show, or on any
@@ -18,7 +19,12 @@ class SponsoredBanner extends StatefulWidget {
   State<SponsoredBanner> createState() => _SponsoredBannerState();
 }
 
-class _SponsoredBannerState extends State<SponsoredBanner> {
+class _SponsoredBannerState extends State<SponsoredBanner> with AutomaticKeepAliveClientMixin {
+  // Kept alive while scrolled away (IW-110b): no reload, no second impression count and no sudden jump of the
+  // list when it would come back into view.
+  @override
+  bool get wantKeepAlive => true;
+
   List<Map<String, dynamic>> _ads = const [];
   final Map<String, Uint8List> _images = {};
   String? _loadedFor;
@@ -83,11 +89,11 @@ class _SponsoredBannerState extends State<SponsoredBanner> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (_ads.isEmpty) {
       return const SizedBox.shrink();
     }
     final t = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       key: Key('sponsored-${widget.placement}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +101,7 @@ class _SponsoredBannerState extends State<SponsoredBanner> {
         for (final ad in _ads)
           Card(
             clipBehavior: Clip.antiAlias,
+            margin: const EdgeInsets.only(top: 12),
             child: InkWell(
               key: Key('ad-${ad['campaign_id']}'),
               onTap: () => _tap(ad),
@@ -114,13 +121,9 @@ class _SponsoredBannerState extends State<SponsoredBanner> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(4)),
-                          child: Text(t.sponsored, key: const Key('sponsored-label'), style: Theme.of(context).textTheme.labelSmall),
-                        ),
+                        SponsoredChip(t.sponsored, key: const Key('sponsored-label')),
                         const SizedBox(height: 4),
-                        Text(ad['headline'] as String? ?? '', style: Theme.of(context).textTheme.titleMedium),
+                        Text(ad['headline'] as String? ?? '', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                         if ((ad['body'] as String? ?? '').isNotEmpty) Text(ad['body'] as String),
                       ],
                     ),

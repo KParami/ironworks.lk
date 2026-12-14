@@ -2569,5 +2569,15 @@
   "devServerLabel": "Server address",
   "devServerInvalid": "Use http(s)://address:port/api/v1",
   "devServerSaved": "Saved. Close the app fully and open it again.",
-  "devServerReset": "Use the built-in address"
+  "devServerReset": "Use the built-in address",
+  "homeTagline": "What do you need today?",
+  "homeMainCategories": "Browse",
+  "homeMyActivity": "My activity",
+  "homeEarn": "Earn with IRONWORKS.LK",
+  "homeBecomeProvider": "Offer my services",
+  "homeQuoteTitle": "Get quotes for your job",
+  "homeQuoteBody": "Tell us what you need. Providers send prices; you choose.",
+  "homeProviderWork": "Today's work",
+  "homeProviderSell": "Sell, rent and hire out",
+  "homeProviderBusiness": "Business"
 }
