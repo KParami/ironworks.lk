@@ -774,8 +774,8 @@ return [
     'mq_accept_help' => 'Accepts exactly this version. Other quotes will be declined. Payment is between you and the supplier.',
     'mq_open' => 'All versions and messages',
     // Seller portal (IW-051a).
-    'pt_nav' => 'Seller portal',
-    'pt_title' => 'Seller portal',
+    'pt_nav' => 'My business',
+    'pt_title' => 'My business',
     'pt_choose_title' => 'Choose a profile',
     'pt_choose_intro' => 'Pick the business or personal profile you want to work as. You can switch any time.',
     'pt_personal' => 'Personal profile',
