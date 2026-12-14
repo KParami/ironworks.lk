@@ -65,6 +65,18 @@
   .families .card { break-inside: avoid; }
   .families ul { margin:0; padding-left:20px; }
   .prewrap { white-space:pre-wrap; }
+  .pill { display:inline-block; font-size:.8rem; font-weight:600; padding:2px 10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); vertical-align:middle; }
+  .pill.ok { color:var(--ok); border-color:var(--ok); }
+  .pt-head { display:flex; gap:16px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; margin-bottom:16px; }
+  .pt-head .btn { margin-top:0; }
+  .pt-kicker { margin:0; font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:.8rem; }
+  .pt-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+  .pt-section h2 { margin-bottom:2px; }
+  .pt-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin:12px 0; }
+  .pt-stat { background:var(--bg); border-radius:10px; padding:12px; }
+  .pt-stat dt { font-size:.85rem; line-height:1.3; }
+  .pt-stat dd { margin:4px 0 0; font-size:1.6rem; font-weight:800; }
+  .pt-roles { margin:8px 0; padding-left:20px; }
   footer { border-top:1px solid var(--line); margin-top:40px; }
   footer .bar { color:var(--ink); font-size:.9rem; display:block; }
 </style>
@@ -97,6 +109,7 @@
         @if ($siteProperty)<a href="{{ route('site.property.saved') }}">{{ __('site.pr_saved') }}</a>@endif
         @if ($siteJobs)<a href="{{ route('site.jobs.mine') }}">{{ __('site.jb_my') }}</a>@endif
         @if ($siteSafety)<a href="{{ route('site.safety.blocks') }}">{{ __('site.sf_blocked_accounts') }}</a>@endif
+        @if ($sitePortal ?? false)<a href="{{ route('site.portal.home') }}" id="nav-portal">{{ __('site.pt_nav') }}</a>@endif
         <a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
         <form method="post" action="{{ route('site.sign-out') }}" class="inline">@csrf <button class="link" type="submit">{{ __('site.sign_out') }}</button></form>
       @else

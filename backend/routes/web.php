@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
 use App\Http\Controllers\Site\SiteJobController;
@@ -223,6 +224,12 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::post('/sign-out', [SiteController::class, 'signOut'])->name('sign-out');
     Route::middleware('site.auth')->group(function () {
         Route::get('/account', [SiteController::class, 'account'])->name('account');
+        // Seller portal (IW-051a, SUR-04, ADD-92): choose a profile, then the dashboard. Never indexed, never cached.
+        Route::get('/portal/choose', [PortalController::class, 'choose'])->name('portal.choose');
+        Route::post('/portal/choose', [PortalController::class, 'select'])->middleware('throttle:30,1')->name('portal.select');
+        Route::middleware('portal')->group(function () {
+            Route::get('/portal', [PortalController::class, 'home'])->name('portal.home');
+        });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');
         Route::post('/account', [SiteController::class, 'updateAccount'])->name('account.update');

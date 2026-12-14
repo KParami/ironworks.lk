@@ -9,6 +9,7 @@ use App\Domain\Content\Services\LegalService;
 use App\Domain\Content\Services\SeoService;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\TokenService;
+use App\Domain\Portal\Support\PortalRoles;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -59,7 +60,9 @@ class PublicSite
             'siteProperty' => app(FeatureGate::class)->enabled('property', 'customer'),
             'siteLease' => app(FeatureGate::class)->enabled('lease', 'customer'),
             'siteJobs' => app(FeatureGate::class)->enabled('employment', 'customer'),
-            'siteSafety' => app(FeatureGate::class)->enabled('safety', 'customer')]);
+            'siteSafety' => app(FeatureGate::class)->enabled('safety', 'customer'),
+            // Seller portal link (IW-051a): only for people with a profile that can open it.
+            'sitePortal' => $user !== null && PortalRoles::actorsFor($user)->isNotEmpty()]);
         $request->attributes->set(AuthSession::class, $session);
         // Search engines (IW-103): canonical/hreflang only on indexable pages; every other page says noindex.
         $seo = app(SeoService::class);

@@ -13,6 +13,6 @@ app/Domain/<Module>/
 
 Modules: Identity, Verification, Catalogue, Geo, Providers, Requests, Quotes, Projects,
 Messaging, Notifications, Trust, Localization, Config, Privacy, Revenue, Property,
-Rental, Labour, Materials, Employment, Payments, Audit. A folder is created by the ticket
+Rental, Labour, Materials, Employment, Payments, Audit, Portal (seller portal read models). A folder is created by the ticket
 that first implements the module. Modules call each other through services/events,
 never by writing to another module's tables.

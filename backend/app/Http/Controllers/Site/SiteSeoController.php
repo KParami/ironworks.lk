@@ -15,7 +15,7 @@ class SiteSeoController extends Controller
     {
         $base = $request->getSchemeAndHttpHost();
         $body = SeoService::production()
-            ? "User-agent: *\nDisallow: /account\nDisallow: /sign-in\nDisallow: /go/\nDisallow: /my-\nDisallow: /policies\nAllow: /\n\nSitemap: {$base}/sitemap.xml\n"
+            ? "User-agent: *\nDisallow: /account\nDisallow: /sign-in\nDisallow: /go/\nDisallow: /my-\nDisallow: /portal\nDisallow: /policies\nAllow: /\n\nSitemap: {$base}/sitemap.xml\n"
             : "User-agent: *\nDisallow: /\n";
 
         return response($body, 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'public, max-age=3600']);
