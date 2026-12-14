@@ -84,8 +84,14 @@ return [
     ],
 
     'sms' => [
-        // null = no provider (safe default). A real provider adapter is added after OD-10.
+        // null = no provider (safe default). 'notifylk' (IW-105) only after the owner chooses the provider (OD-10) and
+        // approves in writing; credentials live only in the server .env.
         'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),
+        'notifylk' => [
+            'user_id' => env('IRONWORKS_NOTIFYLK_USER_ID', ''),
+            'api_key' => env('IRONWORKS_NOTIFYLK_API_KEY', ''),
+            'sender_id' => env('IRONWORKS_NOTIFYLK_SENDER_ID', ''),
+        ],
     ],
 
     'preflight' => [
