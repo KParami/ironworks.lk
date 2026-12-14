@@ -63,3 +63,4 @@ tools/wp00/env-report.txt
 *.dump
 *.sql.gz
 backups/
+__pycache__/

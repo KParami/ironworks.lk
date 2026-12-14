@@ -15,7 +15,8 @@
 <div class="pt-grid">
   @foreach ($sections as $sec)
     <section class="card pt-section" id="section-{{ $sec['role'] }}" aria-labelledby="h-{{ $sec['role'] }}">
-      <h2 id="h-{{ $sec['role'] }}">{{ __('site.pt_role_'.$sec['role']) }}</h2>
+      @php($roleArt = ['SERVICE_PROVIDER' => 'services', 'MATERIAL_SUPPLIER' => 'hardware', 'TOOL_RENTAL_PROVIDER' => 'rental', 'LABOUR_PROVIDER' => 'labour', 'PROPERTY_PROVIDER' => 'property', 'EMPLOYER' => 'jobs', 'ADVERTISER' => 'quotes'][$sec['role']] ?? 'more')
+      <div class="card-head"><span class="ill sm bg-{{ $roleArt }}"><img src="/img/ill/{{ $roleArt }}.svg" alt="" width="48" height="48"></span><h2 id="h-{{ $sec['role'] }}">{{ __('site.pt_role_'.$sec['role']) }}</h2></div>
       <p class="{{ $sec['status'] === 'active' ? 'status' : 'muted' }}">{{ __('site.pt_status_'.$sec['status']) }}</p>
       @if ($sec['status'] !== 'active')<p class="muted">{{ __('site.pt_pending_body') }}</p>@endif
       @if (! $sec['on'])
@@ -55,7 +56,7 @@
   @endforeach
   @if ($unpaid !== null)
     <section class="card pt-section" id="section-billing" aria-labelledby="h-billing">
-      <h2 id="h-billing">{{ __('site.pt_billing') }}</h2>
+      <div class="card-head"><span class="ill sm bg-quotes"><img src="/img/ill/quotes.svg" alt="" width="48" height="48"></span><h2 id="h-billing">{{ __('site.pt_billing') }}</h2></div>
       <dl class="pt-stats"><div class="pt-stat" id="stat-unpaid_invoices"><dt>{{ __('site.pt_st_unpaid_invoices') }}</dt><dd>{{ $unpaid }}</dd></div></dl>
       <p class="pt-links" id="links-billing"><a href="{{ route('site.biz.billing') }}">{{ __('site.adw_invoices') }}</a><a href="{{ route('site.biz.safety.blocks') }}" id="biz-blocks">{{ __('site.sf_blocked_accounts') }}</a><a href="{{ route('site.biz.ads') }}">{{ __('site.adw_ads') }}</a></p>
     </section>

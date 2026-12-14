@@ -4,7 +4,8 @@
 <h1>{{ __('site.materials') }}</h1>
 @if ($siteUser)<p><a class="btn secondary" href="{{ route('site.rfqs.create') }}">{{ __('site.rfq_new') }}</a> <span class="muted">{{ __('site.rfq_cta') }}</span></p>@endif
 <p class="muted">{{ __('site.materials_intro') }}</p>
-<form method="get" action="{{ route('site.materials.index') }}" class="card">
+<form method="get" action="{{ route('site.materials.index') }}" class="card filters">
+  <div class="f">
   <label for="category">{{ __('site.material_type') }}</label>
   <select id="category" name="category">
     <option value="">{{ __('site.any') }}</option>
@@ -14,14 +15,19 @@
       </optgroup>
     @endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="district">{{ __('site.district') }}</label>
   <select id="district" name="district">
     <option value="">{{ __('site.any') }}</option>
     @foreach ($districts as $code => $d)<option value="{{ $code }}" @selected(($filters['district'] ?? '') === $code)>{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
   </select>
+  </div>
+  <div class="f">
   <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="60" value="{{ $filters['q'] ?? '' }}">
-  <label><input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'] ?? false)> {{ __('site.in_stock_only') }}</label>
-  <button class="btn" type="submit">{{ __('site.search') }}</button>
+  </div>
+  <div class="f f-check"><label><input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'] ?? false)> {{ __('site.in_stock_only') }}</label></div>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
 </form>
 @error('compare')<p class="error" role="alert">{{ $message }}</p>@enderror
 @if ($items === [])
@@ -32,7 +38,7 @@
   <div class="grid">
   @foreach ($items as $p)
     <article class="card">
-      <h2><a href="{{ route('site.materials.show', $p['id']) }}">{{ $p['name'] }}</a></h2>
+      <div class="card-head"><span class="ill sm bg-hardware"><img src="/img/ill/hardware.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.materials.show', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
       <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ \App\Support\Money::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>
       <p class="muted">{{ $p['category']['title'] }} · {{ $p['district']['name'] }}</p>

@@ -18,7 +18,11 @@ class CategoryService
     /** @return list<array<string, mixed>> enabled families with their enabled leaves, in the reader's language */
     public function tree(string $locale, ?string $module = null): array
     {
-        $all = Cache::remember('categories.tree.v'.$this->version(), 300, fn () => Category::query()->where('enabled', true)->orderBy('sort_order')->get());
+        // Cache plain rows, not models: the cache never unserializes PHP objects (config cache.serializable_classes = false),
+        // so a cached Eloquent collection would come back broken from the database/redis stores (IW-050r).
+        $rows = Cache::remember('categories.tree.rows.v'.$this->version(), 300, fn () => Category::query()->where('enabled', true)->orderBy('sort_order')
+            ->get()->map(fn (Category $c) => $c->getAttributes())->all());
+        $all = Category::hydrate($rows);
         $families = $all->where('level', 'family');
         $out = [];
         foreach ($families as $f) {
