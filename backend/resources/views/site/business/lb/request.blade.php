@@ -58,4 +58,5 @@
   @endif
 </div>
 @endif
+@if ($offer)@include('site.safety._conversation', ['kind' => 'labour_offer', 'id' => $offer['id'], 'biz' => true])@endif
 @endsection

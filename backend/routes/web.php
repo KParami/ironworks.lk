@@ -348,6 +348,11 @@ Route::middleware('site')->name('site.')->group(function () {
             Route::get('/my-business/invoices/{invoiceId}', [BusinessAdsBillingController::class, 'invoice'])->whereUuid('invoiceId')->name('biz.invoice');
             Route::get('/my-business/invoices/{invoiceId}/print', [BusinessAdsBillingController::class, 'print'])->whereUuid('invoiceId')->name('biz.invoice.print');
             Route::post('/my-business/invoices/{invoiceId}/payments', [BusinessAdsBillingController::class, 'pay'])->whereUuid('invoiceId')->middleware('throttle:10,60')->name('biz.invoice.pay');
+            // Report or block a customer from a seller conversation (IW-051i).
+            Route::post('/my-business/report', [SiteSafetyController::class, 'bizReport'])->middleware('throttle:30,60')->name('biz.safety.report');
+            Route::post('/my-business/blocks', [SiteSafetyController::class, 'bizBlock'])->middleware('throttle:60,60')->name('biz.safety.block');
+            Route::get('/my-business/blocks', [SiteSafetyController::class, 'bizBlocks'])->name('biz.safety.blocks');
+            Route::post('/my-business/blocks/{actorId}/remove', [SiteSafetyController::class, 'bizUnblock'])->whereUuid('actorId')->middleware('throttle:60,60')->name('biz.safety.unblock');
         });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');

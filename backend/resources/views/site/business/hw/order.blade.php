@@ -94,4 +94,5 @@
     <button class="btn" type="submit">{{ __('site.send') }}</button>
   </form>
 </div>
+@include('site.safety._conversation', ['kind' => 'material_order', 'id' => $o['id'], 'biz' => true])
 @endsection

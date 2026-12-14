@@ -41,7 +41,9 @@ class PortalActor
             $actor = $profiles->first();
             $request->session()->put(self::SESSION_KEY, $actor->id);
         }
-        if (! $request->isMethodSafe() && (! $user->isActive() || $actor->isSuspended())) {
+        // Suspended: read-only, except reporting abuse and blocking/unblocking, which stay open to everyone (IW-051i).
+        $safetyAction = $request->routeIs('site.biz.safety.report', 'site.biz.safety.block', 'site.biz.safety.unblock');
+        if (! $request->isMethodSafe() && ! $safetyAction && (! $user->isActive() || $actor->isSuspended())) {
             return back()->with('status', __('site.pt_read_only'));
         }
 
