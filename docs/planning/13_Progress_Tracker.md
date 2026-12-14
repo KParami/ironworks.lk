@@ -109,6 +109,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-104 | Push notifications code (null/fake/FCM), generic texts, push-token endpoint — off until approved (ADD-88) | `feature/IW-104-push` | Merged (#91) | PushTest |
 | IW-105 | Notify.lk SMS adapter, off until OD-10 is decided (ADD-89) | `feature/IW-105-sms-adapter` | Merged (#92) | NotifyLkSmsTest |
 | IW-106 | SMS + email notification channels: settings, per-person switches, email check link, admin overview/test (ADD-90) | `feature/IW-106-sms-email-notify` | In review | NotificationChannelsTest |
+| IW-106m | App: SMS/email notification switches and email (ADD-91) | `feature/IW-106m-notify-app` | In review | test/notify_channels_test.dart (CI) |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

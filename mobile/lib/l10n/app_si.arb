@@ -1369,5 +1369,18 @@
   "mcSupplier": "සැපයුම්කරු",
   "mcCompleted": "IRONWORKS.LK හි සම්පූර්ණ කළ ඇණවුම්",
   "mcYes": "ඔව්",
-  "mcNo": "නැත"
+  "mcNo": "නැත",
+  "ncTitle": "SMS සහ email notifications",
+  "ncHelp": "සමහර යාවත්කාලීන SMS හෝ email මගින්ද එවිය හැක — “ඔබට නව පණිවිඩයක් ඇත” වැනි කෙටි පේළි පමණි, පණිවිඩ, මුදල් හෝ ලිපින කිසිදා නැත. Sign-in කේත සැමවිටම SMS මගින් එයි.",
+  "ncSms": "SMS notifications",
+  "ncEmail": "Email notifications",
+  "ncNoEmailYet": "පළමුව පහතින් email එකක් එක් කර තහවුරු කරන්න.",
+  "ncEmailLabel": "Email",
+  "ncEmailHelp": "Notifications සඳහා පමණක් භාවිතා වේ. එය තහවුරු කිරීමට link එකක් එවනවා. ඉවත් කිරීමට හිස්ව තබා save කරන්න.",
+  "ncEmailInvalid": "වලංගු email ලිපිනයක් ඇතුළත් කරන්න.",
+  "ncSaveEmail": "Email save කරන්න",
+  "ncCheckInbox": "ඔබේ email බලා පැය 24ක් ඇතුළත link එක විවෘත කරන්න.",
+  "ncEmailRemoved": "Email ඉවත් කළා.",
+  "ncVerified": "තහවුරුයි",
+  "ncPending": "{email} වෙත එවූ link එක බලාපොරොත්තුවෙන්."
 }

@@ -31,6 +31,7 @@ import '../business/create_business_screen.dart';
 import '../business/members_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/language_screen.dart';
+import '../account/notify_channels_screen.dart';
 import '../privacy/privacy_centre_screen.dart';
 import '../support/support_screen.dart';
 import '../verification/verification_screen.dart';
@@ -421,6 +422,12 @@ class _HomeTab extends StatelessWidget {
               }
             },
           ),
+        ListTile(
+          key: const Key('notify-channels-link'),
+          leading: const Icon(Icons.sms_outlined),
+          title: Text(t.ncTitle),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyChannelsScreen())),
+        ),
         ListTile(
           key: const Key('privacy-centre-link'),
           leading: const Icon(Icons.privacy_tip_outlined),
