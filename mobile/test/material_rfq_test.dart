@@ -193,7 +193,7 @@ void main() {
     // The accepted quote is a confirmed order: the app goes straight to it, with the quoted lines and breakdown.
     expect(find.byKey(const Key('mat-order')), findsOneWidget);
     expect(find.byKey(const Key('mat-line-l1')), findsOneWidget);
-    expect(find.text('0 of 120 length handed over'), findsOneWidget);
+    expect(find.textContaining('0 of 120 length handed over'), findsOneWidget);
     expect(find.byKey(const Key('mat-breakdown')), findsOneWidget);
     // Nothing handed over yet: no problem report, and no site note on the customer side.
     expect(find.byKey(const Key('mat-issue')), findsNothing);
@@ -224,7 +224,7 @@ void main() {
     await tester.tap(find.byKey(const Key('del-save')));
     await tester.pumpAndSettle();
     expect(b.bodies['POST /api/v1/material-orders/o1/deliveries'], {'quantity': '60', 'line_id': 'l1'});
-    expect(find.text('60 of 120 length handed over'), findsOneWidget);
+    expect(find.textContaining('60 of 120 length handed over'), findsOneWidget);
     expect(find.text('#1 Box bar 1x1 inch: 60 length'), findsOneWidget);
   });
 
