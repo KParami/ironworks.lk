@@ -192,6 +192,7 @@ Route::middleware('site')->name('site.')->group(function () {
     Route::get('/providers/{providerId}', [SiteController::class, 'provider'])->whereUuid('providerId')->name('provider');
     Route::get('/go/{campaignId}', [SiteController::class, 'adClick'])->whereUuid('campaignId')->middleware('throttle:60,1')->name('ad');
     Route::get('/materials', [SiteMaterialController::class, 'index'])->middleware('throttle:60,1')->name('materials.index');
+    Route::get('/materials/compare', [SiteMaterialController::class, 'compare'])->middleware('throttle:60,1')->name('materials.compare');
     Route::get('/materials/{productId}', [SiteMaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:60,1')->name('materials.show');
     // Industrial property, public pages (IW-081w): approximate location only.
     Route::get('/properties', [SitePropertyController::class, 'index'])->middleware('throttle:60,1')->name('property.index');

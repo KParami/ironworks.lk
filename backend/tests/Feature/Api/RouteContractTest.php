@@ -25,7 +25,7 @@ class RouteContractTest extends TestCase
         // Equipment rental (IW-091): listed items, price check; public fields only.
         'GET /rentals', 'GET /rentals/{itemId}', 'GET /rentals/{itemId}/price',
         // Building materials (IW-093): listed products, public fields only.
-        'GET /materials', 'GET /materials/{productId}',
+        'GET /materials', 'GET /materials/{productId}', 'GET /materials/compare',
         'GET /properties', 'GET /properties/{listingId}', 'GET /properties/compare',
         // Employment (IW-094): published vacancies, approximate workplace only.
         'GET /vacancies', 'GET /vacancies/{vacancyId}',

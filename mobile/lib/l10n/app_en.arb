@@ -2521,5 +2521,27 @@
   },
   "mqItem": "Item",
   "mqWholeOrder": "Whole order",
-  "mqOrdered": "Quote accepted. Your order is confirmed — the supplier was told."
+  "mqOrdered": "Quote accepted. Your order is confirmed — the supplier was told.",
+  "mcCompare": "Compare products",
+  "mcCompareCount": "Compare ({count})",
+  "@mcCompareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcThis": "Compare this product",
+  "mcPick": "Choose at least two products to compare (up to four).",
+  "mcNote": "Prices and stock are as the suppliers entered them. Delivery and final price are agreed with the supplier.",
+  "mcBrand": "Brand",
+  "mcPrice": "Price",
+  "mcMinOrder": "Minimum order",
+  "mcStock": "Stock",
+  "mcCollect": "Collect from supplier",
+  "mcDelivery": "Delivery fee",
+  "mcSupplier": "Supplier",
+  "mcCompleted": "Completed orders on IRONWORKS.LK",
+  "mcYes": "Yes",
+  "mcNo": "No"
 }

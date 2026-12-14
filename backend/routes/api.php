@@ -53,6 +53,7 @@ Route::get('/providers/{providerId}', [ProviderController::class, 'show'])->wher
 // Public adverts (IW-071): live campaigns only, labelled sponsored, no personal data.
 // Building materials (IW-093): public browsing.
 Route::get('/materials', [MaterialController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.materials.index');
+Route::get('/materials/compare', [MaterialController::class, 'compare'])->middleware(['module:materials,customer', 'throttle:60,1'])->name('api.v1.materials.compare');
 Route::get('/materials/{productId}', [MaterialController::class, 'show'])->whereUuid('productId')->middleware('throttle:120,1')->name('api.v1.materials.show');
 // Equipment rental (IW-091): public browsing and price check.
 // Employment vacancies (IW-094): public board, approximate workplace only.

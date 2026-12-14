@@ -21,6 +21,10 @@ class MaterialsRepository {
 
   Future<Map<String, dynamic>> product(String id) => api.get('/materials/$id', auth: false);
 
+  /// Up to four listed products side by side, with each supplier's completed orders (IW-102).
+  Future<List<Map<String, dynamic>>> compare(List<String> ids) async =>
+      _list(await api.get('/materials/compare?${ids.take(4).map((i) => 'ids[]=${Uri.encodeQueryComponent(i)}').join('&')}', auth: false));
+
   Future<Map<String, dynamic>> order(String actorId, String productId, Map<String, Object?> data, IdempotencyKey key) =>
       api.post('/materials/$productId/orders', body: data, headers: _h(actorId, key));
 

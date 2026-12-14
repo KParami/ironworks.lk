@@ -89,6 +89,24 @@ class MaterialService
         return $this->listed()->with('category')->find($id) ?? throw new DomainException('not_found', 404);
     }
 
+    /**
+     * Up to four listed products side by side (IW-102, FR-MAT-04), in the order asked; hidden, unpublished or unknown ids
+     * are left out silently. Also returns, per supplier, the number of completed orders — a fact, never a paid badge.
+     *
+     * @param  list<string>  $ids
+     * @return array{0: list<MaterialProduct>, 1: array<string, int>}
+     */
+    public function compare(array $ids): array
+    {
+        $ids = array_values(array_unique(array_slice($ids, 0, 4)));
+        $found = $this->listed()->with('category')->whereIn('id', $ids)->get()->keyBy('id');
+        $items = array_values(array_filter(array_map(fn (string $id) => $found->get($id), $ids)));
+        $completed = MaterialOrder::query()->where('status', 'completed')->whereIn('supplier_actor_id', array_map(fn ($p) => $p->actor_id, $items))
+            ->groupBy('supplier_actor_id')->selectRaw('supplier_actor_id, count(*) as n')->pluck('n', 'supplier_actor_id')->map(fn ($n) => (int) $n)->all();
+
+        return [$items, $completed];
+    }
+
     // ------------------------------------------------------------------ supplier: products and stock
 
     /** @param array<string, mixed> $data */

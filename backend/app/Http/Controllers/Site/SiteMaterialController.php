@@ -61,6 +61,19 @@ class SiteMaterialController extends Controller
             'page' => $page, 'filters' => $f, 'families' => $categories->tree(App::getLocale(), 'materials'), 'districts' => SriLankaGeo::DISTRICTS]);
     }
 
+    /** Up to four products side by side (IW-102); fewer than two found → back to the list with a message. */
+    public function compare(Request $request): View|RedirectResponse
+    {
+        $this->on();
+        $d = $request->validate(['ids' => ['nullable', 'array', 'max:4'], 'ids.*' => ['uuid']]);
+        [$items, $completed] = $this->materials->compare($d['ids'] ?? []);
+        if (count($items) < 2) {
+            return redirect()->route('site.materials.index')->withErrors(['compare' => __('site.mc_pick')]);
+        }
+
+        return view('site.materials.compare', ['items' => array_map(fn (MaterialProduct $p) => $this->present->compared($p, App::getLocale(), $completed), $items)]);
+    }
+
     public function show(Request $request, string $productId): View
     {
         $this->on();

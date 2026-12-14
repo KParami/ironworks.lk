@@ -23,9 +23,12 @@
   <label><input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock'] ?? false)> {{ __('site.in_stock_only') }}</label>
   <button class="btn" type="submit">{{ __('site.search') }}</button>
 </form>
+@error('compare')<p class="error" role="alert">{{ $message }}</p>@enderror
 @if ($items === [])
   <p class="card">{{ __('site.no_materials') }}</p>
 @else
+  <form method="get" action="{{ route('site.materials.compare') }}" id="compare">
+  <p class="muted">{{ __('site.mc_help') }} <button class="btn secondary" type="submit">{{ __('site.mc_compare') }}</button></p>
   <div class="grid">
   @foreach ($items as $p)
     <article class="card">
@@ -33,9 +36,11 @@
       <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ \App\Support\Money::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>
       <p class="muted">{{ $p['category']['title'] }} · {{ $p['district']['name'] }}</p>
+      <label><input type="checkbox" name="ids[]" value="{{ $p['id'] }}"> {{ __('site.mc_this') }}</label>
     </article>
   @endforeach
   </div>
+  </form>
   <p>
     @if ($page->previousPageUrl())<a href="{{ $page->previousPageUrl() }}">← {{ __('site.previous') }}</a>@endif
     @if ($page->nextPageUrl()) <a href="{{ $page->nextPageUrl() }}">{{ __('site.next') }} →</a>@endif

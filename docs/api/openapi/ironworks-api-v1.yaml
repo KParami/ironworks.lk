@@ -2089,6 +2089,22 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /materials/compare:
+    get:
+      tags: [Materials]
+      operationId: compareMaterials
+      description: "Up to four listed products side by side (IW-102), in the order asked; hidden, unpublished or unknown ids are skipped. Each item is the public product plus supplier.completed_orders (count of completed material orders)."
+      security: []
+      parameters:
+        - {name: 'ids[]', in: query, required: true, schema: {type: array, maxItems: 4, items: {type: string, format: uuid}}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, properties: {data: {type: array, maxItems: 4, items: {$ref: '#/components/schemas/MaterialProductPublic'}}}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /materials/{productId}:
     get:
       tags: [Materials]
