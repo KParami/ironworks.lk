@@ -130,7 +130,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-107 | Admin category display order ▲▼ (ADD-109) | `feature/IW-107-admin-category-order` | Merged (#112) | CategoriesTest |
 | IW-051i | Website My business: seller-side report/block + blocked list (ADD-110) | `feature/IW-051i-my-business-safety` | Merged (#113) | SiteBusinessSafetyTest |
 | IW-051j | Website: start selling — add a selling role (ADD-111) | `feature/IW-051j-web-start-selling` | Merged (#114) | SiteStartSellingTest |
-| IW-050r | Website design matching the app + category cache fix (ADD-112) | `feature/IW-050r-web-design` | In review | Site tests, CategoriesTest |
+| IW-050r | Website design matching the app + category cache fix (ADD-112) | `feature/IW-050r-web-design` | Merged (#115) | Site tests, CategoriesTest |
+| IW-113 | App: test connection on the debug test-server screen (ADD-113) | `feature/IW-113-dev-server-test` | In review | design_system_test (CI) |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

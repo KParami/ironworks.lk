@@ -1398,5 +1398,10 @@
   "homeQuoteBody": "ඔබට අවශ්‍ය දේ කියන්න. සේවා සපයන්නන් මිල එවයි; ඔබ තෝරන්න.",
   "homeProviderWork": "අද වැඩ",
   "homeProviderSell": "විකුණන්න, කුලියට දෙන්න",
-  "homeProviderBusiness": "ව්‍යාපාරය"
+  "homeProviderBusiness": "ව්‍යාපාරය",
+  "devServerTest": "සම්බන්ධතාවය පරීක්ෂා කරන්න",
+  "devServerOk": "සම්බන්ධ වුණා. සුරකින්න, ඉන්පසු ඇප් එක වසා නැවත විවෘත කරන්න.",
+  "devServerTimeout": "පිළිතුරක් නැත. දුරකථනය සහ laptop එක එකම Wi-Fi එකේද, Windows Firewall එක port 8000 ට ඉඩ දෙනවාද බලන්න.",
+  "devServerUnreachable": "මෙම ලිපිනයට ළඟා විය නොහැක. laptop server එක --host=0.0.0.0 සමඟ ධාවනය වෙනවාද, ලිපිනය (IPv4) හරිද?",
+  "devServerHttp": "server එක දෝෂ {code} සමඟ පිළිතුරු දුන්නා. laptop window එකේ දෝෂය බලන්න."
 }

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironworks_app/core/config.dart';
 import 'package:ironworks_app/core/dev_server.dart';
+import 'package:ironworks_app/features/system/dev_server_screen.dart';
+import 'package:ironworks_app/l10n/app_localizations.dart';
 import 'package:ironworks_app/ui/brand.dart';
 import 'package:ironworks_app/ui/illustrations.dart';
 import 'package:ironworks_app/ui/theme.dart';
@@ -83,5 +85,21 @@ void main() {
       await DevServer.reset(prefs);
       expect(prefs.getString(DevServer.prefsKey), isNull);
     });
+  });
+
+  testWidgets('test server screen checks the address before testing the connection (IW-113)', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const DevServerScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dev-server-test')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('dev-server-field')), 'not an address');
+    await tester.tap(find.byKey(const Key('dev-server-test')));
+    await tester.pump();
+    expect(find.text('Use http(s)://address:port/api/v1'), findsOneWidget);
+    expect(find.byKey(const Key('dev-server-result')), findsNothing);
   });
 }
