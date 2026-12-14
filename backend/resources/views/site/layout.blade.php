@@ -300,6 +300,55 @@
   .d-cta .btn { background:var(--orange); width:100%; } .d-cta .btn:hover { background:var(--accent); }
   .d-side .card form .btn { width:100%; }
   @media (max-width: 960px) { .detail { grid-template-columns:1fr; } .d-side { position:static; } .d-thumb { height:150px; } }
+  /* Visitors' front page (IW-050x) */
+  .guestnav { display:flex; gap:4px; flex:1; } .guestnav a { color:#3C4043; text-decoration:none; font-weight:500; font-size:.95rem; padding:8px 12px; border-radius:999px; white-space:nowrap; }
+  .guestnav a:hover, .guestnav a[aria-current="page"] { background:var(--soft); color:#111; }
+  @media (max-width: 1100px) { .guestnav { display:none; } }
+  .lp-hero { background:#0B0B0C; color:#fff; position:relative; overflow:hidden; }
+  .lp-hero::before { content:""; position:absolute; width:760px; height:760px; right:-200px; top:-260px; border-radius:50%; background:radial-gradient(circle, rgba(234,88,12,.3), transparent 62%); }
+  .lp-hero-in { position:relative; display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; padding-top:64px; padding-bottom:64px; }
+  .lp-hero h1 { color:#fff; font-size:3.6rem; line-height:1.03; letter-spacing:-2px; margin:18px 0 16px; }
+  .lp-hero .lead { color:rgba(255,255,255,.72); font-size:1.15rem; max-width:560px; margin:0; }
+  .lp-btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; } .lp-btns .btn { margin:0; min-height:52px; padding:0 28px; }
+  .lp-btns .btn.accent { background:var(--orange); } .lp-btns .btn.accent:hover { background:var(--accent); }
+  .stores { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+  .store { display:inline-flex; gap:10px; align-items:center; border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:8px 16px 8px 12px; color:#fff; }
+  .store .ic { width:26px; height:26px; } .store small { display:block; font-size:.7rem; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.6px; } .store strong { display:block; font-size:1rem; line-height:1.2; }
+  .phone { justify-self:center; width:300px; height:610px; border-radius:46px; background:#1A1A1C; padding:12px; box-shadow:0 50px 80px -30px rgba(0,0,0,.8), inset 0 0 0 2px #333; transform:rotate(-3deg); }
+  .ph-screen { width:100%; height:100%; border-radius:36px; background:#fff; overflow:hidden; color:#111; display:flex; flex-direction:column; position:relative; }
+  .ph-top { background:#0B0B0C; color:#fff; padding:26px 16px 50px; display:flex; justify-content:space-between; align-items:center; }
+  .ph-top b { font-family:"Anton", Impact, sans-serif; font-weight:400; font-size:1.15rem; letter-spacing:.4px; } .ph-top i { color:var(--orange); font-style:normal; }
+  .ph-bell { width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.15); }
+  .ph-search { margin:-36px 12px 0; background:#fff; border-radius:14px; padding:10px 12px; display:flex; gap:8px; align-items:center; font-size:.72rem; color:#80868B; box-shadow:0 8px 20px -8px rgba(0,0,0,.3); white-space:nowrap; overflow:hidden; }
+  .ph-search .ic { width:15px; height:15px; }
+  .ph-ad { position:relative; margin:12px 12px 0; height:96px; border-radius:16px; overflow:hidden; }
+  .ph-ad img { width:100%; height:100%; object-fit:cover; } .ph-ad::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.85), transparent 75%); }
+  .ph-ad span { position:absolute; left:12px; top:14px; z-index:1; color:#fff; max-width:65%; } .ph-ad em { font-style:normal; font-size:.55rem; border:1px solid rgba(255,255,255,.5); border-radius:5px; padding:1px 5px; }
+  .ph-ad strong { display:block; font-size:.9rem; line-height:1.15; margin-top:6px; font-family:var(--display); }
+  .ph-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px 4px; padding:14px 10px 6px; }
+  .ph-grid span { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:.56rem; font-weight:600; text-align:center; line-height:1.15; }
+  .ph-grid .appic { width:40px; height:40px; border-radius:13px; } .ph-grid .appic .ic { width:19px; height:19px; }
+  .ph-tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px 12px; } .ph-tiles img { height:70px; width:100%; object-fit:cover; border-radius:12px; }
+  .ph-nav { margin-top:auto; border-top:1px solid var(--line); display:flex; justify-content:space-around; align-items:center; padding:10px 0 14px; }
+  .ph-nav span { width:18px; height:18px; border-radius:6px; background:#E8E8E6; } .ph-nav .on { background:var(--orange); }
+  .ph-nav .plus { width:34px; height:34px; border-radius:12px; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .appic { display:inline-flex; align-items:center; justify-content:center; color:#fff; width:56px; height:56px; border-radius:18px; flex-shrink:0; box-shadow:0 10px 20px -10px rgba(0,0,0,.45); }
+  .appic.lg { width:72px; height:72px; border-radius:22px; } .appic .ic { width:28px; height:28px; stroke-width:1.8; } .appic.lg .ic { width:34px; height:34px; }
+  .appic.g0 { background:linear-gradient(145deg, #FF8A3D, #C2410C); } .appic.g1 { background:linear-gradient(145deg, #6366F1, #3730A3); }
+  .appic.g2 { background:linear-gradient(145deg, #34D399, #047857); } .appic.g3 { background:linear-gradient(145deg, #FBBF24, #B45309); }
+  .appic.g4 { background:linear-gradient(145deg, #F472B6, #BE185D); } .appic.g5 { background:linear-gradient(145deg, #60A5FA, #1D4ED8); }
+  .appic.g6 { background:linear-gradient(145deg, #A78BFA, #6D28D9); } .appic.g7 { background:linear-gradient(145deg, #3F3F46, #0B0B0C); }
+  .apps { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+  .app { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:22px; border:1px solid var(--line); border-radius:22px; text-decoration:none; color:#111; transition:all .2s; background:#fff; }
+  .app:hover { border-color:#111; transform:translateY(-3px); box-shadow:var(--shadow); }
+  .app strong { font-family:var(--display); font-size:1.15rem; margin-top:6px; } .app small { color:var(--muted); font-size:.9rem; line-height:1.4; }
+  @media (max-width: 1000px) { .lp-hero-in { grid-template-columns:1fr; } .phone { display:none; } .apps { grid-template-columns:repeat(2, 1fr); } .lp-hero h1 { font-size:2.6rem; } }
+  @media (max-width: 520px) { .apps { grid-template-columns:1fr 1fr; gap:10px; } .app { padding:16px; } .appic.lg { width:56px; height:56px; } .app small { display:none; } .lp-hero h1 { font-size:2.1rem; } }
+  /* Sample pictures on result cards (IW-050x) */
+  .cphoto { position:relative; display:block; aspect-ratio:2/1.15; border-radius:14px; overflow:hidden; margin-bottom:10px; background:var(--soft); }
+  .cphoto img { width:100%; height:100%; object-fit:cover; transition:transform .5s; } .grid > .card:hover .cphoto img { transform:scale(1.05); }
+  .cphoto .sample { position:absolute; left:8px; bottom:8px; font-size:.68rem; font-weight:600; color:#fff; background:rgba(0,0,0,.55); padding:2px 8px; border-radius:6px; }
+  .grid > .card .card-head:has(.avatar) { padding-top:0; }
   /* Services page */
   .fam-jump { display:flex; gap:8px; flex-wrap:wrap; margin:-8px 0 28px; }
   .fam-jump a { display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border:1px solid var(--line); border-radius:999px; color:#202124; text-decoration:none; font-weight:500; font-size:.9rem; }
@@ -471,12 +520,23 @@
 <header class="site-head{{ $siteUser ? ' signed' : '' }}">
   <div class="container head-top">
     <a class="brand" href="{{ route('site.home') }}" aria-label="{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}">IRONWORKS<i>.LK</i></a>
+    @if ($siteUser)
     <form class="head-search" method="get" action="{{ route('site.providers') }}" role="search">
       <svg class="ic"><use href="#i-search"/></svg>
       <label for="head-q" class="skip">{{ __('site.home_search_label') }}</label>
       <input id="head-q" name="q" maxlength="100" placeholder="{{ __('site.home_search_ph') }}" value="{{ request()->routeIs('site.providers') ? request('q') : '' }}">
       <button type="submit">{{ __('site.home_search_btn') }}</button>
     </form>
+    @else
+    {{-- Visitors get a plain website menu (IW-050x); the marketplace menu comes after sign-in. --}}
+    <nav class="guestnav" aria-label="{{ __('site.nav_main') }}">
+      <a href="{{ route('site.services') }}" @if (request()->routeIs('site.services')) aria-current="page" @endif>{{ __('site.services') }}</a>
+      <a href="{{ route('site.home') }}#apps">{{ __('site.lp_nav_offer') }}</a>
+      <a href="{{ route('site.home') }}#how">{{ __('site.home_how_title') }}</a>
+      <a href="{{ route('site.home') }}#sell">{{ __('site.home_sell_kicker') }}</a>
+      <a href="{{ route('site.help') }}" @if (request()->routeIs('site.help')) aria-current="page" @endif>{{ __('site.help') }}</a>
+    </nav>
+    @endif
     <div class="head-end">
       <nav class="langs" aria-label="{{ __('site.language') }}">
         @foreach (['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'] as $code => $short)
@@ -505,8 +565,8 @@
           </div>
         </details>
       @else
-        <a class="head-cta light" href="{{ route('site.sign-in') }}"><svg class="ic"><use href="#i-user"/></svg><span>{{ __('site.sign_in') }}</span></a>
-        <a class="head-cta accent" href="{{ route('site.sign-in') }}" id="head-sell"><span>{{ __('site.ss_title') }}</span></a>
+        <a class="head-cta light" href="{{ route('site.home') }}#get-app" id="head-app"><svg class="ic"><use href="#i-phone"/></svg><span>{{ __('site.lp_get_app') }}</span></a>
+        <a class="head-cta accent" href="{{ route('site.sign-in') }}" id="head-sign-in"><svg class="ic"><use href="#i-user"/></svg><span>{{ __('site.sign_in') }}</span></a>
       @endif
       <details class="menu navmenu">
         <summary aria-label="{{ __('site.nav_menu') }}"><svg class="ic"><use href="#i-list"/></svg></summary>
@@ -518,6 +578,7 @@
       </details>
     </div>
   </div>
+  @if ($siteUser)
   <div class="head-nav">
     <div class="container">
       <details class="mega" id="mega-menu">
@@ -551,6 +612,7 @@
       <a class="nav-post" href="{{ $siteUser ? route('site.requests.create') : route('site.sign-in') }}" id="nav-post"><svg class="ic"><use href="#i-plus"/></svg>{{ __('site.mega_post') }}</a>
     </div>
   </div>
+  @endif
 </header>
 <main id="main">
 @if (! View::hasSection('full'))<div class="page">@endif

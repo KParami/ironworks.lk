@@ -39,7 +39,8 @@
   <div class="grid">
   @foreach ($items as $i)
     <article class="card">
-      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-rental"/></svg></span><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
+      @include('site.partials.card-photo', ['href' => route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])), 'photo' => \App\Support\SiteIcons::sample('rental', $loop->index, $i['category']['code'] ?? null)])
+      <div class="card-head"><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
       <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>LKR {{ \App\Support\Money::format($i['rates']['day']) }}</strong> {{ __('site.per_day') }}</p>
       <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif</p>

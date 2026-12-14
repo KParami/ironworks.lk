@@ -33,6 +33,7 @@
   <div class="grid">
   @foreach ($items as $p)
     <article class="card">
+      @include('site.partials.card-photo', ['href' => route('site.provider', $p['id']), 'photo' => \App\Support\SiteIcons::sample('provider', $loop->index, $p['services'][0]['category'] ?? null)])
       @php($words = preg_split('/\s+/u', trim($p['name'])) ?: [''])
       <div class="card-head"><span class="avatar a{{ crc32($p['name']) % 5 }}" aria-hidden="true">{{ mb_strtoupper(count($words) > 1 ? mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1) : mb_substr($words[0], 0, 2)) }}</span><h2><a href="{{ route('site.provider', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
       @if ($p['verification'])<p><span class="verified">✓ {{ __('site.checked_by_team') }}</span></p>@endif

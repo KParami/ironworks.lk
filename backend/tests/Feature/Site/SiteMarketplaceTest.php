@@ -33,16 +33,31 @@ class SiteMarketplaceTest extends TestCase
     {
         $service = Category::query()->where('code', 'C')->sole()->title;
         $material = Category::query()->where('code', 'I')->sole()->title;
+        $this->person('+94700003103');
+        $this->signIn('+94700003103');
         foreach (['en', 'si', 'ta'] as $l) {
             $home = $this->get(self::SITE."/?lang={$l}")->assertOk()->assertSee('id="mega-menu"', false)->assertSee(__('site.mega_all', [], $l))
                 ->assertSee($service[$l])->assertSee('/providers?category=B.03', false)->assertSee('id="nav-post"', false);
             $this->assertStringNotContainsString('/providers?category=I', $home->getContent());
             $this->get(self::SITE."/services?lang={$l}")->assertOk()->assertSee($service[$l])->assertDontSee($material[$l]);
         }
-        // Signed out, "Post a job" leads to sign-in; no inline event handlers (strict CSP).
         $html = $this->get(self::SITE.'/?lang=en')->getContent();
-        $this->assertMatchesRegularExpression('#href="[^"]*/sign-in" id="nav-post"#', $html);
+        $this->assertMatchesRegularExpression('#href="[^"]*/my-requests/new" id="nav-post"#', $html);
         $this->assertDoesNotMatchRegularExpression('/\son(click|submit|load|mouseover)=/i', $html);
+    }
+
+    public function test_visitors_get_a_plain_website_with_app_icons_and_the_marketplace_menu_after_sign_in(): void
+    {
+        $this->setModule('materials', true, true);
+        foreach (['en', 'si', 'ta'] as $l) {
+            $html = $this->get(self::SITE."/?lang={$l}")->assertOk()->assertSee(__('site.lp_apps_title', [], $l))->assertSee(__('site.lp_android', [], $l))
+                ->assertSee('id="lp-sign-in"', false)->assertSee('id="tile-hardware"', false)->assertSee(route('site.materials.index'), false)
+                ->assertDontSee('id="mega-menu"', false)->assertDontSee('id="head-q"', false)->getContent();
+            $this->assertDoesNotMatchRegularExpression('/\son(click|submit|load|mouseover)=/i', $html);
+        }
+        // The app is not in a store yet: the page must not say it is.
+        $this->assertStringNotContainsString('Google Play', $html);
+        $this->assertStringNotContainsString('App Store', $html);
     }
 
     public function test_home_shows_our_own_notices_when_no_advert_is_live_never_labelled_sponsored(): void

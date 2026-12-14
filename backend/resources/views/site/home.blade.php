@@ -1,6 +1,9 @@
 @extends('site.layout')
 @section('full', '1')
 @section('content')
+@if (! $siteUser)
+@include('site.partials.landing')
+@else
 {{-- Home (IW-050t, IW-050v): marketplace front page. Pictures in /img/site are sample placeholders (see README there). --}}
 @php
   $post = $siteUser ? route('site.requests.create') : route('site.sign-in');
@@ -67,23 +70,7 @@
     <a class="cs" href="{{ route('site.services') }}"><span class="ibox lg t4"><svg class="ic"><use href="#i-grid"/></svg></span><span>{{ __('site.home_all_services') }}</span></a>
   </section>
 
-  <section class="adrail" aria-label="{{ __('site.sponsored') }}">
-    <div class="adrail-track">
-      @forelse ($ads as $ad)
-        @if ($ad['link_url'])<a class="adcard" href="{{ route('site.ad', $ad['campaign_id']) }}" rel="sponsored noopener">@else<div class="adcard">@endif
-          <img src="{{ route('api.v1.ads.creative', ['campaignId' => $ad['campaign_id']], false) }}" alt="" width="{{ $ad['width'] }}" height="{{ $ad['height'] }}" loading="lazy">
-          <span class="ad-body"><span class="sponsored">{{ __('site.sponsored') }}</span><strong>{{ $ad['headline'] }}</strong>@if ($ad['body'] !== '')<small>{{ $ad['body'] }}</small>@endif
-            @if ($ad['link_url'])<em>{{ __('site.home_ad_view') }} →</em>@endif</span>
-        @if ($ad['link_url'])</a>@else</div>@endif
-      @empty
-        {{-- No paid or approved adverts yet: our own two notices (not adverts, so no "Sponsored" label). --}}
-        <a class="adcard house" href="{{ $post }}"><img src="/img/site/photos/welding.jpg" alt="" width="996" height="496" loading="lazy">
-          <span class="ad-body"><strong>{{ __('site.home_house1_t') }}</strong><small>{{ __('site.home_house1_b') }}</small><em>{{ __('site.mega_post') }} →</em></span></a>
-        <a class="adcard house" href="{{ $siteUser ? route('site.portal.start') : route('site.sign-in') }}"><img src="/img/site/photos/steel.jpg" alt="" width="996" height="496" loading="lazy">
-          <span class="ad-body"><strong>{{ __('site.home_house2_t') }}</strong><small>{{ __('site.home_house2_b') }}</small><em>{{ __('site.ss_title') }} →</em></span></a>
-      @endforelse
-    </div>
-  </section>
+  @include('site.partials.ad-rail')
 
   @if ($specialists !== [])
   <section class="section" aria-labelledby="spec-title">
@@ -166,4 +153,5 @@
     <a class="btn" href="{{ route('site.services') }}">{{ __('site.home_cta_btn') }}</a>
   </section>
 </div>
+@endif
 @endsection
