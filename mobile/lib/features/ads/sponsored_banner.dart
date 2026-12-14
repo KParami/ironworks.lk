@@ -19,7 +19,12 @@ class SponsoredBanner extends StatefulWidget {
   State<SponsoredBanner> createState() => _SponsoredBannerState();
 }
 
-class _SponsoredBannerState extends State<SponsoredBanner> {
+class _SponsoredBannerState extends State<SponsoredBanner> with AutomaticKeepAliveClientMixin {
+  // Kept alive while scrolled away (IW-110b): no reload, no second impression count and no sudden jump of the
+  // list when it would come back into view.
+  @override
+  bool get wantKeepAlive => true;
+
   List<Map<String, dynamic>> _ads = const [];
   final Map<String, Uint8List> _images = {};
   String? _loadedFor;
@@ -84,6 +89,7 @@ class _SponsoredBannerState extends State<SponsoredBanner> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (_ads.isEmpty) {
       return const SizedBox.shrink();
     }
