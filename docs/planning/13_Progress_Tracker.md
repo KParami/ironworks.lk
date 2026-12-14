@@ -115,7 +115,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-051b | Website My business → Services: requests near you, quotes, messages, provider profile/services/districts (ADD-94) | `feature/IW-051b-my-business-services` | Merged (#97) | SiteBusinessServicesTest |
 | IW-051c | Website My business → Hardware: products/stock, supplier orders, BOQ quotes (ADD-95) | `feature/IW-051c-my-business-hardware` | Merged (#98) | SiteBusinessHardwareTest |
 | IW-051d | Website My business → Machine hire: machines, units, blocks, bookings, handover/return, charges (ADD-96) | `feature/IW-051d-my-business-rentals` | Merged (#99) | SiteBusinessRentalsTest |
-| IW-051e | Website My business → Labour supply: workers, requests/offers, work page; machine form type-list fix (ADD-97) | `feature/IW-051e-my-business-labour` | In review | SiteBusinessLabourTest |
+| IW-051e | Website My business → Labour supply: workers, requests/offers, work page; machine form type-list fix (ADD-97) | `feature/IW-051e-my-business-labour` | Merged (#100) | SiteBusinessLabourTest |
+| IW-051f | Website My business → Warehouse rent / lease: places, inquiries, viewings, lease offers and records (ADD-98) | `feature/IW-051f-my-business-property` | In review | SiteBusinessPropertyTest |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |
