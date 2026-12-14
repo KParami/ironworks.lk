@@ -1347,5 +1347,12 @@
   "labLocationDeleted": "ස්ථානය සටහන් කර තිබුණා (දැන් මකා ඇත)",
   "labByWeek": "සතිය අනුව",
   "labByMonth": "මාසය අනුව",
-  "labWeekOf": "{date} සිට සතිය"
+  "labWeekOf": "{date} සිට සතිය",
+  "mqViewOrder": "ඇණවුම බලන්න",
+  "mqFromRequest": "ඉල්ලීම",
+  "mqBreakdown": "අයිතම LKR {items} · පැටවීම LKR {loading} · වට්ටම LKR {discount} · බදු LKR {tax}",
+  "mqLineProgress": "{unit} {quantity}න් {done}ක් භාර දුන්නා",
+  "mqItem": "අයිතමය",
+  "mqWholeOrder": "සම්පූර්ණ ඇණවුම",
+  "mqOrdered": "මිල ගණන පිළිගත්තා. ඔබේ ඇණවුම තහවුරුයි — සැපයුම්කරුට දැනුම් දුන්නා."
 }

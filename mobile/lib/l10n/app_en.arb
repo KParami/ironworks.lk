@@ -2485,5 +2485,41 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mqViewOrder": "View the order",
+  "mqFromRequest": "From request",
+  "mqBreakdown": "Items LKR {items} · loading LKR {loading} · discount LKR {discount} · tax LKR {tax}",
+  "@mqBreakdown": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "loading": {
+        "type": "String"
+      },
+      "discount": {
+        "type": "String"
+      },
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "mqLineProgress": "{done} of {quantity} {unit} handed over",
+  "@mqLineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "mqItem": "Item",
+  "mqWholeOrder": "Whole order",
+  "mqOrdered": "Quote accepted. Your order is confirmed — the supplier was told."
 }
