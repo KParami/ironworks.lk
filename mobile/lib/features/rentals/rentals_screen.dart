@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/billing_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import 'rental_item_screen.dart';
 
@@ -115,8 +116,8 @@ class _RentalsScreenState extends State<RentalsScreen> {
               Card(
                 child: ListTile(
                   key: Key('rent-item-${i['id']}'),
-                  leading: const Icon(Icons.construction),
-                  title: Text(i['title'] as String? ?? ''),
+                  leading: const ArtBadge('rental'),
+                  title: Text(i['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
                     (i['provider'] as Map?)?['name'] as String? ?? '',
                     ((i['district'] as Map?)?['name'] as String?) ?? '',
