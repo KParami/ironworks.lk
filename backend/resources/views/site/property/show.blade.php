@@ -6,7 +6,10 @@
 @php($p = $l['price'])
 @php($money = fn ($v) => $v === null ? __('site.pr_ask_owner') : 'LKR '.$M::format($v))
 <p><a href="{{ route('site.property.index') }}">← {{ __('site.pr_nav') }}</a></p>
-<div class="card">
+<div class="detail">
+<div class="d-main">
+<div class="card d-hero">
+  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-property"/></svg></div>
   <h1>{{ $l['title'] }}</h1>
   <p class="muted">{{ $l['number'] }} · {{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
   <p>{{ $l['town'] }}, {{ $l['district']['name'] }} — <em>{{ __('site.pr_approx') }}</em></p>
@@ -43,6 +46,8 @@
   </ul>
   <p class="muted">{{ __('site.pr_no_guarantee') }}</p>
 </div>
+</div>
+<aside class="d-side">
 @if (! in_array($l['occupancy'], ['leased', 'unavailable'], true))
 <div class="card" id="ask">
   <h2>{{ __('site.pr_ask') }}</h2>
@@ -68,5 +73,7 @@
   @endif
 </div>
 @endif
+</aside>
+</div>
 @include('site.safety._menu', ['type' => 'property_listing', 'id' => $l['id'], 'ownerId' => $l['owner']['actor_id'], 'ownerName' => $l['owner']['name']])
 @endsection

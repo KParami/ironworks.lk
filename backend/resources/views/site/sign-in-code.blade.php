@@ -2,7 +2,8 @@
 @section('title', __('site.enter_code'))
 @section('noindex', '1')
 @section('content')
-<div class="narrow card">
+<div class="auth">
+<div class="auth-form">
   <h1>{{ __('site.enter_code') }}</h1>
   <p>{{ __('site.code_sent', ['phone' => $phone]) }}</p>
   <form method="post" action="{{ route('site.sign-in.verify') }}">@csrf
@@ -12,5 +13,7 @@
     <button class="btn" type="submit">{{ __('site.continue') }}</button>
   </form>
   <p><a href="{{ route('site.sign-in') }}">{{ __('site.change_number') }}</a></p>
+</div>
+@include('site.partials.auth-side')
 </div>
 @endsection

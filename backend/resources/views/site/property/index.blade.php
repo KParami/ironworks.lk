@@ -2,8 +2,7 @@
 @section('title', __('site.pr_nav'))
 @section('content')
 @php($M = \App\Support\Money::class)
-<h1>{{ __('site.pr_nav') }}</h1>
-<p class="muted">{{ __('site.pr_intro') }}</p>
+@include('site.partials.list-head', ['title' => __('site.pr_nav'), 'intro' => __('site.pr_intro'), 'photo' => 'roofing'])
 <form method="get" action="{{ route('site.property.index') }}" class="card filters">
   <div class="f">
   <label for="category">{{ __('site.pr_type') }}</label>
