@@ -87,6 +87,11 @@
   .bz-checks { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:4px 12px; }
   .bz-checks label { font-weight:400; margin:4px 0; }
   .bz-checks input, .bz-svc input[type=checkbox] { width:auto; }
+  .bz-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.95rem; }
+  .bz-table th, .bz-table td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .bz-issue { border-top:1px solid var(--line); padding-top:8px; margin-top:8px; }
+  .bz-actions form { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .bz-actions input { width:auto; min-width:200px; }
   .pt-links { display:flex; gap:14px; flex-wrap:wrap; margin:8px 0 0; }
   @media (max-width: 720px) { .bz-svc { grid-template-columns:1fr; } }
   footer { border-top:1px solid var(--line); margin-top:40px; }
