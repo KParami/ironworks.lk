@@ -11,6 +11,7 @@ use App\Infrastructure\Scanning\FakeScanner;
 use App\Infrastructure\Scanning\MalwareScanner;
 use App\Infrastructure\Scanning\NullScanner;
 use App\Infrastructure\Sms\FakeSmsGateway;
+use App\Infrastructure\Sms\NotifyLkSmsGateway;
 use App\Infrastructure\Sms\NullSmsGateway;
 use App\Infrastructure\Sms\SmsGateway;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // SMS adapter (API-08). Only 'null' and 'fake' exist until a provider is approved (OD-10).
+        // SMS adapter (API-08). 'null' until a provider is chosen and approved (OD-10); 'notifylk' refuses to start without
+        // its three credentials.
         $this->app->singleton(SmsGateway::class, function () {
             return match (config('ironworks.sms.driver')) {
                 'null', null, '' => new NullSmsGateway,
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
                 'fake' => app()->environment(['local', 'testing'])
                     ? new FakeSmsGateway
                     : throw new InvalidArgumentException('The fake SMS driver is allowed only in local and testing environments.'),
+                'notifylk' => new NotifyLkSmsGateway((string) config('ironworks.sms.notifylk.user_id'), (string) config('ironworks.sms.notifylk.api_key'),
+                    (string) config('ironworks.sms.notifylk.sender_id')),
                 default => throw new InvalidArgumentException('Unknown SMS driver.'),
             };
         });
