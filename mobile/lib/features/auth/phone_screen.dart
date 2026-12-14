@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../core/app_state.dart';
 import '../../core/phone.dart';
+import '../../core/dev_server.dart';
 import '../../l10n/app_localizations.dart';
+import '../system/dev_server_screen.dart';
 import '../../ui/messages.dart';
 import 'otp_screen.dart';
 
@@ -87,6 +89,15 @@ class _PhoneScreenState extends State<PhoneScreen> {
             ),
             const SizedBox(height: 24),
             Text(t.safetyNote, style: Theme.of(context).textTheme.bodySmall),
+            if (DevServer.available) ...[
+              const SizedBox(height: 16),
+              TextButton.icon(
+                key: const Key('dev-server'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DevServerScreen())),
+                icon: const Icon(Icons.dns_outlined),
+                label: Text(t.devServerTitle),
+              ),
+            ],
           ],
         ),
       ),
