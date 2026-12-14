@@ -32,5 +32,9 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Tests never use a developer .env SMS/push choice (IW-108); tests that need the fake driver set it themselves. -->
+        <env name="IRONWORKS_SMS_DRIVER" value="null"/>
+        <env name="IRONWORKS_PUSH_DRIVER" value="null"/>
+        <env name="IRONWORKS_FILE_SCANNER" value="null"/>
     </php>
 </phpunit>

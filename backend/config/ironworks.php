@@ -66,7 +66,7 @@ return [
         'disk' => 'ironworks_files',
         // Malware scanner: 'null' = nothing is ever released from quarantine (safe default, production
         // until OD-12 is decided). 'fake' = local/testing only. A real adapter is added after OD-12.
-        'scanner' => env('IRONWORKS_FILE_SCANNER', 'null'),
+        'scanner' => env('IRONWORKS_FILE_SCANNER') ?: 'null',
         'upload_ttl_minutes' => 15,
         'download_ttl_seconds' => 300,           // T-07: signed links at most 5 minutes
         'max_bytes' => 20 * 1024 * 1024,
@@ -75,10 +75,12 @@ return [
         'intents_per_user_per_hour' => 60,
     ],
 
+    // Driver names: Laravel's env() turns the word null into PHP null, so an empty/"null" value is normalised to the
+    // string 'null' here (IW-108). Otherwise `X_DRIVER=null` in .env looked like a configured driver to some checks.
     'push' => [
         // null = nothing is sent (safe default). 'fcm' needs the owner's Firebase project (IW-104): project id and the path
         // of a service-account key file kept outside the web root and outside Git. 'fake' only in local/testing.
-        'driver' => env('IRONWORKS_PUSH_DRIVER', 'null'),
+        'driver' => env('IRONWORKS_PUSH_DRIVER') ?: 'null',
         'fcm_project' => env('IRONWORKS_FCM_PROJECT', ''),
         'fcm_credentials' => env('IRONWORKS_FCM_CREDENTIALS', ''),
     ],
@@ -86,7 +88,7 @@ return [
     'sms' => [
         // null = no provider (safe default). 'notifylk' (IW-105) only after the owner chooses the provider (OD-10) and
         // approves in writing; credentials live only in the server .env.
-        'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),
+        'driver' => env('IRONWORKS_SMS_DRIVER') ?: 'null',
         'notifylk' => [
             'user_id' => env('IRONWORKS_NOTIFYLK_USER_ID', ''),
             'api_key' => env('IRONWORKS_NOTIFYLK_API_KEY', ''),
