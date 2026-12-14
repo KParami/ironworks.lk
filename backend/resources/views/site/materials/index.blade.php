@@ -38,7 +38,7 @@
   <div class="grid">
   @foreach ($items as $p)
     <article class="card">
-      <div class="card-head"><span class="ill sm bg-hardware"><img src="/img/ill/hardware.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.materials.show', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
+      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-hardware"/></svg></span><h2><a href="{{ route('site.materials.show', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
       <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ \App\Support\Money::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>
       <p class="muted">{{ $p['category']['title'] }} · {{ $p['district']['name'] }}</p>

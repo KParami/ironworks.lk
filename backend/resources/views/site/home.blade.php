@@ -1,26 +1,35 @@
 @extends('site.layout')
+@section('full', '1')
 @section('content')
-{{-- Home (IW-050r, design canvas "WebHome"): search first, then the main categories with matching pictures. --}}
+{{-- Home (IW-050s): a serious marketplace look — search first, clear sections, real catalogue only. --}}
 <section class="hero" aria-labelledby="hero-title">
-  <div>
-    <h1 id="hero-title">{{ __('site.hero_title') }}</h1>
-    <p>{{ __('site.hero_body') }}</p>
-    <form class="hero-search" method="get" action="{{ route('site.providers') }}" role="search">
-      <label for="hero-q" class="skip">{{ __('site.home_search_label') }}</label>
-      <input id="hero-q" name="q" maxlength="100" placeholder="{{ __('site.home_search_ph') }}">
-      <button class="btn" type="submit">{{ __('site.home_search_btn') }}</button>
-    </form>
-    <div class="hero-actions">
-      @if ($siteUser)
-        <a class="btn ghost" href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>
-      @else
-        <a class="btn ghost" href="{{ route('site.sign-in') }}">{{ __('site.sign_in_cta') }}</a>
-      @endif
-      <span class="muted">{{ __('site.no_app_needed') }}</span>
+  <div class="container">
+    <div>
+      <span class="eyebrow">{{ __('site.home_eyebrow') }}</span>
+      <h1 id="hero-title">{{ __('site.hero_title') }}</h1>
+      <p class="lead">{{ __('site.hero_body') }}</p>
+      <form class="hero-search" method="get" action="{{ route('site.providers') }}" role="search">
+        <div class="hs"><svg class="ic"><use href="#i-search"/></svg>
+          <label for="hero-q" class="skip">{{ __('site.home_search_label') }}</label>
+          <input id="hero-q" name="q" maxlength="100" placeholder="{{ __('site.home_search_ph') }}"></div>
+        <div class="hs"><svg class="ic"><use href="#i-pin"/></svg>
+          <label for="hero-d" class="skip">{{ __('site.district') }}</label>
+          <select id="hero-d" name="district"><option value="">{{ __('site.home_all_island') }}</option>
+            @foreach ($districts as $code => $d)<option value="{{ $code }}">{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
+          </select></div>
+        <button class="btn" type="submit">{{ __('site.home_search_btn') }}</button>
+      </form>
+      <p class="hero-note">
+        @if ($siteUser)<a href="{{ route('site.account') }}">{{ __('site.my_account') }}</a>@else<a href="{{ route('site.sign-in') }}">{{ __('site.sign_in_cta') }}</a>@endif
+        <span>{{ __('site.no_app_needed') }}</span>
+      </p>
     </div>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    @foreach (['gates', 'roofing', 'welding', 'hardware', 'rental', 'labour'] as $art)<span><img src="/img/ill/{{ $art }}.svg" alt="" width="48" height="48"></span>@endforeach
+    <aside class="hero-panel" aria-label="{{ __('site.trust_title') }}">
+      <div class="hp"><span class="ibox"><svg class="ic"><use href="#i-shield"/></svg></span><div><strong>{{ __('site.hp_checked') }}</strong><span>{{ __('site.hp_checked_b') }}</span></div></div>
+      <div class="hp"><span class="ibox"><svg class="ic"><use href="#i-tag"/></svg></span><div><strong>{{ __('site.hp_prices') }}</strong><span>{{ __('site.hp_prices_b') }}</span></div></div>
+      <div class="hp"><span class="ibox"><svg class="ic"><use href="#i-lock"/></svg></span><div><strong>{{ __('site.hp_private') }}</strong><span>{{ __('site.hp_private_b') }}</span></div></div>
+      <div class="hp"><span class="ibox"><svg class="ic"><use href="#i-globe"/></svg></span><div><strong>{{ __('site.hp_lang') }}</strong><span>{{ __('site.hp_lang_b') }}</span></div></div>
+    </aside>
   </div>
 </section>
 
@@ -35,18 +44,27 @@
     ['providers', route('site.providers'), __('site.providers'), __('site.home_t_providers'), true],
   ], fn ($t) => $t[4]);
 @endphp
-<section aria-labelledby="cats-title">
-  <div class="section-head"><h2 id="cats-title">{{ __('site.home_cats_title') }}</h2><a href="{{ route('site.services') }}">{{ __('site.home_all_services') }}</a></div>
-  <div class="tiles">
-    @foreach ($tiles as [$art, $href, $label, $hint])
-      <a class="tile" href="{{ $href }}" id="tile-{{ $art }}"><span class="ill bg-{{ $art }}"><img src="/img/ill/{{ $art }}.svg" alt="" width="48" height="48"></span>{{ $label }}<small>{{ $hint }}</small></a>
-    @endforeach
-  </div>
-</section>
+<div class="container">
+  <section class="section" aria-labelledby="cats-title">
+    <div class="section-head"><div><p class="kicker">{{ __('site.home_cats_kicker') }}</p><h2 id="cats-title">{{ __('site.home_cats_title') }}</h2></div>
+      <a href="{{ route('site.services') }}">{{ __('site.home_all_services') }} →</a></div>
+    <div class="cats">
+      @foreach ($tiles as [$icon, $href, $label, $hint])
+        <a class="cat" href="{{ $href }}" id="tile-{{ $icon }}"><span class="ibox accent"><svg class="ic"><use href="#i-{{ $icon }}"/></svg></span>
+          <span><strong>{{ $label }}</strong><small>{{ $hint }}</small></span><svg class="ic go"><use href="#i-arrow"/></svg></a>
+      @endforeach
+    </div>
+  </section>
 
-@if ($ads !== [])
-  <section aria-label="{{ __('site.sponsored') }}">
-    <div class="section-head"><h2>{{ __('site.sponsored') }}</h2></div>
+  @if ($popular !== [])
+  <section class="section" aria-labelledby="pop-title">
+    <div class="section-head"><div><p class="kicker">{{ __('site.services') }}</p><h2 id="pop-title">{{ __('site.home_popular') }}</h2></div></div>
+    <div class="chips">@foreach ($popular as $c)<a href="{{ route('site.providers', ['category' => $c['code']]) }}">{{ $c['title'] }}</a>@endforeach</div>
+  </section>
+  @endif
+
+  @if ($ads !== [])
+  <section class="section" aria-label="{{ __('site.sponsored') }}">
     <div class="grid">
     @foreach ($ads as $ad)
       <article class="card">
@@ -54,31 +72,47 @@
           <img src="{{ route('api.v1.ads.creative', ['campaignId' => $ad['campaign_id']], false) }}" alt="{{ $ad['headline'] }}" width="{{ $ad['width'] }}" height="{{ $ad['height'] }}" loading="lazy">
           <p><span class="sponsored">{{ __('site.sponsored') }}</span></p>
           <h2>{{ $ad['headline'] }}</h2>
-          @if ($ad['body'] !== '')<p>{{ $ad['body'] }}</p>@endif
+          @if ($ad['body'] !== '')<p class="muted">{{ $ad['body'] }}</p>@endif
         @if ($ad['link_url'])</a>@else</div>@endif
       </article>
     @endforeach
     </div>
   </section>
-@endif
+  @endif
 
-<section aria-labelledby="how-title">
-  <div class="section-head"><h2 id="how-title">{{ __('site.home_how_title') }}</h2></div>
-  <div class="steps">
-    <div class="card step"><h3>{{ __('site.home_how_1') }}</h3><p class="muted">{{ __('site.home_how_1b') }}</p></div>
-    <div class="card step"><h3>{{ __('site.home_how_2') }}</h3><p class="muted">{{ __('site.home_how_2b') }}</p></div>
-    <div class="card step"><h3>{{ __('site.home_how_3') }}</h3><p class="muted">{{ __('site.home_how_3b') }}</p></div>
-  </div>
-</section>
+  <section class="section" aria-labelledby="how-title">
+    <div class="section-head"><div><p class="kicker">{{ __('site.home_how_kicker') }}</p><h2 id="how-title">{{ __('site.home_how_title') }}</h2></div></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><h3>{{ __('site.home_how_1') }}</h3><p>{{ __('site.home_how_1b') }}</p></div>
+      <div class="step"><span class="num">02</span><h3>{{ __('site.home_how_2') }}</h3><p>{{ __('site.home_how_2b') }}</p></div>
+      <div class="step"><span class="num">03</span><h3>{{ __('site.home_how_3') }}</h3><p>{{ __('site.home_how_3b') }}</p></div>
+    </div>
+  </section>
 
-<section class="trust" aria-label="{{ __('site.trust_title') }}">
-  <div class="card"><span class="ill bg-providers"><img src="/img/ill/providers.svg" alt="" width="48" height="48"></span><div><h2>{{ __('site.find_title') }}</h2><p class="muted">{{ __('site.find_body') }}</p></div></div>
-  <div class="card"><span class="ill bg-services"><img src="/img/ill/tools.svg" alt="" width="48" height="48"></span><div><h2>{{ __('site.offer_title') }}</h2><p class="muted">{{ __('site.offer_body') }}</p></div></div>
-  <div class="card"><span class="ill bg-quotes"><img src="/img/ill/quotes.svg" alt="" width="48" height="48"></span><div><h2>{{ __('site.trust_title') }}</h2><p class="muted">{{ __('site.trust_body') }}</p></div></div>
-</section>
+  <section class="section" aria-labelledby="sell-title">
+    <div class="split">
+      <div>
+        <p class="kicker">{{ __('site.home_sell_kicker') }}</p>
+        <h2 id="sell-title">{{ __('site.home_sell_title') }}</h2>
+        <p>{{ __('site.home_sell_body') }}</p>
+        <a class="btn" href="{{ $siteUser ? route('site.portal.start') : route('site.sign-in') }}" id="home-start-selling">{{ __('site.ss_title') }}</a>
+      </div>
+      <div class="side">
+        <ul>
+          <li><svg class="ic"><use href="#i-chat"/></svg>{{ __('site.home_sell_1') }}</li>
+          <li><svg class="ic"><use href="#i-store"/></svg>{{ __('site.home_sell_2') }}</li>
+          <li><svg class="ic"><use href="#i-invoice"/></svg>{{ __('site.home_sell_3') }}</li>
+          <li><svg class="ic"><use href="#i-shield"/></svg>{{ __('site.home_sell_4') }}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-<section class="band" aria-labelledby="sell-title">
-  <div><h2 id="sell-title">{{ __('site.home_sell_title') }}</h2><p class="muted">{{ __('site.home_sell_body') }}</p></div>
-  <a class="btn secondary" href="{{ $siteUser ? route('site.portal.start') : route('site.sign-in') }}" id="home-start-selling">{{ __('site.ss_title') }}</a>
-</section>
+  <section class="section trust" aria-label="{{ __('site.trust_title') }}">
+    <div class="t"><span class="ibox"><svg class="ic"><use href="#i-providers"/></svg></span><div><strong>{{ __('site.find_title') }}</strong><span>{{ __('site.find_body') }}</span></div></div>
+    <div class="t"><span class="ibox"><svg class="ic"><use href="#i-services"/></svg></span><div><strong>{{ __('site.offer_title') }}</strong><span>{{ __('site.offer_body') }}</span></div></div>
+    <div class="t"><span class="ibox"><svg class="ic"><use href="#i-shield"/></svg></span><div><strong>{{ __('site.trust_title') }}</strong><span>{{ __('site.trust_body') }}</span></div></div>
+    <div class="t"><span class="ibox"><svg class="ic"><use href="#i-globe"/></svg></span><div><strong>{{ __('site.hp_lang') }}</strong><span>{{ __('site.hp_lang_b') }}</span></div></div>
+  </section>
+</div>
 @endsection

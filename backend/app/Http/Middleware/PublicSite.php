@@ -75,7 +75,7 @@ class PublicSite
             $response = $next($request);
         }
 
-        $response->headers->set('Content-Security-Policy', "default-src 'none'; style-src 'nonce-{$nonce}'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+        $response->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'nonce-{$nonce}'; style-src 'nonce-{$nonce}'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
         $response->headers->set('Content-Language', App::getLocale());
         if ($robots !== 'index' || $response->getStatusCode() !== 200) {
             $response->headers->set('X-Robots-Tag', $robots === 'index' ? 'noindex, nofollow' : $robots);

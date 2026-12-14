@@ -42,7 +42,11 @@ class SiteController extends Controller
             $ads->record($ad['campaign_id'], 'impression', $request->ip().'|'.substr((string) $request->userAgent(), 0, 200));
         }
 
-        return view('site.home', ['ads' => $served]);
+        // Popular services: the first services of each family, in the reader's language (real catalogue, nothing invented).
+        $popular = collect(app(CategoryService::class)->tree(App::getLocale(), 'service_request'))
+            ->flatMap(fn (array $f) => array_slice($f['children'], 0, 2))->take(14)->values()->all();
+
+        return view('site.home', ['ads' => $served, 'popular' => $popular, 'districts' => SriLankaGeo::DISTRICTS]);
     }
 
     /** All service categories in the chosen language (IW-024, SUR-01). */
