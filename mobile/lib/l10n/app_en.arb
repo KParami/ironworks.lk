@@ -2591,5 +2591,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "adView": "View",
+  "homeSeeAll": "See all",
+  "homeFindSpecialist": "Find a specialist",
+  "homeSpecWelding": "Welding",
+  "homeSpecGates": "Gates and grilles",
+  "homeSpecRoofing": "Roofing",
+  "homeSpecSteel": "Steel buildings"
 }

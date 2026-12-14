@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
 
-/// Illustrated category icons (our own artwork in tools/design/illustrations.py, rendered to PNG; IW-110a).
-/// Every icon matches what it stands for — a gate for gates, a roof for roofing — never a random symbol.
+/// Category icon (IW-110f): one clean line icon per kind of work, in the colour of its tile — no cartoons.
+/// Every icon matches what it stands for (a fence for gates, a roof for roofing), never a random symbol.
 class Illustration extends StatelessWidget {
-  const Illustration(this.name, {super.key, this.size = 40});
+  const Illustration(this.name, {super.key, this.size = 40, this.color});
 
   final String name;
   final double size;
+  final Color? color;
 
   static const Set<String> names = {
     'bars', 'bolts', 'buildings', 'canopy', 'cement', 'doors', 'furniture', 'gas', 'gates', 'hardware', 'jobs', 'labour', 'more', 'paint',
@@ -16,31 +17,101 @@ class Illustration extends StatelessWidget {
     'welding',
   };
 
+  static const Map<String, IconData> icons = {
+    'bars': Icons.view_week_outlined,
+    'bolts': Icons.hardware_outlined,
+    'buildings': Icons.apartment_outlined,
+    'canopy': Icons.roofing_outlined,
+    'cement': Icons.foundation_outlined,
+    'doors': Icons.door_front_door_outlined,
+    'furniture': Icons.chair_outlined,
+    'gas': Icons.propane_tank_outlined,
+    'gates': Icons.fence_outlined,
+    'hardware': Icons.layers_outlined,
+    'jobs': Icons.work_outline,
+    'labour': Icons.engineering_outlined,
+    'more': Icons.grid_view_rounded,
+    'paint': Icons.format_paint_outlined,
+    'pipes': Icons.plumbing_outlined,
+    'property': Icons.warehouse_outlined,
+    'providers': Icons.groups_outlined,
+    'quotes': Icons.request_quote_outlined,
+    'rental': Icons.construction_outlined,
+    'repairs': Icons.build_outlined,
+    'roofing': Icons.roofing_outlined,
+    'services': Icons.handyman_outlined,
+    'sheets': Icons.layers_outlined,
+    'shutters': Icons.garage_outlined,
+    'stairs': Icons.stairs_outlined,
+    'tanks': Icons.water_drop_outlined,
+    'tools': Icons.hardware_outlined,
+    'welding': Icons.local_fire_department_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final file = names.contains(name) ? name : 'more';
-    return Image.asset(
-      'assets/ill/$file.png',
-      width: size,
-      height: size,
-      excludeFromSemantics: true,
-      errorBuilder: (context, error, stack) => Icon(Icons.category_outlined, size: size * 0.7, color: Brand.navy),
-    );
+    final key = names.contains(name) ? name : 'more';
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Icon(icons[key], size: size * 0.78, color: color ?? (dark ? Colors.white : iconColor(key)));
   }
 }
+
+/// Icon colour that goes with [tileColor] (dark enough on its tint: 4.5:1 or better).
+Color iconColor(String art) => _iconFg[art] ?? Brand.navy;
+
+const Map<String, Color> _iconFg = {
+  'services': Color(0xFFC2410C),
+  'welding': Color(0xFFC2410C),
+  'rental': Color(0xFFC2410C),
+  'tools': Color(0xFFC2410C),
+  'gates': Color(0xFF3730A3),
+  'bars': Color(0xFF3730A3),
+  'doors': Color(0xFF3730A3),
+  'shutters': Color(0xFF3730A3),
+  'providers': Color(0xFF3730A3),
+  'labour': Color(0xFF92400E),
+  'property': Color(0xFF92400E),
+  'furniture': Color(0xFF92400E),
+  'hardware': Color(0xFF15803D),
+  'sheets': Color(0xFF15803D),
+  'quotes': Color(0xFF15803D),
+  'cement': Color(0xFF15803D),
+  'roofing': Color(0xFF1D4ED8),
+  'canopy': Color(0xFF1D4ED8),
+  'tanks': Color(0xFF1D4ED8),
+  'pipes': Color(0xFF1D4ED8),
+  'jobs': Color(0xFFBE123C),
+  'paint': Color(0xFFBE123C),
+  'buildings': Color(0xFFBE123C),
+};
 
 /// Background colour behind an illustration tile.
 Color tileColor(String art) => _tileBg[art] ?? Brand.soft;
 
 const Map<String, Color> _tileBg = {
-  'services': Color(0xFFFFEFE5),
-  'hardware': Color(0xFFFFF3E2),
-  'rental': Color(0xFFFFF7D9),
-  'labour': Color(0xFFE9F1FF),
-  'property': Color(0xFFE8F6EE),
-  'jobs': Color(0xFFF6EDE3),
-  'quotes': Color(0xFFEAF6EE),
-  'providers': Color(0xFFE9F1FF),
+  'services': Color(0xFFFFF1E8),
+  'welding': Color(0xFFFFF1E8),
+  'rental': Color(0xFFFFF1E8),
+  'tools': Color(0xFFFFF1E8),
+  'gates': Color(0xFFEEF2FF),
+  'bars': Color(0xFFEEF2FF),
+  'doors': Color(0xFFEEF2FF),
+  'shutters': Color(0xFFEEF2FF),
+  'providers': Color(0xFFEEF2FF),
+  'labour': Color(0xFFFEF7E0),
+  'property': Color(0xFFFEF7E0),
+  'furniture': Color(0xFFFEF7E0),
+  'hardware': Color(0xFFE8F7EF),
+  'sheets': Color(0xFFE8F7EF),
+  'quotes': Color(0xFFE8F7EF),
+  'cement': Color(0xFFE8F7EF),
+  'roofing': Color(0xFFEAF2FF),
+  'canopy': Color(0xFFEAF2FF),
+  'tanks': Color(0xFFEAF2FF),
+  'pipes': Color(0xFFEAF2FF),
+  'jobs': Color(0xFFFDECEF),
+  'paint': Color(0xFFFDECEF),
+  'buildings': Color(0xFFFDECEF),
 };
 
 /// Picture for a service category code from the catalogue (A, A.13, C.12 …). Unknown codes use their family picture.
@@ -143,7 +214,7 @@ class CategoryTile extends StatelessWidget {
                   color: dark ? Theme.of(context).colorScheme.surfaceContainerHighest : (background ?? tileColor(art)),
                   borderRadius: BorderRadius.circular(Brand.tileRadius),
                 ),
-                child: Illustration(art, size: size * 0.66),
+                child: Illustration(art, size: size * 0.5),
               ),
               const SizedBox(height: 7),
               Text(
@@ -240,7 +311,7 @@ class ArtBadge extends StatelessWidget {
         color: dark ? Theme.of(context).colorScheme.surfaceContainerHighest : tileColor(art),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Illustration(art, size: size * 0.72),
+      child: Illustration(art, size: size * 0.6),
     );
   }
 }
