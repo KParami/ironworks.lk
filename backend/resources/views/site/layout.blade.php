@@ -96,6 +96,7 @@
   @media (max-width: 720px) { .bz-svc { grid-template-columns:1fr; } }
   footer { border-top:1px solid var(--line); margin-top:40px; }
   footer .bar { color:var(--ink); font-size:.9rem; display:block; }
+  .ss-roles { list-style:none; padding:0; margin:0; } .ss-roles li { display:flex; gap:12px; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid #E4E7EE; } .ss-roles form { margin:0; }
 </style>
 </head>
 <body>

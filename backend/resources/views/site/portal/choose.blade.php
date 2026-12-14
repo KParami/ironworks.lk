@@ -8,10 +8,10 @@
     <div class="card" id="portal-none">
       <h2>{{ __('site.pt_none_title') }}</h2>
       <p>{{ __('site.pt_none_body') }}</p>
-      <p><a href="{{ route('site.help') }}">{{ __('site.help') }}</a></p>
+      <p><a class="btn" href="{{ route('site.portal.start') }}" id="start-selling">{{ __('site.ss_title') }}</a> <a href="{{ route('site.help') }}">{{ __('site.help') }}</a></p>
     </div>
   @else
-    <p>{{ __('site.pt_choose_intro') }}</p>
+    <p>{{ __('site.pt_choose_intro') }} <a href="{{ route('site.portal.start') }}" id="start-selling">{{ __('site.ss_add_more') }}</a></p>
     @foreach ($profiles as $p)
       <div class="card pt-profile" id="profile-{{ $p['id'] }}">
         <h2>{{ $p['name'] }} <span class="pill">{{ $p['business'] ? __('site.pt_business') : __('site.pt_personal') }}</span>

@@ -45,6 +45,7 @@ use App\Http\Controllers\Site\SiteRequestController;
 use App\Http\Controllers\Site\SiteRfqController;
 use App\Http\Controllers\Site\SiteSafetyController;
 use App\Http\Controllers\Site\SiteSeoController;
+use App\Http\Controllers\Site\StartSellingController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -235,6 +236,9 @@ Route::middleware('site')->name('site.')->group(function () {
         // My business — seller pages on the website (IW-051a, SUR-04, ADD-92/93). One selling profile opens directly. Never indexed, never cached.
         Route::get('/my-business/choose', [PortalController::class, 'choose'])->name('portal.choose');
         Route::post('/my-business/choose', [PortalController::class, 'select'])->middleware('throttle:30,1')->name('portal.select');
+        // Start selling (IW-051j): add a selling role from the website.
+        Route::get('/my-business/start', [StartSellingController::class, 'show'])->name('portal.start');
+        Route::post('/my-business/start', [StartSellingController::class, 'add'])->middleware('throttle:20,60')->name('portal.start.add');
         Route::middleware('portal')->group(function () {
             Route::get('/my-business', [PortalController::class, 'home'])->name('portal.home');
             // Services (IW-051b): matching requests, quotes, messages, provider profile.
