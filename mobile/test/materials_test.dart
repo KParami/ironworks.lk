@@ -25,6 +25,7 @@ class MaterialsBackend {
   final Map<String, String?> idemKeys = {};
   String status = 'placed';
   String delivered = '0';
+  List<String>? compareIds;
 
   Map<String, dynamic> product() => {
         'id': 'p1', 'name': 'Steel box bar 1x1 inch', 'description': 'Mild steel box bar, 20 ft lengths.', 'source_locale': 'en',
@@ -32,6 +33,11 @@ class MaterialsBackend {
         'pricing': 'fixed', 'price': '2450.50', 'min_order': '2', 'stock_status': 'in_stock', 'available': '97.5',
         'district': {'code': 'LK-12', 'name': 'Gampaha'}, 'area': null, 'collect': true, 'delivery_fee': '1500.00', 'delivery_note': null,
         'supplier': {'actor_id': 's1', 'name': 'Silva Steel', 'verification': null},
+      };
+
+  Map<String, dynamic> product2() => {
+        ...product(), 'id': 'p2', 'name': 'Heavy box bar 1x1 inch', 'brand': null, 'pricing': 'quote', 'price': null, 'stock_status': 'ask', 'delivery_fee': null,
+        'supplier': {'actor_id': 's2', 'name': 'Perera Hardware', 'verification': null},
       };
 
   Map<String, dynamic> order() => {
@@ -67,7 +73,13 @@ class MaterialsBackend {
           case 'GET /api/v1/geo/districts':
             return jsonResponse({'data': [{'code': 'LK-1', 'districts': [{'code': 'LK-12', 'name': {'en': 'Gampaha', 'si': 'ගම්පහ', 'ta': 'கம்பஹா'}, 'open': true}]}]}, 200);
           case 'GET /api/v1/materials':
-            return jsonResponse({'data': [product()], 'meta': {'page': 1, 'last_page': 1, 'total': 1}}, 200);
+            return jsonResponse({'data': [product(), product2()], 'meta': {'page': 1, 'last_page': 1, 'total': 2}}, 200);
+          case 'GET /api/v1/materials/compare':
+            compareIds = req.url.queryParametersAll['ids[]'];
+            return jsonResponse({'data': [
+              {...product(), 'supplier': {...product()['supplier'] as Map, 'completed_orders': 12}},
+              {...product2(), 'supplier': {...product2()['supplier'] as Map, 'completed_orders': 0}},
+            ]}, 200);
           case 'GET /api/v1/materials/p1':
             return jsonResponse(product(), 200);
           case 'POST /api/v1/materials/p1/orders':
@@ -161,5 +173,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(b.bodies['POST /api/v1/material-orders/o1/deliveries'], {'quantity': '3'});
     expect(find.text('Handed over'), findsOneWidget);
+  });
+
+  testWidgets('customer ticks two products and compares them side by side', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final b = await start(tester);
+    await bringIntoView(tester, const Key('materials-link'));
+    await tester.tap(find.byKey(const Key('materials-link')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('mat-compare')), findsNothing);
+    await tester.tap(find.byKey(const Key('mat-cmp-p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('mat-compare')), findsNothing);   // one is not enough
+    await tester.tap(find.byKey(const Key('mat-cmp-p2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Compare (2)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('mat-compare')));
+    await tester.pumpAndSettle();
+    expect(b.compareIds, ['p1', 'p2']);
+    expect(find.byKey(const Key('mat-compare-table')), findsOneWidget);
+    expect(find.text('Lanwa'), findsOneWidget);
+    expect(find.text('LKR 1,500.00'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Perera Hardware'), findsOneWidget);
   });
 }

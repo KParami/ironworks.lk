@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'material_common.dart';
+import 'material_compare_screen.dart';
 import 'material_product_screen.dart';
 import 'material_rfq_screens.dart';
 
@@ -26,6 +27,9 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
   String _q = '';
   bool _inStock = false;
   String? _error;
+
+  /// Products ticked for comparison (IW-102), at most four, kept across searches.
+  final List<String> _compare = [];
 
   @override
   void initState() {
@@ -74,6 +78,15 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
     String dName(Map<String, dynamic> d) => ((d['name'] as Map?)?[locale] ?? (d['name'] as Map?)?['en'] ?? d['code']) as String;
     final items = _items;
     return Scaffold(
+      floatingActionButton: _compare.length < 2
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('mat-compare'),
+              icon: const Icon(Icons.compare_arrows),
+              label: Text(t.mcCompareCount(_compare.length)),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => MaterialCompareScreen(actorId: widget.actorId, ids: List.of(_compare)))),
+            ),
       appBar: AppBar(title: Text(t.buyMaterials), actions: [
         IconButton(
           key: const Key('mat-rfqs'),
@@ -135,7 +148,23 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                     productPrice(t, p),
                     stockStatusName(t, p['stock_status'] as String?),
                   ].where((s) => s.isNotEmpty).join(' · ')),
-                  trailing: (p['supplier'] as Map?)?['verification'] != null ? Icon(Icons.verified, semanticLabel: t.verifiedLabel) : null,
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if ((p['supplier'] as Map?)?['verification'] != null) Icon(Icons.verified, semanticLabel: t.verifiedLabel),
+                    Checkbox(
+                      key: Key('mat-cmp-${p['id']}'),
+                      semanticLabel: t.mcThis,
+                      value: _compare.contains(p['id']),
+                      onChanged: !_compare.contains(p['id']) && _compare.length >= 4
+                          ? null
+                          : (on) => setState(() {
+                                if (on == true) {
+                                  _compare.add(p['id'] as String);
+                                } else {
+                                  _compare.remove(p['id']);
+                                }
+                              }),
+                    ),
+                  ]),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialProductScreen(actorId: widget.actorId, productId: p['id'] as String))),
                 ),
               ),

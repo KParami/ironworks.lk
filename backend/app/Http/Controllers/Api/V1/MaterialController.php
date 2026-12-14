@@ -51,6 +51,15 @@ class MaterialController extends Controller
             'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
     }
 
+    /** Up to four products side by side (IW-102). */
+    public function compare(Request $request): JsonResponse
+    {
+        $d = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:4'], 'ids.*' => ['uuid']]);
+        [$items, $completed] = $this->materials->compare($d['ids']);
+
+        return response()->json(['data' => array_map(fn (MaterialProduct $p) => $this->present->compared($p, $this->l(), $completed), $items)]);
+    }
+
     public function show(string $productId): JsonResponse
     {
         return response()->json($this->present->product($this->materials->publicProduct($productId), $this->l()));

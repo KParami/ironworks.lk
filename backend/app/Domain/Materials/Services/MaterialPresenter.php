@@ -51,6 +51,20 @@ class MaterialPresenter
         return $out;
     }
 
+    /**
+     * A product for the compare view: the public fields plus the supplier's completed orders count.
+     *
+     * @param  array<string, int>  $completed
+     * @return array<string, mixed>
+     */
+    public function compared(MaterialProduct $p, string $locale, array $completed): array
+    {
+        $out = $this->product($p, $locale);
+        $out['supplier']['completed_orders'] = $completed[$p->actor_id] ?? 0;
+
+        return $out;
+    }
+
     /** @return array<string, mixed> */
     public function order(MaterialOrder $o, string $locale, string $viewer): array
     {
