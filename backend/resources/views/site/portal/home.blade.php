@@ -28,6 +28,10 @@
         @if ($sec['role'] === 'SERVICE_PROVIDER')
           <p class="pt-links" id="links-SERVICE_PROVIDER"><a href="{{ route('site.biz.requests') }}">{{ __('site.bz_requests') }}</a>
             <a href="{{ route('site.biz.quotes') }}">{{ __('site.bz_quotes') }}</a><a href="{{ route('site.biz.profile') }}">{{ __('site.bz_profile') }}</a></p>
+        @elseif ($sec['role'] === 'MATERIAL_SUPPLIER')
+          <p class="pt-links" id="links-MATERIAL_SUPPLIER"><a href="{{ route('site.biz.hw.products') }}">{{ __('site.hw_products') }}</a>
+            <a href="{{ route('site.biz.hw.orders') }}">{{ __('site.hw_orders') }}</a><a href="{{ route('site.biz.hw.boq') }}">{{ __('site.hw_boq') }}</a>
+            <a href="{{ route('site.biz.hw.boq.quotes') }}">{{ __('site.hw_boq_quotes') }}</a></p>
         @else
           <p class="muted">{{ __('site.pt_web_soon') }}</p>
         @endif
