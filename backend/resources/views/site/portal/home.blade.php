@@ -41,6 +41,9 @@
         @elseif ($sec['role'] === 'PROPERTY_PROVIDER')
           <p class="pt-links" id="links-PROPERTY_PROVIDER"><a href="{{ route('site.biz.pr.listings') }}">{{ __('site.prw_places') }}</a>
             <a href="{{ route('site.biz.pr.inquiries') }}">{{ __('site.prw_inquiries') }}</a><a href="{{ route('site.biz.pr.leases') }}">{{ __('site.prw_leases') }}</a></p>
+        @elseif ($sec['role'] === 'EMPLOYER')
+          <p class="pt-links" id="links-EMPLOYER"><a href="{{ route('site.biz.em.vacancies') }}">{{ __('site.emw_vacancies') }}</a>
+            <a href="{{ route('site.biz.em.vacancy.new') }}">{{ __('site.emw_new') }}</a></p>
         @else
           <p class="muted">{{ __('site.pt_web_soon') }}</p>
         @endif
