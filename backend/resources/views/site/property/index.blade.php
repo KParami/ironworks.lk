@@ -56,7 +56,8 @@
   <div class="grid">
   @foreach ($items as $l)
     <article class="card">
-      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-property"/></svg></span><h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2></div>
+      @include('site.partials.card-photo', ['href' => route('site.property.show', $l['id']), 'photo' => \App\Support\SiteIcons::sample('property', $loop->index)])
+      <div class="card-head"><h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2></div>
       <p class="muted">{{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
       <p>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</p>
       <p><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} / {{ __('site.pr_per_'.$l['price']['period']) }}@else{{ __('site.pr_per_negotiable') }}@endif</strong></p>
