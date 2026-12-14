@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Site\BusinessServicesController;
 use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\SiteContentController;
 use App\Http\Controllers\Site\SiteController;
@@ -229,6 +230,18 @@ Route::middleware('site')->name('site.')->group(function () {
         Route::post('/my-business/choose', [PortalController::class, 'select'])->middleware('throttle:30,1')->name('portal.select');
         Route::middleware('portal')->group(function () {
             Route::get('/my-business', [PortalController::class, 'home'])->name('portal.home');
+            // Services (IW-051b): matching requests, quotes, messages, provider profile.
+            Route::get('/my-business/requests', [BusinessServicesController::class, 'feed'])->name('biz.requests');
+            Route::get('/my-business/requests/{requestId}', [BusinessServicesController::class, 'request'])->whereUuid('requestId')->name('biz.request');
+            Route::post('/my-business/requests/{requestId}/quote', [BusinessServicesController::class, 'quote'])->whereUuid('requestId')->middleware('throttle:30,60')->name('biz.quote');
+            Route::get('/my-business/quotes', [BusinessServicesController::class, 'quotes'])->name('biz.quotes');
+            Route::post('/my-business/quotes/{quoteId}/withdraw', [BusinessServicesController::class, 'withdraw'])->whereUuid('quoteId')->middleware('throttle:30,1')->name('biz.quotes.withdraw');
+            Route::get('/my-business/quotes/{quoteId}/messages', [BusinessServicesController::class, 'thread'])->whereUuid('quoteId')->name('biz.quotes.thread');
+            Route::post('/my-business/quotes/{quoteId}/messages', [BusinessServicesController::class, 'send'])->whereUuid('quoteId')->middleware('throttle:60,1')->name('biz.quotes.send');
+            Route::get('/my-business/profile', [BusinessServicesController::class, 'profile'])->name('biz.profile');
+            Route::post('/my-business/profile', [BusinessServicesController::class, 'saveProfile'])->middleware('throttle:30,1')->name('biz.profile.save');
+            Route::post('/my-business/profile/services', [BusinessServicesController::class, 'saveServices'])->middleware('throttle:30,1')->name('biz.profile.services');
+            Route::post('/my-business/profile/areas', [BusinessServicesController::class, 'saveAreas'])->middleware('throttle:30,1')->name('biz.profile.areas');
         });
         Route::get('/policies', [SiteContentController::class, 'pending'])->name('policies');
         Route::post('/policies', [SiteContentController::class, 'accept'])->middleware('throttle:30,1')->name('policies.accept');

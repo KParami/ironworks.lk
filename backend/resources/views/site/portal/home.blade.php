@@ -25,7 +25,12 @@
             <div class="pt-stat" id="stat-{{ $st['key'] }}"><dt>{{ __('site.pt_st_'.$st['key']) }}</dt><dd>{{ $st['n'] ?? '—' }}</dd></div>
           @endforeach
         </dl>
-        <p class="muted">{{ __('site.pt_web_soon') }}</p>
+        @if ($sec['role'] === 'SERVICE_PROVIDER')
+          <p class="pt-links" id="links-SERVICE_PROVIDER"><a href="{{ route('site.biz.requests') }}">{{ __('site.bz_requests') }}</a>
+            <a href="{{ route('site.biz.quotes') }}">{{ __('site.bz_quotes') }}</a><a href="{{ route('site.biz.profile') }}">{{ __('site.bz_profile') }}</a></p>
+        @else
+          <p class="muted">{{ __('site.pt_web_soon') }}</p>
+        @endif
       @endif
     </section>
   @endforeach
