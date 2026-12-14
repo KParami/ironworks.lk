@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Services\CategoryService;
+use App\Domain\Staff\Support\StaffPermission;
 use App\Http\Controllers\Admin\Concerns\HandlesDomainErrors;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/** Service categories (IW-024): titles and search words in en/si/ta, on/off, translation review. Codes never change. */
+/** Service categories (IW-024): titles and search words in en/si/ta, on/off, translation review, display order (IW-107). Codes never change. */
 class CategoryController extends Controller
 {
     use HandlesDomainErrors;
@@ -24,7 +25,8 @@ class CategoryController extends Controller
                 ->orWhereRaw('title::text ILIKE ?', ['%'.addcslashes($q, '%_\\').'%'])))])->get();
 
         return view('admin.categories.index', ['families' => $families, 'q' => $q,
-            'toReview' => Category::query()->where('titles_reviewed', false)->count()]);
+            'toReview' => Category::query()->where('titles_reviewed', false)->count(),
+            'canOrder' => Auth::guard('staff')->user()?->hasPermission(StaffPermission::ContentPublish) ?? false]);
     }
 
     public function edit(string $categoryId): View
@@ -53,5 +55,12 @@ class CategoryController extends Controller
         return $this->attempt(fn () => $categories->update(Auth::guard('staff')->user(), $c, [
             'title' => $title, 'synonyms' => $syn, 'enabled' => (bool) $data['enabled'], 'titles_reviewed' => (bool) $data['titles_reviewed'],
         ]), __('admin.categories.saved'));
+    }
+
+    public function move(string $categoryId, string $direction, CategoryService $categories): RedirectResponse
+    {
+        $c = Category::query()->find($categoryId) ?? abort(404);
+
+        return $this->attempt(fn () => $categories->move(Auth::guard('staff')->user(), $c, $direction), __('admin.categories.moved'));
     }
 }

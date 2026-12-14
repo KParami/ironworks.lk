@@ -768,6 +768,11 @@ return [
         'title_in' => 'Title — :lang',
         'synonyms_in' => 'Search words — :lang',
         'saved' => 'Category saved.',
+        'order' => 'Order',
+        'move_up' => 'Move up',
+        'move_down' => 'Move down',
+        'moved' => 'Order changed. The app and website show the new order now.',
+        'order_help' => 'Use ▲ ▼ to set the order people see: families on the Services screen, and sub-categories inside each family.',
     ],
     'providers' => [
         'intro' => 'Public provider profiles. A profile is shown only when it is published, has services and districts, the provider role is active and it is not hidden. Hide a profile that breaks the rules; the provider sees the reason.',

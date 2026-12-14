@@ -38,6 +38,8 @@ class CategoryImporter
 
                     continue;
                 }
+                // Staff set the display order in the admin console (IW-107); a re-import never resets it.
+                unset($seed['sort_order']);
                 $existing->forceFill($seed);
                 if (! $existing->titles_edited) {
                     $existing->title = $r['title'];

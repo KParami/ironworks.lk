@@ -8,6 +8,7 @@ use App\Domain\Staff\Models\StaffUser;
 use App\Domain\Staff\Support\StaffPermission;
 use App\Support\Api\DomainException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /** Category tree for people (enabled only) and staff edits (IW-024). */
 class CategoryService
@@ -54,5 +55,46 @@ class CategoryService
         $this->audit->record('category.updated', $staff, $c, ['code' => $c->code, 'before' => $before, 'after' => $c->only(array_keys($before))]);
 
         return $c;
+    }
+
+    /**
+     * Move a family or a sub-category one place up or down among its siblings (IW-107). The order is what people see
+     * in the app and on the website (families on Services, sub-categories inside a family). Same rights and step-up as
+     * other category edits; recorded in the audit log.
+     */
+    public function move(StaffUser $staff, Category $c, string $direction): Category
+    {
+        if (! $staff->hasPermission(StaffPermission::ContentPublish)) {
+            throw new DomainException('auth.forbidden', 403);
+        }
+        if (! in_array($direction, ['up', 'down'], true)) {
+            throw new DomainException('validation.failed', 422);
+        }
+
+        return DB::transaction(function () use ($staff, $c, $direction) {
+            // Lock the siblings so two editors cannot interleave moves.
+            $siblings = Category::query()->lockForUpdate()
+                ->when($c->parent_id === null, fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->where('parent_id', $c->parent_id))
+                ->orderBy('sort_order')->orderBy('code')->get()->values();
+            $i = $siblings->search(fn (Category $s) => $s->id === $c->id);
+            $j = $direction === 'up' ? $i - 1 : $i + 1;
+            if ($i === false || $j < 0 || $j >= $siblings->count()) {
+                return $c; // already first/last: nothing to do
+            }
+            $before = $siblings->pluck('code')->all();
+            $order = $siblings->all();
+            [$order[$i], $order[$j]] = [$order[$j], $order[$i]];
+            // Renumber 10, 20, 30… so later moves never meet equal numbers.
+            foreach ($order as $n => $s) {
+                $want = ($n + 1) * 10;
+                if ($s->sort_order !== $want) {
+                    $s->forceFill(['sort_order' => $want])->save();
+                }
+            }
+            $this->audit->record('category.reordered', $staff, $c, ['code' => $c->code, 'direction' => $direction,
+                'before' => $before, 'after' => array_map(fn (Category $s) => $s->code, $order)]);
+
+            return $c->refresh();
+        });
     }
 }
