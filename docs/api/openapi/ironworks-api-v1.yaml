@@ -200,6 +200,22 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /me/push-token:
+    put:
+      tags: [Account]
+      operationId: setPushToken
+      description: "The app reports this phone's current push token, or null to stop pushes (IW-104). Applies to the device of the current session; a token is moved off any other device. Stored encrypted, never returned. 409 device.unknown when the session has no device."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [token], properties: {token: {type: [string, 'null'], minLength: 20, maxLength: 4096}}}
+      responses:
+        '204': {description: Saved}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
   /me/sessions:
     get:
       tags: [Me]

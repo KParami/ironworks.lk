@@ -75,6 +75,14 @@ return [
         'intents_per_user_per_hour' => 60,
     ],
 
+    'push' => [
+        // null = nothing is sent (safe default). 'fcm' needs the owner's Firebase project (IW-104): project id and the path
+        // of a service-account key file kept outside the web root and outside Git. 'fake' only in local/testing.
+        'driver' => env('IRONWORKS_PUSH_DRIVER', 'null'),
+        'fcm_project' => env('IRONWORKS_FCM_PROJECT', ''),
+        'fcm_credentials' => env('IRONWORKS_FCM_CREDENTIALS', ''),
+    ],
+
     'sms' => [
         // null = no provider (safe default). A real provider adapter is added after OD-10.
         'driver' => env('IRONWORKS_SMS_DRIVER', 'null'),

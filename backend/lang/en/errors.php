@@ -12,6 +12,9 @@ return [
     'payload_too_large' => 'The file or request is too large.',
     'unsupported_media_type' => 'This file type is not allowed.',
     'service_unavailable' => 'The service is temporarily unavailable. Please try again soon.',
+    'device' => [
+        'unknown' => 'This sign-in has no phone record. Sign out and sign in again.',
+    ],
     'auth' => [
         'reauth_required' => 'For your security, sign in again and then repeat this request.',
         'unauthenticated' => 'Please sign in to continue.',

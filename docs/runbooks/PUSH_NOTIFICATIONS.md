@@ -1,0 +1,30 @@
+# Push notifications (IW-104)
+
+**Status: built, switched off.** `IRONWORKS_PUSH_DRIVER=null` (default) sends nothing. Turning it on needs the owner's
+written approval and a Firebase project (owner item "Firebase").
+
+## What is sent
+- One push per in-app notification, to the phones of the people who may see that profile's notifications
+  (the person; for a business, active members allowed to view activity), only phones still signed in and seen in the
+  last 90 days.
+- The text is generic and in the phone's language (`lang/*/push.php`), e.g. "You have a new message." —
+  never names, amounts, addresses or message text (lock screens are visible to others).
+- Data: `kind`, `notification_id`, `actor_id` only. Read notifications are not pushed.
+- A token the provider reports as unregistered is deleted. Sign-out stops pushes to that phone.
+
+## Switching on (after approval) — owner steps, Claude helps
+1. Create the Firebase project (owner's Google account). Add the Android app `lk.ironworks.app`.
+2. Create a service-account key with the *Firebase Cloud Messaging API* role. Download the JSON **once**.
+3. Put the JSON on the server **outside the web root and outside Git**, readable only by the PHP user, e.g.
+   `/home/<user>/secrets/fcm.json` (`chmod 600`). Never email it, never commit it, never paste it into an AI prompt.
+4. Server `.env`: `IRONWORKS_PUSH_DRIVER=fcm`, `IRONWORKS_FCM_PROJECT=<project id>`,
+   `IRONWORKS_FCM_CREDENTIALS=/home/<user>/secrets/fcm.json`. If the file is missing or invalid the app refuses to
+   start (fail closed) instead of silently not sending.
+5. A queue worker must run (the same one that scans uploads), e.g. host cron every minute:
+   `php artisan queue:work --stop-when-empty --max-time=50`.
+6. The app side (Firebase Messaging in Flutter, permission prompt, `PUT /api/v1/me/push-token`) is added in a separate
+   ticket once the project exists; until then no phone has a token.
+
+## Check
+- `php artisan test --filter=PushTest` (no network, fake adapter and a throwaway test key).
+- After switching on: send yourself a message from a second test account; the phone shows the generic text.
