@@ -1,0 +1,40 @@
+@extends('site.layout')
+@section('title', __('site.pt_title'))
+@section('noindex', '1')
+@section('content')
+<div class="pt-head">
+  <div>
+    <p class="muted pt-kicker">{{ __('site.pt_title') }}</p>
+    <h1>{{ $profileName }} <span class="pill">{{ $business ? __('site.pt_business') : __('site.pt_personal') }}</span></h1>
+  </div>
+  @if ($otherProfiles)<a class="btn secondary" href="{{ route('site.portal.choose') }}">{{ __('site.pt_switch') }}</a>@endif
+</div>
+@if ($suspended)<div class="notice" role="status">{{ __('site.pt_suspended') }}</div>@endif
+
+<div class="pt-grid">
+  @foreach ($sections as $sec)
+    <section class="card pt-section" id="section-{{ $sec['role'] }}" aria-labelledby="h-{{ $sec['role'] }}">
+      <h2 id="h-{{ $sec['role'] }}">{{ __('site.pt_role_'.$sec['role']) }}</h2>
+      <p class="{{ $sec['status'] === 'active' ? 'status' : 'muted' }}">{{ __('site.pt_status_'.$sec['status']) }}</p>
+      @if ($sec['status'] !== 'active')<p class="muted">{{ __('site.pt_pending_body') }}</p>@endif
+      @if (! $sec['on'])
+        <p class="muted" id="off-{{ $sec['role'] }}">{{ __('site.pt_module_off') }}</p>
+      @else
+        <dl class="pt-stats">
+          @foreach ($sec['stats'] as $st)
+            <div class="pt-stat" id="stat-{{ $st['key'] }}"><dt>{{ __('site.pt_st_'.$st['key']) }}</dt><dd>{{ $st['n'] ?? '—' }}</dd></div>
+          @endforeach
+        </dl>
+        <p class="muted">{{ __('site.pt_web_soon') }}</p>
+      @endif
+    </section>
+  @endforeach
+  @if ($unpaid !== null)
+    <section class="card pt-section" id="section-billing" aria-labelledby="h-billing">
+      <h2 id="h-billing">{{ __('site.pt_billing') }}</h2>
+      <dl class="pt-stats"><div class="pt-stat" id="stat-unpaid_invoices"><dt>{{ __('site.pt_st_unpaid_invoices') }}</dt><dd>{{ $unpaid }}</dd></div></dl>
+      <p class="muted">{{ __('site.pt_web_soon') }}</p>
+    </section>
+  @endif
+</div>
+@endsection

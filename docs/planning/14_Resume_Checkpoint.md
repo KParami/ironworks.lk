@@ -15,11 +15,14 @@ Updated: 2026-12-13. Keep this short; update it in every PR.
 - Payments: bank transfer, cash deposit, LankaQR only.
 
 ## Next tickets, in order
-1. ~~Property listings part 1~~ done (backend, app, website). Part 2 later: photos (OD-12), map, saved searches, compare.
-2. ~~Lease~~ done (backend, app, website). Lease terms are published in the admin (legal kind `lease_terms`).
-3. **Employment** (EMPLOYER/WORKER): new module switch, default off; OD-14 open.
-4. **Report / Block** (trust & safety) across all modules.
-5. Later: materials part 2 (RFQ/BOQ), labour part 2 (certificates, QR check-in), photos for rentals/materials (OD-12), SEO/sitemap, push/SMS adapters, deploy/backup, design pass.
+Owner 2026-12-14: "වෙබ් එකෙත් අඩුපාඩු ඔක්කොම හදන්න" — complete the website (seller side) after the design canvas
+(https://claude.ai/artifact/KPo9wg4BcAygW3EVJFTp46 — mobile, website home, admin dashboard, admin category order).
+1. **IW-051a** seller portal core (`/portal`, ADR-020) — in review.
+2. IW-051b services (feed, quotes, messages, provider profile/services/areas) · 051c hardware supplier (products, stock, orders,
+   BOQ quotes) · 051d machine hire · 051e labour supply · 051f warehouse rent/lease · 051g employer · 051h ads + billing.
+3. IW-107 admin: category order (▲▼, family tiles, maker-checker) — owner asked if order can be set from the backend.
+4. IW-050r website visual pass to match the canvas; then the Flutter design pass.
+5. Later: web role onboarding/verification, deploy/backup scripts (no run without approval).
 
 ## How each ticket runs (unchanged)
 Branch `feature/IW-0xx-name` → contract (OpenAPI) → migration with `down()` → domain service → thin controllers → en/si/ta strings

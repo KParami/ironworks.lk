@@ -16,3 +16,4 @@ One file per decision. Never edit an accepted ADR's decision; write a new ADR th
 - [ADR-012](ADR-012.md) — PostgreSQL full-text + trigram + reviewed alias dictionary for search
 - [ADR-013](ADR-013.md) — Billing adapters in sandbox; live billing behind a flag
 - [ADR-014](ADR-014.md) — Polling + push for chat in R1
+- [ADR-020](ADR-020.md) — Seller portal under /portal on the website host
