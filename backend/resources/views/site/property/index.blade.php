@@ -57,7 +57,7 @@
   <div class="grid">
   @foreach ($items as $l)
     <article class="card">
-      <div class="card-head"><span class="ill sm bg-property"><img src="/img/ill/property.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2></div>
+      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-property"/></svg></span><h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2></div>
       <p class="muted">{{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
       <p>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</p>
       <p><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} / {{ __('site.pr_per_'.$l['price']['period']) }}@else{{ __('site.pr_per_negotiable') }}@endif</strong></p>

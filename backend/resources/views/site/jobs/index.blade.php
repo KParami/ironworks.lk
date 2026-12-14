@@ -37,7 +37,7 @@
   <div class="grid">
   @foreach ($items as $v)
     <article class="card">
-      <div class="card-head"><span class="ill sm bg-jobs"><img src="/img/ill/jobs.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.jobs.show', $v['id']) }}">{{ $v['title'] }}</a></h2></div>
+      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-jobs"/></svg></span><h2><a href="{{ route('site.jobs.show', $v['id']) }}">{{ $v['title'] }}</a></h2></div>
       <p class="muted">{{ $v['employer']['name'] }}@if ($v['employer']['verification']) · <span class="sponsored">✓ {{ __('site.jb_verified') }}</span>@endif</p>
       <p>{{ $v['town'] }}, {{ $v['district']['name'] }} · {{ __('site.jb_t_'.$v['employment_type']) }}</p>
       <p><strong>@include('site.jobs._pay', ['v' => $v])</strong></p>

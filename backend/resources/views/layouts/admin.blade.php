@@ -6,116 +6,199 @@
 <meta name="robots" content="noindex, nofollow">
 <title>@yield('title') · {{ __('admin.console') }}</title>
 <style nonce="{{ $cspNonce ?? '' }}">
-  :root { --ink:#1b1f24; --muted:#5b6470; --line:#d7dce2; --brand:#1f4e79; --bg:#f4f6f8; --danger:#a1271b; --ok:#1f6f3f; }
+  /* Admin console (IW-050s): sidebar dashboard, same navy/orange look as the website. */
+  :root { --ink:#0F172A; --muted:#5B6576; --line:#E3E7ED; --brand:#0F1B2D; --accent:#C2410C; --orange:#EA580C; --bg:#F4F6F9; --soft:#F1F4F8; --danger:#B42318; --ok:#067647; }
   * { box-sizing: border-box; }
-  body { margin:0; font: 16px/1.5 system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--brand); color:#fff; padding:12px 20px; display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-  header a, header button { color:#fff; }
-  .brand { font-weight:700; letter-spacing:.5px; }
-  .langs a { margin-left:10px; }
-  form.inline { display:inline; margin-left:10px; }
-  .move form.inline { margin-left:4px; } .move button { padding:2px 9px; min-width:32px; } .move button:disabled { opacity:.35; cursor:default; }
-  main { max-width:720px; margin:32px auto; padding:0 16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:16px; }
-  h1 { font-size:1.4rem; margin:0 0 12px; }
-  label { display:block; font-weight:600; margin:14px 0 6px; }
-  input { width:100%; padding:12px; font-size:1rem; border:1px solid var(--line); border-radius:8px; }
-  input:focus, button:focus, a:focus { outline:3px solid #f2b705; outline-offset:2px; }
-  button.primary { margin-top:18px; min-height:48px; padding:0 22px; background:var(--brand); color:#fff; border:0; border-radius:8px; font-size:1rem; cursor:pointer; }
-  button.link { background:none; border:0; text-decoration:underline; cursor:pointer; font:inherit; }
+  body { margin:0; font: 15px/1.55 Inter, "Segoe UI", system-ui, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Nirmala UI", sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); }
+  .shell { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
+  .sidebar { background:var(--brand); color:#AAB4C3; padding:18px 12px 28px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .sb-brand { display:flex; gap:10px; align-items:center; color:#fff; font-weight:800; padding:4px 8px 14px; text-decoration:none; }
+  .sb-brand b { width:34px; height:34px; border-radius:9px; background:var(--orange); display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; color:#fff; flex-shrink:0; }
+  .sb-brand small { display:block; font-weight:500; color:#8794A8; font-size:.75rem; }
+  .sb-group { margin-top:14px; }
+  .sb-group h2 { font-size:.68rem; letter-spacing:1.1px; text-transform:uppercase; color:#6B7A90; margin:0 0 4px 10px; font-weight:700; }
+  .sidebar a.sb { display:flex; align-items:center; gap:10px; color:#C7CFDB; text-decoration:none; padding:7px 10px; border-radius:8px; font-size:.9rem; font-weight:500; }
+  .sidebar a.sb:hover { background:rgba(255,255,255,.06); color:#fff; }
+  .sidebar a.sb[aria-current="page"] { background:rgba(234,88,12,.18); color:#fff; box-shadow:inset 3px 0 0 var(--orange); }
+  .sidebar a.sb::before { content:""; width:5px; height:5px; border-radius:3px; background:currentColor; opacity:.5; }
+  .topbar { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; justify-content:space-between; padding:0 28px; min-height:60px; position:sticky; top:0; z-index:5; }
+  .topbar .crumb { font-weight:700; font-size:1rem; }
+  .topbar .right { display:flex; gap:14px; align-items:center; }
+  .langs { display:inline-flex; gap:2px; background:var(--soft); border-radius:8px; padding:3px; }
+  .langs a { text-decoration:none; color:var(--ink); font-size:.8rem; font-weight:600; padding:3px 8px; border-radius:6px; }
+  .who { display:flex; gap:8px; align-items:center; font-weight:600; font-size:.9rem; }
+  .who i { width:30px; height:30px; border-radius:15px; background:var(--brand); color:#fff; font-style:normal; display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; }
+  .content { padding:28px; min-width:0; }
+  main { max-width:760px; }
+  main.wide { max-width:1240px; }
+  .guest { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:radial-gradient(800px 400px at 80% -10%, rgba(234,88,12,.25), transparent 60%), var(--brand); }
+  .guest .sb-brand { font-size:1.15rem; padding-bottom:20px; }
+  .guest main { width:100%; max-width:440px; margin:0; }
+  .guest .langs { background:rgba(255,255,255,.08); margin-top:18px; } .guest .langs a { color:#C7CFDB; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:16px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+  h1 { font-size:1.5rem; margin:0 0 14px; letter-spacing:-.4px; font-weight:800; }
+  label { display:block; font-weight:600; margin:14px 0 6px; font-size:.9rem; }
+  input, select, textarea { width:100%; padding:10px 12px; font-size:.97rem; border:1px solid #CBD5E1; border-radius:9px; font-family:inherit; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(15,27,45,.12); }
+  button:focus-visible, a:focus-visible { outline:3px solid #F2B705; outline-offset:2px; }
+  input[type=checkbox], input[type=radio] { width:auto; accent-color:var(--accent); }
+  button { font-family:inherit; }
+  main button:not(.link):not(.iw-btn) { min-height:38px; padding:0 14px; background:var(--brand); color:#fff; border:0; border-radius:8px; font-weight:600; font-size:.92rem; cursor:pointer; }
+  main button:not(.link):not(.iw-btn):hover { filter:brightness(1.15); }
+  main button:disabled { opacity:.45; cursor:default; }
+  button.primary { margin-top:18px; min-height:44px; padding:0 20px; background:var(--accent); color:#fff; border:0; border-radius:9px; font-size:.95rem; font-weight:700; cursor:pointer; }
+  button.primary:hover { filter:brightness(.94); }
+  button.link { background:none; border:0; text-decoration:underline; cursor:pointer; font:inherit; color:var(--accent); padding:0; }
   .error { color:var(--danger); margin-top:8px; }
-  .status { color:var(--ok); }
+  .status { color:var(--ok); background:#ECFDF3; border:1px solid #ABEFC6; border-radius:10px; padding:10px 14px; }
+  .status.iw-flash-done { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .muted { color:var(--muted); }
   code.key { font-size:1.2rem; letter-spacing:2px; word-break:break-all; }
-  nav.side { max-width:1100px; margin:16px auto 0; padding:0 16px; display:flex; gap:16px; flex-wrap:wrap; }
-  nav.side a { padding:6px 10px; border-radius:6px; text-decoration:none; color:var(--brand); border:1px solid var(--line); background:#fff; }
-  nav.side a[aria-current="page"] { background:var(--brand); color:#fff; }
-  main.wide { max-width:1100px; }
-  table { width:100%; border-collapse:collapse; background:#fff; }
-  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { font-size:.9rem; color:var(--muted); }
-  .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#e8eef5; font-size:.85rem; margin:2px; }
+  form.inline { display:inline; margin-left:10px; }
+  .move form.inline { margin-left:4px; } .move { white-space:nowrap; } main .move button:not(.link):not(.iw-btn) { padding:2px 9px; min-width:32px; min-height:30px; background:var(--soft); color:var(--ink); border:1px solid var(--line); } .move button:disabled { opacity:.35; cursor:default; }
+  table { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  th { font-size:.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; background:#F8FAFC; font-weight:700; }
+  tbody tr:hover td { background:#FAFBFC; }
+  .card table { border:0; border-radius:0; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; background:#EEF2F7; font-size:.8rem; font-weight:600; margin:2px; }
   .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
   .row > * { flex:1 1 180px; }
-  select, textarea { width:100%; padding:10px; font-size:1rem; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
   .pager { margin-top:12px; }
   .prewrap { white-space:pre-wrap; overflow-wrap:anywhere; }
   label.inline-check { display:inline-flex; gap:6px; align-items:center; font-weight:400; margin:4px 14px 4px 0; }
   label.inline-check input { width:auto; }
   ul.codes { columns:2; font-family:ui-monospace, monospace; font-size:1.05rem; }
+  /* Dashboard */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; margin-bottom:18px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; text-decoration:none; color:var(--ink); display:block; }
+  a.kpi:hover { border-color:#CBD5E1; box-shadow:0 10px 24px -14px rgba(15,23,42,.3); }
+  .kpi span { display:block; color:var(--muted); font-size:.84rem; font-weight:600; }
+  .kpi strong { display:block; font-size:2rem; letter-spacing:-1px; margin-top:4px; }
+  .kpi.hot strong { color:var(--accent); }
+  .dash { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+  .chart { display:flex; align-items:flex-end; gap:8px; height:190px; padding-top:10px; }
+  .chart .bar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; }
+  .chart .bar i { display:block; width:100%; max-width:28px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg, #F97316, #C2410C); min-height:3px; }
+  .chart i.h0 { height:2%; } .chart i.h5 { height:5%; } .chart i.h10 { height:10%; } .chart i.h15 { height:15%; } .chart i.h20 { height:20%; } .chart i.h25 { height:25%; } .chart i.h30 { height:30%; } .chart i.h35 { height:35%; } .chart i.h40 { height:40%; } .chart i.h45 { height:45%; } .chart i.h50 { height:50%; } .chart i.h55 { height:55%; } .chart i.h60 { height:60%; } .chart i.h65 { height:65%; } .chart i.h70 { height:70%; } .chart i.h75 { height:75%; }
+  .chart .bar b { font-size:.75rem; }
+  .chart .bar small { font-size:.66rem; color:var(--muted); white-space:nowrap; }
+  @media (max-width: 1000px) { .shell { grid-template-columns:1fr; } .sidebar { position:static; height:auto; } .dash { grid-template-columns:1fr; } .content { padding:18px; } .topbar { padding:0 18px; } }
+  /* Popups (public/js/iw-ui.js) */
+  .iw-backdrop { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; transition:opacity .16s; }
+  .iw-backdrop.iw-show { opacity:1; }
+  .iw-dialog { width:100%; max-width:430px; background:#fff; border-radius:18px; padding:30px 28px 22px; text-align:center; box-shadow:0 30px 70px -20px rgba(0,0,0,.45); transform:scale(.94); transition:transform .16s; }
+  .iw-show .iw-dialog { transform:scale(1); }
+  .iw-icon svg { width:66px; height:66px; fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .iw-success .iw-icon svg { stroke:#12B76A; } .iw-error .iw-icon svg { stroke:#F04438; } .iw-warning .iw-icon svg { stroke:#F79009; } .iw-info .iw-icon svg { stroke:#2E90FA; }
+  .iw-icon svg circle:first-child { stroke-opacity:.25; }
+  .iw-title { font-size:1.3rem; margin:12px 0 6px; }
+  .iw-text { color:var(--muted); margin:0; white-space:pre-line; }
+  .iw-actions { display:flex; gap:10px; justify-content:center; margin-top:22px; }
+  .iw-btn { min-height:42px; padding:0 22px; border-radius:9px; border:0; font:inherit; font-weight:700; cursor:pointer; }
+  .iw-btn-ok { background:var(--accent); color:#fff; }
+  .iw-warning .iw-btn-ok { background:#B42318; }
+  .iw-btn-cancel { background:var(--soft); color:var(--ink); }
+  .iw-toasts { position:fixed; top:72px; right:16px; z-index:60; display:flex; flex-direction:column; gap:10px; max-width:380px; }
+  .iw-toast { display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-left:4px solid #12B76A; border-radius:12px; padding:12px 12px 12px 14px; box-shadow:0 12px 32px -12px rgba(15,23,42,.3); transform:translateX(20px); opacity:0; transition:all .2s; }
+  .iw-toast.iw-show { transform:none; opacity:1; }
+  .iw-toast.iw-error { border-left-color:#F04438; }
+  .iw-toast-icon svg { width:22px; height:22px; fill:none; stroke-width:4; stroke-linecap:round; stroke:#12B76A; }
+  .iw-toast.iw-error .iw-toast-icon svg { stroke:#F04438; }
+  .iw-toast-icon svg circle:first-child { stroke-opacity:.25; }
+  .iw-toast-text { flex:1; font-size:.93rem; }
+  .iw-toast-x { background:none; border:0; font-size:1.3rem; line-height:1; cursor:pointer; color:#94A3B8; }
 </style>
 </head>
-<body>
-<header>
-  <span class="brand">IRONWORKS.LK · {{ __('admin.console') }}</span>
-  <span class="langs">
-    <a href="?lang=en" lang="en">English</a><a href="?lang=si" lang="si">සිංහල</a><a href="?lang=ta" lang="ta">தமிழ்</a>
-    @auth('staff')
-      <form method="post" action="{{ route('admin.logout') }}" class="inline">
-        @csrf <button class="link" type="submit">{{ __('admin.sign_out') }}</button>
-      </form>
-    @endauth
-  </span>
-</header>
+<body data-iw-ok="{{ __('admin.ui_ok') }}" data-iw-yes="{{ __('admin.ui_yes') }}" data-iw-cancel="{{ __('admin.ui_cancel') }}" data-iw-sure="{{ __('admin.ui_sure') }}" data-iw-sure-body="{{ __('admin.ui_sure_body') }}" data-iw-error-title="{{ __('admin.ui_check') }}" data-iw-close="{{ __('admin.ui_close') }}">
 @auth('staff')
-  @php($me = auth('staff')->user())
-  <nav class="side" aria-label="{{ __('admin.navigation') }}">
-    <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>{{ __('admin.nav.overview') }}</a>
-    <a href="{{ route('admin.approvals.index') }}" @if (request()->routeIs('admin.approvals.*')) aria-current="page" @endif>{{ __('admin.nav.approvals') }}</a>
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::StaffView))
-      <a href="{{ route('admin.staff.index') }}" @if (request()->routeIs('admin.staff.*')) aria-current="page" @endif>{{ __('admin.nav.staff') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ConfigView))
-      <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
-      <a href="{{ route('admin.notifications.index') }}" @if (request()->routeIs('admin.notifications.*')) aria-current="page" @endif>{{ __('admin.nav.notifications') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinancePrepare) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinanceApprove))
-      <a href="{{ route('admin.billing.index') }}" @if (request()->routeIs('admin.billing.*')) aria-current="page" @endif>{{ __('admin.nav.billing') }}</a>
-      <a href="{{ route('admin.finance.index') }}" @if (request()->routeIs('admin.finance.*')) aria-current="page" @endif>{{ __('admin.nav.finance') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
-      <a href="{{ route('admin.requests.index') }}" @if (request()->routeIs('admin.requests.*')) aria-current="page" @endif>{{ __('admin.nav.requests') }}</a>
-      <a href="{{ route('admin.reviews.index') }}" @if (request()->routeIs('admin.reviews.*')) aria-current="page" @endif>{{ __('admin.nav.reviews') }}</a>
-      <a href="{{ route('admin.rentals.index') }}" @if (request()->routeIs('admin.rentals.*')) aria-current="page" @endif>{{ __('admin.nav.rentals') }}</a>
-      <a href="{{ route('admin.materials.index') }}" @if (request()->routeIs('admin.materials.*')) aria-current="page" @endif>{{ __('admin.nav.materials') }}</a>
-      <a href="{{ route('admin.labour.index') }}" @if (request()->routeIs('admin.labour.*')) aria-current="page" @endif>{{ __('admin.nav.labour') }}</a>
-      <a href="{{ route('admin.property.index') }}" @if (request()->routeIs('admin.property.*')) aria-current="page" @endif>{{ __('admin.nav.property') }}</a>
-      <a href="{{ route('admin.safety.index') }}" @if (request()->routeIs('admin.safety.*')) aria-current="page" @endif>{{ __('admin.nav.safety') }}</a>
-      <a href="{{ route('admin.employment.index') }}" @if (request()->routeIs('admin.employment.*')) aria-current="page" @endif>{{ __('admin.nav.employment') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
-      <a href="{{ route('admin.providers.index') }}" @if (request()->routeIs('admin.providers.*')) aria-current="page" @endif>{{ __('admin.nav.providers') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentDraft))
-      <a href="{{ route('admin.categories.index') }}" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>{{ __('admin.nav.categories') }}</a>
-      <a href="{{ route('admin.content.legal') }}" @if (request()->routeIs('admin.content.legal*')) aria-current="page" @endif>{{ __('admin.nav.legal') }}</a>
-      @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish))
-        <a href="{{ route('admin.content.help') }}" @if (request()->routeIs('admin.content.help*')) aria-current="page" @endif>{{ __('admin.nav.help') }}</a>
-      @endif
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ContentPublish) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinanceApprove) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ModerationAct))
-      <a href="{{ route('admin.ads.index') }}" @if (request()->routeIs('admin.ads.*')) aria-current="page" @endif>{{ __('admin.nav.ads') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::SupportCases))
-      <a href="{{ route('admin.support.index') }}" @if (request()->routeIs('admin.support.*')) aria-current="page" @endif>{{ __('admin.nav.support') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::VerificationReview))
-      <a href="{{ route('admin.verification.index') }}" @if (request()->routeIs('admin.verification.*')) aria-current="page" @endif>{{ __('admin.nav.verification') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::PrivacyManage))
-      <a href="{{ route('admin.privacy.requests') }}" @if (request()->routeIs('admin.privacy.requests*')) aria-current="page" @endif>{{ __('admin.nav.privacy_requests') }}</a>
-      <a href="{{ route('admin.privacy.holds') }}" @if (request()->routeIs('admin.privacy.holds*')) aria-current="page" @endif>{{ __('admin.nav.holds') }}</a>
-    @endif
-    @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::AuditView))
-      <a href="{{ route('admin.audit.index') }}" @if (request()->routeIs('admin.audit.*')) aria-current="page" @endif>{{ __('admin.nav.audit') }}</a>
-    @endif
-    <a href="{{ route('admin.security') }}" @if (request()->routeIs('admin.security')) aria-current="page" @endif>{{ __('admin.my_security') }}</a>
-  </nav>
+@php
+  $langs = ['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'];
+  $me = auth('staff')->user();
+  $P = \App\Domain\Staff\Support\StaffPermission::class;
+  $has = fn (...$perms) => collect($perms)->contains(fn ($x) => $me->hasPermission(constant($P.'::'.$x)));
+  $link = fn (string $route, string $label, string $active) => ['route' => $route, 'label' => $label, 'active' => $active];
+  // Grouped menu (IW-050s); every page still checks its own permission on the server.
+  $groups = array_filter([
+    __('admin.grp.overview') => [$link('admin.dashboard', __('admin.nav.overview'), 'admin.dashboard'), $link('admin.approvals.index', __('admin.nav.approvals'), 'admin.approvals.*')],
+    __('admin.grp.marketplace') => $has('ModerationAct', 'SupportCases') ? [
+      $link('admin.requests.index', __('admin.nav.requests'), 'admin.requests.*'), $link('admin.materials.index', __('admin.nav.materials'), 'admin.materials.*'),
+      $link('admin.rentals.index', __('admin.nav.rentals'), 'admin.rentals.*'), $link('admin.labour.index', __('admin.nav.labour'), 'admin.labour.*'),
+      $link('admin.property.index', __('admin.nav.property'), 'admin.property.*'), $link('admin.employment.index', __('admin.nav.employment'), 'admin.employment.*'),
+      $link('admin.reviews.index', __('admin.nav.reviews'), 'admin.reviews.*'),
+    ] : [],
+    __('admin.grp.trust') => array_values(array_filter([
+      $has('ModerationAct', 'VerificationReview', 'SupportCases') ? $link('admin.providers.index', __('admin.nav.providers'), 'admin.providers.*') : null,
+      $has('VerificationReview') ? $link('admin.verification.index', __('admin.nav.verification'), 'admin.verification.*') : null,
+      $has('ModerationAct', 'SupportCases') ? $link('admin.safety.index', __('admin.nav.safety'), 'admin.safety.*') : null,
+      $has('SupportCases') ? $link('admin.support.index', __('admin.nav.support'), 'admin.support.*') : null,
+      $has('PrivacyManage') ? $link('admin.privacy.requests', __('admin.nav.privacy_requests'), 'admin.privacy.requests*') : null,
+      $has('PrivacyManage') ? $link('admin.privacy.holds', __('admin.nav.holds'), 'admin.privacy.holds*') : null,
+    ])),
+    __('admin.grp.money') => array_values(array_filter([
+      $has('FinancePrepare', 'FinanceApprove') ? $link('admin.billing.index', __('admin.nav.billing'), 'admin.billing.*') : null,
+      $has('FinancePrepare', 'FinanceApprove') ? $link('admin.finance.index', __('admin.nav.finance'), 'admin.finance.*') : null,
+      $has('ContentPublish', 'FinanceApprove', 'ModerationAct') ? $link('admin.ads.index', __('admin.nav.ads'), 'admin.ads.*') : null,
+    ])),
+    __('admin.grp.content') => array_values(array_filter([
+      $has('ContentPublish', 'ContentDraft') ? $link('admin.categories.index', __('admin.nav.categories'), 'admin.categories.*') : null,
+      $has('ContentPublish', 'ContentDraft') ? $link('admin.content.legal', __('admin.nav.legal'), 'admin.content.legal*') : null,
+      $has('ContentPublish') ? $link('admin.content.help', __('admin.nav.help'), 'admin.content.help*') : null,
+    ])),
+    __('admin.grp.system') => array_values(array_filter([
+      $has('ConfigView') ? $link('admin.settings.index', __('admin.nav.settings'), 'admin.settings.*') : null,
+      $has('ConfigView') ? $link('admin.notifications.index', __('admin.nav.notifications'), 'admin.notifications.*') : null,
+      $has('StaffView') ? $link('admin.staff.index', __('admin.nav.staff'), 'admin.staff.*') : null,
+      $has('AuditView') ? $link('admin.audit.index', __('admin.nav.audit'), 'admin.audit.*') : null,
+      $link('admin.security', __('admin.my_security'), 'admin.security'),
+    ])),
+  ]);
+@endphp
+<div class="shell">
+  <aside class="sidebar">
+    <a class="sb-brand" href="{{ route('admin.dashboard') }}"><b>IW</b><span>IRONWORKS.LK<small>{{ __('admin.console') }}</small></span></a>
+    <nav class="side" aria-label="{{ __('admin.navigation') }}">
+      @foreach ($groups as $title => $items)
+        <div class="sb-group"><h2>{{ $title }}</h2>
+          @foreach ($items as $l)<a class="sb" href="{{ route($l['route']) }}" @if (request()->routeIs($l['active'])) aria-current="page" @endif>{{ $l['label'] }}</a>@endforeach
+        </div>
+      @endforeach
+    </nav>
+  </aside>
+  <div>
+    <header class="topbar">
+      <span class="crumb">@yield('title')</span>
+      <span class="right">
+        <span class="langs">@foreach ($langs as $code => $short)<a href="?lang={{ $code }}" lang="{{ $code }}">{{ $short }}</a>@endforeach</span>
+        <span class="who"><i>{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</span>
+        <form method="post" action="{{ route('admin.logout') }}" class="inline">@csrf <button class="link" type="submit">{{ __('admin.sign_out') }}</button></form>
+      </span>
+    </header>
+    <div class="content">
+      <main class="@yield('main_class')">
+        @if (session('status'))<p class="status" role="status" data-iw-flash="success">{{ session('status') }}</p>@endif
+        @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
+        @yield('content')
+      </main>
+    </div>
+  </div>
+</div>
+@else
+@php
+  $langs = ['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'];
+@endphp
+<div class="guest">
+  <span class="sb-brand"><b>IW</b><span>IRONWORKS.LK<small>{{ __('admin.console') }}</small></span></span>
+  <main class="@yield('main_class')">
+    @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
+    @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
+    @yield('content')
+  </main>
+  <span class="langs">@foreach ($langs as $code => $short)<a href="?lang={{ $code }}" lang="{{ $code }}">{{ $short }}</a>@endforeach</span>
+</div>
 @endauth
-<main class="@yield('main_class')">
-  @if (session('status'))<p class="status" role="status">{{ session('status') }}</p>@endif
-  @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
-  @yield('content')
-</main>
+<script src="/js/iw-ui.js" nonce="{{ $cspNonce ?? '' }}" defer></script>
 </body>
 </html>

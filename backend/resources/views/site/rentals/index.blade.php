@@ -40,7 +40,7 @@
   <div class="grid">
   @foreach ($items as $i)
     <article class="card">
-      <div class="card-head"><span class="ill sm bg-rental"><img src="/img/ill/rental.svg" alt="" width="48" height="48"></span><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
+      <div class="card-head"><span class="ibox"><svg class="ic"><use href="#i-rental"/></svg></span><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
       <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
       <p><strong>LKR {{ \App\Support\Money::format($i['rates']['day']) }}</strong> {{ __('site.per_day') }}</p>
       <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif</p>
