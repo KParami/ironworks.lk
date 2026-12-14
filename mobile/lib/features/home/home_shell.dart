@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/idempotency.dart';
 import '../../core/remote_config.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/labels.dart';
+import '../../ui/menu.dart';
 import '../../ui/messages.dart';
 import '../ads/my_ads_screen.dart';
 import '../ads/sponsored_banner.dart';
@@ -168,285 +170,157 @@ class _HomeTab extends StatelessWidget {
     final suspended = me['status'] == 'suspended';
     final actors = (me['actors'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
 
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    bool on(String module, String mode) => state.config.moduleOn(module, mode, fallback: false);
+    void open(Widget Function(String actorId) page) {
+      final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
+      if (id != null) {
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page(id)));
+      }
+    }
+
+    void openServices() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServicesScreen()));
+
+    // Main categories first, as on the design boards (IW-110b): what anyone comes to look for.
+    final tiles = <Widget>[
+      CategoryTile(key: const Key('services-link'), art: 'services', label: t.servicesTitle, onTap: openServices),
+      if (on('materials', 'customer'))
+        CategoryTile(key: const Key('materials-link'), art: 'hardware', label: t.buyMaterials, onTap: () => open((id) => MaterialsScreen(actorId: id))),
+      if (on('rentals', 'customer'))
+        CategoryTile(key: const Key('rentals-link'), art: 'rental', label: t.rentEquipment, onTap: () => open((id) => RentalsScreen(actorId: id))),
+      if (on('labour', 'customer'))
+        CategoryTile(key: const Key('labour-link'), art: 'labour', label: t.labHireWorkers, onTap: () => open((id) => LabourRequestsScreen(actorId: id))),
+      if (on('property', 'customer'))
+        CategoryTile(key: const Key('property-link'), art: 'property', label: t.prFind, onTap: () => open((id) => PropertySearchScreen(actorId: id))),
+      if (on('employment', 'customer'))
+        CategoryTile(key: const Key('jobs-link'), art: 'jobs', label: t.jbFindJobs, onTap: () => open((id) => JobSearchScreen(actorId: id))),
+    ];
+
+    final activity = <Widget>[
+      MenuTile(key: const Key('my-requests-link'), icon: Icons.assignment_outlined, title: t.myRequests, onTap: () => open((id) => MyRequestsScreen(actorId: id))),
+      if (on('materials', 'customer'))
+        MenuTile(key: const Key('my-material-orders-link'), icon: Icons.receipt_long, title: t.myMaterialOrders, onTap: () => open((id) => MaterialOrdersScreen(actorId: id))),
+      if (on('rentals', 'customer'))
+        MenuTile(key: const Key('my-rentals-link'), icon: Icons.event_note, title: t.myRentals, onTap: () => open((id) => RentalBookingsScreen(actorId: id))),
+    ];
+
+    final earn = <Widget>[
+      if (on('materials', 'provider'))
+        MenuTile(key: const Key('sell-materials-link'), icon: Icons.store_outlined, title: t.sellMyMaterials, onTap: () => open((id) => MyMaterialProductsScreen(actorId: id))),
+      if (on('rentals', 'provider'))
+        MenuTile(key: const Key('rent-out-link'), icon: Icons.storefront_outlined, title: t.rentOutEquipment, onTap: () => open((id) => MyRentalItemsScreen(actorId: id))),
+      if (on('labour', 'provider'))
+        MenuTile(key: const Key('supply-labour-link'), icon: Icons.groups_outlined, title: t.labSupply, onTap: () => open((id) => LabourFeedScreen(actorId: id))),
+      if (on('property', 'provider'))
+        MenuTile(key: const Key('list-property-link'), icon: Icons.add_business_outlined, title: t.prMyListings, onTap: () => open((id) => MyPropertyListingsScreen(actorId: id))),
+      if (on('employment', 'provider'))
+        MenuTile(key: const Key('post-jobs-link'), icon: Icons.post_add_outlined, title: t.jbMyVacancies, onTap: () => open((id) => MyVacanciesScreen(actorId: id))),
+      if (on('advertising', 'customer'))
+        MenuTile(key: const Key('advertise-link'), icon: Icons.campaign_outlined, title: t.advertiseLink, onTap: () => open((id) => MyAdsScreen(actorId: id))),
+      MenuTile(key: const Key('become-provider-link'), icon: Icons.swap_horiz, title: t.homeBecomeProvider, onTap: () => onAction('become_provider')),
+    ];
+
+    final account = <Widget>[
+      ListTile(key: const Key('account-phone'), leading: const IconBadge(Icons.phone_android), title: Text((me['phone_masked'] as String?) ?? '')),
+      MenuTile(
+        icon: Icons.language,
+        title: t.language,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen(popOnSelect: true))),
+      ),
+      MenuTile(key: const Key('billing-link'), icon: Icons.receipt_long_outlined, title: t.billingTitle, onTap: () => open((id) => BillingScreen(actorId: id))),
+      MenuTile(
+        key: const Key('notify-channels-link'),
+        icon: Icons.sms_outlined,
+        title: t.ncTitle,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyChannelsScreen())),
+      ),
+      MenuTile(
+        key: const Key('privacy-centre-link'),
+        icon: Icons.privacy_tip_outlined,
+        title: t.privacyCentre,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyCentreScreen())),
+      ),
+      if (state.config.moduleOn('safety', state.providerMode ? 'provider' : 'customer', fallback: false))
+        MenuTile(key: const Key('blocked-accounts-link'), icon: Icons.block, title: t.sfBlockedAccounts, onTap: () => open((id) => BlockedAccountsScreen(actorId: id))),
+      MenuTile(
+        key: const Key('help-faq-link'),
+        icon: Icons.help_outline,
+        title: t.helpTitle,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen(audience: 'customer'))),
+      ),
+      MenuTile(key: const Key('help-support-link'), icon: Icons.support_agent, title: t.helpSupport, onTap: () => onAction('support')),
+      MenuTile(key: const Key('sign-out'), icon: Icons.logout, title: t.signOut, onTap: state.signOut),
+      if (!state.deletionPending)
+        MenuTile(
+          key: const Key('delete-account'),
+          icon: Icons.delete_forever_outlined,
+          danger: true,
+          title: t.deleteAccount,
+          onTap: () => _confirmDeletion(context),
+        ),
+    ];
+
+    Widget pad(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
+
     return ListView(
       key: const Key('customer-home'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
-        const _DeletionPendingCard(),
-        // Sections published from the admin console for Customer Mode (IW-027).
-        HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction),
-        // Paid adverts, always labelled Sponsored (IW-071m); hidden while advertising is off.
-        const SponsoredBanner(placement: 'home_banner_app', mode: 'customer'),
-        const SizedBox(height: 12),
+        // Greeting and search on a soft orange wash (design board "Main").
+        Container(
+          key: const Key('home-hero'),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark ? [Theme.of(context).colorScheme.surface, Theme.of(context).colorScheme.surface] : const [Color(0xFFFFF4EC), Colors.white],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name), style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(t.homeTagline, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 14),
+              _SearchPill(key: const Key('home-search'), label: t.servicesSearch, onTap: openServices),
+            ],
+          ),
+        ),
+        pad(const _DeletionPendingCard()),
         if (suspended)
-          Card(
+          pad(Card(
             color: Theme.of(context).colorScheme.errorContainer,
             child: Padding(padding: const EdgeInsets.all(12), child: Text(t.accountSuspendedBanner)),
-          ),
-        const _AnnouncementCard(),
+          )),
+        pad(const _AnnouncementCard()),
         // Open invitations first: they need an answer.
-        const _InvitationsCard(),
-        _JourneyCard(icon: Icons.handyman, title: t.journeyFindWork, hint: t.journeyFindWorkHint),
-        _JourneyCard(icon: Icons.person_search, title: t.journeyFindSomeone, hint: t.journeyFindSomeoneHint),
-        const SizedBox(height: 16),
-        Text(t.yourAccount, style: Theme.of(context).textTheme.titleMedium),
-        ListTile(leading: const Icon(Icons.phone_android), title: Text((me['phone_masked'] as String?) ?? '')),
-        Text(t.yourProfiles, style: Theme.of(context).textTheme.titleMedium),
-        for (final actor in actors) _ProfileCard(actor: actor),
-        const SizedBox(height: 8),
+        pad(const _InvitationsCard()),
+        // Sections published from the admin console for Customer Mode (IW-027).
+        pad(HomeSectionsView(sections: state.config.homeCustomer, onAction: onAction)),
+        // Paid adverts, always labelled Sponsored (IW-071m); hidden while advertising is off.
+        pad(const SponsoredBanner(placement: 'home_banner_app', mode: 'customer')),
+        SectionTitle(t.homeMainCategories),
+        pad(TileGrid(children: tiles)),
+        // Get quotes: the main thing a customer does (design board "Main").
+        pad(_QuoteCard(onTap: () => onAction('post_job'))),
+        pad(MenuGroup(title: t.homeMyActivity, children: activity)),
+        pad(MenuGroup(title: t.homeEarn, children: earn)),
+        pad(MenuGroup(title: t.yourAccount, children: account)),
+        SectionTitle(t.yourProfiles),
+        for (final actor in actors) pad(_ProfileCard(actor: actor)),
         // Hidden when the admin has switched business accounts off (IW-026); the API refuses anyway.
         if (state.config.moduleOn('business_accounts', 'customer'))
-          OutlinedButton.icon(
-            key: const Key('create-business-button'),
-            icon: const Icon(Icons.store_mall_directory_outlined),
-            label: Text(t.createBusiness),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
-          ),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.language),
-          title: Text(t.language),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LanguageScreen(popOnSelect: true))),
-        ),
-        ListTile(
-          key: const Key('billing-link'),
-          leading: const Icon(Icons.receipt_long_outlined),
-          title: Text(t.billingTitle),
-          onTap: () {
-            final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-            if (id != null) {
-              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BillingScreen(actorId: id)));
-            }
-          },
-        ),
-        if (state.config.moduleOn('advertising', 'customer', fallback: false))
-          ListTile(
-            key: const Key('advertise-link'),
-            leading: const Icon(Icons.campaign_outlined),
-            title: Text(t.advertiseLink),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyAdsScreen(actorId: id)));
-              }
-            },
-          ),
-        ListTile(
-          key: const Key('my-requests-link'),
-          leading: const Icon(Icons.assignment_outlined),
-          title: Text(t.myRequests),
-          onTap: () {
-            final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-            if (id != null) {
-              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRequestsScreen(actorId: id)));
-            }
-          },
-        ),
-        // Building materials (IW-093m): shown only while staff have switched the materials module on.
-        if (state.config.moduleOn('materials', 'customer', fallback: false)) ...[
-          ListTile(
-            key: const Key('materials-link'),
-            leading: const Icon(Icons.inventory_2_outlined),
-            title: Text(t.buyMaterials),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialsScreen(actorId: id)));
-              }
-            },
-          ),
-          ListTile(
-            key: const Key('my-material-orders-link'),
-            leading: const Icon(Icons.receipt_long),
-            title: Text(t.myMaterialOrders),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialOrdersScreen(actorId: id)));
-              }
-            },
-          ),
-        ],
-        if (state.config.moduleOn('materials', 'provider', fallback: false))
-          ListTile(
-            key: const Key('sell-materials-link'),
-            leading: const Icon(Icons.store_outlined),
-            title: Text(t.sellMyMaterials),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyMaterialProductsScreen(actorId: id)));
-              }
-            },
-          ),
-        // Industrial property (IW-081m): shown only while staff have switched the property module on.
-        if (state.config.moduleOn('property', 'customer', fallback: false))
-          ListTile(
-            key: const Key('property-link'),
-            leading: const Icon(Icons.warehouse_outlined),
-            title: Text(t.prFind),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PropertySearchScreen(actorId: id)));
-              }
-            },
-          ),
-        if (state.config.moduleOn('property', 'provider', fallback: false))
-          ListTile(
-            key: const Key('list-property-link'),
-            leading: const Icon(Icons.add_business_outlined),
-            title: Text(t.prMyListings),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyPropertyListingsScreen(actorId: id)));
-              }
-            },
-          ),
-        // Employment (IW-094m): shown only while staff have switched the employment module on.
-        if (state.config.moduleOn('employment', 'customer', fallback: false))
-          ListTile(
-            key: const Key('jobs-link'),
-            leading: const Icon(Icons.work_outline),
-            title: Text(t.jbFindJobs),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => JobSearchScreen(actorId: id)));
-              }
-            },
-          ),
-        if (state.config.moduleOn('employment', 'provider', fallback: false))
-          ListTile(
-            key: const Key('post-jobs-link'),
-            leading: const Icon(Icons.post_add_outlined),
-            title: Text(t.jbMyVacancies),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyVacanciesScreen(actorId: id)));
-              }
-            },
-          ),
-        // Labour supply (IW-092m): shown only while staff have switched the labour module on.
-        if (state.config.moduleOn('labour', 'customer', fallback: false))
-          ListTile(
-            key: const Key('labour-link'),
-            leading: const Icon(Icons.engineering_outlined),
-            title: Text(t.labHireWorkers),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabourRequestsScreen(actorId: id)));
-              }
-            },
-          ),
-        if (state.config.moduleOn('labour', 'provider', fallback: false))
-          ListTile(
-            key: const Key('supply-labour-link'),
-            leading: const Icon(Icons.groups_outlined),
-            title: Text(t.labSupply),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabourFeedScreen(actorId: id)));
-              }
-            },
-          ),
-        // Equipment rental (IW-091m): shown only while staff have switched the rental module on.
-        if (state.config.moduleOn('rentals', 'customer', fallback: false)) ...[
-          ListTile(
-            key: const Key('rentals-link'),
-            leading: const Icon(Icons.construction),
-            title: Text(t.rentEquipment),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalsScreen(actorId: id)));
-              }
-            },
-          ),
-          ListTile(
-            key: const Key('my-rentals-link'),
-            leading: const Icon(Icons.event_note),
-            title: Text(t.myRentals),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalBookingsScreen(actorId: id)));
-              }
-            },
-          ),
-        ],
-        if (state.config.moduleOn('rentals', 'provider', fallback: false))
-          ListTile(
-            key: const Key('rent-out-link'),
-            leading: const Icon(Icons.storefront_outlined),
-            title: Text(t.rentOutEquipment),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyRentalItemsScreen(actorId: id)));
-              }
-            },
-          ),
-        ListTile(
-          key: const Key('services-link'),
-          leading: const Icon(Icons.handyman_outlined),
-          title: Text(t.servicesTitle),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServicesScreen())),
-        ),
-        ListTile(
-          key: const Key('help-faq-link'),
-          leading: const Icon(Icons.help_outline),
-          title: Text(t.helpTitle),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen(audience: 'customer'))),
-        ),
-        ListTile(
-          key: const Key('help-support-link'),
-          leading: const Icon(Icons.support_agent),
-          title: Text(t.helpSupport),
-          onTap: () => onAction('support'),
-        ),
-        if (state.config.moduleOn('safety', state.providerMode ? 'provider' : 'customer', fallback: false))
-          ListTile(
-            key: const Key('blocked-accounts-link'),
-            leading: const Icon(Icons.block),
-            title: Text(t.sfBlockedAccounts),
-            onTap: () {
-              final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
-              if (id != null) {
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedAccountsScreen(actorId: id)));
-              }
-            },
-          ),
-        ListTile(
-          key: const Key('notify-channels-link'),
-          leading: const Icon(Icons.sms_outlined),
-          title: Text(t.ncTitle),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyChannelsScreen())),
-        ),
-        ListTile(
-          key: const Key('privacy-centre-link'),
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: Text(t.privacyCentre),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyCentreScreen())),
-        ),
-        ListTile(
-          key: const Key('sign-out'),
-          leading: const Icon(Icons.logout),
-          title: Text(t.signOut),
-          onTap: state.signOut,
-        ),
-        if (!state.deletionPending)
-          ListTile(
-            key: const Key('delete-account'),
-            leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
-            title: Text(t.deleteAccount),
-            onTap: () => _confirmDeletion(context),
-          ),
+          pad(Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton.icon(
+              key: const Key('create-business-button'),
+              icon: const Icon(Icons.store_mall_directory_outlined),
+              label: Text(t.createBusiness),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
+            ),
+          )),
       ],
     );
   }
@@ -729,29 +603,6 @@ class _InvitationsCardState extends State<_InvitationsCard> {
   }
 }
 
-class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({required this.icon, required this.title, required this.hint});
-
-  final IconData icon;
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        leading: Icon(icon, size: 36),
-        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text('$hint\n${t.comingSoon}'),
-        isThreeLine: true,
-        enabled: false,
-      ),
-    );
-  }
-}
-
 class _ComingSoon extends StatelessWidget {
   const _ComingSoon({this.hint});
 
@@ -823,3 +674,82 @@ class _PostIcon extends StatelessWidget {
     );
   }
 }
+
+/// Search field look-alike that opens the services search.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: scheme.outlineVariant)),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 52,
+            child: Row(children: [
+              const SizedBox(width: 14),
+              Icon(Icons.search, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant))),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Green "get quotes" card with the quotes picture (design board "Main").
+class _QuoteCard extends StatelessWidget {
+  const _QuoteCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Card(
+      key: const Key('home-quote-card'),
+      color: dark ? null : const Color(0xFFE8F6EE),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 52,
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              child: const Illustration('quotes', size: 40),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.homeQuoteTitle, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(t.homeQuoteBody, style: Theme.of(context).textTheme.bodySmall),
+              ]),
+            ),
+            const Icon(Icons.chevron_right),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+

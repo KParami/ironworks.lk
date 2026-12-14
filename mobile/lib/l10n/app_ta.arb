@@ -1388,5 +1388,15 @@
   "devServerLabel": "சர்வர் முகவரி",
   "devServerInvalid": "http(s)://முகவரி:port/api/v1 என உள்ளிடவும்",
   "devServerSaved": "சேமிக்கப்பட்டது. செயலியை முழுமையாக மூடி மீண்டும் திறக்கவும்.",
-  "devServerReset": "உள்ளமைந்த முகவரியைப் பயன்படுத்து"
+  "devServerReset": "உள்ளமைந்த முகவரியைப் பயன்படுத்து",
+  "homeTagline": "இன்று உங்களுக்கு என்ன தேவை?",
+  "homeMainCategories": "உலாவுக",
+  "homeMyActivity": "எனது செயல்பாடுகள்",
+  "homeEarn": "IRONWORKS.LK உடன் சம்பாதிக்க",
+  "homeBecomeProvider": "எனது சேவைகளை வழங்கு",
+  "homeQuoteTitle": "உங்கள் வேலைக்கு விலைமதிப்புகள் பெறுங்கள்",
+  "homeQuoteBody": "உங்களுக்கு என்ன தேவை என்று சொல்லுங்கள். வழங்குநர்கள் விலைகளை அனுப்புவார்கள்; நீங்கள் தேர்வு செய்யுங்கள்.",
+  "homeProviderWork": "இன்றைய வேலை",
+  "homeProviderSell": "விற்க, வாடகைக்கு விட",
+  "homeProviderBusiness": "வணிகம்"
 }
