@@ -72,7 +72,7 @@ class BusinessRentalsController extends Controller
         $this->ctx($request);
         $this->moduleOn();
 
-        return view('site.business.rt.item', ['i' => null, 'families' => $categories->tree(App::getLocale(), 'rentals'), 'districts' => SriLankaGeo::DISTRICTS]);
+        return view('site.business.rt.item', ['i' => null, 'families' => $categories->tree(App::getLocale(), 'rental'), 'districts' => SriLankaGeo::DISTRICTS]);
     }
 
     public function item(Request $request, CategoryService $categories, string $itemId): View
@@ -84,7 +84,7 @@ class BusinessRentalsController extends Controller
             abort(404);
         }
 
-        return view('site.business.rt.item', ['i' => $this->present->item($i, App::getLocale(), true), 'families' => $categories->tree(App::getLocale(), 'rentals'),
+        return view('site.business.rt.item', ['i' => $this->present->item($i, App::getLocale(), true), 'families' => $categories->tree(App::getLocale(), 'rental'),
             'districts' => SriLankaGeo::DISTRICTS]);
     }
 
