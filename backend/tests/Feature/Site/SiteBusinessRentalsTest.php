@@ -76,6 +76,8 @@ class SiteBusinessRentalsTest extends TestCase
         foreach (['en', 'si', 'ta'] as $l) {
             $this->get(self::SITE."/my-business/machines?lang={$l}")->assertOk()->assertSee(__('site.rt_no_items', [], $l));
         }
+        // The type list must offer the rental categories (regression: wrong module name gave an empty list).
+        $this->get(self::SITE.'/my-business/machines/new?lang=en')->assertOk()->assertSee('value="G.12"', false);
         $this->post(self::SITE.'/my-business/machines', $this->itemForm(['rate_day' => '0']))->assertSessionHasErrors('rate_day');
         $this->post(self::SITE.'/my-business/machines', $this->itemForm())->assertRedirect();
         $item = RentalItem::query()->sole();

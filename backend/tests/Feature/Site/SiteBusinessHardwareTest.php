@@ -74,6 +74,7 @@ class SiteBusinessHardwareTest extends TestCase
         foreach (['en', 'si', 'ta'] as $l) {
             $this->get(self::SITE."/my-business/products?lang={$l}")->assertOk()->assertSee(__('site.hw_no_products', [], $l));
         }
+        $this->get(self::SITE.'/my-business/products/new?lang=en')->assertOk()->assertSee('value="I.01"', false);
         $this->post(self::SITE.'/my-business/products', $this->productForm(['name' => '<script>']))->assertSessionHasErrors('name');
         $this->post(self::SITE.'/my-business/products', $this->productForm())->assertRedirect();
         $p = MaterialProduct::query()->sole();
