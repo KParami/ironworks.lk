@@ -44,6 +44,8 @@
         @elseif ($sec['role'] === 'EMPLOYER')
           <p class="pt-links" id="links-EMPLOYER"><a href="{{ route('site.biz.em.vacancies') }}">{{ __('site.emw_vacancies') }}</a>
             <a href="{{ route('site.biz.em.vacancy.new') }}">{{ __('site.emw_new') }}</a></p>
+        @elseif ($sec['role'] === 'ADVERTISER')
+          <p class="pt-links" id="links-ADVERTISER"><a href="{{ route('site.biz.ads') }}">{{ __('site.adw_ads') }}</a></p>
         @else
           <p class="muted">{{ __('site.pt_web_soon') }}</p>
         @endif
@@ -54,7 +56,7 @@
     <section class="card pt-section" id="section-billing" aria-labelledby="h-billing">
       <h2 id="h-billing">{{ __('site.pt_billing') }}</h2>
       <dl class="pt-stats"><div class="pt-stat" id="stat-unpaid_invoices"><dt>{{ __('site.pt_st_unpaid_invoices') }}</dt><dd>{{ $unpaid }}</dd></div></dl>
-      <p class="muted">{{ __('site.pt_web_soon') }}</p>
+      <p class="pt-links" id="links-billing"><a href="{{ route('site.biz.billing') }}">{{ __('site.adw_invoices') }}</a><a href="{{ route('site.biz.ads') }}">{{ __('site.adw_ads') }}</a></p>
     </section>
   @endif
 </div>
