@@ -8,6 +8,7 @@ use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\User;
+use App\Domain\Materials\Models\MaterialOrder;
 use App\Domain\Materials\Models\MaterialQuote;
 use App\Domain\Materials\Models\MaterialQuoteMessage;
 use App\Domain\Materials\Models\MaterialRfq;
@@ -111,7 +112,11 @@ class SiteRfqController extends Controller
         [$user, $actor] = $this->me($request);
         try {
             if ($action === 'accept') {
-                $this->rfqs->accept($user, $actor, $rfqId, $request->validate(['version_id' => ['required', 'uuid']])['version_id']);
+                $r = $this->rfqs->accept($user, $actor, $rfqId, $request->validate(['version_id' => ['required', 'uuid']])['version_id']);
+                $orderId = MaterialOrder::query()->where('quote_version_id', $r->accepted_version_id)->value('id');
+
+                // The accepted quote is now an order (IW-101): continue there.
+                return redirect()->route('site.materials.order', $orderId)->with('status', __('site.mq_ordered'));
             } else {
                 $this->rfqs->customerAction($user, $actor, $rfqId, $action);
             }

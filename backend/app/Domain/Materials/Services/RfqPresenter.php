@@ -4,6 +4,7 @@ namespace App\Domain\Materials\Services;
 
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Geo\Support\SriLankaGeo;
+use App\Domain\Materials\Models\MaterialOrder;
 use App\Domain\Materials\Models\MaterialQuote;
 use App\Domain\Materials\Models\MaterialQuoteLine;
 use App\Domain\Materials\Models\MaterialQuoteMessage;
@@ -48,6 +49,9 @@ class RfqPresenter
                 'description' => $i->description, 'quantity' => $i->quantity, 'unit' => $i->unit])->values()->all(),
             'quotes_count' => $side === 'owner' ? ($r->quotes_count ?? ($r->relationLoaded('quotes') ? $r->quotes->count() : null)) : null,
             'accepted_version_id' => $side === 'owner' ? $r->accepted_version_id : null,
+            // The order made from the accepted quote (IW-101), for the customer only.
+            'order_id' => $side === 'owner' && $r->accepted_version_id !== null
+                ? MaterialOrder::query()->where('quote_version_id', $r->accepted_version_id)->value('id') : null,
             'created_at' => $r->created_at->utc()->toIso8601ZuluString(),
         ];
     }

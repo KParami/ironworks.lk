@@ -2302,7 +2302,7 @@ paths:
     get:
       tags: [Materials]
       operationId: getMaterialOrder
-      description: "One order with deliveries and problem reports (either side only)."
+      description: "One order with deliveries and problem reports (either side only). source=quote orders (IW-101) add rfq {id, number, site_access}, quote {version, items_total, loading_fee, discount, tax, tax_note, delivery_fee, total, notes} and lines [{id, line_no, description, offered_spec, alternative, unit, quantity, delivered_qty, unit_price, line_total}]; deliveries and issues carry line_id."
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
@@ -2446,7 +2446,7 @@ paths:
     post:
       tags: [Materials]
       operationId: recordMaterialDelivery
-      description: "Supplier records goods handed over (partial allowed). 422 materials.over_delivery beyond the ordered quantity (also a DB CHECK)."
+      description: "Supplier records goods handed over (partial allowed). 422 materials.over_delivery beyond the ordered quantity (also a DB CHECK). Quote orders need line_id (one of this order's lines) and are delivered once every line is complete; product orders refuse line_id (422 materials.invalid_line)."
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
@@ -2455,7 +2455,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [quantity], properties: {quantity: {type: string}, vehicle: {type: string, maxLength: 30}, note: {type: string, maxLength: 500}}}
+            schema: {type: object, required: [quantity], properties: {quantity: {type: string}, vehicle: {type: string, maxLength: 30}, note: {type: string, maxLength: 500}, line_id: {type: string, format: uuid}}}
       responses:
         '200':
           description: OK
@@ -2498,7 +2498,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [kind, description, wants], properties: {kind: {type: string, enum: [wrong, damaged, missing, quality, other]}, quantity: {type: string}, description: {type: string, maxLength: 1000}, wants: {type: string, enum: [replacement, refund, return, other]}}}
+            schema: {type: object, required: [kind, description, wants], properties: {kind: {type: string, enum: [wrong, damaged, missing, quality, other]}, quantity: {type: string}, description: {type: string, maxLength: 1000}, wants: {type: string, enum: [replacement, refund, return, other]}, line_id: {type: string, format: uuid, description: 'quote orders only; quantity then checked against that line'}}}
       responses:
         '200':
           description: OK
@@ -5002,7 +5002,7 @@ paths:
     post:
       tags: [Materials]
       operationId: acceptMaterialQuote
-      description: "Accept one exact, current, still-valid version; other quotes are declined. One accepted quote per request (database)."
+      description: "Accept one exact, current, still-valid version; other quotes are declined. One accepted quote per request (database). The version becomes a confirmed material order in the same transaction (IW-101); the response carries order_id."
       parameters:
         - $ref: '#/components/parameters/ActorHeader'
         - $ref: '#/components/parameters/IdempotencyKey'

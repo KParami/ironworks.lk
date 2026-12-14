@@ -138,7 +138,7 @@ class SiteMaterialController extends Controller
                 'received' => $this->materials->confirmReceived($user, $actor, $orderId),
                 'issue' => $this->materials->reportIssue($user, $actor, $orderId, $request->validate([
                     'kind' => ['required', Rule::in(['wrong', 'damaged', 'missing', 'quality', 'other'])], 'quantity' => ['nullable', 'string', 'regex:/^\d{1,11}(\.\d{1,3})?$/'],
-                    'description' => ['required', 'string', 'min:5', 'max:1000', self::TEXT], 'wants' => ['required', Rule::in(['replacement', 'refund', 'return', 'other'])]])),
+                    'description' => ['required', 'string', 'min:5', 'max:1000', self::TEXT], 'wants' => ['required', Rule::in(['replacement', 'refund', 'return', 'other'])], 'line_id' => ['nullable', 'uuid']])),
                 'message' => $this->materials->send($user, $actor, $orderId, $request->validate(['body' => ['required', 'string', 'max:2000', self::TEXT]])['body']),
                 default => abort(404),
             };

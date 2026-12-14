@@ -9,6 +9,7 @@
   @error('form')<p class="error" role="alert">{{ $message }}</p>@enderror
   <ol>@foreach ($r['items'] as $i)<li>{{ $i['description'] }} — {{ $i['quantity'] }} {{ __('site.unit_'.$i['unit']) }} <span class="muted">({{ $i['category']['title'] }})</span></li>@endforeach</ol>
   @if ($r['site_access'])<p class="muted">{{ __('site.rfq_site') }}: {{ $r['site_access'] }}</p>@endif
+  @if ($r['order_id'] ?? null)<p><a class="btn" id="order-link" href="{{ route('site.materials.order', $r['order_id']) }}">{{ __('site.mq_view_order') }}</a></p>@endif
   @if ($r['status'] === 'open')
     <form method="post" action="{{ route('site.rfqs.act', [$r['id'], 'close']) }}" class="inline">@csrf <button class="btn secondary" type="submit">{{ __('site.rfq_close') }}</button></form>
   @endif
