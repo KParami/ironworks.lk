@@ -29,6 +29,8 @@ class SecurityHeaders
 
         if ($request->is('api', 'api/*')) {
             $headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'";
+            // The API is for the app and the website, never for search engines (IW-103).
+            $headers['X-Robots-Tag'] = 'noindex, nofollow';
         }
 
         if ($request->isSecure() && config('ironworks.security.hsts_enabled')) {

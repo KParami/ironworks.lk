@@ -35,6 +35,7 @@ use App\Http\Controllers\Site\SiteRentalController;
 use App\Http\Controllers\Site\SiteRequestController;
 use App\Http\Controllers\Site\SiteRfqController;
 use App\Http\Controllers\Site\SiteSafetyController;
+use App\Http\Controllers\Site\SiteSeoController;
 use Illuminate\Support\Facades\Route;
 
 // Admin console: only on its own host (admin.ironworks.lk; admin.localhost on a laptop). SUR-03.
@@ -187,6 +188,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
 // Public website (IW-050, SUR-01): every host except the admin host. Sign-in with an SMS code for people without the app.
 Route::middleware('site')->name('site.')->group(function () {
     Route::get('/', [SiteController::class, 'home'])->name('home');
+    // Search engines (IW-103): closed outside production.
+    Route::get('/robots.txt', [SiteSeoController::class, 'robots'])->middleware('throttle:60,1')->name('robots');
+    Route::get('/sitemap.xml', [SiteSeoController::class, 'sitemap'])->middleware('throttle:30,1')->name('sitemap');
     Route::get('/services', [SiteController::class, 'services'])->name('services');
     Route::get('/providers', [SiteController::class, 'providers'])->middleware('throttle:60,1')->name('providers');
     Route::get('/providers/{providerId}', [SiteController::class, 'provider'])->whereUuid('providerId')->name('provider');

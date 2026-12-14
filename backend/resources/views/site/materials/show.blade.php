@@ -1,5 +1,6 @@
 @extends('site.layout')
 @section('title', $p['name'])
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($p['description'] ?? ''))) ?: __('site.meta_description'), 155))
 @section('content')
 @php($M = \App\Support\Money::class)
 <p><a href="{{ route('site.materials.index') }}">← {{ __('site.materials') }}</a></p>
