@@ -271,3 +271,22 @@ class InitialsAvatar extends StatelessWidget {
     );
   }
 }
+
+/// A row of the four main pictures for welcome screens.
+class WelcomeArt extends StatelessWidget {
+  const WelcomeArt({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const arts = ['services', 'hardware', 'rental', 'labour'];
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final a in arts)
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: ArtBadge(a, size: 58)),
+        ],
+      ),
+    );
+  }
+}

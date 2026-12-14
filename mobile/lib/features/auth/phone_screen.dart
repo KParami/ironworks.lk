@@ -6,6 +6,8 @@ import '../../core/phone.dart';
 import '../../core/dev_server.dart';
 import '../../l10n/app_localizations.dart';
 import '../system/dev_server_screen.dart';
+import '../../ui/brand.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import 'otp_screen.dart';
 
@@ -62,11 +64,14 @@ class _PhoneScreenState extends State<PhoneScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.appTitle)),
+      appBar: AppBar(title: const BrandWordmark(size: 22), centerTitle: true),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            const SizedBox(height: 8),
+            const WelcomeArt(),
+            const SizedBox(height: 24),
             Text(t.phoneTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(t.phoneHelp),

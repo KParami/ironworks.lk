@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/brand.dart';
+import '../../ui/illustrations.dart';
 
 /// First screen: choose English, Sinhala or Tamil before anything else (UX5-01, LOC-01).
 /// Language names are always shown in their own script so everyone can find theirs.
@@ -37,14 +39,21 @@ class LanguageScreen extends StatelessWidget {
     return Scaffold(
       appBar: popOnSelect ? AppBar(title: Text(t.language)) : null,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+        // Scrolls when large system text makes it taller than the screen.
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight > 48 ? box.maxHeight - 48 : 0),
+              child: IntrinsicHeight(
+                child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              Text(t.appTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 24),
+              const BrandWordmark(size: 32),
+              const SizedBox(height: 20),
+              const WelcomeArt(),
+              const SizedBox(height: 28),
               Text(t.chooseLanguageTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 24),
               option('si', 'සිංහල'),
@@ -54,6 +63,9 @@ class LanguageScreen extends StatelessWidget {
               Text(t.chooseLanguageHint, textAlign: TextAlign.center),
               const Spacer(),
             ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
