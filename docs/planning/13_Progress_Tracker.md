@@ -124,7 +124,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-110b | App Home redesign: customer tiles/search/quote card/grouped menus, provider navy header + work tiles (ADD-103) | `feature/IW-110b-app-home` | Merged (#106) | widget_test, mode_switch_test, remote_config_test (CI) |
 | IW-110c | App browse lists: picture badges, provider initials, bold titles (ADD-104) | `feature/IW-110c-app-browse` | Merged (#107) | CI |
 | IW-110d | Role-aware provider Home tiles (ADD-105) | `feature/IW-110d-app-role-homes` | Merged (#108) | mode_switch_test (CI) |
-| IW-110e | App welcome screens: wordmark, picture row, scrollable language screen (ADD-106) | `feature/IW-110e-app-welcome` | In review | widget_test (CI) |
+| IW-110e | App welcome screens: wordmark, picture row, scrollable language screen (ADD-106) | `feature/IW-110e-app-welcome` | Merged (#109) | widget_test (CI) |
+| IW-111 | CI uploads the debug APK as a download (owner-approved CI change, ADD-107) | `feature/IW-111-ci-debug-apk-artifact` | In review | CI |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

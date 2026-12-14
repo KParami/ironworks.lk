@@ -95,3 +95,13 @@ jobs:
             grep -E "error|Error|FAILURE|What went wrong" build.txt | head -n 15 | while IFS= read -r l; do echo "::error::APK build: ${l:0:800}"; done
           fi
           exit $code
+      # Owner approval 2026-12-14 ("ඔව්, CI වෙනස් කරන්න"): keep the debug APK so the owner can download it from
+      # Actions → this run → Artifacts. Debug build only, no signing keys, private repository, deleted after 14 days.
+      - name: Keep the debug APK for download
+        if: steps.guard.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironworks-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
