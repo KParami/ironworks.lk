@@ -8,6 +8,7 @@
     <h1>{{ $profileName }} <span class="pill">{{ $business ? __('site.pt_business') : __('site.pt_personal') }}</span></h1>
   </div>
   @if ($otherProfiles)<a class="btn secondary" href="{{ route('site.portal.choose') }}">{{ __('site.pt_switch') }}</a>@endif
+  <a class="btn secondary" href="{{ route('site.portal.start') }}" id="add-role">{{ __('site.ss_add_more') }}</a>
 </div>
 @if ($suspended)<div class="notice" role="status">{{ __('site.pt_suspended') }}</div>@endif
 
