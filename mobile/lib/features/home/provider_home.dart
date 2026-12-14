@@ -45,32 +45,66 @@ class ProviderHome extends StatelessWidget {
       }
     }
 
-    // Daily work first, as big illustrated tiles (design board "ProviderHome", IW-110b).
+    // Roles this profile holds (display only; the server checks every call). A profile with no specific role yet
+    // sees the service-provider set, which is how most providers start.
+    final roles = <String>{
+      for (final r in (actor['roles'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
+        if (r['status'] == 'active' || r['status'] == 'pending_verification') r['role'] as String? ?? '',
+    };
+    final sellerRoles = {'SERVICE_PROVIDER', 'MATERIAL_SUPPLIER', 'TOOL_RENTAL_PROVIDER', 'LABOUR_PROVIDER', 'PROPERTY_PROVIDER', 'EMPLOYER'};
+    final services = roles.contains('SERVICE_PROVIDER') || roles.intersection(sellerRoles).isEmpty;
+    bool has(String role, String module) => roles.contains(role) && on(module);
+
+    // Each role's daily work as big illustrated tiles, as on the role boards (IW-110d). Whatever is a tile here is
+    // not repeated in the menu below.
     final work = <Widget>[
-      CategoryTile(key: const Key('provider-requests'), art: 'jobs', label: t.requestsForYou, onTap: () => open((id) => RequestFeedScreen(actorId: id))),
-      CategoryTile(
-        key: const Key('provider-quotes'),
-        art: 'quotes',
-        label: t.myQuotes,
-        onTap: () => open((id) => RequestFeedScreen(actorId: id, quotesOnly: true)),
-      ),
+      if (services) ...[
+        CategoryTile(key: const Key('provider-requests'), art: 'jobs', label: t.requestsForYou, onTap: () => open((id) => RequestFeedScreen(actorId: id))),
+        CategoryTile(
+          key: const Key('provider-quotes'),
+          art: 'quotes',
+          label: t.myQuotes,
+          onTap: () => open((id) => RequestFeedScreen(actorId: id, quotesOnly: true)),
+        ),
+      ],
+      if (has('MATERIAL_SUPPLIER', 'materials')) ...[
+        CategoryTile(key: const Key('provider-materials'), art: 'hardware', label: t.myMaterialProducts, onTap: () => open((id) => MyMaterialProductsScreen(actorId: id))),
+        CategoryTile(key: const Key('provider-material-rfqs'), art: 'quotes', label: t.rfqFeed, onTap: () => open((id) => RfqFeedScreen(actorId: id))),
+      ],
+      if (has('TOOL_RENTAL_PROVIDER', 'rentals'))
+        CategoryTile(key: const Key('provider-rentals'), art: 'rental', label: t.myRentalItems, onTap: () => open((id) => MyRentalItemsScreen(actorId: id))),
+      if (has('LABOUR_PROVIDER', 'labour'))
+        CategoryTile(key: const Key('provider-labour'), art: 'labour', label: t.labSupply, onTap: () => open((id) => LabourFeedScreen(actorId: id))),
+      if (has('PROPERTY_PROVIDER', 'property'))
+        CategoryTile(key: const Key('provider-property'), art: 'property', label: t.prMyListings, onTap: () => open((id) => MyPropertyListingsScreen(actorId: id))),
+      if (has('EMPLOYER', 'employment'))
+        CategoryTile(key: const Key('provider-jobs'), art: 'jobs', label: t.jbMyVacancies, onTap: () => open((id) => MyVacanciesScreen(actorId: id))),
       CategoryTile(key: const Key('provider-public-profile'), art: 'providers', label: t.myPublicProfile, onTap: () => open((id) => MyProviderProfileScreen(actorId: id))),
       CategoryTile(key: const Key('provider-reviews'), art: 'services', label: t.myReviews, onTap: () => open((id) => MyReviewsScreen(actorId: id))),
     ];
 
     final sell = <Widget>[
-      if (on('materials')) ...[
+      if (on('materials') && !has('MATERIAL_SUPPLIER', 'materials')) ...[
         MenuTile(key: const Key('provider-materials'), icon: Icons.inventory_2_outlined, title: t.myMaterialProducts, onTap: () => open((id) => MyMaterialProductsScreen(actorId: id))),
         MenuTile(key: const Key('provider-material-rfqs'), icon: Icons.request_quote_outlined, title: t.rfqFeed, onTap: () => open((id) => RfqFeedScreen(actorId: id))),
       ],
-      if (on('rentals'))
+      if (on('rentals') && !has('TOOL_RENTAL_PROVIDER', 'rentals'))
         MenuTile(key: const Key('provider-rentals'), icon: Icons.construction, title: t.myRentalItems, onTap: () => open((id) => MyRentalItemsScreen(actorId: id))),
-      if (on('labour'))
+      if (on('labour') && !has('LABOUR_PROVIDER', 'labour'))
         MenuTile(key: const Key('provider-labour'), icon: Icons.groups_outlined, title: t.labSupply, onTap: () => open((id) => LabourFeedScreen(actorId: id))),
-      if (on('property'))
+      if (on('property') && !has('PROPERTY_PROVIDER', 'property'))
         MenuTile(key: const Key('provider-property'), icon: Icons.warehouse_outlined, title: t.prMyListings, onTap: () => open((id) => MyPropertyListingsScreen(actorId: id))),
-      if (on('employment'))
+      if (on('employment') && !has('EMPLOYER', 'employment'))
         MenuTile(key: const Key('provider-jobs'), icon: Icons.work_outline, title: t.jbMyVacancies, onTap: () => open((id) => MyVacanciesScreen(actorId: id))),
+      if (!services) ...[
+        MenuTile(key: const Key('provider-requests'), icon: Icons.inbox_outlined, title: t.requestsForYou, onTap: () => open((id) => RequestFeedScreen(actorId: id))),
+        MenuTile(
+          key: const Key('provider-quotes'),
+          icon: Icons.request_quote_outlined,
+          title: t.myQuotes,
+          onTap: () => open((id) => RequestFeedScreen(actorId: id, quotesOnly: true)),
+        ),
+      ],
     ];
 
     final business = <Widget>[
@@ -114,7 +148,7 @@ class ProviderHome extends StatelessWidget {
                   ],
                 ),
               ),
-              const Illustration('services', size: 56),
+              Illustration(_heroArt(roles), size: 56),
             ],
           ),
         ),
@@ -146,3 +180,21 @@ class ProviderHome extends StatelessWidget {
     );
   }
 }
+
+/// Picture in the header for the profile's main role.
+String _heroArt(Set<String> roles) {
+  for (final pair in const [
+    ('SERVICE_PROVIDER', 'services'),
+    ('MATERIAL_SUPPLIER', 'hardware'),
+    ('TOOL_RENTAL_PROVIDER', 'rental'),
+    ('LABOUR_PROVIDER', 'labour'),
+    ('PROPERTY_PROVIDER', 'property'),
+    ('EMPLOYER', 'jobs'),
+  ]) {
+    if (roles.contains(pair.$1)) {
+      return pair.$2;
+    }
+  }
+  return 'services';
+}
+
