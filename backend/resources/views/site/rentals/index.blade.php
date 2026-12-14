@@ -1,8 +1,7 @@
 @extends('site.layout')
 @section('title', __('site.rentals'))
 @section('content')
-<h1>{{ __('site.rentals') }}</h1>
-<p class="muted">{{ __('site.rentals_intro') }}</p>
+@include('site.partials.list-head', ['title' => __('site.rentals'), 'intro' => __('site.rentals_intro'), 'photo' => 'welding-machine'])
 <form method="get" action="{{ route('site.rentals.index') }}" class="card filters">
   <div class="f">
   <label for="category">{{ __('site.equipment_type') }}</label>

@@ -1,9 +1,8 @@
 @extends('site.layout')
 @section('title', __('site.materials'))
 @section('content')
-<h1>{{ __('site.materials') }}</h1>
+@include('site.partials.list-head', ['title' => __('site.materials'), 'intro' => __('site.materials_intro'), 'photo' => 'steel'])
 @if ($siteUser)<p><a class="btn secondary" href="{{ route('site.rfqs.create') }}">{{ __('site.rfq_new') }}</a> <span class="muted">{{ __('site.rfq_cta') }}</span></p>@endif
-<p class="muted">{{ __('site.materials_intro') }}</p>
 <form method="get" action="{{ route('site.materials.index') }}" class="card filters">
   <div class="f">
   <label for="category">{{ __('site.material_type') }}</label>

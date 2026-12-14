@@ -1,8 +1,7 @@
 @extends('site.layout')
 @section('title', __('site.jb_nav'))
 @section('content')
-<h1>{{ __('site.jb_nav') }}</h1>
-<p class="muted">{{ __('site.jb_intro') }}</p>
+@include('site.partials.list-head', ['title' => __('site.jb_nav'), 'intro' => __('site.jb_intro'), 'photo' => 'welder'])
 <p class="card" id="nofee"><strong>{{ __('site.jb_no_fee') }}</strong></p>
 <form method="get" action="{{ route('site.jobs.index') }}" class="card filters">
   <div class="f">

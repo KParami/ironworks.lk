@@ -4,7 +4,10 @@
 @section('content')
 @php($M = \App\Support\Money::class)
 <p><a href="{{ route('site.rentals.index') }}">← {{ __('site.rentals') }}</a></p>
-<article class="card">
+<div class="detail">
+<div class="d-main">
+<article class="card d-hero">
+  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-rental"/></svg></div>
   <h1 lang="{{ $i['source_locale'] }}">{{ $i['title'] }}</h1>
   <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
   <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif @if ($i['brand'] || $i['model']) · {{ trim($i['brand'].' '.$i['model']) }}@endif</p>
@@ -23,6 +26,8 @@
   <p class="muted">{{ __('site.pay_provider_directly') }}</p>
 </article>
 
+</div>
+<aside class="d-side">
 <div class="card">
   <h2>{{ __('site.check_price') }}</h2>
   <form method="get" action="{{ route('site.rentals.show', $i['id']) }}">
@@ -64,5 +69,7 @@
   @endif
 </div>
 @endif
+</aside>
+</div>
 @include('site.safety._menu', ['type' => 'rental_item', 'id' => $i['id'], 'ownerId' => $i['provider']['actor_id'], 'ownerName' => $i['provider']['name']])
 @endsection

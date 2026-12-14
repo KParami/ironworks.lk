@@ -3,7 +3,10 @@
 @section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($v['duties'] ?? ''))) ?: __('site.meta_description'), 155))
 @section('content')
 <p><a href="{{ route('site.jobs.index') }}">← {{ __('site.jb_nav') }}</a></p>
-<div class="card">
+<div class="detail">
+<div class="d-main">
+<div class="card d-hero">
+  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-jobs"/></svg></div>
   <h1>{{ $v['title'] }}</h1>
   <p class="muted">{{ $v['number'] }} · {{ $v['employer']['name'] }}@if ($v['employer']['verification']) · <span class="sponsored">✓ {{ __('site.jb_verified') }}</span>@endif</p>
   <p><strong>{{ __('site.jb_no_fee') }}</strong></p>
@@ -20,6 +23,8 @@
   @if ($v['safety'])<h2>{{ __('site.jb_safety') }}</h2><p class="prewrap">{{ $v['safety'] }}</p>@endif
   @if ($v['benefits'])<h2>{{ __('site.jb_benefits') }}</h2><p class="prewrap">{{ $v['benefits'] }}</p>@endif
 </div>
+</div>
+<aside class="d-side">
 <div class="card" id="apply">
   <h2>{{ __('site.jb_apply') }}</h2>
   @if (! $signedIn)
@@ -38,6 +43,8 @@
       <button class="btn" type="submit">{{ __('site.jb_send') }}</button>
     </form>
   @endif
+</div>
+</aside>
 </div>
 @include('site.safety._menu', ['type' => 'job_vacancy', 'id' => $v['id'], 'ownerId' => $v['employer']['actor_id'], 'ownerName' => $v['employer']['name']])
 @endsection

@@ -2,8 +2,10 @@
 @section('title', $p['name'])
 @section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($p['bio'] ?? ''))) ?: __('site.meta_description'), 155))
 @section('content')
-<div class="card">
-  <h1>{{ $p['name'] }}</h1>
+<div class="detail">
+<div class="d-main">
+<div class="card d-hero">
+  <div class="d-title"><span class="avatar a{{ crc32($p['name']) % 5 }}">{{ mb_strtoupper(mb_substr($p['name'], 0, 2)) }}</span><h1>{{ $p['name'] }}</h1></div>
   @if ($p['verification'])
     <p><span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>
       {{ __('site.checked_scope', ['scope' => implode(', ', array_map(fn ($x) => __('site.scope_'.$x), $p['verification']['scope'])), 'date' => \Illuminate\Support\Carbon::parse($p['verification']['checked_at'])->timezone('Asia/Colombo')->format('Y-m-d')]) }}</p>
@@ -36,10 +38,15 @@
   @endforeach
 </div>
 @endif
-<div class="card">
+</div>
+<aside class="d-side">
+<div class="card d-cta">
+  <h2>{{ __('site.new_request') }}</h2>
   <p>{{ __('site.contact_note') }}</p>
   @if ($siteUser)<a class="btn" href="{{ route('site.requests.create', ['category' => $p['services'][0]['category'] ?? null]) }}">{{ __('site.new_request') }}</a>
   @else<a class="btn" href="{{ route('site.sign-in') }}">{{ __('site.sign_in') }}</a>@endif
+</div>
+</aside>
 </div>
 @include('site.safety._menu', ['type' => 'provider_profile', 'id' => $p['id'], 'ownerId' => $ownerActorId, 'ownerName' => $p['public_name'] ?? ''])
 @endsection

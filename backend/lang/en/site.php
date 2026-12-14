@@ -1386,4 +1386,9 @@ return [
     'dash_profile' => 'Your details',
     'dash_biz_sub' => ':n of :all selling roles are active.',
     'home_spec_all_b' => 'Browse all :n service groups',
+    // IW-050w
+    'lh_providers' => 'Businesses and tradespeople across Sri Lanka. Compare their services, prices and areas, then ask for a quote.',
+    'auth_p1' => 'Your number stays private',
+    'auth_p2' => 'Businesses checked by our team',
+    'auth_p3' => 'Sinhala, Tamil and English',
 ];

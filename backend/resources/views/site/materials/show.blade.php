@@ -4,7 +4,10 @@
 @section('content')
 @php($M = \App\Support\Money::class)
 <p><a href="{{ route('site.materials.index') }}">← {{ __('site.materials') }}</a></p>
-<article class="card">
+<div class="detail">
+<div class="d-main">
+<article class="card d-hero">
+  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-hardware"/></svg></div>
   <h1 lang="{{ $p['source_locale'] }}">{{ $p['name'] }}</h1>
   <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
   <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ $M::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>
@@ -19,7 +22,8 @@
   <p class="prewrap" lang="{{ $p['source_locale'] }}">{{ $p['description'] }}</p>
   <p class="muted">{{ __('site.pay_supplier_directly') }}</p>
 </article>
-
+</div>
+<aside class="d-side">
 @if ($p['pricing'] === 'fixed' && $p['stock_status'] !== 'out')
 <div class="card">
   <h2>{{ __('site.order_this') }}</h2>
@@ -56,5 +60,7 @@
   @endif
 </div>
 @endif
+</aside>
+</div>
 @include('site.safety._menu', ['type' => 'material_product', 'id' => $p['id'], 'ownerId' => $p['supplier']['actor_id'], 'ownerName' => $p['supplier']['name']])
 @endsection

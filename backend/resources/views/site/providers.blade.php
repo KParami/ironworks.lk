@@ -1,7 +1,7 @@
 @extends('site.layout')
 @section('title', __('site.providers'))
 @section('content')
-<h1>{{ __('site.providers') }}</h1>
+@include('site.partials.list-head', ['title' => __('site.providers'), 'intro' => __('site.lh_providers'), 'photo' => 'welding'])
 <form method="get" action="{{ route('site.providers') }}" class="card filters">
   <div class="f">
   <label for="category">{{ __('site.service') }}</label>
