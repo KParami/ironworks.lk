@@ -11,8 +11,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', __('site.tagline')) · {{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}</title>
-<meta name="description" content="{{ __('site.meta_description') }}">
-@hasSection('noindex')<meta name="robots" content="noindex, nofollow">@endif
+<meta name="description" content="@yield('description', __('site.meta_description'))">
+@if (($siteSeo['robots'] ?? 'noindex, nofollow') !== 'index' || View::hasSection('noindex'))
+<meta name="robots" content="{{ View::hasSection('noindex') ? 'noindex, nofollow' : ($siteSeo['robots'] ?? 'noindex, nofollow') }}">
+@else
+<link rel="canonical" href="{{ $siteSeo['canonical'] }}">
+@foreach ($siteSeo['alternates'] as $hl => $href)<link rel="alternate" hreflang="{{ $hl }}" href="{{ $href }}">
+@endforeach
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}">
+<meta property="og:title" content="@yield('title', __('site.tagline'))">
+<meta property="og:description" content="@yield('description', __('site.meta_description'))">
+<meta property="og:url" content="{{ $siteSeo['canonical'] }}">
+<meta property="og:locale" content="{{ ['en' => 'en_LK', 'si' => 'si_LK', 'ta' => 'ta_LK'][$loc] ?? 'en_LK' }}">
+@endif
 <style nonce="{{ $cspNonce }}">
   :root { --primary:{{ $c('primary', '#2B2D31') }}; --on-primary:{{ $c('on_primary', '#FFFFFF') }}; --accent:{{ $c('secondary', '#C2410C') }}; --on-accent:{{ $c('on_secondary', '#FFFFFF') }};
           --bg:{{ $c('background', '#F3F4F6') }}; --ink:{{ $c('on_background', '#2B2D31') }}; --card:{{ $c('surface', '#FFFFFF') }}; --on-card:{{ $c('on_surface', '#2B2D31') }};

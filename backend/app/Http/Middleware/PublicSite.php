@@ -6,6 +6,7 @@ use App\Domain\Config\Services\ConfigService;
 use App\Domain\Config\Services\FeatureGate;
 use App\Domain\Content\Models\LegalDocument;
 use App\Domain\Content\Services\LegalService;
+use App\Domain\Content\Services\SeoService;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Services\TokenService;
 use Closure;
@@ -60,6 +61,10 @@ class PublicSite
             'siteJobs' => app(FeatureGate::class)->enabled('employment', 'customer'),
             'siteSafety' => app(FeatureGate::class)->enabled('safety', 'customer')]);
         $request->attributes->set(AuthSession::class, $session);
+        // Search engines (IW-103): canonical/hreflang only on indexable pages; every other page says noindex.
+        $seo = app(SeoService::class);
+        $robots = $seo->robots($request);
+        View::share('siteSeo', ['robots' => $robots] + ($robots === 'index' ? $seo->links($request) : []));
 
         if ($values['maintenance.enabled'] && ! $request->routeIs('site.sign-out')) {
             $response = response()->view('site.maintenance', [], 503)->header('Retry-After', '600');
@@ -69,6 +74,9 @@ class PublicSite
 
         $response->headers->set('Content-Security-Policy', "default-src 'none'; style-src 'nonce-{$nonce}'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
         $response->headers->set('Content-Language', App::getLocale());
+        if ($robots !== 'index' || $response->getStatusCode() !== 200) {
+            $response->headers->set('X-Robots-Tag', $robots === 'index' ? 'noindex, nofollow' : $robots);
+        }
         if ($user !== null) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }

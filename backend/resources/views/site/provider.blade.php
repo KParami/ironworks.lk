@@ -1,5 +1,6 @@
 @extends('site.layout')
 @section('title', $p['name'])
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($p['bio'] ?? ''))) ?: __('site.meta_description'), 155))
 @section('content')
 <div class="card">
   <h1>{{ $p['name'] }}</h1>

@@ -1,5 +1,6 @@
 @extends('site.layout')
 @section('title', $v['title'])
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', (string) ($v['duties'] ?? ''))) ?: __('site.meta_description'), 155))
 @section('content')
 <p><a href="{{ route('site.jobs.index') }}">← {{ __('site.jb_nav') }}</a></p>
 <div class="card">
