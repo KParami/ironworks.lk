@@ -133,8 +133,15 @@ class PushTest extends TestCase
     public function test_fcm_adapter_signs_in_sends_and_spots_dead_tokens(): void
     {
         // A throwaway key made for this test only; no real Firebase project or network is used.
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $pem);
+        $opts = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
+        // Windows PHP builds have no default openssl.cnf; use the one shipped next to php.exe when needed (IW-108).
+        $cnf = dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'ssl'.DIRECTORY_SEPARATOR.'openssl.cnf';
+        if (PHP_OS_FAMILY === 'Windows' && getenv('OPENSSL_CONF') === false && is_file($cnf)) {
+            $opts['config'] = $cnf;
+        }
+        $key = openssl_pkey_new($opts);
+        $this->assertNotFalse($key, 'OpenSSL could not create a test key: '.openssl_error_string());
+        openssl_pkey_export($key, $pem, null, isset($opts['config']) ? ['config' => $opts['config']] : []);
         $pub = openssl_pkey_get_details($key)['key'];
         Http::fake([
             'oauth2.googleapis.com/token' => Http::response(['access_token' => 'ya29.test', 'expires_in' => 3600]),

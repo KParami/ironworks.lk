@@ -4,6 +4,7 @@ Owner/QA runs this; Claude makes all source changes through GitHub. Never paste 
 
 ## 0. One-time setup (already done on the owner's laptop)
 PHP 8.4 (extensions per IW-003 runbook), Composer, PostgreSQL 17 with databases `ironworks_local` and `ironworks_test` owned by user `ironworks`, Flutter 3.50.2, Android emulator.
+The owner's checkout is `E:\Projects\ironworks.lk`; PHP 8.4 is `E:\Software\php-8.4` (first in the System Path, 2026-12-14). Your `.env` driver choices (fake SMS etc.) do not affect `php artisan test` (IW-108).
 Your PostgreSQL may stay on Sri Lanka time — since 2026-12-06 the app forces UTC on every connection.
 
 ## 1. Get one branch (always the top of the stack you want to test)

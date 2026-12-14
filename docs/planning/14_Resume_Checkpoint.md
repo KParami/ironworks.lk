@@ -18,7 +18,7 @@ Updated: 2026-12-13. Keep this short; update it in every PR.
 Owner 2026-12-14: "වෙබ් එකෙත් අඩුපාඩු ඔක්කොම හදන්න" — complete the website (seller side) after the design canvas
 (https://claude.ai/artifact/KPo9wg4BcAygW3EVJFTp46 — mobile, website home, admin dashboard, admin category order).
 1. ~~IW-051a~~ merged (#95); IW-051a2 renamed to *My business* at `/my-business`, single profile opens directly (ADD-93).
-2. ~~IW-051b services~~ merged (#97, ADD-94; seller-side report/block on web still to do) · ~~051c hardware~~ merged (#98) · ~~051d machine hire~~ merged (#99) · ~~051e labour~~ merged (#100) · ~~051f warehouse~~ merged (#101) · ~~051g employer~~ merged (#102) · ~~051h ads + billing~~ in review (ADD-100; advert picture and payment slip stay in the app).
+2. ~~IW-051b services~~ merged (#97, ADD-94; seller-side report/block on web still to do) · ~~051c hardware~~ merged (#98) · ~~051d machine hire~~ merged (#99) · ~~051e labour~~ merged (#100) · ~~051f warehouse~~ merged (#101) · ~~051g employer~~ merged (#102) · ~~051h ads + billing~~ merged (#103) (ADD-100; advert picture and payment slip stay in the app).
 3. IW-107 admin: category order (▲▼, family tiles, maker-checker) — owner asked if order can be set from the backend.
 4. IW-050r website visual pass to match the canvas; then the Flutter design pass.
 5. Later: web role onboarding/verification, deploy/backup scripts (no run without approval).
