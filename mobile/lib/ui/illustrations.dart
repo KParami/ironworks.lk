@@ -221,3 +221,53 @@ class VerifiedChip extends StatelessWidget {
     );
   }
 }
+
+/// Rounded picture badge for the start of a list row (materials, machines, places, jobs…).
+class ArtBadge extends StatelessWidget {
+  const ArtBadge(this.art, {super.key, this.size = 48});
+
+  final String art;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: dark ? Theme.of(context).colorScheme.surfaceContainerHighest : tileColor(art),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Illustration(art, size: size * 0.72),
+    );
+  }
+}
+
+/// Coloured square with the first letters of a business or person (no photo needed; design board "Main").
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar(this.name, {super.key, this.size = 48});
+
+  final String name;
+  final double size;
+
+  static const List<Color> _colours = [Brand.action, Color(0xFF2F6FCC), Color(0xFF1C7A4A), Color(0xFF6B4BB8), Brand.navy];
+
+  @override
+  Widget build(BuildContext context) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    String first(String w, int n) => String.fromCharCodes(w.runes.take(n));
+    final letters = words.isEmpty ? '?' : (words.length == 1 ? first(words.first, 2) : first(words[0], 1) + first(words[1], 1));
+    final colour = _colours[name.codeUnits.fold<int>(0, (a, b) => a + b) % _colours.length];
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(14)),
+        child: Text(letters.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.34)),
+      ),
+    );
+  }
+}

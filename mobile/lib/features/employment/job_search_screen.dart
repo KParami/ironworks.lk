@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../core/employment_repository.dart';
 import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
 import 'application_screen.dart';
@@ -145,7 +146,8 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
               Card(
                 child: ListTile(
                   key: Key('jb-v-${v['id']}'),
-                  title: Text(v['title'] as String? ?? ''),
+                  leading: const ArtBadge('jobs'),
+                  title: Text(v['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${(v['employer'] as Map?)?['name'] ?? ''} · ${v['town']}, ${(v['district'] as Map?)?['name'] ?? ''}\n'
                       '${jobTypeName(t, v['employment_type'] as String?)} · ${payLine(t, v)}'),
                   isThreeLine: true,

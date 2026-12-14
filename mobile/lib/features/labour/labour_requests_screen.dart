@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import 'labour_common.dart';
 import 'labour_request_form_screen.dart';
@@ -82,7 +83,8 @@ class _LabourRequestsScreenState extends State<LabourRequestsScreen> {
               Card(
                 child: ListTile(
                   key: Key('lab-r-${r['id']}'),
-                  title: Text(r['title'] as String? ?? ''),
+                  leading: const ArtBadge('labour'),
+                  title: Text(r['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${r['number']} · ${positionsLine(r)}\n${datesLine(r)} · ${t.labOfferCount(r['offer_count'] as int? ?? 0)}'),
                   isThreeLine: true,
                   trailing: Text(labourRequestStatus(t, r['status'] as String?)),
