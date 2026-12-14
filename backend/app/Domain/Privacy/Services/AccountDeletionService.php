@@ -117,7 +117,7 @@ class AccountDeletionService
             $user->forceFill([
                 'phone_e164' => '',
                 'phone_hash' => hash('sha256', 'deleted:'.$user->id.':'.bin2hex(random_bytes(16))),
-                'email' => null,
+                'email' => null, 'email_verified_at' => null, 'pending_email' => null, 'email_token_hash' => null, 'email_token_expires_at' => null,
                 'status' => User::STATUS_DELETED,
                 'deleted_at' => now(),
             ])->save();

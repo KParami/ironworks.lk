@@ -7,10 +7,12 @@ use App\Domain\Ads\Services\AdDeliveryService;
 use App\Domain\Catalog\Services\CategoryService;
 use App\Domain\Geo\Support\SriLankaGeo;
 use App\Domain\Identity\Models\AuthSession;
+use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\AccountService;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Identity\Services\OtpService;
 use App\Domain\Identity\Services\TokenService;
+use App\Domain\Notifications\Services\ContactService;
 use App\Domain\Providers\Services\DirectoryService;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\PublicSite;
@@ -147,6 +149,47 @@ class SiteController extends Controller
         $user = $this->current($request)->user;
 
         return view('site.account', ['user' => $user->load('profile'), 'actors' => $access->actorsFor($user)->load('organization')]);
+    }
+
+    /** Email for notifications (IW-106): starts the link check, or removes it. */
+    public function accountEmail(Request $request, ContactService $contact): RedirectResponse
+    {
+        $user = $this->current($request)->user;
+        $d = $request->validate(['email' => ['nullable', 'string', 'max:190', 'email:rfc']]);
+        $contact->setEmail($user, ($d['email'] ?? '') === '' ? null : $d['email']);
+
+        return redirect()->route('site.account')->with('status', ($d['email'] ?? '') === '' ? __('site.email_removed') : __('site.email_check_inbox'));
+    }
+
+    public function accountChannels(Request $request, ContactService $contact): RedirectResponse
+    {
+        $contact->setChannels($this->current($request)->user, ['sms' => $request->boolean('sms'), 'email' => $request->boolean('email')]);
+
+        return redirect()->route('site.account')->with('status', __('site.saved'));
+    }
+
+    /** The link from the check email. Works signed in or not: the link itself is the proof. */
+    public function verifyEmail(Request $request, ContactService $contact): View
+    {
+        try {
+            $contact->verify((string) $request->query('token', ''));
+            $ok = true;
+            $message = __('site.email_verified');
+        } catch (DomainException $e) {
+            $ok = false;
+            $message = __('errors.'.$e->errorCode);
+        }
+
+        return view('site.email_result', ['ok' => $ok, 'message' => $message]);
+    }
+
+    /** One-click "stop these emails" from a notification email (signed link, 60 days). */
+    public function stopEmail(string $userId, ContactService $contact): View
+    {
+        $user = User::query()->findOrFail($userId);
+        $contact->setChannels($user, ['email' => false]);
+
+        return view('site.email_result', ['ok' => true, 'message' => __('site.email_stopped')]);
     }
 
     public function updateAccount(Request $request, AccountService $accounts): RedirectResponse

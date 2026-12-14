@@ -3,6 +3,8 @@
   {{ $value ? __('admin.config.yes') : __('admin.config.no') }}
 @elseif ($def->type === 'districts')
   {{ count($value) }}/25: @foreach ($value as $c){{ \App\Domain\Geo\Support\SriLankaGeo::DISTRICTS[$c][app()->getLocale()] ?? $c }}@if (! $loop->last), @endif @endforeach
+@elseif ($def->type === 'kinds')
+  {{ count($value) }}: @foreach ($value as $k){{ __('admin.notify.kinds.'.$k) }}@if (! $loop->last), @endif @endforeach
 @elseif ($def->type === 'theme')
   @foreach (['light', 'dark'] as $m)<div><span class="pill">{{ __('admin.config.theme_'.$m) }}</span> @foreach ($value[$m] as $tok => $hex)<code>{{ $hex }}</code> @endforeach</div>@endforeach
 @elseif ($def->type === 'home')

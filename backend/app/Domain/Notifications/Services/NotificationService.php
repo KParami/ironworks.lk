@@ -2,10 +2,12 @@
 
 namespace App\Domain\Notifications\Services;
 
+use App\Domain\Config\Services\ConfigService;
 use App\Domain\Identity\Enums\OrgAbility;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
+use App\Domain\Notifications\Jobs\SendChannelNotice;
 use App\Domain\Notifications\Jobs\SendPush;
 use App\Domain\Notifications\Models\Notification;
 use Illuminate\Support\Collection;
@@ -16,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 class NotificationService
 {
-    public function __construct(private readonly ActorAccess $access) {}
+    public function __construct(private readonly ActorAccess $access, private readonly ConfigService $config) {}
 
     /** @param array<string, string|int|null> $data */
     public function notify(string $actorId, string $kind, array $data, ?string $dedupeKey = null): void
@@ -30,6 +32,18 @@ class NotificationService
         // Push to the phones (IW-104) only when a provider is switched on; after the surrounding transaction commits.
         if (config('ironworks.push.driver', 'null') !== 'null') {
             SendPush::dispatch($n->id)->afterCommit();
+        }
+        // SMS and email (IW-106) only for the kinds the owner ticked. SMS waits until 07:00 when it is quiet time (21:00–07:00).
+        $values = $this->config->effectiveValues();
+        if ($values['notify.sms.enabled'] && in_array($kind, $values['notify.sms.kinds'], true)) {
+            $job = SendChannelNotice::dispatch($n->id, 'sms')->afterCommit();
+            $now = now('Asia/Colombo');
+            if ($now->hour >= 21 || $now->hour < 7) {
+                $job->delay(($now->hour >= 21 ? $now->copy()->addDay() : $now->copy())->setTime(7, 0));
+            }
+        }
+        if ($values['notify.email.enabled'] && in_array($kind, $values['notify.email.kinds'], true)) {
+            SendChannelNotice::dispatch($n->id, 'email')->afterCommit();
         }
     }
 

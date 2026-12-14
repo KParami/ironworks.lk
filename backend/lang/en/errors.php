@@ -12,6 +12,10 @@ return [
     'payload_too_large' => 'The file or request is too large.',
     'unsupported_media_type' => 'This file type is not allowed.',
     'service_unavailable' => 'The service is temporarily unavailable. Please try again soon.',
+    'email' => [
+        'link_invalid' => 'This link is not valid any more. Ask for a new one from your account.',
+        'in_use' => 'This email is already used by another account.',
+    ],
     'device' => [
         'unknown' => 'This sign-in has no phone record. Sign out and sign in again.',
     ],

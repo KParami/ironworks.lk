@@ -66,6 +66,7 @@
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::ConfigView))
       <a href="{{ route('admin.settings.index') }}" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>{{ __('admin.nav.settings') }}</a>
+      <a href="{{ route('admin.notifications.index') }}" @if (request()->routeIs('admin.notifications.*')) aria-current="page" @endif>{{ __('admin.nav.notifications') }}</a>
     @endif
     @if ($me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinancePrepare) || $me->hasPermission(\App\Domain\Staff\Support\StaffPermission::FinanceApprove))
       <a href="{{ route('admin.billing.index') }}" @if (request()->routeIs('admin.billing.*')) aria-current="page" @endif>{{ __('admin.nav.billing') }}</a>

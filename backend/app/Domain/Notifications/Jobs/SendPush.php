@@ -2,15 +2,12 @@
 
 namespace App\Domain\Notifications\Jobs;
 
-use App\Domain\Identity\Enums\OrgAbility;
-use App\Domain\Identity\Enums\OwnerType;
 use App\Domain\Identity\Models\Actor;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\Device;
-use App\Domain\Identity\Models\Membership;
-use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\ActorAccess;
 use App\Domain\Notifications\Models\Notification;
+use App\Domain\Notifications\Support\NotificationRecipients;
 use App\Infrastructure\Push\PushGateway;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -70,13 +67,7 @@ class SendPush implements ShouldQueue
     /** @return iterable<Device> */
     private function devices(Actor $actor, ActorAccess $access): iterable
     {
-        if ($actor->owner_type === OwnerType::Individual) {
-            $users = User::query()->whereKey($actor->user_id)->get();
-        } else {
-            $ids = Membership::query()->where('organization_id', $actor->organization_id)->where('status', Membership::STATUS_ACTIVE)->pluck('user_id');
-            $users = User::query()->whereIn('id', $ids)->get()->filter(fn (User $u) => $access->can($u, $actor, OrgAbility::ViewActivity));
-        }
-        $users = $users->filter(fn (User $u) => $u->isActive());
+        $users = NotificationRecipients::users($actor);
 
         // Only phones that are still signed in: a signed-out phone receives nothing.
         return Device::query()->whereIn('user_id', $users->pluck('id'))->whereNotNull('push_token')

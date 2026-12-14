@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Config\Services\ConfigService;
 use App\Domain\Identity\Services\TokenService;
 use App\Infrastructure\Push\FakePushGateway;
 use App\Infrastructure\Push\FcmPushGateway;
@@ -32,8 +33,9 @@ class AppServiceProvider extends ServiceProvider
                 'fake' => app()->environment(['local', 'testing'])
                     ? new FakeSmsGateway
                     : throw new InvalidArgumentException('The fake SMS driver is allowed only in local and testing environments.'),
+                // The sender ID is not secret: Settings may override the server value (IW-106).
                 'notifylk' => new NotifyLkSmsGateway((string) config('ironworks.sms.notifylk.user_id'), (string) config('ironworks.sms.notifylk.api_key'),
-                    (string) config('ironworks.sms.notifylk.sender_id')),
+                    (string) ((app(ConfigService::class)->effectiveValues()['notify.sms.sender_id'] ?? '') ?: config('ironworks.sms.notifylk.sender_id'))),
                 default => throw new InvalidArgumentException('Unknown SMS driver.'),
             };
         });
