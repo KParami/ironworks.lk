@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.ci
+!.env.production.example
 *.pem
 *.key
 *.p12
