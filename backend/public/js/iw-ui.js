@@ -152,4 +152,33 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { menus().forEach(function (d) { d.removeAttribute('open'); var s = d.querySelector('summary'); if (s) { s.focus(); } }); }
   });
+
+  // Sponsored rail (IW-050z): moves to the next banner every 5 s, loops, stops while hovered or focused,
+  // never moves when the visitor asked for reduced motion. Dots and arrows are built here (no inline code).
+  document.querySelectorAll('.adrail[data-autoscroll]').forEach(function (rail) {
+    var track = rail.querySelector('.adrail-track');
+    var cards = track ? track.children : [];
+    if (!track || cards.length < 2) { return; }
+    rail.classList.add('js');
+    var dots = rail.querySelector('.ad-dots');
+    for (var k = 0; k < cards.length; k++) { dots.appendChild(document.createElement('i')); }
+    var index = function () {
+      var best = 0, dist = Infinity;
+      for (var k = 0; k < cards.length; k++) { var d = Math.abs(cards[k].offsetLeft - track.offsetLeft - track.scrollLeft); if (d < dist) { dist = d; best = k; } }
+      return best;
+    };
+    var mark = function () { var i = index(); Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; }); };
+    var go = function (i) { var n = (i + cards.length) % cards.length; track.scrollTo({ left: cards[n].offsetLeft - track.offsetLeft, behavior: 'smooth' }); };
+    var atEnd = function () { return track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; };
+    var next = function () { if (atEnd()) { go(0); } else { go(index() + 1); } };
+    rail.querySelector('.ad-next').addEventListener('click', next);
+    rail.querySelector('.ad-prev').addEventListener('click', function () { go(index() - 1); });
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(mark); });
+    mark();
+    var paused = false;
+    ['mouseenter', 'focusin', 'touchstart'].forEach(function (e) { rail.addEventListener(e, function () { paused = true; }, { passive: true }); });
+    ['mouseleave', 'focusout'].forEach(function (e) { rail.addEventListener(e, function () { paused = false; }); });
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    window.setInterval(function () { if (!paused && !document.hidden) { next(); } }, 5000);
+  });
 })();

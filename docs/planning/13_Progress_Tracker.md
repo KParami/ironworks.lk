@@ -140,7 +140,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-050w | Website inner pages: list headers, result cards, two-column detail pages, sign-in split (ADD-119) | `feature/IW-050w-inner-pages` | Merged (#122) | full suite 471 |
 | IW-050x | Visitors' website with app icons, marketplace menu after sign-in, sample pictures on cards (ADD-120) | `feature/IW-050x-guest-landing` | Merged (#123) | full suite 472 |
 | IW-110g | App: 3×2 home grid, app-icon tiles, sample pictures in lists and details (ADD-121) | `feature/IW-110g-app-simple` | Merged (#124) | CI mobile |
-| IW-050y | Signed-in pages: side menu on every "my ..." page, business tab bar, admin filter tabs; tracker brought up to date (ADD-122) | `feature/IW-050y-signed-in-pages` | In review | full suite 473 |
+| IW-050y | Signed-in pages: side menu on every "my ..." page, business tab bar, admin filter tabs; tracker brought up to date (ADD-122) | `feature/IW-050y-signed-in-pages` | Merged (#125) | full suite 473 |
+| IW-050z | Website polish: services directory, auto-moving ad rail, how it works, mega menu, result cards (ADD-123) | `feature/IW-050z-polish` | In review | full suite 474 |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Delivered in the tickets listed above (see each row) | — |
 | IW-030…046 | Core marketplace | — | Delivered in the tickets listed above (see each row) | — |
 | IW-050…056 | Public website, portal, admin operations | — | Delivered in the tickets listed above (IW-050a…y, IW-051a…j and admin rows) | — |
@@ -172,7 +173,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | Push, email, maps | Adapters only | — | — | Firebase / SMTP / map provider not chosen |
 | Deployment, backups, monitoring | Templates only | — | — | Hosting **blocked** (IW-004, OD-03) |
 
-Last full check (2026-12-15): `php artisan test` 473 passed; CI backend, mobile and security green on `main`.
+Last full check (2026-12-15): `php artisan test` 474 passed; CI backend, mobile and security green on `main`.
 
 ## 3. Blocked items (owner decisions)
 

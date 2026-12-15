@@ -1407,4 +1407,8 @@ return [
     'lp_cta_body' => 'One account for the app and the website. We send a 6-digit code by SMS — no password to remember.',
     'lp_nav_offer' => 'What we offer',
     'lp_get_app' => 'Get the app',
+    // IW-050z
+    'svc_find' => 'Find providers',
+    'svc_cta_t' => 'Not sure which service you need?',
+    'svc_cta_b' => 'Describe the job in your own words. Providers in your district reply with quotes.',
 ];

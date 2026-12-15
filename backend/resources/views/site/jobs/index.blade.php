@@ -35,12 +35,17 @@
 @else
   <div class="grid">
   @foreach ($items as $v)
-    <article class="card">
-      @include('site.partials.card-photo', ['href' => route('site.jobs.show', $v['id']), 'photo' => \App\Support\SiteIcons::sample('job', $loop->index)])
-      <div class="card-head"><h2><a href="{{ route('site.jobs.show', $v['id']) }}">{{ $v['title'] }}</a></h2></div>
-      <p class="muted">{{ $v['employer']['name'] }}@if ($v['employer']['verification']) · <span class="sponsored">✓ {{ __('site.jb_verified') }}</span>@endif</p>
-      <p>{{ $v['town'] }}, {{ $v['district']['name'] }} · {{ __('site.jb_t_'.$v['employment_type']) }}</p>
-      <p><strong>@include('site.jobs._pay', ['v' => $v])</strong></p>
+    @php
+      $href = route('site.jobs.show', $v['id']);
+    @endphp
+    <article class="card lcard">
+      @include('site.partials.card-photo', ['href' => $href, 'tag' => __('site.jb_t_'.$v['employment_type']), 'photo' => \App\Support\SiteIcons::sample('job', $loop->index)])
+      <div class="lc-body">
+        <h2><a href="{{ $href }}">{{ $v['title'] }}</a></h2>
+        <p class="lc-meta"><svg class="ic"><use href="#i-store"/></svg><span>{{ $v['employer']['name'] }}@if ($v['employer']['verification']) <span class="vchip">✓ {{ __('site.jb_verified') }}</span>@endif</span></p>
+        <p class="lc-meta"><svg class="ic"><use href="#i-pin"/></svg><span>{{ $v['town'] }}, {{ $v['district']['name'] }} · {{ __('site.jb_t_'.$v['employment_type']) }}</span></p>
+        <div class="lc-foot"><strong>@include('site.jobs._pay', ['v' => $v])</strong></div>
+      </div>
     </article>
   @endforeach
   </div>

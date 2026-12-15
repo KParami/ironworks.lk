@@ -38,13 +38,18 @@
 @else
   <div class="grid">
   @foreach ($items as $i)
-    <article class="card">
-      @include('site.partials.card-photo', ['href' => route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])), 'photo' => \App\Support\SiteIcons::sample('rental', $loop->index, $i['category']['code'] ?? null)])
-      <div class="card-head"><h2><a href="{{ route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null])) }}">{{ $i['title'] }}</a></h2></div>
-      <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
-      <p><strong>LKR {{ \App\Support\Money::format($i['rates']['day']) }}</strong> {{ __('site.per_day') }}</p>
-      <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif</p>
-      @isset($i['available_units'])<p>{{ trans_choice('site.units_free', $i['available_units'], ['n' => $i['available_units']]) }}</p>@endisset
+    @php
+      $href = route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null]));
+    @endphp
+    <article class="card lcard">
+      @include('site.partials.card-photo', ['href' => $href, 'tag' => $i['category']['title'], 'photo' => \App\Support\SiteIcons::sample('rental', $loop->index, $i['category']['code'] ?? null)])
+      <div class="lc-body">
+        <h2><a href="{{ $href }}">{{ $i['title'] }}</a></h2>
+        <p class="lc-meta"><svg class="ic"><use href="#i-store"/></svg><span>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) <span class="vchip">✓ {{ __('site.checked_by_team') }}</span>@endif</span></p>
+        <p class="lc-meta"><svg class="ic"><use href="#i-pin"/></svg><span>{{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif</span></p>
+        <div class="lc-foot"><strong>LKR {{ \App\Support\Money::format($i['rates']['day']) }} <small>{{ __('site.per_day') }}</small></strong>
+          @isset($i['available_units'])<span class="chip ok">{{ trans_choice('site.units_free', $i['available_units'], ['n' => $i['available_units']]) }}</span>@endisset</div>
+      </div>
     </article>
   @endforeach
   </div>
