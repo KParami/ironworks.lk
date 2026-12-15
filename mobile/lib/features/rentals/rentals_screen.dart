@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../core/billing_repository.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import 'rental_item_screen.dart';
 
 /// Browse equipment for rent (IW-091m): category, district and a search word. Public fields only.
@@ -116,7 +116,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
               Card(
                 child: ListTile(
                   key: Key('rent-item-${i['id']}'),
-                  leading: const ArtBadge('rental'),
+                  leading: SamplePhoto(samplePhotoFor('rental', (items ?? const []).indexOf(i), (i['category'] as Map?)?['code'] as String?)),
                   title: Text(i['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
                     (i['provider'] as Map?)?['name'] as String? ?? '',

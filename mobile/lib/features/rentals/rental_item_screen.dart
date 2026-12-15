@@ -5,6 +5,7 @@ import '../../core/billing_repository.dart';
 import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import 'rental_booking_screen.dart';
 import 'rental_common.dart';
 import '../safety/safety_menu.dart';
@@ -148,6 +149,7 @@ class _RentalItemScreenState extends State<RentalItemScreen> {
                 key: const Key('rent-item'),
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SamplePhotoHeader(samplePhotoFor('rental', 0, (i['category'] as Map?)?['code'] as String?)),
                   Text(i['title'] as String? ?? '', style: Theme.of(context).textTheme.titleLarge),
                   Text(((i['provider'] as Map?)?['name'] as String?) ?? ''),
                   if ((i['provider'] as Map?)?['verification'] != null) Text(t.verifiedLabel, style: TextStyle(color: Theme.of(context).colorScheme.primary)),

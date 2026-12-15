@@ -2598,5 +2598,12 @@
   "homeSpecWelding": "Welding",
   "homeSpecGates": "Gates and grilles",
   "homeSpecRoofing": "Roofing",
-  "homeSpecSteel": "Steel buildings"
+  "homeSpecSteel": "Steel buildings",
+  "tileServices": "Services",
+  "tileMaterials": "Materials",
+  "tileEquipment": "Equipment",
+  "tileWorkers": "Workers",
+  "tileWarehouses": "Warehouses",
+  "tileJobs": "Jobs",
+  "samplePicture": "Sample"
 }

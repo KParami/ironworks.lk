@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import '../requests/new_request_screen.dart';
 import 'price_text.dart';
 import 'provider_screen.dart';
@@ -76,7 +76,7 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
               Card(
                 child: ListTile(
                   key: Key('provider-${p['id']}'),
-                  leading: InitialsAvatar(p['name'] as String? ?? ''),
+                  leading: SamplePhoto(samplePhotoFor('provider', _items!.indexOf(p), widget.category)),
                   title: Text(p['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
                     if (p['verification'] != null) '✓ ${t.checkedByTeam}',

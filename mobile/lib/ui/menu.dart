@@ -3,15 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'brand.dart';
 import 'illustrations.dart';
 
-/// Rows of four illustrated tiles (no nested scrolling list).
+/// Rows of illustrated tiles (no nested scrolling list).
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.children});
+  const TileGrid({super.key, required this.children, this.perRow = 4});
 
   final List<Widget> children;
 
+  /// Tiles per row: 4 by default, 3 for the home grid so six tiles fill two rows (IW-110g).
+  final int perRow;
+
   @override
   Widget build(BuildContext context) {
-    const perRow = 4;
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += perRow) {
       final cells = <Widget>[];

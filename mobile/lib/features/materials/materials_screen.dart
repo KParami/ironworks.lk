@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
-import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import 'material_common.dart';
 import 'material_compare_screen.dart';
 import 'material_product_screen.dart';
@@ -141,7 +141,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
               Card(
                 child: ListTile(
                   key: Key('mat-item-${p['id']}'),
-                  leading: const ArtBadge('hardware'),
+                  leading: SamplePhoto(samplePhotoFor('material', (items ?? const []).indexOf(p), (p['category'] as Map?)?['code'] as String?)),
                   title: Text(p['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
                     (p['supplier'] as Map?)?['name'] as String? ?? '',

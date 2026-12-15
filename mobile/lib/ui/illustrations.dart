@@ -5,11 +5,14 @@ import 'brand.dart';
 /// Category icon (IW-110f): one clean line icon per kind of work, in the colour of its tile — no cartoons.
 /// Every icon matches what it stands for (a fence for gates, a roof for roofing), never a random symbol.
 class Illustration extends StatelessWidget {
-  const Illustration(this.name, {super.key, this.size = 40, this.color});
+  const Illustration(this.name, {super.key, this.size = 40, this.color, this.filled = false});
 
   final String name;
   final double size;
   final Color? color;
+
+  /// Filled, rounded icon for the app-icon tiles (IW-110g).
+  final bool filled;
 
   static const Set<String> names = {
     'bars', 'bolts', 'buildings', 'canopy', 'cement', 'doors', 'furniture', 'gas', 'gates', 'hardware', 'jobs', 'labour', 'more', 'paint',
@@ -52,8 +55,46 @@ class Illustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final key = names.contains(name) ? name : 'more';
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Icon(icons[key], size: size * 0.78, color: color ?? (dark ? Colors.white : iconColor(key)));
+    return Icon(filled ? appIcons[key] : icons[key], size: size * 0.78, color: color ?? (dark ? Colors.white : iconColor(key)));
   }
+}
+
+/// Filled, rounded versions for the app-icon tiles (IW-110g): bolder and easier to recognise at a glance.
+const Map<String, IconData> appIcons = {
+  'bars': Icons.view_week_rounded,
+  'bolts': Icons.hardware_rounded,
+  'buildings': Icons.apartment_rounded,
+  'canopy': Icons.roofing_rounded,
+  'cement': Icons.foundation_rounded,
+  'doors': Icons.door_front_door_rounded,
+  'furniture': Icons.chair_rounded,
+  'gas': Icons.propane_tank_rounded,
+  'gates': Icons.fence_rounded,
+  'hardware': Icons.inventory_2_rounded,
+  'jobs': Icons.work_rounded,
+  'labour': Icons.engineering_rounded,
+  'more': Icons.apps_rounded,
+  'paint': Icons.format_paint_rounded,
+  'pipes': Icons.plumbing_rounded,
+  'property': Icons.warehouse_rounded,
+  'providers': Icons.groups_rounded,
+  'quotes': Icons.request_quote_rounded,
+  'rental': Icons.construction_rounded,
+  'repairs': Icons.build_rounded,
+  'roofing': Icons.roofing_rounded,
+  'services': Icons.handyman_rounded,
+  'sheets': Icons.layers_rounded,
+  'shutters': Icons.garage_rounded,
+  'stairs': Icons.stairs_rounded,
+  'tanks': Icons.water_drop_rounded,
+  'tools': Icons.hardware_rounded,
+  'welding': Icons.local_fire_department_rounded,
+};
+
+/// Two-colour gradient for an app-icon tile; the darker end keeps white icons readable.
+List<Color> appGradient(String art) {
+  final base = iconColor(art);
+  return [Color.lerp(base, Colors.white, 0.28)!, base];
 }
 
 /// Icon colour that goes with [tileColor] (dark enough on its tint: 4.5:1 or better).
@@ -194,6 +235,7 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    const names = Illustration.names;
     return Semantics(
       button: onTap != null,
       label: label,
@@ -206,15 +248,17 @@ class CategoryTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // App-icon look (IW-110g): coloured rounded square, white filled icon — like phone app icons.
               Container(
                 width: size,
                 height: size,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: dark ? Theme.of(context).colorScheme.surfaceContainerHighest : (background ?? tileColor(art)),
-                  borderRadius: BorderRadius.circular(Brand.tileRadius),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: appGradient(names.contains(art) ? art : 'more')),
+                  borderRadius: BorderRadius.circular(size * 0.3),
+                  boxShadow: dark ? null : [BoxShadow(color: iconColor(art).withAlpha(72), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
-                child: Illustration(art, size: size * 0.5),
+                child: Illustration(art, size: size * 0.62, color: Colors.white, filled: true),
               ),
               const SizedBox(height: 7),
               Text(

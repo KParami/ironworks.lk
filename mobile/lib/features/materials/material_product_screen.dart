@@ -5,6 +5,7 @@ import '../../core/billing_repository.dart';
 import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import '../rentals/rental_common.dart';
 import 'material_common.dart';
 import 'material_order_screen.dart';
@@ -140,6 +141,7 @@ class _MaterialProductScreenState extends State<MaterialProductScreen> {
                 key: const Key('mat-product'),
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SamplePhotoHeader(samplePhotoFor('material', 0, (p['category'] as Map?)?['code'] as String?)),
                   Text(p['name'] as String? ?? '', style: Theme.of(context).textTheme.titleLarge),
                   Text(((p['supplier'] as Map?)?['name'] as String?) ?? ''),
                   if ((p['supplier'] as Map?)?['verification'] != null) Text(t.verifiedLabel, style: TextStyle(color: Theme.of(context).colorScheme.primary)),

@@ -1410,5 +1410,12 @@
   "homeSpecWelding": "வெல்டிங்",
   "homeSpecGates": "வாயில்கள், கிரில்கள்",
   "homeSpecRoofing": "கூரை",
-  "homeSpecSteel": "எஃகு கட்டடங்கள்"
+  "homeSpecSteel": "எஃகு கட்டடங்கள்",
+  "tileServices": "சேவைகள்",
+  "tileMaterials": "பொருட்கள்",
+  "tileEquipment": "உபகரணங்கள்",
+  "tileWorkers": "தொழிலாளர்கள்",
+  "tileWarehouses": "கிடங்குகள்",
+  "tileJobs": "வேலைகள்",
+  "samplePicture": "மாதிரி"
 }
