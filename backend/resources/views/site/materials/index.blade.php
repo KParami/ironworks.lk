@@ -36,13 +36,19 @@
   <p class="muted">{{ __('site.mc_help') }} <button class="btn secondary" type="submit">{{ __('site.mc_compare') }}</button></p>
   <div class="grid">
   @foreach ($items as $p)
-    <article class="card">
-      @include('site.partials.card-photo', ['href' => route('site.materials.show', $p['id']), 'photo' => \App\Support\SiteIcons::sample('material', $loop->index, $p['category']['code'] ?? null)])
-      <div class="card-head"><h2><a href="{{ route('site.materials.show', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
-      <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
-      <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ \App\Support\Money::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>
-      <p class="muted">{{ $p['category']['title'] }} · {{ $p['district']['name'] }}</p>
-      <label><input type="checkbox" name="ids[]" value="{{ $p['id'] }}"> {{ __('site.mc_this') }}</label>
+    @php
+      $href = route('site.materials.show', $p['id']);
+    @endphp
+    <article class="card lcard">
+      @include('site.partials.card-photo', ['href' => $href, 'tag' => $p['category']['title'], 'photo' => \App\Support\SiteIcons::sample('material', $loop->index, $p['category']['code'] ?? null)])
+      <div class="lc-body">
+        <h2><a href="{{ $href }}">{{ $p['name'] }}</a></h2>
+        <p class="lc-meta"><svg class="ic"><use href="#i-store"/></svg><span>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) <span class="vchip">✓ {{ __('site.checked_by_team') }}</span>@endif</span></p>
+        <p class="lc-meta"><svg class="ic"><use href="#i-pin"/></svg><span>{{ $p['district']['name'] }}</span></p>
+        <div class="lc-foot"><strong>@if ($p['pricing'] === 'fixed')LKR {{ \App\Support\Money::format($p['price']) }} <small>/ {{ __('site.unit_'.$p['unit']) }}</small>@else{{ __('site.ask_for_price') }}@endif</strong>
+          <span class="chip {{ $p['stock_status'] === 'out_of_stock' ? 'wait' : 'ok' }}">{{ __('site.stock_'.$p['stock_status']) }}</span></div>
+        <label class="lc-cmp"><input type="checkbox" name="ids[]" value="{{ $p['id'] }}"> {{ __('site.mc_this') }}</label>
+      </div>
     </article>
   @endforeach
   </div>

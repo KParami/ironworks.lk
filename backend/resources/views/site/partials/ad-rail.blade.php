@@ -1,5 +1,5 @@
 {{-- Sponsored banner rail (IW-050v): live adverts only; our own notices (no "Sponsored" label) when none is live. --}}
-  <section class="adrail" aria-label="{{ __('site.sponsored') }}">
+  <section class="adrail" aria-label="{{ __('site.sponsored') }}" data-autoscroll>
     <div class="adrail-track">
       @forelse ($ads as $ad)
         @if ($ad['link_url'])<a class="adcard" href="{{ route('site.ad', $ad['campaign_id']) }}" rel="sponsored noopener">@else<div class="adcard">@endif
@@ -15,4 +15,5 @@
           <span class="ad-body"><strong>{{ __('site.home_house2_t') }}</strong><small>{{ __('site.home_house2_b') }}</small><em>{{ __('site.ss_title') }} →</em></span></a>
       @endforelse
     </div>
+    <div class="adrail-ctl" aria-hidden="true"><button type="button" class="ad-prev" tabindex="-1">‹</button><span class="ad-dots"></span><button type="button" class="ad-next" tabindex="-1">›</button></div>
   </section>

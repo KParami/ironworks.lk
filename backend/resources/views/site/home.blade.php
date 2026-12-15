@@ -106,24 +106,7 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="how-title">
-    <div class="how">
-      <div class="how-head"><p class="kicker">{{ __('site.home_how_kicker') }}</p><h2 id="how-title">{{ __('site.home_how_title') }}</h2>
-        <a class="btn accent" href="{{ $post }}" id="home-post"><svg class="ic"><use href="#i-plus"/></svg>{{ __('site.mega_post') }}</a></div>
-      <div class="steps">
-        <div class="step"><span class="snum"><svg class="ic"><use href="#i-quote"/></svg></span><h3>{{ __('site.home_how_1') }}</h3><p>{{ __('site.home_how_1b') }}</p></div>
-        <div class="step"><span class="snum"><svg class="ic"><use href="#i-chat"/></svg></span><h3>{{ __('site.home_how_2') }}</h3><p>{{ __('site.home_how_2b') }}</p></div>
-        <div class="step"><span class="snum"><svg class="ic"><use href="#i-check"/></svg></span><h3>{{ __('site.home_how_3') }}</h3><p>{{ __('site.home_how_3b') }}</p></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="trust2" aria-label="{{ __('site.trust_title') }}">
-    <div class="t"><span class="ibox t0"><svg class="ic"><use href="#i-shield"/></svg></span><div><strong>{{ __('site.hp_checked') }}</strong><span>{{ __('site.hp_checked_b') }}</span></div></div>
-    <div class="t"><span class="ibox t3"><svg class="ic"><use href="#i-tag"/></svg></span><div><strong>{{ __('site.hp_prices') }}</strong><span>{{ __('site.hp_prices_b') }}</span></div></div>
-    <div class="t"><span class="ibox t1"><svg class="ic"><use href="#i-lock"/></svg></span><div><strong>{{ __('site.hp_private') }}</strong><span>{{ __('site.hp_private_b') }}</span></div></div>
-    <div class="t"><span class="ibox t2"><svg class="ic"><use href="#i-globe"/></svg></span><div><strong>{{ __('site.hp_lang') }}</strong><span>{{ __('site.hp_lang_b') }}</span></div></div>
-  </div>
+  @include('site.partials.how')
 
   <section class="section split" aria-labelledby="sell-title">
     <div class="ph"><img src="/img/site/workers.jpg" alt="" width="912" height="1096" loading="lazy">

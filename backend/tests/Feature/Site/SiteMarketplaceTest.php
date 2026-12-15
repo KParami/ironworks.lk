@@ -96,4 +96,14 @@ class SiteMarketplaceTest extends TestCase
         // Public pages keep the plain layout.
         $this->get(self::SITE.'/services?lang=en')->assertOk()->assertDontSee('class="dash-side"', false);
     }
+
+    public function test_services_directory_lists_every_service_and_the_banner_rail_can_move(): void
+    {
+        $child = Category::query()->where('code', 'B.03')->sole()->title;
+        foreach (['en', 'si', 'ta'] as $l) {
+            $this->get(self::SITE."/services?lang={$l}")->assertOk()->assertSee('id="cat-B"', false)->assertSee($child[$l])
+                ->assertSee('/providers?category=B.03', false)->assertSee(__('site.svc_find', [], $l));
+            $this->get(self::SITE."/?lang={$l}")->assertOk()->assertSee('data-autoscroll', false)->assertSee('id="how"', false);
+        }
+    }
 }

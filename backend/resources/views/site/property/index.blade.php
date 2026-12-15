@@ -1,7 +1,9 @@
 @extends('site.layout')
 @section('title', __('site.pr_nav'))
 @section('content')
-@php($M = \App\Support\Money::class)
+@php
+  $M = \App\Support\Money::class;
+@endphp
 @include('site.partials.list-head', ['title' => __('site.pr_nav'), 'intro' => __('site.pr_intro'), 'photo' => 'roofing'])
 <form method="get" action="{{ route('site.property.index') }}" class="card filters">
   <div class="f">
@@ -55,14 +57,19 @@
   <p class="muted">{{ __('site.pr_compare_help') }} <button class="btn secondary" type="submit">{{ __('site.pr_compare') }}</button></p>
   <div class="grid">
   @foreach ($items as $l)
-    <article class="card">
-      @include('site.partials.card-photo', ['href' => route('site.property.show', $l['id']), 'photo' => \App\Support\SiteIcons::sample('property', $loop->index)])
-      <div class="card-head"><h2><a href="{{ route('site.property.show', $l['id']) }}">{{ $l['title'] }}</a></h2></div>
-      <p class="muted">{{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
-      <p>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</p>
-      <p><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} / {{ __('site.pr_per_'.$l['price']['period']) }}@else{{ __('site.pr_per_negotiable') }}@endif</strong></p>
-      <p>{{ $l['owner']['name'] }}@if ($l['owner']['verification']) · <span class="sponsored">✓ {{ __('site.pr_checked') }}</span>@endif</p>
-      <label><input type="checkbox" name="ids[]" value="{{ $l['id'] }}"> {{ __('site.pr_compare_this') }}</label>
+    @php
+      $href = route('site.property.show', $l['id']);
+    @endphp
+    <article class="card lcard">
+      @include('site.partials.card-photo', ['href' => $href, 'tag' => $l['category']['title'], 'photo' => \App\Support\SiteIcons::sample('property', $loop->index)])
+      <div class="lc-body">
+        <h2><a href="{{ $href }}">{{ $l['title'] }}</a></h2>
+        <p class="lc-meta"><svg class="ic"><use href="#i-pin"/></svg><span>{{ $l['town'] }}, {{ $l['district']['name'] }} · {{ $l['floor_area'] }} {{ $l['area_unit'] }}</span></p>
+        <p class="lc-meta"><svg class="ic"><use href="#i-store"/></svg><span>{{ $l['owner']['name'] }}@if ($l['owner']['verification']) <span class="vchip">✓ {{ __('site.pr_checked') }}</span>@endif</span></p>
+        <p class="lc-chips">@if ($l['for_rent'])<span class="chip ok">{{ __('site.pr_rent') }}</span>@endif @if ($l['for_lease'])<span class="chip ok">{{ __('site.pr_lease') }}</span>@endif</p>
+        <div class="lc-foot"><strong>@if ($l['price']['rent'])LKR {{ $M::format($l['price']['rent']) }} <small>/ {{ __('site.pr_per_'.$l['price']['period']) }}</small>@else{{ __('site.pr_per_negotiable') }}@endif</strong></div>
+        <label class="lc-cmp"><input type="checkbox" name="ids[]" value="{{ $l['id'] }}"> {{ __('site.pr_compare_this') }}</label>
+      </div>
     </article>
   @endforeach
   </div>

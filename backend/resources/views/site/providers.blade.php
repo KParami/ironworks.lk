@@ -32,14 +32,21 @@
 @else
   <div class="grid">
   @foreach ($items as $p)
-    <article class="card">
-      @include('site.partials.card-photo', ['href' => route('site.provider', $p['id']), 'photo' => \App\Support\SiteIcons::sample('provider', $loop->index, $p['services'][0]['category'] ?? null)])
-      @php($words = preg_split('/\s+/u', trim($p['name'])) ?: [''])
-      <div class="card-head"><span class="avatar a{{ crc32($p['name']) % 5 }}" aria-hidden="true">{{ mb_strtoupper(count($words) > 1 ? mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1) : mb_substr($words[0], 0, 2)) }}</span><h2><a href="{{ route('site.provider', $p['id']) }}">{{ $p['name'] }}</a></h2></div>
-      @if ($p['verification'])<p><span class="verified">✓ {{ __('site.checked_by_team') }}</span></p>@endif
-      @if ($p['rating']['count'] > 0)<p>★ {{ $p['rating']['average'] }} · {{ __('site.reviews_count', ['n' => $p['rating']['count']]) }}</p>@endif
-      <p class="muted">{{ collect($p['districts'])->pluck('name')->take(4)->implode(', ') }}@if (count($p['districts']) > 4) …@endif</p>
-      <ul>@foreach (array_slice($p['services'], 0, 3) as $s)<li>{{ $s['title'] }} — @include('site._price', ['s' => $s])</li>@endforeach</ul>
+    @php
+      $href = route('site.provider', $p['id']);
+    @endphp
+    @php
+      $words = preg_split('/\s+/u', trim($p['name'])) ?: [''];
+    @endphp
+    <article class="card lcard">
+      @include('site.partials.card-photo', ['href' => $href, 'tag' => $p['services'][0]['category_title'] ?? null, 'photo' => \App\Support\SiteIcons::sample('provider', $loop->index, $p['services'][0]['category'] ?? null)])
+      <div class="lc-body">
+        <div class="lc-who"><span class="avatar a{{ crc32($p['name']) % 5 }}" aria-hidden="true">{{ mb_strtoupper(count($words) > 1 ? mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1) : mb_substr($words[0], 0, 2)) }}</span>
+          <div><h2><a href="{{ $href }}">{{ $p['name'] }}</a></h2>@if ($p['verification'])<span class="verified">✓ {{ __('site.checked_by_team') }}</span>@endif</div></div>
+        @if ($p['rating']['count'] > 0)<p class="lc-meta"><span class="star">★</span><span>{{ $p['rating']['average'] }} · {{ __('site.reviews_count', ['n' => $p['rating']['count']]) }}</span></p>@endif
+        <p class="lc-meta"><svg class="ic"><use href="#i-pin"/></svg><span>{{ collect($p['districts'])->pluck('name')->take(4)->implode(', ') }}@if (count($p['districts']) > 4) …@endif</span></p>
+        <ul class="lc-list">@foreach (array_slice($p['services'], 0, 3) as $s)<li><span>{{ $s['title'] }}</span><strong>@include('site._price', ['s' => $s])</strong></li>@endforeach</ul>
+      </div>
     </article>
   @endforeach
   </div>
