@@ -5,11 +5,14 @@ import 'brand.dart';
 /// Category icon (IW-110f): one clean line icon per kind of work, in the colour of its tile — no cartoons.
 /// Every icon matches what it stands for (a fence for gates, a roof for roofing), never a random symbol.
 class Illustration extends StatelessWidget {
-  const Illustration(this.name, {super.key, this.size = 40, this.color});
+  const Illustration(this.name, {super.key, this.size = 40, this.color, this.filled = false});
 
   final String name;
   final double size;
   final Color? color;
+
+  /// Filled, rounded icon for the app-icon tiles (IW-110g).
+  final bool filled;
 
   static const Set<String> names = {
     'bars', 'bolts', 'buildings', 'canopy', 'cement', 'doors', 'furniture', 'gas', 'gates', 'hardware', 'jobs', 'labour', 'more', 'paint',
@@ -52,7 +55,7 @@ class Illustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final key = names.contains(name) ? name : 'more';
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Icon(icons[key], size: size * 0.78, color: color ?? (dark ? Colors.white : iconColor(key)));
+    return Icon(filled ? appIcons[key] : icons[key], size: size * 0.78, color: color ?? (dark ? Colors.white : iconColor(key)));
   }
 }
 
@@ -255,7 +258,7 @@ class CategoryTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(size * 0.3),
                   boxShadow: dark ? null : [BoxShadow(color: iconColor(art).withAlpha(72), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
-                child: Icon(appIcons[names.contains(art) ? art : 'more'], color: Colors.white, size: size * 0.48),
+                child: Illustration(art, size: size * 0.62, color: Colors.white, filled: true),
               ),
               const SizedBox(height: 7),
               Text(
