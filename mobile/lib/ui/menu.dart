@@ -11,7 +11,6 @@ class TileGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const perRow = 4;
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += perRow) {
       final cells = <Widget>[];

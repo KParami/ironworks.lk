@@ -191,17 +191,17 @@ class _HomeTab extends StatelessWidget {
 
     // Main categories first, as on the design boards (IW-110b): what anyone comes to look for.
     final tiles = <Widget>[
-      CategoryTile(key: const Key('services-link'), art: 'services', label: t.servicesTitle, onTap: openServices),
+      CategoryTile(key: const Key('services-link'), art: 'services', label: t.tileServices, size: 72, onTap: openServices),
       if (on('materials', 'customer'))
-        CategoryTile(key: const Key('materials-link'), art: 'hardware', label: t.buyMaterials, onTap: () => open((id) => MaterialsScreen(actorId: id))),
+        CategoryTile(key: const Key('materials-link'), art: 'hardware', label: t.tileMaterials, size: 72, onTap: () => open((id) => MaterialsScreen(actorId: id))),
       if (on('rentals', 'customer'))
-        CategoryTile(key: const Key('rentals-link'), art: 'rental', label: t.rentEquipment, onTap: () => open((id) => RentalsScreen(actorId: id))),
+        CategoryTile(key: const Key('rentals-link'), art: 'rental', label: t.tileEquipment, size: 72, onTap: () => open((id) => RentalsScreen(actorId: id))),
       if (on('labour', 'customer'))
-        CategoryTile(key: const Key('labour-link'), art: 'labour', label: t.labHireWorkers, onTap: () => open((id) => LabourRequestsScreen(actorId: id))),
+        CategoryTile(key: const Key('labour-link'), art: 'labour', label: t.tileWorkers, size: 72, onTap: () => open((id) => LabourRequestsScreen(actorId: id))),
       if (on('property', 'customer'))
-        CategoryTile(key: const Key('property-link'), art: 'property', label: t.prFind, onTap: () => open((id) => PropertySearchScreen(actorId: id))),
+        CategoryTile(key: const Key('property-link'), art: 'property', label: t.tileWarehouses, size: 72, onTap: () => open((id) => PropertySearchScreen(actorId: id))),
       if (on('employment', 'customer'))
-        CategoryTile(key: const Key('jobs-link'), art: 'jobs', label: t.jbFindJobs, onTap: () => open((id) => JobSearchScreen(actorId: id))),
+        CategoryTile(key: const Key('jobs-link'), art: 'jobs', label: t.tileJobs, size: 72, onTap: () => open((id) => JobSearchScreen(actorId: id))),
     ];
 
     final activity = <Widget>[
@@ -315,7 +315,7 @@ class _HomeTab extends StatelessWidget {
         // Paid adverts, always labelled Sponsored (IW-071m); hidden while advertising is off.
         pad(const SponsoredBanner(placement: 'home_banner_app', mode: 'customer')),
         SectionTitle(t.homeMainCategories, action: t.homeSeeAll, onAction: openServices),
-        pad(TileGrid(children: tiles)),
+        pad(TileGrid(perRow: 3, children: tiles)),
         SectionTitle(t.homeFindSpecialist, action: t.homeSeeAll, onAction: openServices),
         pad(_PhotoGrid(items: [
           for (final (code, photo, label) in specialists)

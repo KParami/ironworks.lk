@@ -138,7 +138,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-050v | Marketplace website: mega menu, home, dashboards, sample photos, demo admin and adverts (ADD-117) | `feature/IW-050v-marketplace-web` | Merged (#120) | full suite 471 |
 | IW-110f | App home redesign: black header, photo ad carousel, line icons, specialist photos, black theme (ADD-118) | `feature/IW-110f-app-marketplace` | Merged (#121) | CI mobile + backend |
 | IW-050w | Website inner pages: list headers, result cards, two-column detail pages, sign-in split (ADD-119) | `feature/IW-050w-inner-pages` | Merged (#122) | full suite 471 |
-| IW-050x | Visitors' website with app icons, marketplace menu after sign-in, sample pictures on cards (ADD-120) | `feature/IW-050x-guest-landing` | In review | full suite 472 |
+| IW-050x | Visitors' website with app icons, marketplace menu after sign-in, sample pictures on cards (ADD-120) | `feature/IW-050x-guest-landing` | Merged (#123) | full suite 472 |
+| IW-110g | App: 3×2 home grid, app-icon tiles, sample pictures in lists and details (ADD-121) | `feature/IW-110g-app-simple` | In review | CI mobile |
 | IW-022, 024, 025, 028 | Translations, catalogue, forms, legal CMS (+ policy versions and acceptance capture, from IW-018) | — | Not started | — |
 | IW-030…046 | Core marketplace | — | Not started | — |
 | IW-050…056 | Public website, portal, admin operations | — | Not started | — |

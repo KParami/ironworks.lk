@@ -56,6 +56,44 @@ class Illustration extends StatelessWidget {
   }
 }
 
+/// Filled, rounded versions for the app-icon tiles (IW-110g): bolder and easier to recognise at a glance.
+const Map<String, IconData> appIcons = {
+  'bars': Icons.view_week_rounded,
+  'bolts': Icons.hardware_rounded,
+  'buildings': Icons.apartment_rounded,
+  'canopy': Icons.roofing_rounded,
+  'cement': Icons.foundation_rounded,
+  'doors': Icons.door_front_door_rounded,
+  'furniture': Icons.chair_rounded,
+  'gas': Icons.propane_tank_rounded,
+  'gates': Icons.fence_rounded,
+  'hardware': Icons.inventory_2_rounded,
+  'jobs': Icons.work_rounded,
+  'labour': Icons.engineering_rounded,
+  'more': Icons.apps_rounded,
+  'paint': Icons.format_paint_rounded,
+  'pipes': Icons.plumbing_rounded,
+  'property': Icons.warehouse_rounded,
+  'providers': Icons.groups_rounded,
+  'quotes': Icons.request_quote_rounded,
+  'rental': Icons.construction_rounded,
+  'repairs': Icons.build_rounded,
+  'roofing': Icons.roofing_rounded,
+  'services': Icons.handyman_rounded,
+  'sheets': Icons.layers_rounded,
+  'shutters': Icons.garage_rounded,
+  'stairs': Icons.stairs_rounded,
+  'tanks': Icons.water_drop_rounded,
+  'tools': Icons.hardware_rounded,
+  'welding': Icons.local_fire_department_rounded,
+};
+
+/// Two-colour gradient for an app-icon tile; the darker end keeps white icons readable.
+List<Color> appGradient(String art) {
+  final base = iconColor(art);
+  return [Color.lerp(base, Colors.white, 0.28)!, base];
+}
+
 /// Icon colour that goes with [tileColor] (dark enough on its tint: 4.5:1 or better).
 Color iconColor(String art) => _iconFg[art] ?? Brand.navy;
 
@@ -194,6 +232,7 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    const names = Illustration.names;
     return Semantics(
       button: onTap != null,
       label: label,
@@ -206,15 +245,17 @@ class CategoryTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // App-icon look (IW-110g): coloured rounded square, white filled icon — like phone app icons.
               Container(
                 width: size,
                 height: size,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: dark ? Theme.of(context).colorScheme.surfaceContainerHighest : (background ?? tileColor(art)),
-                  borderRadius: BorderRadius.circular(Brand.tileRadius),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: appGradient(names.contains(art) ? art : 'more')),
+                  borderRadius: BorderRadius.circular(size * 0.3),
+                  boxShadow: dark ? null : [BoxShadow(color: iconColor(art).withAlpha(72), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
-                child: Illustration(art, size: size * 0.5),
+                child: Icon(appIcons[names.contains(art) ? art : 'more'], color: Colors.white, size: size * 0.48),
               ),
               const SizedBox(height: 7),
               Text(

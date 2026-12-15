@@ -1410,5 +1410,12 @@
   "homeSpecWelding": "වෙල්ඩින්",
   "homeSpecGates": "ගේට්ටු සහ ග්‍රිල්",
   "homeSpecRoofing": "වහල",
-  "homeSpecSteel": "වානේ ගොඩනැගිලි"
+  "homeSpecSteel": "වානේ ගොඩනැගිලි",
+  "tileServices": "සේවා",
+  "tileMaterials": "ද්‍රව්‍ය",
+  "tileEquipment": "උපකරණ",
+  "tileWorkers": "කම්කරුවන්",
+  "tileWarehouses": "ගබඩා",
+  "tileJobs": "රැකියා",
+  "samplePicture": "නියැදිය"
 }
