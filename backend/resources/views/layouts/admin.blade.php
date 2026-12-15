@@ -118,6 +118,15 @@
   .iw-toast-icon svg circle:first-child { stroke-opacity:.25; }
   .iw-toast-text { flex:1; font-size:.93rem; }
   .iw-toast-x { background:none; border:0; font-size:1.3rem; line-height:1; cursor:pointer; color:#94A3B8; }
+  /* IW-050y: filter links as tabs, calmer tables */
+  main p:has(> a[aria-current]) { font-size:0; display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 18px; }
+  main p:has(> a[aria-current]) > a { font-size:.88rem; font-weight:600; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; }
+  main p:has(> a[aria-current]) > a:hover { border-color:#111; }
+  main p:has(> a[aria-current]) > a[aria-current="page"] { background:#111; color:#fff; border-color:#111; }
+  th { background:#FAFAF8; font-size:.74rem; letter-spacing:.6px; text-transform:uppercase; color:#80868B; }
+  tbody tr:hover td { background:#FCFCFB; }
+  td { vertical-align:top; }
+  main > h1 { letter-spacing:-.5px; }
 </style>
 </head>
 <body data-iw-ok="{{ __('admin.ui_ok') }}" data-iw-yes="{{ __('admin.ui_yes') }}" data-iw-cancel="{{ __('admin.ui_cancel') }}" data-iw-sure="{{ __('admin.ui_sure') }}" data-iw-sure-body="{{ __('admin.ui_sure_body') }}" data-iw-error-title="{{ __('admin.ui_check') }}" data-iw-close="{{ __('admin.ui_close') }}">

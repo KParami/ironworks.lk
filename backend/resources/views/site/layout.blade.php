@@ -349,6 +349,24 @@
   .cphoto img { width:100%; height:100%; object-fit:cover; transition:transform .5s; } .grid > .card:hover .cphoto img { transform:scale(1.05); }
   .cphoto .sample { position:absolute; left:8px; bottom:8px; font-size:.68rem; font-weight:600; color:#fff; background:rgba(0,0,0,.55); padding:2px 8px; border-radius:6px; }
   .grid > .card .card-head:has(.avatar) { padding-top:0; }
+  /* Signed-in pages (IW-050y): lists of the person's own things and the business pages */
+  .mine > h1:first-child, .mine > h1, .biz-page > h1 { font-size:2rem; margin-bottom:14px; }
+  .mine > .card, .biz-page > .card, .mine section.card, .biz-page section.card { border-radius:18px; padding:20px 22px; }
+  .mine > .card:has(h2 a), .biz-page > .card:has(h2 a), .biz-page > .card:has(strong) { transition:border-color .15s, box-shadow .15s; }
+  .mine > .card:has(h2 a):hover, .biz-page > .card:has(h2 a):hover { border-color:#111; box-shadow:var(--shadow-sm); }
+  .mine > .card h2, .biz-page > .card h2 { font-size:1.1rem; margin-bottom:4px; } .mine > .card h2 a, .biz-page > .card h2 a { text-decoration:none; color:#111; }
+  .mine > .card h2 a:hover, .biz-page > .card h2 a:hover { color:var(--accent); }
+  .mine > .card p, .biz-page > .card p { margin:4px 0; }
+  .mine > p > a.btn:first-child, .mine > p > .btn { margin-top:0; }
+  .mine > p:has(> a:only-child):first-child a, .biz-page > p:has(> a:only-child):first-child a { font-weight:600; text-decoration:none; color:var(--muted); }
+  .mine form:not(.inline) , .biz-page form.card { max-width:none; }
+  .bz-nav { display:flex; gap:6px; align-items:center; overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:6px; margin-bottom:22px; scrollbar-width:none; }
+  .bz-nav a { flex-shrink:0; padding:9px 16px; border-radius:11px; text-decoration:none; color:#3C4043; font-weight:600; font-size:.92rem; white-space:nowrap; }
+  .bz-nav a:first-child { color:var(--muted); background:var(--soft); }
+  .bz-nav a:hover { background:var(--soft); color:#111; } .bz-nav a[aria-current="page"] { background:#111; color:#fff; }
+  .biz-page .pill, .mine .pill { border-radius:999px; }
+  .biz-page > .card .pill:first-of-type { margin-top:4px; }
+  .mine .page-head, .biz-page .page-head { margin-bottom:18px; }
   /* Services page */
   .fam-jump { display:flex; gap:8px; flex-wrap:wrap; margin:-8px 0 28px; }
   .fam-jump a { display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border:1px solid var(--line); border-radius:999px; color:#202124; text-decoration:none; font-weight:500; font-size:.9rem; }
@@ -622,8 +640,21 @@
   @if ($sitePendingPolicies && ! request()->routeIs('site.policies*'))
     <div class="notice" role="status">{{ __('site.policies_banner') }} <a href="{{ route('site.policies') }}">{{ __('site.policies_review') }}</a></div>
   @endif
+  @php
+    // Signed-in person's own pages get the side menu (IW-050y); business pages get the business frame.
+    $dashPage = $siteUser && request()->routeIs('site.account', 'site.requests.*', 'site.rentals.mine', 'site.rentals.booking', 'site.materials.mine', 'site.materials.order',
+      'site.rfqs.*', 'site.labour.mine', 'site.labour.show', 'site.labour.work', 'site.labour.create', 'site.property.mine', 'site.property.inquiry', 'site.property.saved',
+      'site.property.leases', 'site.property.lease', 'site.jobs.mine', 'site.jobs.application', 'site.jobs.profile', 'site.safety.blocks', 'site.quotes.thread');
+    $bizPage = $siteUser && request()->routeIs('site.biz.*');
+  @endphp
   @if (session('status'))<p class="status" role="status" data-iw-flash="success">{{ session('status') }}</p>@endif
+  @if ($dashPage)
+    <div class="dash">@include('site.partials.account-side')<div class="dash-main mine">@yield('content')</div></div>
+  @elseif ($bizPage)
+    <div class="biz-page">@yield('content')</div>
+  @else
   @yield('content')
+  @endif
 @if (! View::hasSection('full'))</div>@endif
 </main>
 <footer class="site-foot">
