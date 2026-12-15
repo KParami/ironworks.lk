@@ -84,4 +84,16 @@ class SiteMarketplaceTest extends TestCase
             $this->assertMatchesRegularExpression('#id="dstat-requests".*?<strong>2</strong>#s', $page->getContent());
         }
     }
+
+    public function test_own_pages_share_the_side_menu_in_three_languages(): void
+    {
+        $this->person('+94700003104');
+        $this->signIn('+94700003104');
+        foreach (['en', 'si', 'ta'] as $l) {
+            $page = $this->get(self::SITE."/my-requests?lang={$l}")->assertOk()->assertSee('class="dash-side"', false)->assertSee(__('site.dash_overview', [], $l))->getContent();
+            $this->assertMatchesRegularExpression('#href="[^"]*/my-requests"\s+aria-current="page"#', $page);
+        }
+        // Public pages keep the plain layout.
+        $this->get(self::SITE.'/services?lang=en')->assertOk()->assertDontSee('class="dash-side"', false);
+    }
 }

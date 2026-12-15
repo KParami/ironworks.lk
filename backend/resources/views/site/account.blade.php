@@ -22,25 +22,6 @@
     ['i-hardware', $siteMaterials ? route('site.materials.index') : null, __('site.nav_materials'), $siteMaterials],
   ], fn ($a) => $a[3]));
 @endphp
-<div class="dash">
-  <aside class="dash-side" aria-label="{{ __('site.my_account') }}">
-    <div class="dash-me"><span class="av lg">{{ mb_strtoupper(mb_substr($name ?: 'U', 0, 1)) }}</span>
-      <div><strong>{{ $name ?: __('site.my_account') }}</strong><small>{{ $user->maskedPhone() }}</small></div></div>
-    <nav class="dash-nav">
-      <a href="{{ route('site.account') }}" aria-current="page"><svg class="ic"><use href="#i-home"/></svg>{{ __('site.dash_overview') }}</a>
-      @foreach ($cards as [$key, $icon, $href, $label])<a href="{{ $href }}"><svg class="ic"><use href="#{{ $icon }}"/></svg>{{ $label }}</a>@endforeach
-      @if ($siteLease)<a href="{{ route('site.property.leases') }}"><svg class="ic"><use href="#i-key"/></svg>{{ __('site.ls_my') }}</a>@endif
-      @if ($siteSafety)<a href="{{ route('site.safety.blocks') }}"><svg class="ic"><use href="#i-ban"/></svg>{{ __('site.sf_blocked_accounts') }}</a>@endif
-      <a href="#settings"><svg class="ic"><use href="#i-cog"/></svg>{{ __('site.dash_settings') }}</a>
-    </nav>
-    @if ($sitePortal ?? false)
-      <a class="dash-biz" href="{{ route('site.portal.home') }}"><svg class="ic"><use href="#i-store"/></svg>{{ __('site.pt_nav') }}</a>
-    @else
-      <a class="dash-biz" href="{{ route('site.portal.start') }}"><svg class="ic"><use href="#i-store"/></svg>{{ __('site.ss_title') }}</a>
-    @endif
-  </aside>
-
-  <div class="dash-main">
     <section class="dash-hello">
       <div><p class="eyebrow">{{ __('site.dash_overview') }}</p>
         <h1>{{ $name ? __('site.hello', ['name' => $name]) : __('site.my_account') }}</h1>
@@ -111,6 +92,4 @@
       </ul>
       <p class="muted">{{ __('site.more_coming') }}</p>
     </section>
-  </div>
-</div>
 @endsection
