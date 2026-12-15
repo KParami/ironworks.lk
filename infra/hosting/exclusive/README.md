@@ -28,6 +28,9 @@ stdout_logfile=/home/USER/apps/ironworks/shared/storage/logs/queue.log
 ```
 Staging (no second Supervisor slot) runs queued jobs from the scheduler with `queue:work --stop-when-empty` (ADR-006).
 
+## Scripts (IW-008)
+The ready-made scripts are in `tools/deploy/` (build on Windows: `build-release.ps1`; on the server: `setup.sh`, `deploy.sh`, `backup.sh`, `rollback.sh`). Step-by-step guide: `docs/runbooks/DEPLOY_EXCLUSIVE_HOSTING.md`. The manual steps below are what `deploy.sh` does.
+
 ## Deploy steps (owner runs them; Claude prepares)
 1. `php artisan down --secret=<random>` 
 2. Upload the tagged release folder; link `shared/.env` and `shared/storage`

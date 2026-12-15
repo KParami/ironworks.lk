@@ -25,6 +25,17 @@ written approval and a Firebase project (owner item "Firebase").
 6. The app side (Firebase Messaging in Flutter, permission prompt, `PUT /api/v1/me/push-token`) is added in a separate
    ticket once the project exists; until then no phone has a token.
 
+## Firebase project — owner checklist (IW-008, 2026-12-15)
+1. console.firebase.google.com → **Add project** → name `ironworks-lk` → Google Analytics **off** (not needed; less data).
+2. Project settings → **Add app → Android** → package name exactly `lk.ironworks.app` → nickname IRONWORKS.LK →
+   download `google-services.json`. Do **not** send it in chat or commit it: it goes into GitHub →
+   Settings → Secrets → Actions as `GOOGLE_SERVICES_JSON` (base64), so CI can build the app with it.
+3. Project settings → **Service accounts → Generate new private key** → this is `fcm.json` for the **server only**
+   (step 3 above: `~/secrets/fcm.json`, `chmod 600`).
+4. Tell Claude only the **project ID** (e.g. `ironworks-lk-1a2b3`) — not the files. Claude then adds the app side
+   (permission prompt, token sending) in its own ticket, which also needs your OK for the CI change in step 2.
+5. Turn push on in the server `.env` (step 4 above) only after the app side is merged.
+
 ## Check
 - `php artisan test --filter=PushTest` (no network, fake adapter and a throwaway test key).
 - After switching on: send yourself a message from a second test account; the phone shows the generic text.

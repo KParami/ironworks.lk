@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/photos.dart';
 import 'lease_screens.dart';
 import '../rentals/rental_common.dart';
 import 'property_common.dart';
@@ -225,17 +226,20 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
               Card(
                 child: ListTile(
                   key: Key('pr-l-${l['id']}'),
-                  leading: Checkbox(
-                    key: Key('pr-cmp-${l['id']}'),
-                    value: _compare.contains(l['id']),
-                    onChanged: (on) => setState(() {
-                      if (on == true && _compare.length < 4) {
-                        _compare.add(l['id'] as String);
-                      } else {
-                        _compare.remove(l['id']);
-                      }
-                    }),
-                  ),
+                  leading: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Checkbox(
+                      key: Key('pr-cmp-${l['id']}'),
+                      value: _compare.contains(l['id']),
+                      onChanged: (on) => setState(() {
+                        if (on == true && _compare.length < 4) {
+                          _compare.add(l['id'] as String);
+                        } else {
+                          _compare.remove(l['id']);
+                        }
+                      }),
+                    ),
+                    SamplePhoto(samplePhotoFor('property', (list ?? const []).indexOf(l)), size: 48),
+                  ]),
                   title: Text(l['title'] as String? ?? ''),
                   subtitle: Text('${(l['category'] as Map?)?['title'] ?? ''} · ${purposeLine(t, l)}\n'
                       '${l['town']}, ${(l['district'] as Map?)?['name'] ?? ''} · ${areaLine(l)} · ${priceLine(t, l)}'),
