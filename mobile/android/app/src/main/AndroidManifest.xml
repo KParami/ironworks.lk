@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app talks to the IRONWORKS.LK API over HTTPS. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+: asked only when push is configured in the build (IW-123). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="IRONWORKS.LK"
         android:allowBackup="false"

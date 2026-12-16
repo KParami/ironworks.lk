@@ -31,7 +31,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-006 (app) | Flutter app: language, phone + code sign-in, home shell | `feature/IW-006-flutter-app` / PR #9 | Merged (#9) | CI: analyze "No issues found", tests passed, debug APK built |
 | IW-007 | CI pipeline | main | Done (backend, mobile, API lint, secrets) | check runs |
 | IW-008 | Deployment kit + runbook for Exclusive Hosting (ADD-124) | `feature/IW-008-deploy-exclusive` | Merged (#127) — deploy itself waits for owner approval, SSH add-on and the support answers (IW-004) | scripts tested in workspace; full suite 478 |
-| IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | In review | full suite 481 |
+| IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | Merged (#128) | full suite 481 |
+| IW-123 | App push notifications (Firebase via build settings), app ID `lk.ironworks.app`, client test APK in CI (ADD-126) | `feature/IW-123-push-and-client-apk` | In review — waiting for CI (Actions billing) | CI mobile |
 | IW-122 | Symfony 8.2.2 security updates (owner ran composer update) | `feature/IW-122-symfony-security` | Merged (#129) | composer audit clean; CI green |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
@@ -202,3 +203,4 @@ Last full check (2026-12-15): `php artisan test` 481 passed; CI backend, mobile 
 - **Generated cache files** (`backend/bootstrap/cache/*.php`) had been committed in #6/#9; untracked again.
 - **Dependabot #1–#4** target `main`, which still has the old workflows; they fail the old secret scan. After #5…#14 are merged, ask Dependabot to rebase (`@dependabot rebase`) and review each: checkout v7 / setup-java v6 / setup-node v7 are major upgrades (check runner Node version and inputs); gitleaks-action is no longer used → close #3.
 - **Branch protection:** GitHub answers "Upgrade to GitHub Pro or make this repository public" for this private personal repo, so protection rules and rulesets are unavailable on the free plan. No purchase made. Working rule until then: only the owner merges, only green PRs, never force-push (CLAUDE.md §4).
+| IW-124 | Website list preview for visitors not signed in, admin-controlled (ADD-127) | `feature/IW-124-guest-preview` | In review — waiting for CI (Actions billing) | 487 backend tests passed locally |
