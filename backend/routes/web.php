@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmploymentController as AdminEmploymentController;
 use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\IntegrationsController;
 use App\Http\Controllers\Admin\LabourController as AdminLabourController;
 use App\Http\Controllers\Admin\LegalHoldController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
@@ -80,6 +81,7 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/approvals/{requestId}/reject', [ApprovalController::class, 'reject'])->whereUuid('requestId')->middleware(['staff.can:dashboard.view', 'staff.step-up'])->name('approvals.reject');
         Route::post('/approvals/{requestId}/cancel', [ApprovalController::class, 'cancel'])->whereUuid('requestId')->middleware('staff.can:dashboard.view')->name('approvals.cancel');
 
+        Route::get('/integrations', [IntegrationsController::class, 'index'])->middleware('staff.can:system.health')->name('integrations.index');
         Route::get('/audit', [AuditController::class, 'index'])->middleware('staff.can:audit.view')->name('audit.index');
 
         // Legal holds (IW-018): block retention and account deletion for a subject while active.

@@ -456,6 +456,10 @@
   .adrail-ctl button:hover { border-color:#111; }
   .ad-dots { display:flex; gap:6px; } .ad-dots i { width:8px; height:8px; border-radius:4px; background:#D9D9D6; transition:all .2s; } .ad-dots i.on { width:24px; background:var(--accent); }
   @media (prefers-reduced-motion: reduce) { .adrail-track { scroll-behavior:auto; } }
+  .lang-btns { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:10px; }
+  .lang-btns a { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 10px; border:1.5px solid var(--line); border-radius:16px; text-decoration:none; color:#111; font-weight:600; }
+  .lang-btns a:hover { border-color:#111; } .lang-btns a[aria-current="true"] { border-color:var(--accent); background:var(--tint); color:#9A3412; }
+  .lang-btns .lb-short { font-family:var(--display); font-size:1.4rem; }
   /* Services page */
   .fam-jump { display:flex; gap:8px; flex-wrap:wrap; margin:-8px 0 28px; }
   .fam-jump a { display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border:1px solid var(--line); border-radius:999px; color:#202124; text-decoration:none; font-weight:500; font-size:.9rem; }
