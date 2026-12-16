@@ -50,9 +50,6 @@
     </article>
   @endforeach
   </div>
-  <p>
-    @if ($page->previousPageUrl())<a href="{{ $page->previousPageUrl() }}">← {{ __('site.previous') }}</a>@endif
-    @if ($page->nextPageUrl()) <a href="{{ $page->nextPageUrl() }}">{{ __('site.next') }} →</a>@endif
-  </p>
+  @include('site.partials.pager', ['page' => $page, 'preview' => $preview ?? null])
 @endif
 @endsection

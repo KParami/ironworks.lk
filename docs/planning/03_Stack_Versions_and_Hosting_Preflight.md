@@ -132,15 +132,17 @@ These run on a **throwaway staging subdomain** with no real data. Nothing here i
 
 | Check | Local result | Host result | Date | Pass/Fail |
 |---|---|---|---|---|
-| PHP version / extensions | | | | |
-| PostgreSQL version / extensions | | | | |
-| Composer | | | | |
+| PHP version / extensions | 8.4 | 8.4 for web and CLI (set account-wide, or `/usr/local/php8.4/bin/php`) — support ticket | 2026-12-17 | Pass |
+| PostgreSQL version / extensions | 16 | **9.6.24** (security support ended Nov 2021); btree_gist/pg_trgm/citext available but not installed; `CREATE EXTENSION` → "must be superuser"; host: version and extensions cannot be changed | 2026-12-17 | **Fail** — use a separate PostgreSQL 15+ (owner decision pending, ADD-128) |
+| Composer | 2.x | 2.7.7 — support ticket | 2026-12-17 | Pass |
 | Flutter doctor | | n/a | | |
-| Cron 1-min / Supervisor | n/a | | | |
-| Outbound HTTPS | n/a | | | |
+| Cron 1-min / Supervisor | n/a | Every minute allowed; Supervisor allowed; 500 processes, 2 GB RAM | 2026-12-17 | Pass |
+| Outbound HTTPS | n/a | Managed in the panel (Outgoing connections): add app.notify.lk, fcm.googleapis.com, oauth2.googleapis.com (+ the database host) | 2026-12-17 | Owner action |
 | Private files / exposure | | | | |
 | Restore drill | | | | |
 | Load (50 VU) | n/a | | | |
+
+Other host answers (2026-12-17): symlinks need SSH (SSH is a paid add-on); Let's Encrypt renews automatically; backups kept 30 days, databases restored only by the host; **data centre in the US** (owner to check cross-border transfer with the lawyer under the PDPA); upload limits set per PHP version in the panel; **no malware scanner** (image-only uploads through the `images` scanner, other files stay off).
 
 ## Sources checked on 2026-12-06
 - Laravel 13 release notes (PHP 8.3 minimum; support window) — laravel.com/docs/13.x/releases

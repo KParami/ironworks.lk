@@ -18,6 +18,7 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Services\RoleService;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
+use App\Support\GuestPreview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -85,8 +86,10 @@ class SiteJobController extends Controller
         ]);
         $page = $this->jobs->search($f)->withQueryString();
 
+        [$items, $preview] = GuestPreview::cut($request, collect($page->items())->map(fn (JobVacancy $v) => $this->present->vacancy($v))->all(), $page);
+
         return view('site.jobs.index', [
-            'filters' => $f, 'page' => $page, 'items' => collect($page->items())->map(fn (JobVacancy $v) => $this->present->vacancy($v))->all(),
+            'filters' => $f, 'page' => $page, 'items' => $items, 'preview' => $preview,
             'skills' => $this->skills($categories), 'districts' => SriLankaGeo::DISTRICTS, 'types' => self::TYPES,
         ]);
     }

@@ -131,6 +131,10 @@ final class ConfigRegistry
         $defs[] = new ConfigDefinition('materials.max_open_rfqs', ConfigDefinition::INT, 5, false, 'materials', ['min' => 1, 'max' => 30]);
         // Labour supply (IW-092): how long a request stays open for offers, open requests per customer.
         $defs[] = new ConfigDefinition('labour.request_days', ConfigDefinition::INT, 14, false, 'labour', ['min' => 1, 'max' => 60]);
+        // Website visitors who are not signed in (IW-124, owner 2026-12-17: show a little, limited, controlled from admin).
+        // On: each list shows only this many results and asks to sign in for the rest. Off: visitors see full lists.
+        $defs[] = new ConfigDefinition('site.guest_limit_enabled', ConfigDefinition::BOOL, true, false, 'site');
+        $defs[] = new ConfigDefinition('site.guest_limit_count', ConfigDefinition::INT, 6, false, 'site', ['min' => 1, 'max' => 50]);
         $defs[] = new ConfigDefinition('labour.max_open_requests', ConfigDefinition::INT, 5, false, 'labour', ['min' => 1, 'max' => 50]);
         // SMS and email notification channels (IW-106). Off; the owner ticks which kinds go out. The SMS provider key stays
         // in the server .env (never here); only the non-secret sender ID may be set here.

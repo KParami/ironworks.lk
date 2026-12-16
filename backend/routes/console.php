@@ -30,4 +30,4 @@ Schedule::command('ironworks:ads-maintenance')->dailyAt('22:00');
 Schedule::command('ironworks:requests-expire')->hourly();
 
 // New listings matching saved property searches (IW-097), at most one alert a day per search.
-Schedule::command('ironworks:saved-search-alerts')->hourlyAt(20);
+Schedule::command('ironworks:saved-search-alerts')->hourlyAt(15);
