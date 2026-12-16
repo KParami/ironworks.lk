@@ -127,6 +127,8 @@
   tbody tr:hover td { background:#FCFCFB; }
   td { vertical-align:top; }
   main > h1 { letter-spacing:-.5px; }
+  .state { display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; }
+  .state.ok { background:#ECFDF3; color:#067647; } .state.wait { background:#FFFAEB; color:#B54708; } .state.bad { background:#FEF3F2; color:#B42318; }
 </style>
 </head>
 <body data-iw-ok="{{ __('admin.ui_ok') }}" data-iw-yes="{{ __('admin.ui_yes') }}" data-iw-cancel="{{ __('admin.ui_cancel') }}" data-iw-sure="{{ __('admin.ui_sure') }}" data-iw-sure-body="{{ __('admin.ui_sure_body') }}" data-iw-error-title="{{ __('admin.ui_check') }}" data-iw-close="{{ __('admin.ui_close') }}">
@@ -168,6 +170,7 @@
       $has('ConfigView') ? $link('admin.settings.index', __('admin.nav.settings'), 'admin.settings.*') : null,
       $has('ConfigView') ? $link('admin.notifications.index', __('admin.nav.notifications'), 'admin.notifications.*') : null,
       $has('StaffView') ? $link('admin.staff.index', __('admin.nav.staff'), 'admin.staff.*') : null,
+      $has('SystemHealth') ? $link('admin.integrations.index', __('admin.nav.integrations'), 'admin.integrations.*') : null,
       $has('AuditView') ? $link('admin.audit.index', __('admin.nav.audit'), 'admin.audit.*') : null,
       $link('admin.security', __('admin.my_security'), 'admin.security'),
     ])),

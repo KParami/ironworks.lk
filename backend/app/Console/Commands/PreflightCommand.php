@@ -40,7 +40,10 @@ class PreflightCommand extends Command
         $results[] = ['Real SMS provider configured', $mock ? null : ($smsOk ? true : ($production ? false : null)), $smsDriver === '' ? 'none' : $smsDriver];
         $scanner = (string) config('ironworks.files.scanner');
         // Without a scanner, uploads stay in quarantine and are never shown: safe, so a warning, not a failure.
-        $results[] = ['Upload malware scanner configured (OD-12)', $mock ? null : (! in_array($scanner, ['', 'null', 'fake'], true) ? true : null), $scanner === '' ? 'none' : $scanner.($scanner === 'null' ? ' - uploads stay in quarantine' : '')];
+        $results[] = ['Upload malware scanner configured (OD-12)', $mock ? null : (! in_array($scanner, ['', 'null', 'fake', 'images'], true) ? true : null),
+            match ($scanner) {
+                '', 'null' => 'none - uploads stay in quarantine', 'images' => 'pictures only (re-drawn); documents stay in quarantine', default => $scanner
+            }];
         $results[] = ['Debug mode off outside local', app()->environment('local', 'testing') || ! config('app.debug'), config('app.debug') ? 'debug ON' : 'debug off'];
         if (! $mock) {
             $url = (string) config('app.url');

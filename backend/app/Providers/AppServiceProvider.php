@@ -9,6 +9,7 @@ use App\Infrastructure\Push\FcmPushGateway;
 use App\Infrastructure\Push\NullPushGateway;
 use App\Infrastructure\Push\PushGateway;
 use App\Infrastructure\Scanning\FakeScanner;
+use App\Infrastructure\Scanning\ImageSanitizerScanner;
 use App\Infrastructure\Scanning\MalwareScanner;
 use App\Infrastructure\Scanning\NullScanner;
 use App\Infrastructure\Sms\FakeSmsGateway;
@@ -57,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(MalwareScanner::class, function () {
             return match (config('ironworks.files.scanner')) {
                 'null', null, '' => new NullScanner,
+                // Pictures only (re-drawn on upload); documents stay in quarantine (IW-121).
+                'images' => new ImageSanitizerScanner,
                 'fake' => app()->environment(['local', 'testing'])
                     ? new FakeScanner
                     : throw new InvalidArgumentException('The fake malware scanner is allowed only in local and testing environments.'),

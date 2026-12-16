@@ -45,6 +45,17 @@
       </div>
     </section>
 
+    {{-- Language buttons (IW-121): one tap switches the whole site; the choice is also saved below for SMS and email. --}}
+    <section class="dash-card" id="language">
+      <h2>{{ __('site.language') }}</h2>
+      <div class="lang-btns">
+        @foreach (['en' => ['English', 'EN'], 'si' => ['සිංහල', 'සිං'], 'ta' => ['தமிழ்', 'தமி']] as $code => [$lname, $short])
+          <a href="?lang={{ $code }}" lang="{{ $code }}" @if (app()->getLocale() === $code) aria-current="true" @endif><span class="lb-short">{{ $short }}</span>{{ $lname }}</a>
+        @endforeach
+      </div>
+      <p class="muted">{{ __('site.language_help') }}</p>
+    </section>
+
     <div class="dash-two" id="settings">
       <section class="dash-card">
         <h2>{{ __('site.dash_profile') }}</h2>
