@@ -51,6 +51,8 @@ return [
     'no_providers' => 'No provider matches yet. Try another service or district.',
     'checked_by_team' => 'Checked by our team',
     'previous' => 'Previous',
+    'guest_more' => 'Showing :shown of :total. Sign in free to see them all.',
+    'guest_more_cta' => 'Sign in free',
     'next' => 'Next',
     'checked_scope' => 'Checked: :scope (on :date).',
     'check_meaning' => 'This shows what our team checked and when. It is not a guarantee of work quality.',

@@ -610,6 +610,9 @@
   .iw-toast-icon svg circle:first-child { stroke-opacity:.25; }
   .iw-toast-text { flex:1; font-size:.95rem; color:var(--ink); }
   .iw-toast-x { background:none; border:0; font-size:1.3rem; line-height:1; cursor:pointer; color:#94A3B8; }
+  .guest-more { margin:22px 0 8px; padding:22px 24px; border-radius:18px; background:#111; color:#fff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .guest-more p { margin:0; font-weight:600; }
+  .guest-more .btn { margin-top:0; background:var(--accent); color:var(--on-accent); }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
