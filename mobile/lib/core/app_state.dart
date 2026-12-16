@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
+import 'push.dart';
 import 'auth_repository.dart';
 import 'ads_repository.dart';
 import 'billing_repository.dart';
@@ -30,8 +33,9 @@ import 'verification_repository.dart';
 
 /// App-wide state: chosen language and the signed-in user (from GET /me).
 class AppState extends ChangeNotifier {
-  AppState({required this.prefs, required this.tokens, required this.api, DocumentPicker? picker, LinkOpener? links})
-      : auth = AuthRepository(api: api, tokens: tokens),
+  AppState({required this.prefs, required this.tokens, required this.api, DocumentPicker? picker, LinkOpener? links, PushRegistrar? push})
+      : push = push ?? const NoPush(),
+        auth = AuthRepository(api: api, tokens: tokens),
         picker = picker ?? NativeDocumentPicker(),
         links = links ?? NativeLinkOpener(),
         ads = AdsRepository(api),
@@ -106,11 +110,15 @@ class AppState extends ChangeNotifier {
   /// True when we hold a session but could not reach the server at start-up.
   bool offlineAtStart = false;
 
-  static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker, LinkOpener? links}) async {
+  /// Push notifications for this phone (IW-123); off unless the build has Firebase settings.
+  final PushRegistrar push;
+  StreamSubscription<String>? _pushRefresh;
+
+  static Future<AppState> create({TokenStore? tokens, ApiClient? api, DocumentPicker? picker, LinkOpener? links, PushRegistrar? push}) async {
     final prefs = await SharedPreferences.getInstance();
     final store = tokens ?? SecureTokenStore();
     final client = api ?? ApiClient(baseUrl: DevServer.baseUrl(prefs), tokens: store);
-    final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker, links: links);
+    final state = AppState(prefs: prefs, tokens: store, api: client, picker: picker, links: links, push: push ?? await FirebasePush.create());
     await state.refreshConfig();
     await state.restoreSession();
     return state;
@@ -196,6 +204,7 @@ class AppState extends ChangeNotifier {
     try {
       me = await auth.me();
       _reconcileMode();
+      unawaited(_syncPush());
     } on ApiException catch (e) {
       if (e.isOffline) {
         offlineAtStart = true;
@@ -218,9 +227,38 @@ class AppState extends ChangeNotifier {
     _reconcileMode();
     offlineAtStart = false;
     notifyListeners();
+    unawaited(_syncPush());
+  }
+
+  /// Tells the server this phone's push token (and again when Firebase changes it). Best effort: push never
+  /// blocks sign-in, and the server keeps the token encrypted and never sends it back (IW-104).
+  Future<void> _syncPush() async {
+    final token = await push.token();
+    if (token == null || token.length < 20) {
+      return;
+    }
+    await _sendPushToken(token);
+    _pushRefresh ??= push.onRefresh.listen((t) {
+      if (signedIn) {
+        unawaited(_sendPushToken(t));
+      }
+    });
+  }
+
+  Future<void> _sendPushToken(String? token) async {
+    try {
+      await api.put('/me/push-token', body: {'token': token});
+    } on ApiException {
+      // ignored: tried again at the next start
+    }
   }
 
   Future<void> signOut() async {
+    if (push is! NoPush) {
+      await _sendPushToken(null); // stop pushes to this phone before the session ends
+    }
+    await _pushRefresh?.cancel();
+    _pushRefresh = null;
     await auth.logout();
     me = null;
     selectedActorId = null;

@@ -25,16 +25,27 @@ written approval and a Firebase project (owner item "Firebase").
 6. The app side (Firebase Messaging in Flutter, permission prompt, `PUT /api/v1/me/push-token`) is added in a separate
    ticket once the project exists; until then no phone has a token.
 
-## Firebase project — owner checklist (IW-008, 2026-12-15)
-1. console.firebase.google.com → **Add project** → name `ironworks-lk` → Google Analytics **off** (not needed; less data).
-2. Project settings → **Add app → Android** → package name exactly `lk.ironworks.app` → nickname IRONWORKS.LK →
-   download `google-services.json`. Do **not** send it in chat or commit it: it goes into GitHub →
-   Settings → Secrets → Actions as `GOOGLE_SERVICES_JSON` (base64), so CI can build the app with it.
-3. Project settings → **Service accounts → Generate new private key** → this is `fcm.json` for the **server only**
-   (step 3 above: `~/secrets/fcm.json`, `chmod 600`).
-4. Tell Claude only the **project ID** (e.g. `ironworks-lk-1a2b3`) — not the files. Claude then adds the app side
-   (permission prompt, token sending) in its own ticket, which also needs your OK for the CI change in step 2.
-5. Turn push on in the server `.env` (step 4 above) only after the app side is merged.
+## Firebase project — owner checklist (IW-008, IW-123)
+Project chosen by the owner (2026-12-17): display name **ironworks mobile app**, project ID `real-engineering-pvt-ltd`,
+project number `100430526516` (the project ID cannot be renamed; that is fine).
+1. Project settings → **Your apps → Add app → Android**. Package name exactly **`lk.ironworks.app`** (the app's ID since
+   IW-123). Nickname IRONWORKS.LK. You do **not** need to download `google-services.json` — the app reads four values instead.
+2. From Project settings → General copy these four values into GitHub → repository **Settings → Secrets and variables →
+   Actions → New repository secret** (never into a chat, a file or Git):
+   - `FIREBASE_PROJECT_ID` = Project ID
+   - `FIREBASE_SENDER_ID` = Project number
+   - `FIREBASE_APP_ID` = the Android app's **App ID** (looks like `1:100430526516:android:...`)
+   - `FIREBASE_API_KEY` = **Web API key** (shown on the same page)
+   CI then builds the APK with push on. Without them the APK builds with push off.
+3. Project settings → **Service accounts → Generate new private key** → `fcm.json` for the **server only**
+   (`~/secrets/fcm.json`, `chmod 600`) and in the server `.env`: `IRONWORKS_PUSH_DRIVER=fcm`,
+   `IRONWORKS_FCM_PROJECT=real-engineering-pvt-ltd`, `IRONWORKS_FCM_CREDENTIALS=/home/<user>/secrets/fcm.json`.
+4. Check in the admin console → System → Launch settings: "Push notifications" shows *Ready*.
+
+## Client test APK (IW-123)
+Set the repository **variable** (not secret) `CLIENT_API_BASE_URL`, e.g. `https://staging.ironworks.lk/api/v1`. Every CI
+run then also makes `ironworks-client-test-apk`: a smaller release build that talks to that server. It is signed with
+the debug key — fine for testers, never for the Play Store.
 
 ## Check
 - `php artisan test --filter=PushTest` (no network, fake adapter and a throwaway test key).

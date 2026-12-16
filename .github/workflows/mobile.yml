@@ -84,11 +84,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Owner approval 2026-12-17 ("ඔව් ඔයා වෙනස් කරන්න"): Firebase settings come from repository secrets as
+      # --dart-define values (no google-services.json in Git). Missing secrets = push off; the build still works.
       - name: Debug APK build (no signing keys in CI)
         if: steps.guard.outputs.present == 'true'
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
           set +e
-          flutter build apk --debug > build.txt 2>&1
+          flutter build apk --debug --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" > build.txt 2>&1
           code=$?
           tail -n 60 build.txt
           if [ $code -ne 0 ]; then
@@ -103,5 +111,28 @@ jobs:
         with:
           name: ironworks-debug-apk
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      # Client test APK (IW-123): smaller release build that talks to the server in the CLIENT_API_BASE_URL
+      # repository variable (e.g. https://staging.ironworks.lk/api/v1). Signed with the debug key — for testing
+      # only, never for the Play Store. Skipped when the variable is not set.
+      - name: Client test APK (release build, debug-signed)
+        id: client
+        if: steps.guard.outputs.present == 'true' && vars.CLIENT_API_BASE_URL != ''
+        env:
+          API_BASE_URL: ${{ vars.CLIENT_API_BASE_URL }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+      - name: Keep the client test APK for download
+        if: steps.client.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironworks-client-test-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
