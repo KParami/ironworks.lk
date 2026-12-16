@@ -31,10 +31,15 @@ scp dist\ironworks-main-<commit>.zip ironworks@<IP>:uploads/
 ssh ironworks@<IP>
 bash ~/deploy/setup.sh
 ```
-Make `~/apps/ironworks/shared/.env` from `backend/.env.production.example` **on the server** (`nano`), with:
-`APP_ENV=staging`, `APP_URL=https://staging.ironworks.lk`, `IRONWORKS_ADMIN_HOST=admin-staging.ironworks.lk`, the five
-database lines from `cat ~/secrets/db.txt`, `DB_SSLMODE=prefer` (local database), `APP_KEY` / `IRONWORKS_LOOKUP_KEY`
-as in DEPLOY_EXCLUSIVE_HOSTING §3, email and Notify.lk lines. `IRONWORKS_TEST_OTP` stays empty. Then:
+Make the `.env` (once — it creates two new keys and refuses to run again):
+```
+scp backend\.env.production.example tools\deploy\vps\make-env.sh ironworks@<IP>:deploy/
+bash ~/deploy/make-env.sh staging
+nano ~/apps/ironworks/shared/.env
+```
+`make-env.sh` fills the environment, addresses, the local database and the keys `APP_KEY` / `IRONWORKS_LOOKUP_KEY`
+(keep a sealed paper copy — losing them makes data unreadable). It lists the lines still to fill by hand: email
+(mailbox from Exclusive Hosting), security alert email, and later Notify.lk / Firebase. Then:
 ```
 chmod 600 ~/apps/ironworks/shared/.env
 bash ~/deploy/deploy.sh ~/uploads/ironworks-main-<commit>.zip <SHA-256>
