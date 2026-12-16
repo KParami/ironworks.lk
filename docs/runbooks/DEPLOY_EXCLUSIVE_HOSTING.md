@@ -68,7 +68,11 @@ restarts the queue and opens the site again. It keeps the 5 newest releases.
 * * * * *  cd ~/apps/ironworks/current && php artisan queue:work database --stop-when-empty --max-time=50 >> /dev/null 2>&1
 30 20 * * * bash ~/deploy/backup.sh >> ~/apps/ironworks/shared/storage/logs/backup.log 2>&1
 ```
-(20:30 UTC = 02:00 Sri Lanka.) If the one Supervisor slot is used for `queue:work` (see `infra/hosting/exclusive`),
+(20:30 UTC = 02:00 Sri Lanka.)
+**Staging with the free Neon database (ADD-129):** use `*/15 * * * *` instead of `* * * * *` for the first two lines, so
+the database can sleep between runs and stays inside the free allowance. Every scheduled task starts on minute 0, 15,
+30 or 45 (checked by `tests/Feature/ScheduleGridTest.php`), so nothing is skipped; push and email notices go out up to
+15 minutes late on staging. Sign-in codes are not queued and go out at once. Production keeps every minute. If the one Supervisor slot is used for `queue:work` (see `infra/hosting/exclusive`),
 drop the second line. If cron cannot run every minute, tell Claude: the schedule must be changed, not ignored.
 
 ## 6. Smoke checks after each deploy (5 minutes)
