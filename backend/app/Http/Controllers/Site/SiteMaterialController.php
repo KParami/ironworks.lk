@@ -15,6 +15,7 @@ use App\Domain\Materials\Services\MaterialPresenter;
 use App\Domain\Materials\Services\MaterialService;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
+use App\Support\GuestPreview;
 use App\Support\Money;
 use App\Support\Quantity;
 use Illuminate\Http\RedirectResponse;
@@ -57,7 +58,9 @@ class SiteMaterialController extends Controller
         ]);
         $page = $this->materials->search($f)->paginate(20)->withQueryString();
 
-        return view('site.materials.index', ['items' => collect($page->items())->map(fn (MaterialProduct $p) => $this->present->product($p, App::getLocale()))->all(),
+        [$items, $preview] = GuestPreview::cut($request, collect($page->items())->map(fn (MaterialProduct $p) => $this->present->product($p, App::getLocale()))->all(), $page);
+
+        return view('site.materials.index', ['items' => $items, 'preview' => $preview,
             'page' => $page, 'filters' => $f, 'families' => $categories->tree(App::getLocale(), 'materials'), 'districts' => SriLankaGeo::DISTRICTS]);
     }
 

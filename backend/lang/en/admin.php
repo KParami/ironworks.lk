@@ -311,6 +311,8 @@ return [
             'materials_max_open_orders' => 'Materials: open orders per customer profile',
             'materials_max_open_rfqs' => 'Materials: open quote requests per account',
             'labour_request_days' => 'Labour: days a request stays open for offers',
+            'site_guest_limit_enabled' => 'Website: limit lists for visitors not signed in',
+            'site_guest_limit_count' => 'Website: results a visitor sees per list',
             'labour_max_open_requests' => 'Labour: open requests per customer profile',
             'labour_location_retention_days' => 'Labour: days a check-in location is kept',
             'notify_sms_enabled' => 'Notifications: send by SMS',

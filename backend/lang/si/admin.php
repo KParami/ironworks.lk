@@ -311,6 +311,8 @@ return [
             'materials_max_open_orders' => 'ද්‍රව්‍ය: එක් පාරිභෝගික පැතිකඩකට විවෘත ඇණවුම්',
             'materials_max_open_rfqs' => 'ද්‍රව්‍ය: ගිණුමකට විවෘත මිල ඉල්ලීම්',
             'labour_request_days' => 'කම්කරු: ඉල්ලීමක් offers සඳහා විවෘතව තිබෙන දින',
+            'site_guest_limit_enabled' => 'වෙබ් අඩවිය: ලොග් වී නැති අයට ලැයිස්තු සීමා කරන්න',
+            'site_guest_limit_count' => 'වෙබ් අඩවිය: ලොග් වී නැති අයෙකුට එක් ලැයිස්තුවක පෙනෙන ප්‍රතිඵල ගණන',
             'labour_max_open_requests' => 'කම්කරු: එක් පාරිභෝගික පැතිකඩකට විවෘත ඉල්ලීම්',
             'labour_location_retention_days' => 'කම්කරු: check-in ස්ථානය තබා ගන්නා දින',
             'notify_sms_enabled' => 'Notifications: SMS මගින් යවන්න',
