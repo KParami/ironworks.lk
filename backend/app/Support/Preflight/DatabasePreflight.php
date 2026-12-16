@@ -32,7 +32,8 @@ class DatabasePreflight
         $available = collect($db->select('select name from pg_available_extensions'))->pluck('name')->all();
         foreach (config('ironworks.preflight.required_extensions', []) as $ext) {
             $state = in_array($ext, $installed, true) ? 'installed' : (in_array($ext, $available, true) ? 'available, not installed' : 'not available');
-            $out[] = ["Extension {$ext}", $state === 'installed', $state];
+            // Available but not installed yet is fine before the first migration: migrations install it (IW-008).
+            $out[] = ["Extension {$ext}", $state === 'installed' ? true : ($state === 'not available' ? false : null), $state === 'available, not installed' ? 'available - migrations will install it' : $state];
         }
 
         $out[] = $this->check('Session time zone is UTC', function () use ($db) {

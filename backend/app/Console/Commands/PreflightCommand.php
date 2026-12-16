@@ -33,11 +33,29 @@ class PreflightCommand extends Command
         $results[] = ['App timezone is UTC', config('app.timezone') === 'UTC', (string) config('app.timezone')];
         $mock = app()->environment('local', 'testing');
         $results[] = ['Phone lookup key set (IRONWORKS_LOOKUP_KEY)', $mock || config('ironworks.security.lookup_key') !== '', config('ironworks.security.lookup_key') !== '' ? 'set' : ($mock ? 'not set (allowed locally)' : 'MISSING')];
+        // Production is strict; a staging copy may run without SMS (sign-in then refuses safely) — IW-008.
+        $production = app()->environment('production');
         $smsDriver = (string) config('ironworks.sms.driver');
-        $results[] = ['Real SMS provider configured', $mock ? null : ! in_array($smsDriver, ['', 'null', 'fake'], true), $smsDriver === '' ? 'none' : $smsDriver];
+        $smsOk = ! in_array($smsDriver, ['', 'null', 'fake'], true);
+        $results[] = ['Real SMS provider configured', $mock ? null : ($smsOk ? true : ($production ? false : null)), $smsDriver === '' ? 'none' : $smsDriver];
         $scanner = (string) config('ironworks.files.scanner');
-        $results[] = ['Upload malware scanner configured (OD-12)', $mock ? null : ! in_array($scanner, ['', 'null', 'fake'], true), $scanner === '' ? 'none' : $scanner.($scanner === 'null' ? ' - uploads stay in quarantine' : '')];
+        // Without a scanner, uploads stay in quarantine and are never shown: safe, so a warning, not a failure.
+        $results[] = ['Upload malware scanner configured (OD-12)', $mock ? null : (! in_array($scanner, ['', 'null', 'fake'], true) ? true : null), $scanner === '' ? 'none' : $scanner.($scanner === 'null' ? ' - uploads stay in quarantine' : '')];
         $results[] = ['Debug mode off outside local', app()->environment('local', 'testing') || ! config('app.debug'), config('app.debug') ? 'debug ON' : 'debug off'];
+        if (! $mock) {
+            $url = (string) config('app.url');
+            $results[] = ['App key set', (string) config('app.key') !== '', (string) config('app.key') !== '' ? 'set' : 'MISSING - php artisan key:generate --show'];
+            $results[] = ['Site address uses https', str_starts_with($url, 'https://'), $url];
+            $results[] = ['Test sign-in code switched off', ! filled(config('ironworks.otp.test_code')), filled(config('ironworks.otp.test_code')) ? 'IRONWORKS_TEST_OTP must be empty' : 'off'];
+            $results[] = ['Secure session cookie', (bool) config('session.secure'), config('session.secure') ? 'on' : 'SESSION_SECURE_COOKIE=true'];
+            $mailer = (string) config('mail.default');
+            $results[] = ['Email sending configured', in_array($mailer, ['log', 'array', ''], true) ? ($production ? false : null) : true, $mailer];
+            $push = (string) config('ironworks.push.driver');
+            $cred = (string) config('ironworks.push.fcm_credentials');
+            $results[] = ['Push notifications', $push === 'fcm' ? (is_readable($cred) && ! str_contains(realpath($cred) ?: '', DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR)) : null,
+                $push === 'fcm' ? (is_readable($cred) ? 'Firebase key found' : 'Firebase key file not readable') : 'off'];
+            $results[] = ['Queue uses the database', config('queue.default') === 'database', (string) config('queue.default')];
+        }
 
         foreach ($database->run() as $check) {
             $results[] = $check;
