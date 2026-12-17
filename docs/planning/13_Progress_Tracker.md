@@ -38,6 +38,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-126 | Scheduled tasks on quarter hours; staging cron every 15 min (ADD-129) | `feature/IW-126-staging-cron` | In review — waiting for CI | 482 backend tests passed locally |
 | IW-127 | VPS provisioning script + runbook (ADD-130) | `feature/IW-127-vps-provision` | In review — waiting for CI | `bash -n` only; first run on the owner's VPS |
 | IW-122 | Symfony 8.2.2 security updates (owner ran composer update) | `feature/IW-122-symfony-security` | Merged (#129) | composer audit clean; CI green |
+| IW-128 | Security update: guzzlehttp/guzzle 8.7.0 → 8.8.1 (advisory GHSA-jxpx-53gf-mvvw), guzzlehttp/psr7 3.7.0 — lock file updated by the owner | `feature/IW-128-guzzle-security` | In review | CI composer audit |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |
