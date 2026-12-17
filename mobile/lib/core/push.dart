@@ -63,6 +63,10 @@ class FirebasePush implements PushRegistrar {
       if (settings.authorizationStatus == AuthorizationStatus.denied) {
         return null;
       }
+      // getToken/onTokenRefresh still work in firebase_messaging 17 but are marked deprecated in favour of the new
+      // FID registration (register/onRegistered). Our server sends with the classic FCM token through HTTP v1, so we
+      // keep the classic token until that switch is tested on a real phone (IW-123).
+      // ignore: deprecated_member_use
       return await messaging.getToken();
     } catch (_) {
       return null;
@@ -70,5 +74,6 @@ class FirebasePush implements PushRegistrar {
   }
 
   @override
+  // ignore: deprecated_member_use
   Stream<String> get onRefresh => FirebaseMessaging.instance.onTokenRefresh;
 }
