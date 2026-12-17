@@ -31,7 +31,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-006 (app) | Flutter app: language, phone + code sign-in, home shell | `feature/IW-006-flutter-app` / PR #9 | Merged (#9) | CI: analyze "No issues found", tests passed, debug APK built |
 | IW-007 | CI pipeline | main | Done (backend, mobile, API lint, secrets) | check runs |
 | IW-008 | Deployment kit + runbook for Exclusive Hosting (ADD-124) | `feature/IW-008-deploy-exclusive` | Merged (#127) — deploy itself waits for owner approval, SSH add-on and the support answers (IW-004) | scripts tested in workspace; full suite 478 |
-| IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | In review | full suite 481 |
+| IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | Merged (#128) | full suite 481 |
+| IW-123 | App push notifications (Firebase via build settings), app ID `lk.ironworks.app`, client test APK in CI (ADD-126) | `feature/IW-123-push-and-client-apk` | In review — waiting for CI (Actions billing) | CI mobile |
 | IW-122 | Symfony 8.2.2 security updates (owner ran composer update) | `feature/IW-122-symfony-security` | Merged (#129) | composer audit clean; CI green |
 | IW-128 | Security update: guzzlehttp/guzzle 8.7.0 → 8.8.1 (advisory GHSA-jxpx-53gf-mvvw), guzzlehttp/psr7 3.7.0 — lock file updated by the owner | `feature/IW-128-guzzle-security` | In review | CI composer audit |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
