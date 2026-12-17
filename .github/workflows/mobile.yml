@@ -83,7 +83,7 @@ jobs:
         if: steps.guard.outputs.present == 'true'
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21' # Android lint in release builds needs Java 21 (List.removeLast)
       # Owner approval 2026-12-17 ("ඔව් ඔයා වෙනස් කරන්න"): Firebase settings come from repository secrets as
       # --dart-define values (no google-services.json in Git). Missing secrets = push off; the build still works.
       - name: Debug APK build (no signing keys in CI)
