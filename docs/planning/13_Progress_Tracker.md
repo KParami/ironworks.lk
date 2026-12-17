@@ -34,6 +34,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | Merged (#128) | full suite 481 |
 | IW-123 | App push notifications (Firebase via build settings), app ID `lk.ironworks.app`, client test APK in CI (ADD-126) | `feature/IW-123-push-and-client-apk` | In review — waiting for CI (Actions billing) | CI mobile |
 | IW-122 | Symfony 8.2.2 security updates (owner ran composer update) | `feature/IW-122-symfony-security` | Merged (#129) | composer audit clean; CI green |
+| IW-128 | Security update: guzzlehttp/guzzle 8.7.0 → 8.8.1 (advisory GHSA-jxpx-53gf-mvvw), guzzlehttp/psr7 3.7.0 — lock file updated by the owner | `feature/IW-128-guzzle-security` | In review | CI composer audit |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |
