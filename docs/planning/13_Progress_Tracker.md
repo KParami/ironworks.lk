@@ -32,13 +32,13 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-007 | CI pipeline | main | Done (backend, mobile, API lint, secrets) | check runs |
 | IW-008 | Deployment kit + runbook for Exclusive Hosting (ADD-124) | `feature/IW-008-deploy-exclusive` | Merged (#127) — deploy itself waits for owner approval, SSH add-on and the support answers (IW-004) | scripts tested in workspace; full suite 478 |
 | IW-121 | Launch settings page, pictures-only scanner, Notify.lk wiring notes, language buttons (ADD-125) | `feature/IW-121-launch-settings` | Merged (#128) | full suite 481 |
-| IW-123 | App push notifications (Firebase via build settings), app ID `lk.ironworks.app`, client test APK in CI (ADD-126) | `feature/IW-123-push-and-client-apk` | In review — waiting for CI (Actions billing) | CI mobile |
-| IW-124 | Website list preview for visitors not signed in, admin-controlled (ADD-127) | `feature/IW-124-guest-preview` | In review — waiting for CI (Actions billing) | 487 backend tests passed locally |
-| IW-125 | Hosting findings: host PostgreSQL 9.6 not usable (ADD-128) | `feature/IW-125-hosting-findings` | In review — waiting for CI | docs only |
-| IW-126 | Scheduled tasks on quarter hours; staging cron every 15 min (ADD-129) | `feature/IW-126-staging-cron` | In review — waiting for CI | 482 backend tests passed locally |
-| IW-127 | VPS provisioning script + runbook (ADD-130) | `feature/IW-127-vps-provision` | In review — waiting for CI | `bash -n` only; first run on the owner's VPS |
+| IW-123 | App push notifications (Firebase via build settings), app ID `lk.ironworks.app`, client test APK in CI (ADD-126) | `feature/IW-123-push-and-client-apk` | Merged (#130) | CI mobile |
+| IW-124 | Website list preview for visitors not signed in, admin-controlled (ADD-127) | `feature/IW-124-guest-preview` | Merged (#131) | 487 backend tests passed locally |
+| IW-125 | Hosting findings: host PostgreSQL 9.6 not usable (ADD-128) | `feature/IW-125-hosting-findings` | Merged (#132) | docs only |
+| IW-126 | Scheduled tasks on quarter hours; staging cron every 15 min (ADD-129) | `feature/IW-126-staging-cron` | Merged (#133) | 482 backend tests passed locally |
+| IW-127 | VPS provisioning script + runbook (ADD-130) | `feature/IW-127-vps-provision` | Merged (#134) | `bash -n` only; first run on the owner's VPS |
 | IW-122 | Symfony 8.2.2 security updates (owner ran composer update) | `feature/IW-122-symfony-security` | Merged (#129) | composer audit clean; CI green |
-| IW-128 | Security update: guzzlehttp/guzzle 8.7.0 → 8.8.1 (advisory GHSA-jxpx-53gf-mvvw), guzzlehttp/psr7 3.7.0 — lock file updated by the owner | `feature/IW-128-guzzle-security` | In review | CI composer audit |
+| IW-128 | Security update: guzzlehttp/guzzle 8.7.0 → 8.8.1 (advisory GHSA-jxpx-53gf-mvvw), guzzlehttp/psr7 3.7.0 — lock file updated by the owner | `feature/IW-128-guzzle-security` | Merged (#135) | CI composer audit |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |
