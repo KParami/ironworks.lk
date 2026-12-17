@@ -21,6 +21,7 @@ use App\Domain\Property\Services\SavedSearchService;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
+use App\Support\GuestPreview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -75,9 +76,11 @@ class SitePropertyController extends Controller
         ]);
         $page = $this->property->search($f)->withQueryString();
 
+        [$items, $preview] = GuestPreview::cut($request, collect($page->items())->map(fn (PropertyListing $l) => $this->present->listing($l))->all(), $page);
+
         return view('site.property.index', [
-            'filters' => $f, 'saveable' => SavedSearchService::clean($f),
-            'signedIn' => $request->attributes->get(AuthSession::class)?->user !== null, 'page' => $page, 'items' => collect($page->items())->map(fn (PropertyListing $l) => $this->present->listing($l))->all(),
+            'filters' => $f, 'saveable' => SavedSearchService::clean($f), 'preview' => $preview,
+            'signedIn' => $request->attributes->get(AuthSession::class)?->user !== null, 'page' => $page, 'items' => $items,
             'families' => $categories->tree(App::getLocale(), 'property'), 'districts' => SriLankaGeo::DISTRICTS,
         ]);
     }

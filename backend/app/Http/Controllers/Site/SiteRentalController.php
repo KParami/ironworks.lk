@@ -15,6 +15,7 @@ use App\Domain\Rentals\Services\RentalPresenter;
 use App\Domain\Rentals\Services\RentalService;
 use App\Http\Controllers\Controller;
 use App\Support\Api\DomainException;
+use App\Support\GuestPreview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -69,9 +70,11 @@ class SiteRentalController extends Controller
         [$s, $e] = [$this->date($f['start'] ?? null), $this->date($f['end'] ?? null)];
         $dates = $s !== null && $e !== null && $s->lte($e) ? [$s, $e] : null;
 
+        [$items, $preview] = GuestPreview::cut($request, collect($page->items())->map(fn (RentalItem $i) => $this->present->item($i, App::getLocale(), false,
+            $dates === null ? null : $this->rentals->freeUnits($i, ...$dates)->count()))->all(), $page);
+
         return view('site.rentals.index', [
-            'items' => collect($page->items())->map(fn (RentalItem $i) => $this->present->item($i, App::getLocale(), false,
-                $dates === null ? null : $this->rentals->freeUnits($i, ...$dates)->count()))->all(),
+            'items' => $items, 'preview' => $preview,
             'page' => $page, 'filters' => $f, 'families' => $categories->tree(App::getLocale(), 'rental'), 'districts' => SriLankaGeo::DISTRICTS,
         ]);
     }

@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminSurface;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnforceIdempotency;
+use App\Http\Middleware\GuestFirstPage;
 use App\Http\Middleware\PortalActor;
 use App\Http\Middleware\PublicSite;
 use App\Http\Middleware\RequireModule;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff.can' => RequireStaffPermission::class,
             'site' => PublicSite::class,
             'site.auth' => SiteAuthenticate::class,
+            'site.guest-page' => GuestFirstPage::class,
             'portal' => PortalActor::class,
         ]);
         // API callers get a 401 JSON error, never a redirect to a login page.

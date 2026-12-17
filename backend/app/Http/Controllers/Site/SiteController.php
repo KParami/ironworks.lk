@@ -17,6 +17,7 @@ use App\Domain\Providers\Services\DirectoryService;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\PublicSite;
 use App\Support\Api\DomainException;
+use App\Support\GuestPreview;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,8 +69,10 @@ class SiteController extends Controller
         $page = $directory->search($data['category'] ?? null, $data['district'] ?? null, $data['q'] ?? null)->withQueryString();
         $locale = App::getLocale();
 
+        [$items, $preview] = GuestPreview::cut($request, collect($page->items())->map(fn ($p) => $directory->toPublic($p, $locale))->all(), $page);
+
         return view('site.providers', [
-            'page' => $page, 'items' => collect($page->items())->map(fn ($p) => $directory->toPublic($p, $locale))->all(),
+            'page' => $page, 'items' => $items, 'preview' => $preview,
             'families' => $categories->tree($locale, 'service_request'), 'districts' => SriLankaGeo::DISTRICTS, 'filters' => $data,
         ]);
     }
