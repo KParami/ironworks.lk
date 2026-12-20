@@ -15,6 +15,8 @@
     ['saved', 'i-heart', $siteProperty ? route('site.property.saved') : null, __('site.pr_saved'), 't5', $siteProperty],
     ['jobs', 'i-jobs', $siteJobs ? route('site.jobs.mine') : null, __('site.jb_my'), 't1', $siteJobs],
   ], fn ($c) => $c[5]));
+  // IW-130: show only what has something in it (plus requests), at most four — no wall of zeros.
+  $cards = array_slice(array_values(array_filter($cards, fn ($c) => $c[0] === 'requests' || (int) ($stats[$c[0]] ?? 0) > 0)), 0, 4);
   $actions = array_values(array_filter([
     ['i-plus', route('site.requests.create'), __('site.mega_post'), true],
     ['i-providers', route('site.providers'), __('site.nav_providers'), true],

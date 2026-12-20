@@ -18,13 +18,24 @@
       <span class="eyebrow">{{ __('site.home_eyebrow') }}</span>
       <h1 id="hero-title">{{ __('site.hero_title') }}</h1>
       <p class="lead">{{ __('site.hero_body') }}</p>
+      {{-- IW-130: search first, so a visitor sees at once what the site is for and can start without signing in. --}}
+      <form class="hero-search" method="get" action="{{ route('site.providers') }}" role="search">
+        <div class="hs"><svg class="ic"><use href="#i-search"/></svg>
+          <label for="lp-q" class="skip">{{ __('site.home_search_label') }}</label>
+          <input id="lp-q" name="q" maxlength="100" placeholder="{{ __('site.home_search_ph') }}"></div>
+        <div class="hs"><svg class="ic"><use href="#i-pin"/></svg>
+          <label for="lp-d" class="skip">{{ __('site.district') }}</label>
+          <select id="lp-d" name="district"><option value="">{{ __('site.home_all_island') }}</option>
+            @foreach ($districts as $code => $d)<option value="{{ $code }}">{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
+          </select></div>
+        <button class="btn" type="submit">{{ __('site.home_search_btn') }}</button>
+      </form>
+      @if ($popular !== [])
+        <p class="hero-pop"><span>{{ __('site.home_popular_short') }}</span>@foreach (array_slice($popular, 0, 4) as $c)<a href="{{ route('site.providers', ['category' => $c['code']]) }}">{{ $c['title'] }}</a>@endforeach</p>
+      @endif
       <div class="lp-btns">
         <a class="btn accent" href="{{ route('site.sign-in') }}" id="lp-sign-in">{{ __('site.sign_in_cta') }}</a>
         <a class="btn ghost-w" href="#apps">{{ __('site.lp_see_all') }}</a>
-      </div>
-      <div class="stores" id="get-app">
-        <span class="store"><svg class="ic"><use href="#i-phone"/></svg><span><small>{{ __('site.lp_android_soon') }}</small><strong>{{ __('site.lp_android') }}</strong></span></span>
-        <span class="store"><svg class="ic"><use href="#i-phone"/></svg><span><small>{{ __('site.lp_later') }}</small><strong>{{ __('site.lp_iphone') }}</strong></span></span>
       </div>
       <p class="hero-note"><span>{{ __('site.no_app_needed') }}</span></p>
     </div>
@@ -40,7 +51,7 @@
             foreach ($siteMega as $k => $f) { $phIcons[] = [\App\Support\SiteIcons::family($f['code']), $f['title'], 'g'.($k % 7)]; }
           @endphp
           @foreach (array_slice($phIcons, 0, 8) as [$icon, $label, $g])
-            <span><i class="appic {{ $g }}"><svg class="ic"><use href="#{{ $icon }}"/></svg></i>{{ \Illuminate\Support\Str::limit($label, 14) }}</span>
+            <span><i class="appic {{ $g }}"><svg class="ic"><use href="#{{ $icon }}"/></svg></i>{{ $label }}</span>
           @endforeach
         </div>
         <div class="ph-tiles"><img src="/img/site/photos/gates.jpg" alt=""><img src="/img/site/photos/roofing.jpg" alt=""></div>
@@ -82,7 +93,11 @@
   </section>
 
   <section class="cta" aria-labelledby="cta-title">
-    <div><h2 id="cta-title">{{ __('site.lp_cta_title') }}</h2><p>{{ __('site.lp_cta_body') }}</p></div>
+    <div><h2 id="cta-title">{{ __('site.lp_cta_title') }}</h2><p>{{ __('site.lp_cta_body') }}</p>
+      <div class="stores" id="get-app">
+        <span class="store"><svg class="ic"><use href="#i-phone"/></svg><span><small>{{ __('site.lp_android_soon') }}</small><strong>{{ __('site.lp_android') }}</strong></span></span>
+        <span class="store"><svg class="ic"><use href="#i-phone"/></svg><span><small>{{ __('site.lp_later') }}</small><strong>{{ __('site.lp_iphone') }}</strong></span></span>
+      </div></div>
     <a class="btn" href="{{ route('site.sign-in') }}">{{ __('site.sign_in_cta') }}</a>
   </section>
 </div>
