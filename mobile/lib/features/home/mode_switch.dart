@@ -17,10 +17,11 @@ class ModeSwitchButton extends StatelessWidget {
     return TextButton.icon(
       key: const Key('mode-switch'),
       icon: const Icon(Icons.swap_horiz),
-      // Short and capped so the IRONWORKS.LK name in the header is never cut off (IW-140).
+      // Short and capped so the IRONWORKS.LK name in the header is never cut off (IW-140); provider mode uses the
+      // short word "Business" so it is not cut to "Service provi…" (IW-141). The sheet keeps the full names.
       label: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 96),
-        child: Text(state.providerMode ? t.modeProvider : t.modeCustomer, maxLines: 1, overflow: TextOverflow.ellipsis),
+        constraints: const BoxConstraints(maxWidth: 110),
+        child: Text(state.providerMode ? t.modeProviderShort : t.modeCustomer, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       onPressed: () => showModalBottomSheet<void>(
         context: context,

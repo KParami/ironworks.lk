@@ -120,6 +120,8 @@
   "announcementLabel": "Announcement",
   "modeCustomer": "Customer",
   "modeProvider": "Service provider",
+  "modeProviderShort": "Business",
+  "@modeProviderShort": {"description": "Short header label for service provider mode (IW-141)"},
   "switchMode": "Switch",
   "switchModeTitle": "Use IRONWORKS.LK as",
   "switchModeHelp": "Same account, no new sign-in. Choose a profile and a mode.",
