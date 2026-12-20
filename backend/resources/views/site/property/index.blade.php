@@ -4,8 +4,12 @@
 @php
   $M = \App\Support\Money::class;
 @endphp
-@include('site.partials.list-head', ['title' => __('site.pr_nav'), 'intro' => __('site.pr_intro'), 'photo' => 'roofing'])
-<form method="get" action="{{ route('site.property.index') }}" class="card filters">
+@include('site.partials.shop-head', ['title' => __('site.pr_nav'), 'intro' => __('site.pr_intro'), 'photo' => 'roofing', 'action' => route('site.property.index'), 'max' => 80])
+{{-- IW-139: filters beside the results (folded on phones), same fields as before --}}
+<div class="mt-layout">
+<aside class="mt-side"><details class="mt-filters" open><summary>{{ __('site.mt_filters') }}</summary>
+<form method="get" action="{{ route('site.property.index') }}" class="mt-fform">
+  @if (($filters['q'] ?? '') !== '')<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
   <div class="f">
   <label for="category">{{ __('site.pr_type') }}</label>
   <select id="category" name="category">
@@ -35,11 +39,9 @@
   </div>
   <div class="f f-check"><label><input type="checkbox" name="three_phase" value="1" @checked(! empty($filters['three_phase']))> {{ __('site.pr_three_phase') }}</label></div>
   <div class="f f-check"><label><input type="checkbox" name="truck_access" value="1" @checked(! empty($filters['truck_access']))> {{ __('site.pr_truck') }}</label></div>
-  <div class="f">
-  <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
-  </div>
-  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
-</form>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.mt_apply') }}</button></div>
+</form></details></aside>
+<div class="mt-main">
 @if ($signedIn && $saveable !== [])
   <form method="post" action="{{ route('site.property.save-search') }}" class="card" id="save-search">@csrf
     @foreach ($saveable as $k => $v)<input type="hidden" name="filters[{{ $k }}]" value="{{ $v }}">@endforeach
@@ -55,7 +57,8 @@
 @else
   <form method="get" action="{{ route('site.property.compare') }}" id="compare">
   <p class="muted">{{ __('site.pr_compare_help') }} <button class="btn secondary" type="submit">{{ __('site.pr_compare') }}</button></p>
-  <div class="grid">
+  <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  <div class="mt-grid">
   @foreach ($items as $l)
     @php
       $href = route('site.property.show', $l['id']);
@@ -76,4 +79,6 @@
   </form>
   @include('site.partials.pager', ['page' => $page, 'preview' => $preview ?? null])
 @endif
+</div>
+</div>
 @endsection

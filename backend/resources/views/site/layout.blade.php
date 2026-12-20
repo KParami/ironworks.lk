@@ -704,7 +704,7 @@
   /* Building materials shop (IW-137) */
   .mt-hero { position:relative; overflow:hidden; display:grid; grid-template-columns:1.2fr .8fr; align-items:center; background:#0B0B0C; color:#fff; border-radius:26px; margin-bottom:18px; }
   .mt-hero-in { padding:34px 36px; position:relative; z-index:1; } .mt-hero h1 { color:#fff; font-size:2.4rem; margin:0 0 8px; } .mt-hero p { color:rgba(255,255,255,.72); margin:0; max-width:520px; }
-  .mt-hero img { width:100%; height:100%; object-fit:cover; display:block; min-height:220px; -webkit-mask-image:linear-gradient(90deg, transparent, #000 40%); mask-image:linear-gradient(90deg, transparent, #000 40%); }
+  .mt-hero img { width:100%; height:100%; max-height:300px; object-fit:cover; display:block; min-height:220px; -webkit-mask-image:linear-gradient(90deg, transparent, #000 40%); mask-image:linear-gradient(90deg, transparent, #000 40%); }
   .mt-search { margin:20px 0 0; max-width:540px; box-shadow:none; }
   .mt-chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin-bottom:14px; scrollbar-width:thin; }
   .mt-chips a { flex:none; display:inline-flex; align-items:center; gap:8px; padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#202124; text-decoration:none; font-weight:500; font-size:.9rem; white-space:nowrap; }
@@ -713,10 +713,11 @@
   .mt-side { position:sticky; top:150px; display:flex; flex-direction:column; gap:14px; }
   .mt-filters { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px; } .mt-filters summary { font-weight:700; cursor:pointer; list-style:none; } .mt-filters summary::-webkit-details-marker { display:none; }
   .mt-fform label { display:block; font-weight:600; font-size:.86rem; margin:14px 0 6px; } .mt-fform select { width:100%; }
+  .mt-fform .f { margin:0; } .mt-fform .f input:not([type=checkbox]), .mt-fform .f select { width:100%; } .mt-fform .f-check label { display:flex; gap:8px; align-items:center; font-weight:500; margin:12px 0 0; }
   .mt-fform .btn { width:100%; margin-top:16px; justify-content:center; } .mt-tgl { margin-top:14px !important; padding:10px 12px; }
   .mt-clear { display:block; text-align:center; margin-top:10px; font-size:.88rem; color:var(--muted); }
   .mt-rfq { background:var(--tint); border-radius:18px; padding:16px 18px; } .mt-rfq p { margin:6px 0 12px; font-size:.88rem; color:#5F4B3E; } .mt-rfq .btn { margin:0; }
-  .mt-main { min-width:0; } .mt-bar { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; margin:2px 0 14px; } .mt-bar .muted { font-size:.88rem; }
+  .mt-main { min-width:0; } .mt-main > .card:not(.lcard):not(.empty-cta) { margin-bottom:14px; } .mt-grid .lcard { margin:0; height:100%; } .mt-grid > * { min-width:0; } .mt-grid .lc-list li { flex-wrap:wrap; } .mt-grid .lc-list li strong { white-space:normal; } .mt-bar { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; margin:2px 0 14px; } .mt-bar .muted { font-size:.88rem; }
   .mt-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
   .pc { position:relative; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; transition:box-shadow .15s, border-color .15s; }
   .pc:hover { border-color:#D6D3D1; box-shadow:0 18px 34px -24px rgba(0,0,0,.45); } .pc:has(.pc-cmp input:checked) { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
@@ -738,7 +739,7 @@
   @media (max-width: 1100px) { .mt-grid { grid-template-columns:repeat(2, 1fr); } }
   @media (max-width: 900px) { .mt-hero { grid-template-columns:1fr; } .mt-hero img { display:none; } .mt-hero-in { padding:26px 22px; } .mt-hero h1 { font-size:1.9rem; }
     .mt-layout { grid-template-columns:1fr; } .mt-side { position:static; } .mt-filters:not([open]) { padding:12px 16px; } }
-  @media (max-width: 520px) { .mt-grid { grid-template-columns:1fr 1fr; gap:10px; } .pc-body { padding:10px 11px 12px; } .pc-body h2 { font-size:.9rem; } .pc-loc, .pc-sup .vchip { display:none; }
+  @media (max-width: 520px) { .mt-grid { grid-template-columns:1fr 1fr; gap:10px; } .mt-grid:has(.lcard) { grid-template-columns:1fr; } .pc-body { padding:10px 11px 12px; } .pc-body h2 { font-size:.9rem; } .pc-loc, .pc-sup .vchip { display:none; }
     .pc-foot { flex-direction:column; align-items:flex-start; gap:4px; } .pc-price strong { font-size:.98rem; } .pc-price small { font-size:.74rem; margin-left:2px; } .pc-cmp span { display:none; } .pc-cmp { padding:6px; } .pc-tag { font-size:.66rem; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
