@@ -181,4 +181,66 @@
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
     window.setInterval(function () { if (!paused && !document.hidden) { next(); } }, 5000);
   });
+
+  // Step-by-step forms (IW-135): shows one [data-step] at a time, checks the fields of a step before going on,
+  // builds a read-only summary from the form (textContent only, never HTML). Without this script every step shows.
+  document.querySelectorAll('[data-wizard]').forEach(function (wz) {
+    var form = wz.querySelector('form'); var steps = wz.querySelectorAll('[data-step]');
+    if (!form || steps.length < 2) { return; }
+    wz.classList.add('js');
+    var marks = wz.querySelectorAll('.wz-steps li');
+    var prev = wz.querySelector('[data-prev]'), next = wz.querySelector('[data-next]'), submit = wz.querySelector('[data-submit]');
+    var at = 0;
+    var fieldsOf = function (step) { return step.querySelectorAll('input, select, textarea'); };
+    var valid = function (step) {
+      var ok = true;
+      fieldsOf(step).forEach(function (f) { if (ok && f.offsetParent !== null && !f.checkValidity()) { f.reportValidity(); ok = false; } });
+      return ok;
+    };
+    var labelFor = function (f) { var l = f.id ? form.querySelector('label[for="' + f.id + '"]') : null; return l ? l.textContent.trim() : ''; };
+    var summary = function () {
+      var dl = wz.querySelector('[data-summary]'); if (!dl) { return; }
+      while (dl.firstChild) { dl.removeChild(dl.firstChild); }
+      var add = function (k, v) { if (!v) { return; } var dt = document.createElement('dt'); dt.textContent = k; var dd = document.createElement('dd'); dd.textContent = v; dl.appendChild(dt); dl.appendChild(dd); };
+      for (var i = 0; i < steps.length - 1; i++) {
+        var groups = {};
+        fieldsOf(steps[i]).forEach(function (f) {
+          if (f.type === 'hidden' || f.offsetParent === null && !f.closest('[data-step]')) { return; }
+          if (f.type === 'checkbox' || f.type === 'radio') {
+            if (!f.checked) { return; }
+            var box = f.closest('.chips, .seg, .wz-toggles'); var key = box && box.previousElementSibling ? box.previousElementSibling.textContent.trim() : '';
+            var text = (f.closest('label') || f).textContent.trim().split('\n')[0];
+            if (box && box.classList.contains('wz-toggles')) { key = text; text = '✓'; }
+            groups[key] = groups[key] ? groups[key] + ', ' + text : text; return;
+          }
+          if (f.tagName === 'SELECT') { if (f.value) { var row = f.closest('[data-row]'); var q = row ? row.querySelector('input[type=number]') : null; add(labelFor(f), f.options[f.selectedIndex].text + (q ? ' × ' + q.value : '')); } return; }
+          if (f.type === 'number' && f.closest('[data-row]')) { return; }
+          add(labelFor(f), f.value.trim());
+        });
+        Object.keys(groups).forEach(function (k) { add(k, groups[k]); });
+      }
+    };
+    var show = function (n) {
+      at = Math.max(0, Math.min(steps.length - 1, n));
+      steps.forEach(function (s, i) { s.classList.toggle('on', i === at); });
+      marks.forEach(function (m, i) { m.classList.toggle('on', i === at); m.classList.toggle('done', i < at); });
+      prev.hidden = at === 0; next.hidden = at === steps.length - 1; submit.hidden = at !== steps.length - 1;
+      if (at === steps.length - 1) { summary(); }
+      var top = wz.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > top) { window.scrollTo(0, top); }
+    };
+    next.addEventListener('click', function () { if (valid(steps[at])) { show(at + 1); } });
+    prev.addEventListener('click', function () { show(at - 1); });
+    marks.forEach(function (m, i) { m.addEventListener('click', function () { if (i < at) { show(i); } }); });
+    form.addEventListener('submit', function (e) {
+      for (var i = 0; i < steps.length; i++) { show(i); if (!valid(steps[i])) { e.preventDefault(); return; } }
+    });
+    // Worker rows: show one more row; +/- buttons on the number boxes.
+    var addRow = wz.querySelector('[data-add-row]');
+    var refreshAdd = function () { if (addRow) { addRow.hidden = !wz.querySelector('[data-row][data-spare]'); } };
+    if (addRow) { addRow.addEventListener('click', function () { var r = wz.querySelector('[data-row][data-spare]'); if (r) { r.removeAttribute('data-spare'); var sel = r.querySelector('select'); if (sel) { sel.focus(); } } refreshAdd(); }); refreshAdd(); }
+    wz.querySelectorAll('[data-step-by]').forEach(function (b) {
+      b.addEventListener('click', function () { var inp = b.parentNode.querySelector('input'); var v = (parseInt(inp.value, 10) || 1) + parseInt(b.getAttribute('data-step-by'), 10); inp.value = Math.max(+inp.min || 1, Math.min(+inp.max || 50, v)); });
+    });
+    show(0);
+  });
 })();

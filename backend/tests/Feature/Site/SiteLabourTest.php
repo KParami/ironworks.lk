@@ -66,7 +66,10 @@ class SiteLabourTest extends TestCase
         $this->get(self::SITE.'/labour/new')->assertRedirect();                       // sign in first
         $this->signIn('+94700000942');
         foreach (['en', 'si', 'ta'] as $l) {
-            $this->get(self::SITE."/labour/new?lang={$l}")->assertOk()->assertSee(__('site.lab_new', [], $l))->assertSee(__('site.lab_pay_note', [], $l));
+            $this->get(self::SITE."/labour/new?lang={$l}")->assertOk()->assertSee(__('site.lab_new', [], $l))->assertSee(__('site.lab_pay_note', [], $l))
+                // IW-135: step-by-step form — four steps, each named in the visitor's language
+                ->assertSee('data-wizard', false)->assertSee('data-step="4"', false)
+                ->assertSee(__('site.wz_lab_1', [], $l))->assertSee(__('site.wz_lab_4', [], $l))->assertSee(__('site.wz_add_skill', [], $l));
         }
         $this->setModule('labour', false, false);
         $this->get(self::SITE.'/?lang=en')->assertDontSee(route('site.labour.create'), false);
