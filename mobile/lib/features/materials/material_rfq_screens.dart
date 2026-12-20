@@ -11,6 +11,7 @@ import '../rentals/rental_common.dart';
 import '../safety/safety_menu.dart';
 import 'material_common.dart';
 import 'material_order_screen.dart';
+import '../../ui/empty_note.dart';
 
 String rfqStatusName(AppLocalizations t, String? s) => switch (s) {
       'open' => t.rfqOpen,
@@ -123,7 +124,7 @@ class _MyRfqsScreenState extends State<MyRfqsScreen> {
             Text(t.rfqIntro),
             if (_error != null) ErrorBanner(message: _error!),
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.rfqNone, key: const Key('rfq-none')),
+            if (list != null && list.isEmpty) EmptyNote(t.rfqNone, key: const Key('rfq-none'), icon: Icons.request_quote_outlined),
             for (final r in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(
@@ -613,7 +614,7 @@ class _RfqFeedScreenState extends State<RfqFeedScreen> {
           children: [
             if (_error != null) ErrorBanner(message: _error!),
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.rfqFeedNone),
+            if (list != null && list.isEmpty) EmptyNote(t.rfqFeedNone, icon: Icons.request_quote_outlined),
             for (final r in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(

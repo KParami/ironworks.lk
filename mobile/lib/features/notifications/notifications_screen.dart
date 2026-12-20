@@ -19,6 +19,7 @@ import '../employment/application_screen.dart';
 import '../property/property_saved_screens.dart';
 import '../employment/job_search_screen.dart';
 import '../materials/material_rfq_screens.dart';
+import '../../ui/empty_note.dart';
 
 /// In-app notification centre (IW-035): new requests, quotes, decisions, messages and reviews. Tapping opens the item.
 class NotificationsScreen extends StatefulWidget {
@@ -168,7 +169,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           child: Text(t.markAllRead),
                         ),
                       ),
-                    if (items.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(t.noNotifications, key: const Key('notif-empty'))),
+                    if (items.isEmpty) Padding(padding: const EdgeInsets.all(16), child: EmptyNote(t.noNotifications, key: const Key('notif-empty'), icon: Icons.notifications_none_rounded)),
                     for (final n in items)
                       ListTile(
                         key: Key('notif-${n['id']}'),

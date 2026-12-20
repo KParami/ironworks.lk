@@ -7,6 +7,7 @@ import '../../ui/messages.dart';
 import 'labour_common.dart';
 import 'labour_request_form_screen.dart';
 import 'labour_request_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// My labour requests as a customer (FR-LAB-03).
 class LabourRequestsScreen extends StatefulWidget {
@@ -78,7 +79,7 @@ class _LabourRequestsScreenState extends State<LabourRequestsScreen> {
             const SizedBox(height: 8),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.labNoRequests),
+            if (list != null && list.isEmpty) EmptyNote(t.labNoRequests, icon: Icons.groups_outlined),
             for (final r in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(

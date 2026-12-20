@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart' as painting;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -108,6 +109,13 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
+    // Sample photos are decoded outside the fake clock; without this the first picture of a list stays blank (IW-140).
+    await tester.runAsync(() async {
+      for (final e in find.byType(Image).evaluate().toList()) {
+        await precacheImage((e.widget as Image).image, e, onError: (_, _) {}).timeout(const Duration(seconds: 3), onTimeout: () {});
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 100));
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -132,12 +140,14 @@ void main() {
     tester.view.devicePixelRatio = 3;
     final previous = FlutterError.onError;
     FlutterError.onError = (d) {}; // pictures from the network cannot load in tests; that is expected here
+    painting.debugDisableShadows = false; // real soft shadows, not the black test outlines (IW-140)
     try {
       await body();
     } finally {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 6));
       FlutterError.onError = previous;
+      painting.debugDisableShadows = true;
       tester.view.reset();
     }
   }

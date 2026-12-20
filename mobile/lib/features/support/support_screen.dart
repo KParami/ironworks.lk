@@ -6,6 +6,7 @@ import '../../ui/messages.dart';
 import 'new_ticket_screen.dart';
 import 'support_labels.dart';
 import 'ticket_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// Help and support: my requests and a button to open a new one (FR-COM-08, BOP-03, IW-043m).
 class SupportScreen extends StatefulWidget {
@@ -76,7 +77,7 @@ class _SupportScreenState extends State<SupportScreen> {
             Text(t.supportIntro),
             const SizedBox(height: 12),
             Text(t.supportMyRequests, style: Theme.of(context).textTheme.titleMedium),
-            if (_tickets!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(t.supportNoRequests, key: const Key('support-empty'))),
+            if (_tickets!.isEmpty) EmptyNote(t.supportNoRequests, key: const Key('support-empty'), icon: Icons.support_agent),
             for (final tk in _tickets!)
               Card(
                 child: ListTile(

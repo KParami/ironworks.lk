@@ -17,7 +17,11 @@ class ModeSwitchButton extends StatelessWidget {
     return TextButton.icon(
       key: const Key('mode-switch'),
       icon: const Icon(Icons.swap_horiz),
-      label: Text(state.providerMode ? t.modeProvider : t.modeCustomer),
+      // Short and capped so the IRONWORKS.LK name in the header is never cut off (IW-140).
+      label: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 96),
+        child: Text(state.providerMode ? t.modeProvider : t.modeCustomer, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,

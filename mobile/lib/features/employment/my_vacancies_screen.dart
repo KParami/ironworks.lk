@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'application_screen.dart';
 import 'job_common.dart';
+import '../../ui/empty_note.dart';
 
 /// Employer: own vacancies (drafts, published, paused…), publish with the no-fee confirmation, applications.
 class MyVacanciesScreen extends StatefulWidget {
@@ -114,7 +115,7 @@ class _MyVacanciesScreenState extends State<MyVacanciesScreen> {
             const NoFeeBanner(),
             if (_error != null) ErrorBanner(message: _error!),
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.jbNone),
+            if (list != null && list.isEmpty) EmptyNote(t.jbNone, icon: Icons.work_outline),
             for (final v in list ?? const <Map<String, dynamic>>[])
               Card(
                 key: Key('jv-${v['id']}'),

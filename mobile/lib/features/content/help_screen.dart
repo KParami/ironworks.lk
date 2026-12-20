@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../support/support_screen.dart';
 import 'legal_document_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// Help (FAQ) written by the team in the admin console, plus terms and policies (IW-047, IW-028).
 class HelpScreen extends StatefulWidget {
@@ -62,7 +63,7 @@ class _HelpScreenState extends State<HelpScreen> {
             children: [
               if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
               if (articles == null && _error == null) Center(child: Semantics(label: t.loading, child: const CircularProgressIndicator())),
-              if (articles != null && articles.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t.helpEmpty)),
+              if (articles != null && articles.isEmpty) EmptyNote(t.helpEmpty, icon: Icons.menu_book_outlined),
               for (final a in articles ?? const <Map<String, dynamic>>[])
                 Card(
                   child: ExpansionTile(

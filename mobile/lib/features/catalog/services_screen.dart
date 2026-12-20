@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/illustrations.dart';
 import '../../ui/messages.dart';
 import '../providers/providers_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// Browse service categories in the chosen language (IW-024). Requests for a chosen service follow (IW-032).
 class ServicesScreen extends StatefulWidget {
@@ -92,7 +93,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 8),
-          if (shown.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t.servicesNone, key: const Key('services-empty'))),
+          if (shown.isEmpty) EmptyNote(t.servicesNone, key: const Key('services-empty'), icon: Icons.search_off),
           for (final f in shown)
             // New state when the search starts or ends, so matching families open while searching.
             KeyedSubtree(

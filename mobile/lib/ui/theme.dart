@@ -64,6 +64,7 @@ class AppTheme {
     final line = dark ? scheme.outlineVariant : Brand.line;
     final field = dark ? scheme.surfaceContainerHighest : Brand.soft;
     final rounded14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    BoxFieldBorder box(Color c, [double w = 1]) => BoxFieldBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
     final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: scheme.brightness);
     final text = base.textTheme.copyWith(
       headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
@@ -96,12 +97,12 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: field,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: line)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: line)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: scheme.primary, width: 2)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: scheme.error)),
-        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: scheme.error, width: 2)),
+        contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        border: box(line),
+        enabledBorder: box(line),
+        focusedBorder: box(scheme.primary, 2),
+        errorBorder: box(scheme.error),
+        focusedErrorBorder: box(scheme.error, 2),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -109,7 +110,7 @@ class AppTheme {
           foregroundColor: scheme.onSecondary,
           minimumSize: const Size(64, 52),
           shape: rounded14,
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          textStyle: text.labelLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -118,13 +119,14 @@ class AppTheme {
           minimumSize: const Size(64, 52),
           shape: rounded14,
           side: BorderSide(color: line, width: 1.5),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          textStyle: text.labelLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: dark ? scheme.secondary : Brand.action, textStyle: const TextStyle(fontWeight: FontWeight.w700)),
+        style: TextButton.styleFrom(foregroundColor: dark ? scheme.secondary : Brand.action, textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        extendedTextStyle: text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
         backgroundColor: scheme.secondary,
         foregroundColor: scheme.onSecondary,
         shape: rounded14,
@@ -132,7 +134,7 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: BorderSide(color: line),
-        labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+        labelStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: dark ? null : Colors.white,
@@ -144,7 +146,7 @@ class AppTheme {
           (states) => IconThemeData(color: states.contains(WidgetState.selected) ? (dark ? scheme.secondary : Brand.action) : scheme.onSurfaceVariant),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
+          (states) => text.labelMedium?.copyWith(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
             color: states.contains(WidgetState.selected) ? (dark ? scheme.onSurface : Brand.action) : scheme.onSurfaceVariant,
@@ -161,5 +163,37 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
     );
+  }
+}
+
+/// Rounded filled field whose label sits inside the box (not on the top line). With the outlined style the label
+/// floated above the box and ran into the field or text above it (IW-140, app picture review).
+class BoxFieldBorder extends OutlineInputBorder {
+  const BoxFieldBorder({super.borderSide, super.borderRadius});
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  BoxFieldBorder copyWith({BorderSide? borderSide, BorderRadius? borderRadius, double? gapPadding}) =>
+      BoxFieldBorder(borderSide: borderSide ?? this.borderSide, borderRadius: borderRadius ?? this.borderRadius);
+
+  @override
+  BoxFieldBorder scale(double t) => BoxFieldBorder(borderSide: borderSide.scale(t), borderRadius: borderRadius * t);
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
+    if (a is BoxFieldBorder) {
+      return BoxFieldBorder(borderSide: BorderSide.lerp(a.borderSide, borderSide, t), borderRadius: BorderRadius.lerp(a.borderRadius, borderRadius, t)!);
+    }
+    return super.lerpFrom(a, t);
+  }
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) {
+    if (b is BoxFieldBorder) {
+      return BoxFieldBorder(borderSide: BorderSide.lerp(borderSide, b.borderSide, t), borderRadius: BorderRadius.lerp(borderRadius, b.borderRadius, t)!);
+    }
+    return super.lerpTo(b, t);
   }
 }

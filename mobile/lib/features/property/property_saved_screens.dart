@@ -5,6 +5,7 @@ import '../../core/billing_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'property_common.dart';
+import '../../ui/empty_note.dart';
 
 /// Saved property searches (IW-097). Tapping one returns its filters to the search screen.
 class SavedSearchesScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _SavedSearchesScreenState extends State<SavedSearchesScreen> {
             Text(t.prSavedHelp),
             if (_error != null) ErrorBanner(message: _error!),
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.prSavedNone, key: const Key('ps-none')),
+            if (list != null && list.isEmpty) EmptyNote(t.prSavedNone, key: const Key('ps-none'), icon: Icons.bookmark_border),
             for (final s in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(

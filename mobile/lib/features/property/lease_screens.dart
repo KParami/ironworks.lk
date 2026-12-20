@@ -6,6 +6,7 @@ import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../rentals/rental_common.dart';
+import '../../ui/empty_note.dart';
 
 String leaseStatus(AppLocalizations t, String? s) => switch (s) {
       'accepted' => t.lsAccepted,
@@ -464,7 +465,7 @@ class _MyLeasesScreenState extends State<MyLeasesScreen> {
         child: ListView(key: const Key('ls-list'), padding: const EdgeInsets.all(16), children: [
           if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
           if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-          if (list != null && list.isEmpty) Text(t.lsNone),
+          if (list != null && list.isEmpty) EmptyNote(t.lsNone, icon: Icons.description_outlined),
           for (final l in list ?? const <Map<String, dynamic>>[])
             Card(
               child: ListTile(
