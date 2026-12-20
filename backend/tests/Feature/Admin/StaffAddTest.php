@@ -87,14 +87,16 @@ class StaffAddTest extends TestCase
         $this->assertDatabaseMissing('staff_invites', ['token_hash' => $token]); // only the hash is stored
         $this->assertDatabaseHas('staff_invites', ['token_hash' => hash('sha256', $token)]);
 
+        $pw = self::phrase().'-new';   // made at run time: no password-looking text in the code
+        $other = 'X'.self::phrase();
         $this->get(self::ADMIN.'/welcome/'.$token)->assertOk()->assertSee(__('admin.st_welcome_title'))->assertDontSee(__('errors.staff_invite.invalid'));
         $this->post(self::ADMIN.'/welcome/'.$token, ['password' => 'short', 'password_confirmation' => 'short'])->assertSessionHasErrors('password');
-        $this->post(self::ADMIN.'/welcome/'.$token, ['password' => 'Strong-Passphrase-2027', 'password_confirmation' => 'Strong-Passphrase-2027'])->assertRedirect(self::ADMIN.'/login');
-        $this->assertTrue(Hash::check('Strong-Passphrase-2027', $new->fresh()->password));
+        $this->post(self::ADMIN.'/welcome/'.$token, ['password' => $pw, 'password_confirmation' => $pw])->assertRedirect(self::ADMIN.'/login');
+        $this->assertTrue(Hash::check($pw, $new->fresh()->password));
         // second use refused
         $this->get(self::ADMIN.'/welcome/'.$token)->assertOk()->assertSee(__('errors.staff_invite.invalid'));
-        $this->post(self::ADMIN.'/welcome/'.$token, ['password' => 'Other-Passphrase-2027', 'password_confirmation' => 'Other-Passphrase-2027'])->assertSessionHasErrors('password');
-        $this->assertTrue(Hash::check('Strong-Passphrase-2027', $new->fresh()->password));
+        $this->post(self::ADMIN.'/welcome/'.$token, ['password' => $other, 'password_confirmation' => $other])->assertSessionHasErrors('password');
+        $this->assertTrue(Hash::check($pw, $new->fresh()->password));
 
         // expired link refused
         $r2 = $this->as($a)->from(self::ADMIN.'/staff/'.$new->id)->post(self::ADMIN.'/staff/'.$new->id.'/invite');
