@@ -128,6 +128,15 @@ class ContentDraftsTest extends TestCase
         $this->get('http://localhost/legal/terms?lang=ta')->assertOk()->assertSee('Example Platform (Pvt) Ltd');
     }
 
+    /** IW-132: kinds with an underscore (lease_terms) can be opened in the admin console. */
+    public function test_lease_terms_kind_is_reachable(): void
+    {
+        $editor = $this->member([StaffRole::ContentEditor], 'editor2@example.test');
+        $now = now()->getTimestamp();
+        $this->withSession([Auth::guard('staff')->getName() => $editor->id, 'staff.authenticated_at' => $now, 'staff.last_seen' => $now])
+            ->get(self::ADMIN.'/legal/lease_terms')->assertOk();
+    }
+
     public function test_unknown_placeholder_is_refused(): void
     {
         $editor = $this->member([StaffRole::ContentEditor], 'editor@example.test');

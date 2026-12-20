@@ -161,8 +161,8 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
         Route::post('/reviews/{reviewId}/hide', [AdminReviewController::class, 'hide'])->whereUuid('reviewId')->middleware(['staff.can:moderation.act', 'staff.step-up'])->name('reviews.hide');
         // Legal documents (maker-checker) and help articles (IW-028/047).
         Route::get('/legal', [AdminContentController::class, 'legal'])->middleware('staff.can:content.draft|content.publish')->name('content.legal');
-        Route::get('/legal/{kind}', [AdminContentController::class, 'editLegal'])->where('kind', '[a-z]+')->middleware('staff.can:content.draft|content.publish')->name('content.legal.edit');
-        Route::post('/legal/{kind}', [AdminContentController::class, 'saveLegal'])->where('kind', '[a-z]+')->middleware(['staff.can:content.draft|content.publish', 'staff.step-up'])->name('content.legal.save');
+        Route::get('/legal/{kind}', [AdminContentController::class, 'editLegal'])->where('kind', '[a-z_]+')->middleware('staff.can:content.draft|content.publish')->name('content.legal.edit');
+        Route::post('/legal/{kind}', [AdminContentController::class, 'saveLegal'])->where('kind', '[a-z_]+')->middleware(['staff.can:content.draft|content.publish', 'staff.step-up'])->name('content.legal.save');
         Route::post('/legal/documents/{documentId}/publish', [AdminContentController::class, 'publishLegal'])->whereUuid('documentId')->middleware(['staff.can:content.publish', 'staff.step-up'])->name('content.legal.publish');
         Route::get('/help', [AdminContentController::class, 'help'])->middleware('staff.can:content.publish')->name('content.help');
         Route::post('/help', [AdminContentController::class, 'saveHelp'])->middleware(['staff.can:content.publish', 'staff.step-up'])->name('content.help.store');

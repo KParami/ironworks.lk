@@ -7,7 +7,8 @@
 <div class="detail">
 <div class="d-main">
 <article class="card d-hero">
-  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-hardware"/></svg></div>
+  {{-- IW-132: a clearly labelled sample picture until sellers can upload real photos (same as the result cards). --}}
+  <div class="d-thumb d-photo" aria-hidden="true"><img src="/img/site/photos/{{ \App\Support\SiteIcons::sample('material', 0, $p['category']['code'] ?? null) }}.jpg" alt="" width="640" height="320"><span class="sample">{{ __('site.sample_pic') }}</span></div>
   <h1 lang="{{ $p['source_locale'] }}">{{ $p['name'] }}</h1>
   <p>{{ $p['supplier']['name'] }}@if ($p['supplier']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
   <p><strong>@if ($p['pricing'] === 'fixed')LKR {{ $M::format($p['price']) }} / {{ __('site.unit_'.$p['unit']) }}@else{{ __('site.ask_for_price') }}@endif</strong> · {{ __('site.stock_'.$p['stock_status']) }}</p>

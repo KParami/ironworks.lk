@@ -45,7 +45,7 @@ Route::get('/geo/districts', [GeoController::class, 'districts'])->middleware('t
 Route::get('/categories', [CategoryController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.categories');
 // Legal documents and help (IW-028/047): published versions only.
 Route::get('/legal', [ContentController::class, 'legalIndex'])->middleware('throttle:120,1')->name('api.v1.legal.index');
-Route::get('/legal/{kind}', [ContentController::class, 'legalShow'])->where('kind', '[a-z]+')->middleware('throttle:120,1')->name('api.v1.legal.show');
+Route::get('/legal/{kind}', [ContentController::class, 'legalShow'])->where('kind', '[a-z_]+')->middleware('throttle:120,1')->name('api.v1.legal.show');
 Route::get('/help', [ContentController::class, 'help'])->middleware('throttle:120,1')->name('api.v1.help');
 // Public provider directory (IW-031): listed profiles only, public fields only.
 Route::get('/providers', [ProviderController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.providers.index');

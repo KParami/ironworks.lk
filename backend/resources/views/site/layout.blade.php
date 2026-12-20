@@ -296,6 +296,8 @@
   .d-title .avatar { width:64px; height:64px; border-radius:18px; font-size:1.3rem; }
   .d-thumb { height:220px; border-radius:16px; background:var(--tint); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:22px; }
   .d-thumb .ic { width:72px; height:72px; stroke-width:1.1; }
+  .d-photo { position:relative; overflow:hidden; height:300px; background:#111; } .d-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  .d-photo .sample { position:absolute; right:12px; bottom:12px; font-size:.72rem; font-weight:600; color:#fff; background:rgba(0,0,0,.55); padding:3px 10px; border-radius:6px; }
   .d-cta { background:#0B0B0C; color:#fff; border-color:#0B0B0C; border-radius:22px; } .d-cta h2 { color:#fff; } .d-cta p { color:rgba(255,255,255,.75); }
   .d-cta .btn { background:var(--orange); width:100%; } .d-cta .btn:hover { background:var(--accent); }
   .d-side .card form .btn { width:100%; }
@@ -476,7 +478,8 @@
   .fam li a::after { content:"→"; color:#BDBDB8; } .fam li a:hover { color:#111; } .fam li a:hover::after { color:var(--orange); }
   .fam-more summary { cursor:pointer; color:var(--accent); font-weight:600; font-size:.9rem; margin-top:10px; list-style:none; }
   .fam-more summary::-webkit-details-marker { display:none; } .fam-more[open] summary { display:none; }
-  @media (max-width: 960px) { .dash { grid-template-columns:1fr; } .dash-side { position:static; } .dash-nav { flex-direction:row; overflow-x:auto; } .dash-nav a { white-space:nowrap; } .dash-two { grid-template-columns:1fr; } }
+  .dash > * { min-width:0; } /* IW-132: a long menu row must scroll inside its box, never widen the page */
+  @media (max-width: 960px) { .dash { grid-template-columns:1fr; } .dash-side { position:static; } .dash-nav { flex-direction:row; overflow-x:auto; } .dash-nav a { white-space:nowrap; } .dash-group { display:none; } .dash-two { grid-template-columns:1fr; } }
   @media (max-width: 640px) { .dash-hello, .biz-hero { padding:24px; border-radius:20px; } .dash-hello h1, .biz-hero h1 { font-size:1.6rem; } .dash-stats { grid-template-columns:1fr 1fr; } .fam-grid { grid-template-columns:1fr; } }
   /* Home (IW-050v) */
   .hero2 { background:#0B0B0C; color:#fff; position:relative; overflow:hidden; }
@@ -615,6 +618,9 @@
   .guest-more { margin:22px 0 8px; padding:22px 24px; border-radius:18px; background:#111; color:#fff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
   .guest-more p { margin:0; font-weight:600; }
   .guest-more .btn { margin-top:0; background:var(--accent); color:var(--on-accent); }
+  /* IW-132: "nothing here yet" boxes look intentional, not like a broken card */
+  .mine > p.card, .biz-page > p.card, .mine section > p.card { text-align:center; padding:40px 24px; border:1.5px dashed #D6D3D1; background:#FAFAF9; color:var(--muted); font-size:.98rem; }
+  .empty-cta { text-align:center; padding:40px 24px; border:1.5px dashed #D6D3D1; background:#FAFAF9; } .empty-cta p { margin:0 0 6px; } .empty-cta .btn { margin-top:14px; }
   .dash-main .bz-nav { display:none; } /* IW-130: the side menu already lists these pages */
   .dash-group { margin:14px 12px 4px; font-size:.7rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#8A8F98; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }

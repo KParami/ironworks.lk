@@ -28,7 +28,9 @@
   <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
 </form>
 @if ($items === [])
-  <p class="card">{{ __('site.no_providers') }}</p>
+  {{-- IW-132: an empty search still gives a way forward — post the job and let providers come to you. --}}
+  <div class="card empty-cta"><p>{{ __('site.no_providers') }}</p><p class="muted">{{ __('site.no_providers_next') }}</p>
+    <a class="btn accent" href="{{ $siteUser ? route('site.requests.create') : route('site.sign-in') }}"><svg class="ic"><use href="#i-plus"/></svg>{{ __('site.mega_post') }}</a></div>
 @else
   <div class="grid">
   @foreach ($items as $p)
