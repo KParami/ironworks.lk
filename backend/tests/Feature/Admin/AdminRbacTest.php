@@ -50,7 +50,8 @@ class AdminRbacTest extends TestCase
 
     public function test_every_admin_page_is_behind_sign_in_and_every_work_page_names_a_permission(): void
     {
-        $open = ['admin.login', 'admin.login.submit', 'admin.mfa.setup', 'admin.mfa.setup.submit', 'admin.mfa', 'admin.mfa.submit'];
+        $open = ['admin.login', 'admin.login.submit', 'admin.mfa.setup', 'admin.mfa.setup.submit', 'admin.mfa', 'admin.mfa.submit',
+            'admin.welcome', 'admin.welcome.submit']; // IW-138: one-time set-up link, guarded by its secret token
         $signedInOnly = ['admin.dashboard', 'admin.logout', 'admin.step-up', 'admin.step-up.submit', 'admin.security', 'admin.security.recovery-codes'];
         foreach (Route::getRoutes() as $route) {
             $name = (string) $route->getName();

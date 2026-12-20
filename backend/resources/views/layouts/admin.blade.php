@@ -97,6 +97,14 @@
   .chart .bar b { font-size:.75rem; }
   .chart .bar small { font-size:.66rem; color:var(--muted); white-space:nowrap; }
   .shell > * { min-width:0; } /* IW-133: wide tables scroll inside their box instead of widening the page */
+  .row-between { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; } .row-between h1 { margin:0; }
+  a.btn-primary { display:inline-flex; align-items:center; padding:10px 18px; border-radius:10px; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; }
+  .role-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; margin:8px 0 16px; }
+  .role-card { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; background:#fff; }
+  .role-card:has(input:checked) { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); } .role-card.locked { opacity:.6; cursor:not-allowed; }
+  .role-card input { margin-top:3px; } .rc-body { display:flex; flex-direction:column; gap:4px; } .rc-body small { color:var(--muted); }
+  .rc-perms { display:flex; flex-wrap:wrap; gap:4px; } .rc-perms i { font-style:normal; font-size:.74rem; background:var(--soft); border-radius:6px; padding:2px 7px; } .rc-body em { font-size:.78rem; color:var(--accent); }
+  .invite-once { border-color:var(--accent); } .invite-once code { word-break:break-all; }
   .sb-toggle, .sb-btn { display:none; }
   @media (max-width: 1000px) { .sb-btn { display:inline-flex; align-items:center; margin:10px 0 0 4px; padding:8px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.25); color:#fff; font-weight:600; font-size:.9rem; cursor:pointer; }
     .sidebar nav.side { display:none; } .sb-toggle:checked ~ nav.side { display:block; } .sidebar { padding-bottom:16px; }

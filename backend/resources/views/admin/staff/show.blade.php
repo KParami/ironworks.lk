@@ -10,6 +10,21 @@
   </p>
 </div>
 
+@if (session('invite_link'))
+<div class="card invite-once" role="status">
+  <h2>{{ __('admin.st_link_title') }}</h2>
+  <p>{{ __('admin.st_link_once', ['h' => \App\Domain\Staff\Services\StaffInviteService::HOURS]) }}</p>
+  <p><code class="key">{{ session('invite_link') }}</code></p>
+</div>
+@endif
+@if (! $isSelf && $member->last_login_at === null && $member->status === 'active' && auth('staff')->user()->hasPermission(\App\Domain\Staff\Support\StaffPermission::StaffRolesPropose))
+<div class="card">
+  <h2>{{ __('admin.st_link_btn') }}</h2>
+  <p class="muted">{{ __('admin.st_link_help') }}</p>
+  @error('action')<p class="error">{{ $message }}</p>@enderror
+  <form method="post" action="{{ route('admin.staff.invite', $member->id) }}">@csrf <button class="primary" type="submit">{{ __('admin.st_link_btn') }}</button></form>
+</div>
+@endif
 @if ($pending->isNotEmpty())
 <div class="card">
   <h2>{{ __('admin.pending_changes') }}</h2>
