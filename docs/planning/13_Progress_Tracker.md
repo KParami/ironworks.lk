@@ -44,8 +44,9 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-131 | App design pictures from recorded demo data (CI artifact `ironworks-app-screens`) | `feature/IW-131-app-screens` | Merged (#138) | CI mobile |
 | IW-133 | Admin console fits phones: grid min-width, chart, two-column KPIs | `feature/IW-133-admin-phone-fit` | Merged (#144) | 493 backend tests; 42 admin pages swept, 0 overflow |
 | IW-134 | No line before section labels; one language button (web + admin) (ADD-133) | `feature/IW-134-tidy-headings-lang` | Merged (#145) | 493 backend tests passed |
-| IW-135 | Request workers as a step-by-step form (ADD-134) | `feature/IW-135-labour-wizard` | In review | labour tests 20 passed; browser run desktop+phone, request sent |
-| IW-136 | Services page redesign (ADD-135) | `feature/IW-136-services-page` | In review | 107 site tests passed; screenshots 1280/390 |
+| IW-135 | Request workers as a step-by-step form (ADD-134) | `feature/IW-135-labour-wizard` | Merged (#146) | labour tests 20 passed; browser run desktop+phone, request sent |
+| IW-136 | Services page redesign (ADD-135) | `feature/IW-136-services-page` | Merged (#147) | 107 site tests passed; screenshots 1280/390 |
+| IW-137 | Building materials shop layout (ADD-136) | `feature/IW-137-materials-design` | In review | 117 materials+site tests passed |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |
