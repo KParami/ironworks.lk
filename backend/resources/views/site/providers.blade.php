@@ -1,8 +1,12 @@
 @extends('site.layout')
 @section('title', __('site.providers'))
 @section('content')
-@include('site.partials.list-head', ['title' => __('site.providers'), 'intro' => __('site.lh_providers'), 'photo' => 'welding'])
-<form method="get" action="{{ route('site.providers') }}" class="card filters">
+@include('site.partials.shop-head', ['title' => __('site.providers'), 'intro' => __('site.lh_providers'), 'photo' => 'welding', 'action' => route('site.providers'), 'max' => 100])
+{{-- IW-139: filters beside the results (folded on phones), same fields as before --}}
+<div class="mt-layout">
+<aside class="mt-side"><details class="mt-filters" open><summary>{{ __('site.mt_filters') }}</summary>
+<form method="get" action="{{ route('site.providers') }}" class="mt-fform">
+  @if (($filters['q'] ?? '') !== '')<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
   <div class="f">
   <label for="category">{{ __('site.service') }}</label>
   <select id="category" name="category">
@@ -21,18 +25,16 @@
     @foreach ($districts as $code => $d)<option value="{{ $code }}" @selected(($filters['district'] ?? '') === $code)>{{ $d[app()->getLocale()] ?? $d['en'] }}</option>@endforeach
   </select>
   </div>
-  <div class="f">
-  <label for="q">{{ __('site.search_words') }}</label>
-  <input id="q" name="q" maxlength="100" value="{{ $filters['q'] ?? '' }}">
-  </div>
-  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
-</form>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.mt_apply') }}</button></div>
+</form></details></aside>
+<div class="mt-main">
 @if ($items === [])
   {{-- IW-132: an empty search still gives a way forward — post the job and let providers come to you. --}}
   <div class="card empty-cta"><p>{{ __('site.no_providers') }}</p><p class="muted">{{ __('site.no_providers_next') }}</p>
     <a class="btn accent" href="{{ $siteUser ? route('site.requests.create') : route('site.sign-in') }}"><svg class="ic"><use href="#i-plus"/></svg>{{ __('site.mega_post') }}</a></div>
 @else
-  <div class="grid">
+  <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  <div class="mt-grid">
   @foreach ($items as $p)
     @php
       $href = route('site.provider', $p['id']);
@@ -54,4 +56,6 @@
   </div>
   @include('site.partials.pager', ['page' => $page, 'preview' => $preview ?? null])
 @endif
+</div>
+</div>
 @endsection

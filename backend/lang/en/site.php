@@ -87,6 +87,7 @@ return [
     'mt_filters' => 'Filters',
     'mt_apply' => 'Show results',
     'mt_clear' => 'Clear filters',
+    'mt_results' => ':n results',
     'mt_count' => ':n products',
     'mt_selected' => 'selected to compare',
     'next' => 'Next',

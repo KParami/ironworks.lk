@@ -1,9 +1,13 @@
 @extends('site.layout')
 @section('title', __('site.jb_nav'))
 @section('content')
-@include('site.partials.list-head', ['title' => __('site.jb_nav'), 'intro' => __('site.jb_intro'), 'photo' => 'welder'])
+@include('site.partials.shop-head', ['title' => __('site.jb_nav'), 'intro' => __('site.jb_intro'), 'photo' => 'welder', 'action' => route('site.jobs.index'), 'max' => 80])
 <p class="card" id="nofee"><strong>{{ __('site.jb_no_fee') }}</strong></p>
-<form method="get" action="{{ route('site.jobs.index') }}" class="card filters">
+{{-- IW-139: filters beside the results (folded on phones), same fields as before --}}
+<div class="mt-layout">
+<aside class="mt-side"><details class="mt-filters" open><summary>{{ __('site.mt_filters') }}</summary>
+<form method="get" action="{{ route('site.jobs.index') }}" class="mt-fform">
+  @if (($filters['q'] ?? '') !== '')<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
   <div class="f">
   <label for="skill">{{ __('site.jb_skill') }}</label>
   <select id="skill" name="skill">
@@ -25,15 +29,14 @@
     @foreach ($types as $ty)<option value="{{ $ty }}" @selected(($filters['employment_type'] ?? '') === $ty)>{{ __('site.jb_t_'.$ty) }}</option>@endforeach
   </select>
   </div>
-  <div class="f">
-  <label for="q">{{ __('site.search_words') }}</label><input id="q" name="q" maxlength="80" value="{{ $filters['q'] ?? '' }}">
-  </div>
-  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
-</form>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.mt_apply') }}</button></div>
+</form></details></aside>
+<div class="mt-main">
 @if ($items === [])
   <p class="card">{{ __('site.jb_none') }}</p>
 @else
-  <div class="grid">
+  <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  <div class="mt-grid">
   @foreach ($items as $v)
     @php
       $href = route('site.jobs.show', $v['id']);
@@ -51,4 +54,6 @@
   </div>
   @include('site.partials.pager', ['page' => $page, 'preview' => $preview ?? null])
 @endif
+</div>
+</div>
 @endsection

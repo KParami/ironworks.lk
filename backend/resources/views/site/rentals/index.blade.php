@@ -1,8 +1,12 @@
 @extends('site.layout')
 @section('title', __('site.rentals'))
 @section('content')
-@include('site.partials.list-head', ['title' => __('site.rentals'), 'intro' => __('site.rentals_intro'), 'photo' => 'welding-machine'])
-<form method="get" action="{{ route('site.rentals.index') }}" class="card filters">
+@include('site.partials.shop-head', ['title' => __('site.rentals'), 'intro' => __('site.rentals_intro'), 'photo' => 'welding-machine', 'action' => route('site.rentals.index'), 'max' => 60])
+{{-- IW-139: filters beside the results (folded on phones), same fields as before --}}
+<div class="mt-layout">
+<aside class="mt-side"><details class="mt-filters" open><summary>{{ __('site.mt_filters') }}</summary>
+<form method="get" action="{{ route('site.rentals.index') }}" class="mt-fform">
+  @if (($filters['q'] ?? '') !== '')<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
   <div class="f">
   <label for="category">{{ __('site.equipment_type') }}</label>
   <select id="category" name="category">
@@ -22,21 +26,19 @@
   </select>
   </div>
   <div class="f">
-  <label for="q">{{ __('site.search_words') }}</label>
-  <input id="q" name="q" maxlength="60" value="{{ $filters['q'] ?? '' }}">
-  </div>
-  <div class="f">
   <label for="start">{{ __('site.from_date') }}</label><input id="start" name="start" type="date" value="{{ $filters['start'] ?? '' }}">
   </div>
   <div class="f">
   <label for="end">{{ __('site.to_date') }}</label><input id="end" name="end" type="date" value="{{ $filters['end'] ?? '' }}">
   </div>
-  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.search') }}</button></div>
-</form>
+  <div class="f f-btn"><button class="btn" type="submit">{{ __('site.mt_apply') }}</button></div>
+</form></details></aside>
+<div class="mt-main">
 @if ($items === [])
   <p class="card">{{ __('site.no_rentals') }}</p>
 @else
-  <div class="grid">
+  <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  <div class="mt-grid">
   @foreach ($items as $i)
     @php
       $href = route('site.rentals.show', array_filter(['itemId' => $i['id'], 'start' => $filters['start'] ?? null, 'end' => $filters['end'] ?? null]));
@@ -55,4 +57,6 @@
   </div>
   @include('site.partials.pager', ['page' => $page, 'preview' => $preview ?? null])
 @endif
+</div>
+</div>
 @endsection
