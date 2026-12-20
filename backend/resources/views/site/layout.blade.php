@@ -228,7 +228,7 @@
   .dash-hello::after, .biz-hero::after { content:""; position:absolute; right:-80px; top:-160px; width:380px; height:380px; border-radius:50%; background:radial-gradient(circle, rgba(234,88,12,.42), transparent 65%); pointer-events:none; }
   .dash-hello h1, .biz-hero h1 { color:#fff; font-size:2.1rem; margin:8px 0 6px; }
   .dash-hello p { color:rgba(255,255,255,.7); margin:0; } .dash-hello .btn { margin:0; position:relative; z-index:1; }
-  .dash-stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; margin-bottom:20px; }
+  .dash-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:20px; }
   .dstat { display:flex; flex-direction:column; gap:6px; padding:18px; background:#fff; border:1px solid var(--line); border-radius:18px; text-decoration:none; color:#111; transition:all .15s; }
   .dstat:hover { border-color:#111; transform:translateY(-2px); box-shadow:var(--shadow); }
   .dstat strong { font-family:var(--display); font-size:2rem; line-height:1; margin-top:8px; } .dstat > span:last-child { color:var(--muted); font-size:.9rem; font-weight:500; }
@@ -312,6 +312,8 @@
   .lp-btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; } .lp-btns .btn { margin:0; min-height:52px; padding:0 28px; }
   .lp-btns .btn.accent { background:var(--orange); } .lp-btns .btn.accent:hover { background:var(--accent); }
   .stores { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+  .lp-hero .hero-search { max-width:620px; } .lp-hero .lp-btns { margin-top:24px; }
+  .cta .store { color:#fff; border-color:rgba(255,255,255,.25); }
   .store { display:inline-flex; gap:10px; align-items:center; border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:8px 16px 8px 12px; color:#fff; }
   .store .ic { width:26px; height:26px; } .store small { display:block; font-size:.7rem; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.6px; } .store strong { display:block; font-size:1rem; line-height:1.2; }
   .phone { justify-self:center; width:300px; height:610px; border-radius:46px; background:#1A1A1C; padding:12px; box-shadow:0 50px 80px -30px rgba(0,0,0,.8), inset 0 0 0 2px #333; transform:rotate(-3deg); }
@@ -326,7 +328,7 @@
   .ph-ad span { position:absolute; left:12px; top:14px; z-index:1; color:#fff; max-width:65%; } .ph-ad em { font-style:normal; font-size:.55rem; border:1px solid rgba(255,255,255,.5); border-radius:5px; padding:1px 5px; }
   .ph-ad strong { display:block; font-size:.9rem; line-height:1.15; margin-top:6px; font-family:var(--display); }
   .ph-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px 4px; padding:14px 10px 6px; }
-  .ph-grid span { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:.56rem; font-weight:600; text-align:center; line-height:1.15; }
+  .ph-grid span { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:.54rem; font-weight:600; text-align:center; line-height:1.15; min-height:3.6em; overflow-wrap:anywhere; }
   .ph-grid .appic { width:40px; height:40px; border-radius:13px; } .ph-grid .appic .ic { width:19px; height:19px; }
   .ph-tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px 12px; } .ph-tiles img { height:70px; width:100%; object-fit:cover; border-radius:12px; }
   .ph-nav { margin-top:auto; border-top:1px solid var(--line); display:flex; justify-content:space-around; align-items:center; padding:10px 0 14px; }
@@ -507,14 +509,14 @@
   .cs:hover { background:var(--soft); }
   .ibox.lg { width:58px; height:58px; border-radius:18px; } .ibox.lg .ic { width:26px; height:26px; }
   .adrail { margin-top:40px; }
-  .adrail-track { display:grid; grid-auto-flow:column; grid-auto-columns:calc(50% - 48px); gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; scrollbar-width:thin; }
-  .adcard { position:relative; display:block; scroll-snap-align:start; border-radius:22px; overflow:hidden; aspect-ratio:4/1.55; background:#111; color:#fff; text-decoration:none; isolation:isolate; }
+  .adrail-track { display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; scrollbar-width:thin; }
+  .adcard { position:relative; display:block; scroll-snap-align:start; border-radius:22px; overflow:hidden; aspect-ratio:4/1.1; max-height:340px; width:100%; background:#111; color:#fff; text-decoration:none; isolation:isolate; }
   .adcard img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; transition:transform .6s; }
   .adcard:hover img { transform:scale(1.04); }
   .adcard::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(10,10,12,.92) 0%, rgba(10,10,12,.6) 45%, rgba(10,10,12,0) 80%); z-index:-1; }
   .ad-body { position:absolute; left:28px; top:24px; bottom:24px; right:40%; display:flex; flex-direction:column; justify-content:center; gap:6px; }
   .adcard .sponsored { align-self:flex-start; background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35); }
-  .adcard strong { font-family:var(--display); font-size:1.6rem; line-height:1.12; letter-spacing:-.5px; }
+  .adcard strong { font-family:var(--display); font-size:2rem; line-height:1.12; letter-spacing:-.5px; }
   .adcard small { color:rgba(255,255,255,.78); font-size:.92rem; }
   .adcard em { font-style:normal; align-self:flex-start; margin-top:8px; background:var(--orange); color:#fff; font-weight:600; font-size:.88rem; padding:8px 16px; border-radius:999px; }
   .section { padding:88px 0 0; }
@@ -570,7 +572,7 @@
   .cta .btn:hover { background:var(--orange); color:#fff; }
   @media (max-width: 1100px) { .cat-strip { grid-template-columns:repeat(4, 1fr); } .hero2 h1 { font-size:3rem; } .how { grid-template-columns:1fr; } }
   @media (max-width: 900px) { .hero2-in { grid-template-columns:1fr; padding-top:48px; } .mosaic { grid-template-rows:150px 150px 90px; } .float.f1 { left:10px; }
-    .adrail-track { grid-auto-columns:88%; } .spec-grid { grid-template-columns:1fr 1fr; grid-template-rows:200px 200px 200px; } .spec-grid .pcard.big { grid-row:auto; grid-column:1 / 3; }
+    .adrail-track { grid-auto-columns:100%; } .spec-grid { grid-template-columns:1fr 1fr; grid-template-rows:200px 200px 200px; } .spec-grid .pcard.big { grid-row:auto; grid-column:1 / 3; }
     .photo-cards { grid-template-columns:1fr 1fr; } .trust2 { grid-template-columns:1fr 1fr; } .split { grid-template-columns:1fr; gap:32px; } .steps { grid-template-columns:1fr; } }
   @media (max-width: 640px) { .hero2 h1 { font-size:2.3rem; letter-spacing:-1px; } .hero-search { grid-template-columns:1fr; border-radius:20px; } .hero-search .hs + .hs { border-left:0; border-top:1px solid var(--line); }
     .hero-search .btn { border-radius:14px; } .mosaic { display:none; } .cat-strip { grid-template-columns:repeat(3, 1fr); margin-top:20px; padding:10px; } .adcard { aspect-ratio:4/2.6; } .ad-body { right:16px; left:20px; } .adcard strong { font-size:1.3rem; }
@@ -613,6 +615,8 @@
   .guest-more { margin:22px 0 8px; padding:22px 24px; border-radius:18px; background:#111; color:#fff; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
   .guest-more p { margin:0; font-weight:600; }
   .guest-more .btn { margin-top:0; background:var(--accent); color:var(--on-accent); }
+  .dash-main .bz-nav { display:none; } /* IW-130: the side menu already lists these pages */
+  .dash-group { margin:14px 12px 4px; font-size:.7rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#8A8F98; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -741,13 +745,14 @@
     $dashPage = $siteUser && request()->routeIs('site.account', 'site.requests.*', 'site.rentals.mine', 'site.rentals.booking', 'site.materials.mine', 'site.materials.order',
       'site.rfqs.*', 'site.labour.mine', 'site.labour.show', 'site.labour.work', 'site.labour.create', 'site.property.mine', 'site.property.inquiry', 'site.property.saved',
       'site.property.leases', 'site.property.lease', 'site.jobs.mine', 'site.jobs.application', 'site.jobs.profile', 'site.safety.blocks', 'site.quotes.thread');
-    $bizPage = $siteUser && request()->routeIs('site.biz.*');
+    $bizPage = $siteUser && request()->routeIs('site.biz.*', 'site.portal.home');
   @endphp
   @if (session('status'))<p class="status" role="status" data-iw-flash="success">{{ session('status') }}</p>@endif
   @if ($dashPage)
     <div class="dash">@include('site.partials.account-side')<div class="dash-main mine">@yield('content')</div></div>
   @elseif ($bizPage)
-    <div class="biz-page">@yield('content')</div>
+    {{-- IW-130: business pages get their own side menu, same place and look as the personal one. --}}
+    <div class="dash">@include('site.partials.biz-side')<div class="dash-main biz-page">@yield('content')</div></div>
   @else
   @yield('content')
   @endif
