@@ -1,0 +1,3509 @@
+{
+ "actor": "01a2920a-9cc4-7737-b761-56c76beaece6",
+ "me": {
+  "id": "01a2920a-9cc3-7fb2-9d89-816827e719d3",
+  "preferred_locale": "en",
+  "display_name": "Demo customer",
+  "status": "active",
+  "deletion_due_at": null,
+  "phone_masked": "+9470*****10",
+  "email": null,
+  "email_pending": null,
+  "notify_sms": true,
+  "notify_email": true,
+  "actors": [
+   {
+    "id": "01a2920a-9cc4-7737-b761-56c76beaece6",
+    "type": "individual",
+    "organization_id": null,
+    "display_name": "Demo customer",
+    "status": "active",
+    "available_modes": [
+     "customer"
+    ],
+    "provider_status": "none",
+    "roles": [
+     {
+      "role": "CUSTOMER",
+      "status": "active",
+      "verification_scope": null
+     }
+    ]
+   }
+  ]
+ },
+ "fixtures": {
+  "/ad-campaigns": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/ad-placements": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "code": "featured_provider",
+      "name": {
+       "en": "Featured provider (app and website)",
+       "si": "විශේෂිත සපයන්නා (app සහ වෙබ්)",
+       "ta": "சிறப்பு வழங்குநர் (app மற்றும் இணையதளம்)"
+      },
+      "surface": "both",
+      "slots": 6,
+      "price_per_day": null,
+      "image_width": 800,
+      "image_height": 800,
+      "for_sale": false
+     },
+     {
+      "code": "home_banner_app",
+      "name": {
+       "en": "App home banner",
+       "si": "යෙදුම් මුල් පිටුවේ බැනරය",
+       "ta": "App முகப்பு பதாகை"
+      },
+      "surface": "app",
+      "slots": 3,
+      "price_per_day": "1000.00",
+      "image_width": 1200,
+      "image_height": 400,
+      "for_sale": true
+     },
+     {
+      "code": "home_banner_web",
+      "name": {
+       "en": "Website home banner",
+       "si": "වෙබ් අඩවියේ මුල් පිටුවේ බැනරය",
+       "ta": "இணையதள முகப்பு பதாகை"
+      },
+      "surface": "web",
+      "slots": 3,
+      "price_per_day": "1000.00",
+      "image_width": 1600,
+      "image_height": 400,
+      "for_sale": true
+     }
+    ],
+    "rules": {
+     "min_days": 1,
+     "max_days": 90,
+     "max_open_campaigns": 5,
+     "discount_from_days": 0,
+     "discount_percent": 0,
+     "terms": {
+      "en": "",
+      "si": "",
+      "ta": ""
+     }
+    }
+   }
+  },
+  "/ads": {
+   "status": 422,
+   "body": {
+    "error": {
+     "code": "validation.failed",
+     "message": "Please check the highlighted fields.",
+     "request_id": "16a6ae14-bf46-4940-bd7e-21600a994886",
+     "fields": {
+      "placement": [
+       "The placement field is required."
+      ]
+     }
+    }
+   }
+  },
+  "/billing/invoices": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/billing/profile": {
+   "status": 200,
+   "body": {
+    "billing_name": "Demo customer",
+    "billing_email": null,
+    "address": null,
+    "tax_id": null
+   }
+  },
+  "/categories": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "code": "A",
+      "title": "Steel and industrial construction",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "A.01",
+        "title": "Structural steel buildings",
+        "module": "service_request"
+       },
+       {
+        "code": "A.02",
+        "title": "Portal frame buildings",
+        "module": "service_request"
+       },
+       {
+        "code": "A.03",
+        "title": "Industrial sheds",
+        "module": "service_request"
+       },
+       {
+        "code": "A.04",
+        "title": "Factory and workshop structures",
+        "module": "service_request"
+       },
+       {
+        "code": "A.05",
+        "title": "Steel warehouses",
+        "module": "service_request"
+       },
+       {
+        "code": "A.06",
+        "title": "Logistics and distribution centres",
+        "module": "service_request"
+       },
+       {
+        "code": "A.07",
+        "title": "Agricultural sheds",
+        "module": "service_request"
+       },
+       {
+        "code": "A.08",
+        "title": "Commercial steel buildings",
+        "module": "service_request"
+       },
+       {
+        "code": "A.09",
+        "title": "Steel extensions",
+        "module": "service_request"
+       },
+       {
+        "code": "A.10",
+        "title": "Mezzanine floors",
+        "module": "service_request"
+       },
+       {
+        "code": "A.11",
+        "title": "Steel platforms",
+        "module": "service_request"
+       },
+       {
+        "code": "A.12",
+        "title": "Walkways and catwalks",
+        "module": "service_request"
+       },
+       {
+        "code": "A.13",
+        "title": "Steel staircases",
+        "module": "service_request"
+       },
+       {
+        "code": "A.14",
+        "title": "Industrial canopies",
+        "module": "service_request"
+       },
+       {
+        "code": "A.15",
+        "title": "Loading bay shelters",
+        "module": "service_request"
+       },
+       {
+        "code": "A.16",
+        "title": "Steel trusses",
+        "module": "service_request"
+       },
+       {
+        "code": "A.17",
+        "title": "Columns and beams",
+        "module": "service_request"
+       },
+       {
+        "code": "A.18",
+        "title": "Structural strengthening",
+        "module": "service_request"
+       },
+       {
+        "code": "A.19",
+        "title": "Dismantling and relocation of steel structures",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "B",
+      "title": "Roofing and cladding",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "B.01",
+        "title": "New roof installation",
+        "module": "service_request"
+       },
+       {
+        "code": "B.02",
+        "title": "Roof replacement",
+        "module": "service_request"
+       },
+       {
+        "code": "B.03",
+        "title": "Roof repair and leak rectification",
+        "module": "service_request"
+       },
+       {
+        "code": "B.04",
+        "title": "Steel roof frames",
+        "module": "service_request"
+       },
+       {
+        "code": "B.05",
+        "title": "Roof trusses",
+        "module": "service_request"
+       },
+       {
+        "code": "B.06",
+        "title": "Metal roofing sheets",
+        "module": "service_request"
+       },
+       {
+        "code": "B.07",
+        "title": "Insulated sandwich panel roofs",
+        "module": "service_request"
+       },
+       {
+        "code": "B.08",
+        "title": "Tile roof support and installation",
+        "module": "service_request"
+       },
+       {
+        "code": "B.09",
+        "title": "Polycarbonate and translucent roofing",
+        "module": "service_request"
+       },
+       {
+        "code": "B.10",
+        "title": "Skylights",
+        "module": "service_request"
+       },
+       {
+        "code": "B.11",
+        "title": "Wall cladding",
+        "module": "service_request"
+       },
+       {
+        "code": "B.12",
+        "title": "Roof insulation",
+        "module": "service_request"
+       },
+       {
+        "code": "B.13",
+        "title": "Gutters and downpipes",
+        "module": "service_request"
+       },
+       {
+        "code": "B.14",
+        "title": "Flashings",
+        "module": "service_request"
+       },
+       {
+        "code": "B.15",
+        "title": "Ridge caps",
+        "module": "service_request"
+       },
+       {
+        "code": "B.16",
+        "title": "Roof ventilation",
+        "module": "service_request"
+       },
+       {
+        "code": "B.17",
+        "title": "Roof waterproofing",
+        "module": "service_request"
+       },
+       {
+        "code": "B.18",
+        "title": "Industrial roof maintenance",
+        "module": "service_request"
+       },
+       {
+        "code": "B.19",
+        "title": "Roof painting",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "C",
+      "title": "Residential and architectural metalwork",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "C.01",
+        "title": "Balcony construction",
+        "module": "service_request"
+       },
+       {
+        "code": "C.02",
+        "title": "Balcony railing",
+        "module": "service_request"
+       },
+       {
+        "code": "C.03",
+        "title": "Balcony enclosure",
+        "module": "service_request"
+       },
+       {
+        "code": "C.04",
+        "title": "Car porch and carport",
+        "module": "service_request"
+       },
+       {
+        "code": "C.05",
+        "title": "Vehicle parking canopy",
+        "module": "service_request"
+       },
+       {
+        "code": "C.06",
+        "title": "Veranda and patio roofing",
+        "module": "service_request"
+       },
+       {
+        "code": "C.07",
+        "title": "Pergola",
+        "module": "service_request"
+       },
+       {
+        "code": "C.08",
+        "title": "Awning",
+        "module": "service_request"
+       },
+       {
+        "code": "C.09",
+        "title": "Entrance canopy",
+        "module": "service_request"
+       },
+       {
+        "code": "C.10",
+        "title": "Terrace covers",
+        "module": "service_request"
+       },
+       {
+        "code": "C.11",
+        "title": "Garden gazebos",
+        "module": "service_request"
+       },
+       {
+        "code": "C.12",
+        "title": "Gates (swing/sliding/manual/automatic)",
+        "module": "service_request"
+       },
+       {
+        "code": "C.13",
+        "title": "Boundary fencing",
+        "module": "service_request"
+       },
+       {
+        "code": "C.14",
+        "title": "Security grilles",
+        "module": "service_request"
+       },
+       {
+        "code": "C.15",
+        "title": "Window grills",
+        "module": "service_request"
+       },
+       {
+        "code": "C.16",
+        "title": "Handrails",
+        "module": "service_request"
+       },
+       {
+        "code": "C.17",
+        "title": "Balustrades",
+        "module": "service_request"
+       },
+       {
+        "code": "C.18",
+        "title": "Steel staircases",
+        "module": "service_request"
+       },
+       {
+        "code": "C.19",
+        "title": "Spiral staircases",
+        "module": "service_request"
+       },
+       {
+        "code": "C.20",
+        "title": "Decorative metal partitions",
+        "module": "service_request"
+       },
+       {
+        "code": "C.21",
+        "title": "Steel doors",
+        "module": "service_request"
+       },
+       {
+        "code": "C.22",
+        "title": "Roller shutters",
+        "module": "service_request"
+       },
+       {
+        "code": "C.23",
+        "title": "Metal window frames",
+        "module": "service_request"
+       },
+       {
+        "code": "C.24",
+        "title": "Outdoor steel furniture",
+        "module": "service_request"
+       },
+       {
+        "code": "C.25",
+        "title": "Stainless steel railings",
+        "module": "service_request"
+       },
+       {
+        "code": "C.26",
+        "title": "Aluminium fabrication",
+        "module": "service_request"
+       },
+       {
+        "code": "C.27",
+        "title": "Glass and aluminium partitions",
+        "module": "service_request"
+       },
+       {
+        "code": "C.28",
+        "title": "Insect screens",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "D",
+      "title": "Steel fabrication, welding and installation",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "D.01",
+        "title": "Mild steel fabrication",
+        "module": "service_request"
+       },
+       {
+        "code": "D.02",
+        "title": "Stainless steel fabrication",
+        "module": "service_request"
+       },
+       {
+        "code": "D.03",
+        "title": "Aluminium fabrication",
+        "module": "service_request"
+       },
+       {
+        "code": "D.04",
+        "title": "Custom fabrication",
+        "module": "service_request"
+       },
+       {
+        "code": "D.05",
+        "title": "On-site welding",
+        "module": "service_request"
+       },
+       {
+        "code": "D.06",
+        "title": "Workshop welding",
+        "module": "service_request"
+       },
+       {
+        "code": "D.07",
+        "title": "MIG/TIG/arc welding services",
+        "module": "service_request"
+       },
+       {
+        "code": "D.08",
+        "title": "Cutting and bending",
+        "module": "service_request"
+       },
+       {
+        "code": "D.09",
+        "title": "CNC/plasma/laser cutting",
+        "module": "service_request"
+       },
+       {
+        "code": "D.10",
+        "title": "Machining and drilling",
+        "module": "service_request"
+       },
+       {
+        "code": "D.11",
+        "title": "Sheet metal work",
+        "module": "service_request"
+       },
+       {
+        "code": "D.12",
+        "title": "Steel tanks and hoppers (specialist)",
+        "module": "service_request"
+       },
+       {
+        "code": "D.13",
+        "title": "Frames and brackets",
+        "module": "service_request"
+       },
+       {
+        "code": "D.14",
+        "title": "Pipe supports",
+        "module": "service_request"
+       },
+       {
+        "code": "D.15",
+        "title": "Steel erection",
+        "module": "service_request"
+       },
+       {
+        "code": "D.16",
+        "title": "Bolting and connection works",
+        "module": "service_request"
+       },
+       {
+        "code": "D.17",
+        "title": "Surface preparation",
+        "module": "service_request"
+       },
+       {
+        "code": "D.18",
+        "title": "Galvanizing",
+        "module": "service_request"
+       },
+       {
+        "code": "D.19",
+        "title": "Powder coating",
+        "module": "service_request"
+       },
+       {
+        "code": "D.20",
+        "title": "Industrial painting and corrosion protection",
+        "module": "service_request"
+       },
+       {
+        "code": "D.21",
+        "title": "Repair and reinforcement",
+        "module": "service_request"
+       },
+       {
+        "code": "D.22",
+        "title": "Fabrication drawing services",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "E",
+      "title": "Civil and general construction",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "E.01",
+        "title": "Site clearance",
+        "module": "service_request"
+       },
+       {
+        "code": "E.02",
+        "title": "Excavation",
+        "module": "service_request"
+       },
+       {
+        "code": "E.03",
+        "title": "Earthworks",
+        "module": "service_request"
+       },
+       {
+        "code": "E.04",
+        "title": "Backfilling and compaction",
+        "module": "service_request"
+       },
+       {
+        "code": "E.05",
+        "title": "Foundations and footings",
+        "module": "service_request"
+       },
+       {
+        "code": "E.06",
+        "title": "Reinforced concrete",
+        "module": "service_request"
+       },
+       {
+        "code": "E.07",
+        "title": "Slab and floor works",
+        "module": "service_request"
+       },
+       {
+        "code": "E.08",
+        "title": "Industrial concrete flooring",
+        "module": "service_request"
+       },
+       {
+        "code": "E.09",
+        "title": "Masonry and blockwork",
+        "module": "service_request"
+       },
+       {
+        "code": "E.10",
+        "title": "Retaining walls",
+        "module": "service_request"
+       },
+       {
+        "code": "E.11",
+        "title": "Boundary walls",
+        "module": "service_request"
+       },
+       {
+        "code": "E.12",
+        "title": "Drainage",
+        "module": "service_request"
+       },
+       {
+        "code": "E.13",
+        "title": "Stormwater systems",
+        "module": "service_request"
+       },
+       {
+        "code": "E.14",
+        "title": "Road and yard paving",
+        "module": "service_request"
+       },
+       {
+        "code": "E.15",
+        "title": "Interlocking paving",
+        "module": "service_request"
+       },
+       {
+        "code": "E.16",
+        "title": "Commercial buildings",
+        "module": "service_request"
+       },
+       {
+        "code": "E.17",
+        "title": "Residential extensions",
+        "module": "service_request"
+       },
+       {
+        "code": "E.18",
+        "title": "Renovations",
+        "module": "service_request"
+       },
+       {
+        "code": "E.19",
+        "title": "Demolition by qualified contractors",
+        "module": "service_request"
+       },
+       {
+        "code": "E.20",
+        "title": "Waterproofing",
+        "module": "service_request"
+       },
+       {
+        "code": "E.21",
+        "title": "Plastering",
+        "module": "service_request"
+       },
+       {
+        "code": "E.22",
+        "title": "Tiling",
+        "module": "service_request"
+       },
+       {
+        "code": "E.23",
+        "title": "Painting",
+        "module": "service_request"
+       },
+       {
+        "code": "E.24",
+        "title": "Ceilings and partitions",
+        "module": "service_request"
+       },
+       {
+        "code": "E.25",
+        "title": "Plumbing",
+        "module": "service_request"
+       },
+       {
+        "code": "E.26",
+        "title": "Electrical installation by competent providers",
+        "module": "service_request"
+       },
+       {
+        "code": "E.27",
+        "title": "Industrial utility connections",
+        "module": "service_request"
+       },
+       {
+        "code": "E.28",
+        "title": "Fire protection by qualified providers",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "F",
+      "title": "Design, planning and professional services",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "F.01",
+        "title": "Architectural design",
+        "module": "service_request"
+       },
+       {
+        "code": "F.02",
+        "title": "Structural engineering",
+        "module": "service_request"
+       },
+       {
+        "code": "F.03",
+        "title": "Civil engineering",
+        "module": "service_request"
+       },
+       {
+        "code": "F.04",
+        "title": "MEP design",
+        "module": "service_request"
+       },
+       {
+        "code": "F.05",
+        "title": "CAD drafting",
+        "module": "service_request"
+       },
+       {
+        "code": "F.06",
+        "title": "BIM modelling",
+        "module": "service_request"
+       },
+       {
+        "code": "F.07",
+        "title": "Quantity surveying",
+        "module": "service_request"
+       },
+       {
+        "code": "F.08",
+        "title": "BOQ preparation",
+        "module": "service_request"
+       },
+       {
+        "code": "F.09",
+        "title": "Cost estimation",
+        "module": "service_request"
+       },
+       {
+        "code": "F.10",
+        "title": "Site survey",
+        "module": "service_request"
+       },
+       {
+        "code": "F.11",
+        "title": "Geotechnical investigation",
+        "module": "service_request"
+       },
+       {
+        "code": "F.12",
+        "title": "Project planning",
+        "module": "service_request"
+       },
+       {
+        "code": "F.13",
+        "title": "Project management",
+        "module": "service_request"
+       },
+       {
+        "code": "F.14",
+        "title": "Supervision",
+        "module": "service_request"
+       },
+       {
+        "code": "F.15",
+        "title": "Inspection and condition assessment",
+        "module": "service_request"
+       },
+       {
+        "code": "F.16",
+        "title": "As-built drawings",
+        "module": "service_request"
+       },
+       {
+        "code": "F.17",
+        "title": "Permit coordination",
+        "module": "service_request"
+       },
+       {
+        "code": "F.18",
+        "title": "Safety consultancy",
+        "module": "service_request"
+       },
+       {
+        "code": "F.19",
+        "title": "Energy and ventilation consultancy",
+        "module": "service_request"
+       }
+      ]
+     },
+     {
+      "code": "G",
+      "title": "Equipment rental and transport",
+      "module": "rental",
+      "children": [
+       {
+        "code": "G.01",
+        "title": "Mobile cranes",
+        "module": "rental"
+       },
+       {
+        "code": "G.02",
+        "title": "Boom lifts",
+        "module": "rental"
+       },
+       {
+        "code": "G.03",
+        "title": "Scissor lifts",
+        "module": "rental"
+       },
+       {
+        "code": "G.04",
+        "title": "Forklifts",
+        "module": "rental"
+       },
+       {
+        "code": "G.05",
+        "title": "Excavators",
+        "module": "rental"
+       },
+       {
+        "code": "G.06",
+        "title": "Backhoes",
+        "module": "rental"
+       },
+       {
+        "code": "G.07",
+        "title": "Loaders",
+        "module": "rental"
+       },
+       {
+        "code": "G.08",
+        "title": "Compactors",
+        "module": "rental"
+       },
+       {
+        "code": "G.09",
+        "title": "Concrete mixers",
+        "module": "rental"
+       },
+       {
+        "code": "G.10",
+        "title": "Concrete pumps",
+        "module": "rental"
+       },
+       {
+        "code": "G.11",
+        "title": "Generators",
+        "module": "rental"
+       },
+       {
+        "code": "G.12",
+        "title": "Welding machines",
+        "module": "rental"
+       },
+       {
+        "code": "G.13",
+        "title": "Compressors",
+        "module": "rental"
+       },
+       {
+        "code": "G.14",
+        "title": "Scaffolding",
+        "module": "rental"
+       },
+       {
+        "code": "G.15",
+        "title": "Ladders",
+        "module": "rental"
+       },
+       {
+        "code": "G.16",
+        "title": "Power tools",
+        "module": "rental"
+       },
+       {
+        "code": "G.17",
+        "title": "Cutting machines",
+        "module": "rental"
+       },
+       {
+        "code": "G.18",
+        "title": "Safety equipment",
+        "module": "rental"
+       },
+       {
+        "code": "G.19",
+        "title": "Trucks",
+        "module": "rental"
+       },
+       {
+        "code": "G.20",
+        "title": "Low-bed transport",
+        "module": "rental"
+       },
+       {
+        "code": "G.21",
+        "title": "Material delivery",
+        "module": "rental"
+       },
+       {
+        "code": "G.22",
+        "title": "Lifting and rigging services",
+        "module": "rental"
+       }
+      ]
+     },
+     {
+      "code": "H",
+      "title": "Labour and workforce",
+      "module": "labour",
+      "children": [
+       {
+        "code": "H.01",
+        "title": "Welders",
+        "module": "labour"
+       },
+       {
+        "code": "H.02",
+        "title": "Fabricators",
+        "module": "labour"
+       },
+       {
+        "code": "H.03",
+        "title": "Steel erectors",
+        "module": "labour"
+       },
+       {
+        "code": "H.04",
+        "title": "Roof installers",
+        "module": "labour"
+       },
+       {
+        "code": "H.05",
+        "title": "Masons",
+        "module": "labour"
+       },
+       {
+        "code": "H.06",
+        "title": "Carpenters",
+        "module": "labour"
+       },
+       {
+        "code": "H.07",
+        "title": "Bar benders",
+        "module": "labour"
+       },
+       {
+        "code": "H.08",
+        "title": "Shuttering workers",
+        "module": "labour"
+       },
+       {
+        "code": "H.09",
+        "title": "Painters",
+        "module": "labour"
+       },
+       {
+        "code": "H.10",
+        "title": "Plumbers",
+        "module": "labour"
+       },
+       {
+        "code": "H.11",
+        "title": "Electricians",
+        "module": "labour"
+       },
+       {
+        "code": "H.12",
+        "title": "Machine operators",
+        "module": "labour"
+       },
+       {
+        "code": "H.13",
+        "title": "Crane operators",
+        "module": "labour"
+       },
+       {
+        "code": "H.14",
+        "title": "Riggers",
+        "module": "labour"
+       },
+       {
+        "code": "H.15",
+        "title": "Drivers",
+        "module": "labour"
+       },
+       {
+        "code": "H.16",
+        "title": "General helpers",
+        "module": "labour"
+       },
+       {
+        "code": "H.17",
+        "title": "Supervisors",
+        "module": "labour"
+       },
+       {
+        "code": "H.18",
+        "title": "Site engineers",
+        "module": "labour"
+       },
+       {
+        "code": "H.19",
+        "title": "Quantity surveyors",
+        "module": "labour"
+       },
+       {
+        "code": "H.20",
+        "title": "Draftspeople",
+        "module": "labour"
+       },
+       {
+        "code": "H.21",
+        "title": "Safety officers",
+        "module": "labour"
+       },
+       {
+        "code": "H.22",
+        "title": "Maintenance technicians",
+        "module": "labour"
+       },
+       {
+        "code": "H.23",
+        "title": "Labour teams",
+        "module": "labour"
+       }
+      ]
+     },
+     {
+      "code": "I",
+      "title": "Hardware, steel and building materials",
+      "module": "materials",
+      "children": [
+       {
+        "code": "I.01",
+        "title": "I/H beams",
+        "module": "materials"
+       },
+       {
+        "code": "I.02",
+        "title": "Channels",
+        "module": "materials"
+       },
+       {
+        "code": "I.03",
+        "title": "Angles",
+        "module": "materials"
+       },
+       {
+        "code": "I.04",
+        "title": "Hollow sections",
+        "module": "materials"
+       },
+       {
+        "code": "I.05",
+        "title": "Steel plates",
+        "module": "materials"
+       },
+       {
+        "code": "I.06",
+        "title": "Sheets",
+        "module": "materials"
+       },
+       {
+        "code": "I.07",
+        "title": "Reinforcement bars",
+        "module": "materials"
+       },
+       {
+        "code": "I.08",
+        "title": "Wire mesh",
+        "module": "materials"
+       },
+       {
+        "code": "I.09",
+        "title": "Roofing sheets",
+        "module": "materials"
+       },
+       {
+        "code": "I.10",
+        "title": "Sandwich panels",
+        "module": "materials"
+       },
+       {
+        "code": "I.11",
+        "title": "Fasteners",
+        "module": "materials"
+       },
+       {
+        "code": "I.12",
+        "title": "Anchor bolts",
+        "module": "materials"
+       },
+       {
+        "code": "I.13",
+        "title": "Welding consumables",
+        "module": "materials"
+       },
+       {
+        "code": "I.14",
+        "title": "Cutting discs",
+        "module": "materials"
+       },
+       {
+        "code": "I.15",
+        "title": "Paints and coatings",
+        "module": "materials"
+       },
+       {
+        "code": "I.16",
+        "title": "Sealants",
+        "module": "materials"
+       },
+       {
+        "code": "I.17",
+        "title": "Gutters",
+        "module": "materials"
+       },
+       {
+        "code": "I.18",
+        "title": "Cement",
+        "module": "materials"
+       },
+       {
+        "code": "I.19",
+        "title": "Sand",
+        "module": "materials"
+       },
+       {
+        "code": "I.20",
+        "title": "Aggregates",
+        "module": "materials"
+       },
+       {
+        "code": "I.21",
+        "title": "Blocks",
+        "module": "materials"
+       },
+       {
+        "code": "I.22",
+        "title": "Concrete products",
+        "module": "materials"
+       },
+       {
+        "code": "I.23",
+        "title": "Timber",
+        "module": "materials"
+       },
+       {
+        "code": "I.24",
+        "title": "Aluminium profiles",
+        "module": "materials"
+       },
+       {
+        "code": "I.25",
+        "title": "Glass",
+        "module": "materials"
+       },
+       {
+        "code": "I.26",
+        "title": "Plumbing and electrical supplies",
+        "module": "materials"
+       },
+       {
+        "code": "I.27",
+        "title": "PPE",
+        "module": "materials"
+       },
+       {
+        "code": "I.28",
+        "title": "Tools and accessories",
+        "module": "materials"
+       },
+       {
+        "code": "I.29",
+        "title": "Used equipment (condition disclosure)",
+        "module": "materials"
+       }
+      ]
+     },
+     {
+      "code": "J",
+      "title": "Industrial property and facilities",
+      "module": "property",
+      "children": [
+       {
+        "code": "J.01",
+        "title": "Warehouse rent",
+        "module": "property"
+       },
+       {
+        "code": "J.02",
+        "title": "Warehouse lease",
+        "module": "property"
+       },
+       {
+        "code": "J.03",
+        "title": "Factory rental",
+        "module": "property"
+       },
+       {
+        "code": "J.04",
+        "title": "Workshop rental",
+        "module": "property"
+       },
+       {
+        "code": "J.05",
+        "title": "Industrial yard rental",
+        "module": "property"
+       },
+       {
+        "code": "J.06",
+        "title": "Storage space rental",
+        "module": "property"
+       },
+       {
+        "code": "J.07",
+        "title": "Distribution space",
+        "module": "property"
+       },
+       {
+        "code": "J.08",
+        "title": "Cold storage (special requirements)",
+        "module": "property"
+       },
+       {
+        "code": "J.09",
+        "title": "Shared industrial space",
+        "module": "property"
+       },
+       {
+        "code": "J.10",
+        "title": "Loading and logistics facilities",
+        "module": "property"
+       }
+      ]
+     },
+     {
+      "code": "K",
+      "title": "Facility services",
+      "module": "service_request",
+      "children": [
+       {
+        "code": "K.01",
+        "title": "Facility maintenance",
+        "module": "service_request"
+       },
+       {
+        "code": "K.02",
+        "title": "Cleaning",
+        "module": "service_request"
+       },
+       {
+        "code": "K.03",
+        "title": "Pest control",
+        "module": "service_request"
+       },
+       {
+        "code": "K.04",
+        "title": "Equipment servicing",
+        "module": "service_request"
+       },
+       {
+        "code": "K.05",
+        "title": "Industrial relocation",
+        "module": "service_request"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/config": {
+   "status": 200,
+   "body": {
+    "version": 1,
+    "schema_version": 21,
+    "published_at": "2026-12-20T06:01:38+00:00",
+    "min_app_version": {
+     "android": "0.1.0",
+     "ios": "0.1.0"
+    },
+    "maintenance": {
+     "enabled": false,
+     "message": {
+      "en": "IRONWORKS.LK is being updated. Please try again shortly.",
+      "si": "IRONWORKS.LK යාවත්කාලීන කෙරේ. කෙටි වේලාවකින් නැවත උත්සාහ කරන්න.",
+      "ta": "IRONWORKS.LK புதுப்பிக்கப்படுகிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்."
+     }
+    },
+    "announcement": {
+     "enabled": false,
+     "text": {
+      "en": "",
+      "si": "",
+      "ta": ""
+     }
+    },
+    "support": {
+     "email": "",
+     "hours": {
+      "en": "",
+      "si": "",
+      "ta": ""
+     }
+    },
+    "company": {
+     "trading_name": "IRONWORKS.LK",
+     "legal_name": "",
+     "registration_no": "",
+     "address": {
+      "en": "",
+      "si": "",
+      "ta": ""
+     },
+     "phone": "",
+     "email": ""
+    },
+    "limits": {
+     "max_upload_mb": 20
+    },
+    "modules": {
+     "business_accounts": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "file_uploads": {
+      "customer": false,
+      "provider": false,
+      "min_app_version": "0.0.0"
+     },
+     "jobs": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "quotes": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "projects": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "messaging": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "reviews": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "rentals": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "labour": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "materials": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "property": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "lease": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "employment": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "safety": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     },
+     "advertising": {
+      "customer": true,
+      "provider": true,
+      "min_app_version": "0.0.0"
+     }
+    },
+    "flags": {
+     "business_accounts": true,
+     "file_uploads": false,
+     "jobs": true,
+     "quotes": true,
+     "projects": true,
+     "messaging": true,
+     "reviews": true,
+     "rentals": true,
+     "labour": true,
+     "materials": true,
+     "property": true,
+     "lease": true,
+     "employment": true,
+     "safety": true,
+     "advertising": true
+    },
+    "districts_open": [
+     "LK-11",
+     "LK-12",
+     "LK-13"
+    ],
+    "theme": {
+     "dark": {
+      "primary": "#FB923C",
+      "surface": "#222428",
+      "secondary": "#D1D5DB",
+      "background": "#17181B",
+      "on_primary": "#1C1007",
+      "on_surface": "#E5E7EB",
+      "on_secondary": "#18191C",
+      "on_background": "#E5E7EB"
+     },
+     "light": {
+      "primary": "#111111",
+      "surface": "#FFFFFF",
+      "secondary": "#C2410C",
+      "background": "#FFFFFF",
+      "on_primary": "#FFFFFF",
+      "on_surface": "#111111",
+      "on_secondary": "#FFFFFF",
+      "on_background": "#111111"
+     }
+    },
+    "home": {
+     "customer": [
+      {
+       "id": "start",
+       "type": "quick_actions",
+       "title": {
+        "en": "What do you need?",
+        "si": "ඔබට අවශ්‍ය කුමක්ද?",
+        "ta": "உங்களுக்கு என்ன தேவை?"
+       },
+       "end_at": null,
+       "actions": [
+        "post_job",
+        "find_providers",
+        "my_requests"
+       ],
+       "enabled": true,
+       "start_at": null
+      },
+      {
+       "id": "categories",
+       "max": 8,
+       "type": "category_grid",
+       "title": {
+        "en": "Popular services",
+        "si": "ජනප්‍රිය සේවා",
+        "ta": "பிரபலமான சேவைகள்"
+       },
+       "end_at": null,
+       "enabled": true,
+       "start_at": null
+      }
+     ],
+     "provider": [
+      {
+       "id": "start",
+       "type": "quick_actions",
+       "title": {
+        "en": "Get work",
+        "si": "වැඩ ලබා ගන්න",
+        "ta": "வேலை பெறுங்கள்"
+       },
+       "end_at": null,
+       "actions": [
+        "find_jobs",
+        "my_quotes",
+        "verification"
+       ],
+       "enabled": true,
+       "start_at": null
+      }
+     ]
+    },
+    "home_sections": [
+     {
+      "id": "start",
+      "type": "quick_actions",
+      "title": {
+       "en": "What do you need?",
+       "si": "ඔබට අවශ්‍ය කුමක්ද?",
+       "ta": "உங்களுக்கு என்ன தேவை?"
+      },
+      "end_at": null,
+      "actions": [
+       "post_job",
+       "find_providers",
+       "my_requests"
+      ],
+      "enabled": true,
+      "start_at": null
+     },
+     {
+      "id": "categories",
+      "max": 8,
+      "type": "category_grid",
+      "title": {
+       "en": "Popular services",
+       "si": "ජනප්‍රිය සේවා",
+       "ta": "பிரபலமான சேவைகள்"
+      },
+      "end_at": null,
+      "enabled": true,
+      "start_at": null
+     }
+    ]
+   }
+  },
+  "/geo/districts": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "code": "LK-1",
+      "name": {
+       "en": "Western",
+       "si": "බස්නාහිර",
+       "ta": "மேல்"
+      },
+      "districts": [
+       {
+        "code": "LK-11",
+        "name": {
+         "en": "Colombo",
+         "si": "කොළඹ",
+         "ta": "கொழும்பு"
+        },
+        "open": true
+       },
+       {
+        "code": "LK-12",
+        "name": {
+         "en": "Gampaha",
+         "si": "ගම්පහ",
+         "ta": "கம்பஹா"
+        },
+        "open": true
+       },
+       {
+        "code": "LK-13",
+        "name": {
+         "en": "Kalutara",
+         "si": "කළුතර",
+         "ta": "களுத்துறை"
+        },
+        "open": true
+       }
+      ]
+     },
+     {
+      "code": "LK-2",
+      "name": {
+       "en": "Central",
+       "si": "මධ්‍යම",
+       "ta": "மத்திய"
+      },
+      "districts": [
+       {
+        "code": "LK-21",
+        "name": {
+         "en": "Kandy",
+         "si": "මහනුවර",
+         "ta": "கண்டி"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-22",
+        "name": {
+         "en": "Matale",
+         "si": "මාතලේ",
+         "ta": "மாத்தளை"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-23",
+        "name": {
+         "en": "Nuwara Eliya",
+         "si": "නුවරඑළිය",
+         "ta": "நுவரெலியா"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-3",
+      "name": {
+       "en": "Southern",
+       "si": "දකුණු",
+       "ta": "தென்"
+      },
+      "districts": [
+       {
+        "code": "LK-31",
+        "name": {
+         "en": "Galle",
+         "si": "ගාල්ල",
+         "ta": "காலி"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-32",
+        "name": {
+         "en": "Matara",
+         "si": "මාතර",
+         "ta": "மாத்தறை"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-33",
+        "name": {
+         "en": "Hambantota",
+         "si": "හම්බන්තොට",
+         "ta": "அம்பாந்தோட்டை"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-4",
+      "name": {
+       "en": "Northern",
+       "si": "උතුරු",
+       "ta": "வட"
+      },
+      "districts": [
+       {
+        "code": "LK-41",
+        "name": {
+         "en": "Jaffna",
+         "si": "යාපනය",
+         "ta": "யாழ்ப்பாணம்"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-42",
+        "name": {
+         "en": "Kilinochchi",
+         "si": "කිලිනොච්චිය",
+         "ta": "கிளிநொச்சி"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-43",
+        "name": {
+         "en": "Mannar",
+         "si": "මන්නාරම",
+         "ta": "மன்னார்"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-44",
+        "name": {
+         "en": "Vavuniya",
+         "si": "වවුනියාව",
+         "ta": "வவுனியா"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-45",
+        "name": {
+         "en": "Mullaitivu",
+         "si": "මුලතිව්",
+         "ta": "முல்லைத்தீவு"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-5",
+      "name": {
+       "en": "Eastern",
+       "si": "නැගෙනහිර",
+       "ta": "கிழக்கு"
+      },
+      "districts": [
+       {
+        "code": "LK-51",
+        "name": {
+         "en": "Batticaloa",
+         "si": "මඩකලපුව",
+         "ta": "மட்டக்களப்பு"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-52",
+        "name": {
+         "en": "Ampara",
+         "si": "අම්පාර",
+         "ta": "அம்பாறை"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-53",
+        "name": {
+         "en": "Trincomalee",
+         "si": "ත්‍රිකුණාමලය",
+         "ta": "திருகோணமலை"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-6",
+      "name": {
+       "en": "North Western",
+       "si": "වයඹ",
+       "ta": "வடமேல்"
+      },
+      "districts": [
+       {
+        "code": "LK-61",
+        "name": {
+         "en": "Kurunegala",
+         "si": "කුරුණෑගල",
+         "ta": "குருநாகல்"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-62",
+        "name": {
+         "en": "Puttalam",
+         "si": "පුත්තලම",
+         "ta": "புத்தளம்"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-7",
+      "name": {
+       "en": "North Central",
+       "si": "උතුරු මැද",
+       "ta": "வடமத்திய"
+      },
+      "districts": [
+       {
+        "code": "LK-71",
+        "name": {
+         "en": "Anuradhapura",
+         "si": "අනුරාධපුරය",
+         "ta": "அனுராதபுரம்"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-72",
+        "name": {
+         "en": "Polonnaruwa",
+         "si": "පොළොන්නරුව",
+         "ta": "பொலன்னறுவை"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-8",
+      "name": {
+       "en": "Uva",
+       "si": "ඌව",
+       "ta": "ஊவா"
+      },
+      "districts": [
+       {
+        "code": "LK-81",
+        "name": {
+         "en": "Badulla",
+         "si": "බදුල්ල",
+         "ta": "பதுளை"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-82",
+        "name": {
+         "en": "Monaragala",
+         "si": "මොණරාගල",
+         "ta": "மொனராகலை"
+        },
+        "open": false
+       }
+      ]
+     },
+     {
+      "code": "LK-9",
+      "name": {
+       "en": "Sabaragamuwa",
+       "si": "සබරගමුව",
+       "ta": "சப்ரகமுவ"
+      },
+      "districts": [
+       {
+        "code": "LK-91",
+        "name": {
+         "en": "Ratnapura",
+         "si": "රත්නපුර",
+         "ta": "இரத்தினபுரி"
+        },
+        "open": false
+       },
+       {
+        "code": "LK-92",
+        "name": {
+         "en": "Kegalle",
+         "si": "කෑගල්ල",
+         "ta": "கேகாலை"
+        },
+        "open": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/help": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/labour-feed": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "labour.not_provider",
+     "message": "Activate labour supply for this profile first.",
+     "request_id": "42671c0f-e951-488d-bafe-bd95f694ff9d"
+    }
+   }
+  },
+  "/labour-requests": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/lease-terms": {
+   "status": 200,
+   "body": {
+    "published": false
+   }
+  },
+  "/legal": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/material-orders": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/material-rfqs": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "materials.not_supplier",
+     "message": "Activate selling building materials for this profile first.",
+     "request_id": "5d6d6ea4-7f86-42e5-9f02-8cb10a15d868"
+    }
+   }
+  },
+  "/materials": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9aa6-798d-8909-c6f446d54ced",
+      "name": "Box bar 1 x 1 inch (20 ft)",
+      "description": "Mild steel hollow box bar, 1.6 mm wall, 20 ft lengths.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.04",
+       "title": "Hollow sections"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {
+       "thickness": "1.6 mm"
+      },
+      "unit": "length",
+      "pricing": "fixed",
+      "price": "2450.50",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9ac8-7fa9-96c4-08bfd0bf9919",
+      "name": "Tor steel bar 12 mm",
+      "description": "High tensile reinforcement bar, 12 mm, 40 ft.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.07",
+       "title": "Reinforcement bars"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {
+       "size": "12 mm"
+      },
+      "unit": "length",
+      "pricing": "fixed",
+      "price": "3150.00",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9ae7-7208-a787-76b9873f7b53",
+      "name": "Colour roofing sheet 0.47 mm",
+      "description": "Zinc-aluminium colour sheet, cut to size. Price per sheet of 10 ft.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.09",
+       "title": "Roofing sheets"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {
+       "thickness": "0.47 mm"
+      },
+      "unit": "sheet",
+      "pricing": "fixed",
+      "price": "5400.00",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9b04-74c4-b738-9745102686b9",
+      "name": "Cement 50 kg bag",
+      "description": "Ordinary Portland cement, 50 kg bag.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.18",
+       "title": "Cement"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {},
+      "unit": "bag",
+      "pricing": "fixed",
+      "price": "2350.00",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9b22-76d4-b338-b123a8af85c7",
+      "name": "Welding rods 2.5 mm (5 kg box)",
+      "description": "General purpose electrodes for mild steel.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.13",
+       "title": "Welding consumables"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {
+       "size": "2.5 mm"
+      },
+      "unit": "box",
+      "pricing": "fixed",
+      "price": "4800.00",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9b3e-79ba-8d15-62b046b61368",
+      "name": "Red oxide primer 4 L",
+      "description": "Anti-rust primer for steel work.",
+      "source_locale": "en",
+      "category": {
+       "code": "I.15",
+       "title": "Paints and coatings"
+      },
+      "brand": null,
+      "sku": null,
+      "attributes": {},
+      "unit": "litre",
+      "pricing": "fixed",
+      "price": "1650.00",
+      "min_order": "1",
+      "stock_status": "in_stock",
+      "available": "50",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "collect": true,
+      "delivery_fee": "1500.00",
+      "delivery_note": null,
+      "supplier": {
+       "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+       "name": "Demo Kelani Hardware",
+       "verification": null
+      }
+     }
+    ],
+    "meta": {
+     "page": 1,
+     "last_page": 1,
+     "total": 6
+    }
+   }
+  },
+  "/me": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9cc3-7fb2-9d89-816827e719d3",
+    "preferred_locale": "en",
+    "display_name": "Demo customer",
+    "status": "active",
+    "deletion_due_at": null,
+    "phone_masked": "+9470*****10",
+    "email": null,
+    "email_pending": null,
+    "notify_sms": true,
+    "notify_email": true,
+    "actors": [
+     {
+      "id": "01a2920a-9cc4-7737-b761-56c76beaece6",
+      "type": "individual",
+      "organization_id": null,
+      "display_name": "Demo customer",
+      "status": "active",
+      "available_modes": [
+       "customer"
+      ],
+      "provider_status": "none",
+      "roles": [
+       {
+        "role": "CUSTOMER",
+        "status": "active",
+        "verification_scope": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "/me/blocks": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/consents": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "purpose": "marketing_sms",
+      "granted": false,
+      "changed_at": null
+     },
+     {
+      "purpose": "marketing_push",
+      "granted": false,
+      "changed_at": null
+     },
+     {
+      "purpose": "marketing_email",
+      "granted": false,
+      "changed_at": null
+     }
+    ]
+   }
+  },
+  "/me/invitations": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/job-applications": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/labour-offers": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/labour-workers": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/leases": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/material-products": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/material-quotes": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "materials.not_supplier",
+     "message": "Activate selling building materials for this profile first.",
+     "request_id": "45f31bb1-36ef-4e03-99c1-1f0c396a7b00"
+    }
+   }
+  },
+  "/me/material-rfqs": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/policies/pending": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/property-favorites": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/property-inquiries": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/property-inquiries/received": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "property.not_provider",
+     "message": "Activate property listing for this profile first.",
+     "request_id": "345b5579-09d6-44fb-943f-9a6dd10e631d"
+    }
+   }
+  },
+  "/me/property-listings": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "property.not_provider",
+     "message": "Activate property listing for this profile first.",
+     "request_id": "90ba811f-b67c-4c45-a06d-ca2004bf5666"
+    }
+   }
+  },
+  "/me/provider-profile": {
+   "status": 200,
+   "body": {
+    "profile": null,
+    "services": [],
+    "districts": [],
+    "listed": false,
+    "missing": [
+     "profile"
+    ]
+   }
+  },
+  "/me/rental-items": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/reports": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/reviews": {
+   "status": 200,
+   "body": {
+    "data": [],
+    "summary": {
+     "average": null,
+     "count": 0
+    }
+   }
+  },
+  "/me/saved-searches": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/me/sessions": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-a5aa-732b-8298-185d527ec5b0",
+      "platform": "android",
+      "app_version": "1.0.0",
+      "created_at": "2026-12-20T06:01:41Z",
+      "last_seen_at": "2026-12-20T06:01:41Z",
+      "current": true
+     },
+     {
+      "id": "01a2920a-9cc6-7ad0-8514-32039cc4230c",
+      "platform": null,
+      "app_version": null,
+      "created_at": "2026-12-20T06:01:38Z",
+      "last_seen_at": "2026-12-20T06:01:38Z",
+      "current": false
+     }
+    ]
+   }
+  },
+  "/me/vacancies": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "employment.not_employer",
+     "message": "Activate the employer role for this profile first.",
+     "request_id": "770e0f20-2a40-465c-a7d2-30de5832124f"
+    }
+   }
+  },
+  "/me/worker-profile": {
+   "status": 200,
+   "body": {
+    "profile": null
+   }
+  },
+  "/notifications": {
+   "status": 200,
+   "body": {
+    "data": [],
+    "unread": 0
+   }
+  },
+  "/privacy-requests": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/properties": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9bfc-7ae5-97f5-034fbfbf8176",
+      "number": "PRP-26-Y9URKK",
+      "category": {
+       "code": "J.01",
+       "title": "Warehouse rent"
+      },
+      "for_rent": true,
+      "for_lease": true,
+      "lister": "owner",
+      "title": "Warehouse near Ja-Ela junction",
+      "description": "Clear-span warehouse with two loading bays and a wide road.",
+      "source_locale": "en",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "town": "Ja-Ela",
+      "approx_point": {
+       "lat": 7.11,
+       "lng": 80.01,
+       "approximate": true
+      },
+      "floor_area": "12000.00",
+      "area_unit": "sqft",
+      "land_area": null,
+      "land_unit": null,
+      "clear_height_m": null,
+      "road_width_ft": null,
+      "truck_access": false,
+      "loading_docks": 0,
+      "floor_capacity": null,
+      "three_phase": false,
+      "power_kva": null,
+      "water": false,
+      "security": false,
+      "fire_safety": null,
+      "parking": 0,
+      "office": false,
+      "toilets": 0,
+      "condition": "good",
+      "permitted_uses": null,
+      "accessibility": null,
+      "available_from": "2027-01-03",
+      "occupancy": "available",
+      "price": {
+       "period": "month",
+       "rent": "450000.00",
+       "deposit": "900000.00",
+       "advance": null,
+       "service_charge": null,
+       "utilities": null,
+       "taxes_note": null,
+       "min_lease_months": null,
+       "notice_days": null,
+       "renewal_terms": null,
+       "upfront_known": "900000.00"
+      },
+      "owner": {
+       "actor_id": "01a2920a-9be0-7d47-b1da-c8736a4ac9d2",
+       "name": "Demo Ja-Ela Warehouses",
+       "verification": null
+      },
+      "published_at": "2026-12-20T06:01:38Z",
+      "confirmed_at": "2026-12-20T06:01:38Z"
+     },
+     {
+      "id": "01a2920a-9c24-799d-9aa4-adc0bfb87c70",
+      "number": "PRP-26-W0AZYX",
+      "category": {
+       "code": "J.01",
+       "title": "Warehouse rent"
+      },
+      "for_rent": true,
+      "for_lease": true,
+      "lister": "owner",
+      "title": "Small storage unit, Wattala",
+      "description": "Lockable storage unit with roller shutter, good for tools and materials.",
+      "source_locale": "en",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "town": "Wattala",
+      "approx_point": {
+       "lat": 6.99,
+       "lng": 79.91,
+       "approximate": true
+      },
+      "floor_area": "1500.00",
+      "area_unit": "sqft",
+      "land_area": null,
+      "land_unit": null,
+      "clear_height_m": null,
+      "road_width_ft": null,
+      "truck_access": false,
+      "loading_docks": 0,
+      "floor_capacity": null,
+      "three_phase": false,
+      "power_kva": null,
+      "water": false,
+      "security": false,
+      "fire_safety": null,
+      "parking": 0,
+      "office": false,
+      "toilets": 0,
+      "condition": "good",
+      "permitted_uses": null,
+      "accessibility": null,
+      "available_from": "2027-01-03",
+      "occupancy": "available",
+      "price": {
+       "period": "month",
+       "rent": "65000.00",
+       "deposit": "130000.00",
+       "advance": null,
+       "service_charge": null,
+       "utilities": null,
+       "taxes_note": null,
+       "min_lease_months": null,
+       "notice_days": null,
+       "renewal_terms": null,
+       "upfront_known": "130000.00"
+      },
+      "owner": {
+       "actor_id": "01a2920a-9be0-7d47-b1da-c8736a4ac9d2",
+       "name": "Demo Ja-Ela Warehouses",
+       "verification": null
+      },
+      "published_at": "2026-12-20T06:01:38Z",
+      "confirmed_at": "2026-12-20T06:01:38Z"
+     }
+    ],
+    "meta": {
+     "page": 1,
+     "last_page": 1,
+     "total": 2
+    }
+   }
+  },
+  "/providers": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9a21-7770-adf5-c63c4bf898a7",
+      "name": "Demo Perera Steel Works",
+      "bio": "Gates, grilles and steel staircases made in our Kiribathgoda workshop. (Kiribathgoda)",
+      "bio_locale": "en",
+      "years_experience": 14,
+      "team_size": 4,
+      "base_district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "districts": [
+       {
+        "code": "LK-11",
+        "name": "Colombo"
+       },
+       {
+        "code": "LK-12",
+        "name": "Gampaha"
+       }
+      ],
+      "services": [
+       {
+        "category": "C.12",
+        "title": "Gates (swing/sliding/manual/automatic)",
+        "price_basis": "starting",
+        "price_amount": "45000.00",
+        "unit": "gate",
+        "note": "Swing or sliding, powder coated"
+       },
+       {
+        "category": "C.14",
+        "title": "Security grilles",
+        "price_basis": "per_unit",
+        "price_amount": "6500.00",
+        "unit": "m2",
+        "note": null
+       },
+       {
+        "category": "C.18",
+        "title": "Steel staircases",
+        "price_basis": "quote_only",
+        "price_amount": null,
+        "unit": null,
+        "note": null
+       }
+      ],
+      "verification": null,
+      "rating": {
+       "average": null,
+       "count": 0
+      }
+     },
+     {
+      "id": "01a2920a-9a4e-7072-8614-f82cbf6223d0",
+      "name": "Demo Ruwan Roofing",
+      "bio": "Roof repairs, new roofs and gutters. Free site visit in Gampaha district. (Kadawatha)",
+      "bio_locale": "en",
+      "years_experience": 9,
+      "team_size": 4,
+      "base_district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "districts": [
+       {
+        "code": "LK-12",
+        "name": "Gampaha"
+       }
+      ],
+      "services": [
+       {
+        "category": "B.01",
+        "title": "New roof installation",
+        "price_basis": "per_unit",
+        "price_amount": "1850.00",
+        "unit": "sq ft",
+        "note": null
+       },
+       {
+        "category": "B.03",
+        "title": "Roof repair and leak rectification",
+        "price_basis": "starting",
+        "price_amount": "15000.00",
+        "unit": null,
+        "note": null
+       },
+       {
+        "category": "B.13",
+        "title": "Gutters and downpipes",
+        "price_basis": "per_unit",
+        "price_amount": "1200.00",
+        "unit": "m",
+        "note": null
+       }
+      ],
+      "verification": null,
+      "rating": {
+       "average": null,
+       "count": 0
+      }
+     },
+     {
+      "id": "01a2920a-9a72-7e2d-bcce-7b9aa07aed4a",
+      "name": "Demo Nimal Welding",
+      "bio": "On-site welding and repairs. Small jobs welcome. (Kelaniya)",
+      "bio_locale": "en",
+      "years_experience": 20,
+      "team_size": 4,
+      "base_district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "districts": [
+       {
+        "code": "LK-11",
+        "name": "Colombo"
+       },
+       {
+        "code": "LK-12",
+        "name": "Gampaha"
+       },
+       {
+        "code": "LK-13",
+        "name": "Kalutara"
+       }
+      ],
+      "services": [
+       {
+        "category": "D.05",
+        "title": "On-site welding",
+        "price_basis": "hourly",
+        "price_amount": "2500.00",
+        "unit": null,
+        "note": null
+       },
+       {
+        "category": "D.21",
+        "title": "Repair and reinforcement",
+        "price_basis": "quote_only",
+        "price_amount": null,
+        "unit": null,
+        "note": null
+       }
+      ],
+      "verification": null,
+      "rating": {
+       "average": null,
+       "count": 0
+      }
+     }
+    ],
+    "meta": {
+     "page": 1,
+     "last_page": 1,
+     "total": 3
+    }
+   }
+  },
+  "/quotes/mine": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/rental-bookings": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/rentals": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9b6a-7645-b592-bf5cc63276dd",
+      "title": "Welding machine 300A",
+      "description": "Inverter welder with cables and holder.",
+      "source_locale": "en",
+      "category": {
+       "code": "G.12",
+       "title": "Welding machines"
+      },
+      "brand": null,
+      "model": null,
+      "specs": null,
+      "condition": "good",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "delivery": true,
+      "operator": "none",
+      "rates": {
+       "day": "2500.00",
+       "week": null,
+       "month": null,
+       "hour": null
+      },
+      "deposit": "10000.00",
+      "charges_note": "Late return: one day rate per day.",
+      "min_days": 1,
+      "provider": {
+       "actor_id": "01a2920a-9b53-77f3-aa97-ed4adbe3379c",
+       "name": "Demo Gampaha Machine Hire",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9b8c-7316-ade5-f5dcac96aab9",
+      "title": "Concrete mixer 1 bag",
+      "description": "Diesel concrete mixer, one bag drum.",
+      "source_locale": "en",
+      "category": {
+       "code": "G.09",
+       "title": "Concrete mixers"
+      },
+      "brand": null,
+      "model": null,
+      "specs": null,
+      "condition": "good",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "delivery": true,
+      "operator": "none",
+      "rates": {
+       "day": "4500.00",
+       "week": null,
+       "month": null,
+       "hour": null
+      },
+      "deposit": "20000.00",
+      "charges_note": "Late return: one day rate per day.",
+      "min_days": 1,
+      "provider": {
+       "actor_id": "01a2920a-9b53-77f3-aa97-ed4adbe3379c",
+       "name": "Demo Gampaha Machine Hire",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9ba8-7def-a247-74ec4480d04e",
+      "title": "Scaffolding set (10 frames)",
+      "description": "Steel frames with braces and boards.",
+      "source_locale": "en",
+      "category": {
+       "code": "G.14",
+       "title": "Scaffolding"
+      },
+      "brand": null,
+      "model": null,
+      "specs": null,
+      "condition": "good",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "delivery": true,
+      "operator": "none",
+      "rates": {
+       "day": "3000.00",
+       "week": null,
+       "month": null,
+       "hour": null
+      },
+      "deposit": "15000.00",
+      "charges_note": "Late return: one day rate per day.",
+      "min_days": 1,
+      "provider": {
+       "actor_id": "01a2920a-9b53-77f3-aa97-ed4adbe3379c",
+       "name": "Demo Gampaha Machine Hire",
+       "verification": null
+      }
+     },
+     {
+      "id": "01a2920a-9bc7-7afd-ab88-74db60b6e919",
+      "title": "Generator 5 kVA",
+      "description": "Silent petrol generator.",
+      "source_locale": "en",
+      "category": {
+       "code": "G.11",
+       "title": "Generators"
+      },
+      "brand": null,
+      "model": null,
+      "specs": null,
+      "condition": "good",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": null,
+      "delivery": true,
+      "operator": "none",
+      "rates": {
+       "day": "3500.00",
+       "week": null,
+       "month": null,
+       "hour": null
+      },
+      "deposit": "15000.00",
+      "charges_note": "Late return: one day rate per day.",
+      "min_days": 1,
+      "provider": {
+       "actor_id": "01a2920a-9b53-77f3-aa97-ed4adbe3379c",
+       "name": "Demo Gampaha Machine Hire",
+       "verification": null
+      }
+     }
+    ],
+    "meta": {
+     "page": 1,
+     "last_page": 1,
+     "total": 4
+    }
+   }
+  },
+  "/requests/feed": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "quotes.not_provider",
+     "message": "Only approved service providers can send quotes.",
+     "request_id": "a9156887-ad37-48ee-a444-0c34f142fcd8"
+    }
+   }
+  },
+  "/requests/mine": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9cd6-7f68-84b7-d83d7d928923",
+      "number": "REQ-26-TQCUOJ",
+      "category": "C.12",
+      "category_title": "Gates (swing/sliding/manual/automatic)",
+      "title": "Sliding gate for my house",
+      "description": "Need a 12 ft sliding gate with a motor, powder coated black.",
+      "source_locale": "en",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": "Kiribathgoda",
+      "scope": "both",
+      "timing": "this_month",
+      "budget_min": "150000.00",
+      "budget_max": "250000.00",
+      "status": "open",
+      "closes_at": "2027-01-03T06:01:38Z",
+      "created_at": "2026-12-20T06:01:38Z",
+      "hidden_reason": null,
+      "completed_at": null,
+      "quote_count": 0
+     },
+     {
+      "id": "01a2920a-9cf2-7af9-8205-9116d255c638",
+      "number": "REQ-26-M4PVEW",
+      "category": "B.03",
+      "category_title": "Roof repair and leak rectification",
+      "title": "Roof leak repair",
+      "description": "Two leaks over the kitchen after the last rain. Asbestos roof.",
+      "source_locale": "en",
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "area": "Kadawatha",
+      "scope": "both",
+      "timing": "this_week",
+      "budget_min": "10000.00",
+      "budget_max": "30000.00",
+      "status": "open",
+      "closes_at": "2027-01-03T06:01:38Z",
+      "created_at": "2026-12-20T06:01:38Z",
+      "hidden_reason": null,
+      "completed_at": null,
+      "quote_count": 0
+     }
+    ]
+   }
+  },
+  "/support/tickets": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/vacancies": {
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "id": "01a2920a-9c56-71df-9151-9ac0a0a66d2b",
+      "number": "JOB-26-PKX1FQ",
+      "title": "Steel fabricator (welder)",
+      "duties": "Fabricate and weld structural steel for warehouse projects in our yard.",
+      "source_locale": "en",
+      "skills": [
+       {
+        "code": "H.01",
+        "title": "Welders"
+       },
+       {
+        "code": "H.02",
+        "title": "Fabricators"
+       }
+      ],
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "town": "Ja-Ela",
+      "work_type": "on_site",
+      "shift": "day",
+      "employment_type": "full_time",
+      "pay": {
+       "min": "85000.00",
+       "max": "110000.00",
+       "basis": "month"
+      },
+      "openings": 1,
+      "requirements": null,
+      "safety": null,
+      "benefits": null,
+      "no_application_fee": true,
+      "employer": {
+       "actor_id": "01a2920a-9c3e-7431-aa38-b5868fd34971",
+       "name": "Demo Lanka Steel Fabricators",
+       "verification": null
+      },
+      "published_at": "2026-12-20T06:01:38Z",
+      "expires_at": "2027-01-19T06:01:38Z"
+     },
+     {
+      "id": "01a2920a-9c74-7b99-a9f0-bdb8cdcda222",
+      "number": "JOB-26-XHHNQE",
+      "title": "Roof installer",
+      "duties": "Install roofing sheets and gutters on site with our team.",
+      "source_locale": "en",
+      "skills": [
+       {
+        "code": "H.04",
+        "title": "Roof installers"
+       }
+      ],
+      "district": {
+       "code": "LK-12",
+       "name": "Gampaha"
+      },
+      "town": "Ja-Ela",
+      "work_type": "on_site",
+      "shift": "day",
+      "employment_type": "full_time",
+      "pay": {
+       "min": "4500.00",
+       "max": "5500.00",
+       "basis": "day"
+      },
+      "openings": 1,
+      "requirements": null,
+      "safety": null,
+      "benefits": null,
+      "no_application_fee": true,
+      "employer": {
+       "actor_id": "01a2920a-9c3e-7431-aa38-b5868fd34971",
+       "name": "Demo Lanka Steel Fabricators",
+       "verification": null
+      },
+      "published_at": "2026-12-20T06:01:38Z",
+      "expires_at": "2027-01-19T06:01:38Z"
+     }
+    ],
+    "meta": {
+     "page": 1,
+     "last_page": 1,
+     "total": 2
+    }
+   }
+  },
+  "/verification-cases": {
+   "status": 200,
+   "body": {
+    "data": []
+   }
+  },
+  "/legal/terms": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "36bf7f6c-d1e4-43c1-833e-36bbedbc43bb"
+    }
+   }
+  },
+  "/legal/privacy": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "feaa2779-095e-4e8a-a59d-e3e5bec79e9a"
+    }
+   }
+  },
+  "/legal/acceptable_use": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "87a1c2f6-d41c-4f68-b0c4-7e2b1840faeb"
+    }
+   }
+  },
+  "/legal/advertising": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "d6a98ce9-efbf-4e73-a0ed-256cf9ba4683"
+    }
+   }
+  },
+  "/labour-requests/01a2920a-9cd6-7f68-84b7-d83d7d928923": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "5c63954c-5627-4936-bba5-6dd11200032a"
+    }
+   }
+  },
+  "/labour-requests/01a2920a-9cd6-7f68-84b7-d83d7d928923/as-provider": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "labour.not_provider",
+     "message": "Activate labour supply for this profile first.",
+     "request_id": "1ed56bac-5638-4427-9b6f-482fa1fcb088"
+    }
+   }
+  },
+  "/labour-requests/01a2920a-9cd6-7f68-84b7-d83d7d928923/incidents": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "b4e24d59-60bb-45c8-a3e4-01ed30bf17b6"
+    }
+   }
+  },
+  "/labour-requests/01a2920a-9cd6-7f68-84b7-d83d7d928923/work": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "7a65b22c-2929-4fff-b6c8-cec8d77855ef"
+    }
+   }
+  },
+  "/materials/01a2920a-9aa6-798d-8909-c6f446d54ced": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9aa6-798d-8909-c6f446d54ced",
+    "name": "Box bar 1 x 1 inch (20 ft)",
+    "description": "Mild steel hollow box bar, 1.6 mm wall, 20 ft lengths.",
+    "source_locale": "en",
+    "category": {
+     "code": "I.04",
+     "title": "Hollow sections"
+    },
+    "brand": null,
+    "sku": null,
+    "attributes": {
+     "thickness": "1.6 mm"
+    },
+    "unit": "length",
+    "pricing": "fixed",
+    "price": "2450.50",
+    "min_order": "1",
+    "stock_status": "in_stock",
+    "available": "50",
+    "district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "area": null,
+    "collect": true,
+    "delivery_fee": "1500.00",
+    "delivery_note": null,
+    "supplier": {
+     "actor_id": "01a2920a-9a88-7e6e-aa1f-0546710b14ef",
+     "name": "Demo Kelani Hardware",
+     "verification": null
+    }
+   }
+  },
+  "/me/material-products/01a2920a-9aa6-798d-8909-c6f446d54ced": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "108c411b-0b06-452c-bbad-96221b27eaed"
+    }
+   }
+  },
+  "/me/material-products/01a2920a-9aa6-798d-8909-c6f446d54ced/stock": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "b5935dd8-60a2-48ee-8c97-fbeada3c20ad"
+    }
+   }
+  },
+  "/me/property-listings/01a2920a-9bfc-7ae5-97f5-034fbfbf8176": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "property.not_provider",
+     "message": "Activate property listing for this profile first.",
+     "request_id": "3f9b556f-b0d9-4d89-9588-0ff566129a67"
+    }
+   }
+  },
+  "/me/rental-items/01a2920a-9b6a-7645-b592-bf5cc63276dd": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "a9a4c355-aeb2-47e5-b916-b0ea003eef8e"
+    }
+   }
+  },
+  "/me/vacancies/01a2920a-9c56-71df-9151-9ac0a0a66d2b/applications": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "employment.not_employer",
+     "message": "Activate the employer role for this profile first.",
+     "request_id": "ec293dfe-dc5b-4061-821d-354f3fc868af"
+    }
+   }
+  },
+  "/privacy-requests/01a2920a-9cd6-7f68-84b7-d83d7d928923": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "not_found",
+     "message": "We could not find what you asked for.",
+     "request_id": "3be16114-caf7-4739-97f0-a9f4ffceb816"
+    }
+   }
+  },
+  "/properties/01a2920a-9bfc-7ae5-97f5-034fbfbf8176": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9bfc-7ae5-97f5-034fbfbf8176",
+    "number": "PRP-26-Y9URKK",
+    "category": {
+     "code": "J.01",
+     "title": "Warehouse rent"
+    },
+    "for_rent": true,
+    "for_lease": true,
+    "lister": "owner",
+    "title": "Warehouse near Ja-Ela junction",
+    "description": "Clear-span warehouse with two loading bays and a wide road.",
+    "source_locale": "en",
+    "district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "town": "Ja-Ela",
+    "approx_point": {
+     "lat": 7.11,
+     "lng": 80.01,
+     "approximate": true
+    },
+    "floor_area": "12000.00",
+    "area_unit": "sqft",
+    "land_area": null,
+    "land_unit": null,
+    "clear_height_m": null,
+    "road_width_ft": null,
+    "truck_access": false,
+    "loading_docks": 0,
+    "floor_capacity": null,
+    "three_phase": false,
+    "power_kva": null,
+    "water": false,
+    "security": false,
+    "fire_safety": null,
+    "parking": 0,
+    "office": false,
+    "toilets": 0,
+    "condition": "good",
+    "permitted_uses": null,
+    "accessibility": null,
+    "available_from": "2027-01-03",
+    "occupancy": "available",
+    "price": {
+     "period": "month",
+     "rent": "450000.00",
+     "deposit": "900000.00",
+     "advance": null,
+     "service_charge": null,
+     "utilities": null,
+     "taxes_note": null,
+     "min_lease_months": null,
+     "notice_days": null,
+     "renewal_terms": null,
+     "upfront_known": "900000.00"
+    },
+    "owner": {
+     "actor_id": "01a2920a-9be0-7d47-b1da-c8736a4ac9d2",
+     "name": "Demo Ja-Ela Warehouses",
+     "verification": null
+    },
+    "published_at": "2026-12-20T06:01:38Z",
+    "confirmed_at": "2026-12-20T06:01:38Z"
+   }
+  },
+  "/providers/01a2920a-9a21-7770-adf5-c63c4bf898a7": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9a21-7770-adf5-c63c4bf898a7",
+    "name": "Demo Perera Steel Works",
+    "bio": "Gates, grilles and steel staircases made in our Kiribathgoda workshop. (Kiribathgoda)",
+    "bio_locale": "en",
+    "years_experience": 14,
+    "team_size": 4,
+    "base_district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "districts": [
+     {
+      "code": "LK-11",
+      "name": "Colombo"
+     },
+     {
+      "code": "LK-12",
+      "name": "Gampaha"
+     }
+    ],
+    "services": [
+     {
+      "category": "C.12",
+      "title": "Gates (swing/sliding/manual/automatic)",
+      "price_basis": "starting",
+      "price_amount": "45000.00",
+      "unit": "gate",
+      "note": "Swing or sliding, powder coated"
+     },
+     {
+      "category": "C.14",
+      "title": "Security grilles",
+      "price_basis": "per_unit",
+      "price_amount": "6500.00",
+      "unit": "m2",
+      "note": null
+     },
+     {
+      "category": "C.18",
+      "title": "Steel staircases",
+      "price_basis": "quote_only",
+      "price_amount": null,
+      "unit": null,
+      "note": null
+     }
+    ],
+    "verification": null,
+    "rating": {
+     "average": null,
+     "count": 0
+    },
+    "reviews": []
+   }
+  },
+  "/rentals/01a2920a-9b6a-7645-b592-bf5cc63276dd": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9b6a-7645-b592-bf5cc63276dd",
+    "title": "Welding machine 300A",
+    "description": "Inverter welder with cables and holder.",
+    "source_locale": "en",
+    "category": {
+     "code": "G.12",
+     "title": "Welding machines"
+    },
+    "brand": null,
+    "model": null,
+    "specs": null,
+    "condition": "good",
+    "district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "area": null,
+    "delivery": true,
+    "operator": "none",
+    "rates": {
+     "day": "2500.00",
+     "week": null,
+     "month": null,
+     "hour": null
+    },
+    "deposit": "10000.00",
+    "charges_note": "Late return: one day rate per day.",
+    "min_days": 1,
+    "provider": {
+     "actor_id": "01a2920a-9b53-77f3-aa97-ed4adbe3379c",
+     "name": "Demo Gampaha Machine Hire",
+     "verification": null
+    }
+   }
+  },
+  "/rentals/01a2920a-9b6a-7645-b592-bf5cc63276dd/price": {
+   "status": 422,
+   "body": {
+    "error": {
+     "code": "validation.failed",
+     "message": "Please check the highlighted fields.",
+     "request_id": "ab286580-d9e6-451d-ae59-c91df5f99a7a",
+     "fields": {
+      "start": [
+       "The start field is required."
+      ],
+      "end": [
+       "The end field is required."
+      ],
+      "quantity": [
+       "The quantity field is required."
+      ]
+     }
+    }
+   }
+  },
+  "/requests/01a2920a-9cd6-7f68-84b7-d83d7d928923": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9cd6-7f68-84b7-d83d7d928923",
+    "number": "REQ-26-TQCUOJ",
+    "category": "C.12",
+    "category_title": "Gates (swing/sliding/manual/automatic)",
+    "title": "Sliding gate for my house",
+    "description": "Need a 12 ft sliding gate with a motor, powder coated black.",
+    "source_locale": "en",
+    "district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "area": "Kiribathgoda",
+    "scope": "both",
+    "timing": "this_month",
+    "budget_min": "150000.00",
+    "budget_max": "250000.00",
+    "status": "open",
+    "closes_at": "2027-01-03T06:01:38Z",
+    "created_at": "2026-12-20T06:01:38Z",
+    "hidden_reason": null,
+    "completed_at": null,
+    "quotes": [],
+    "review": null
+   }
+  },
+  "/requests/01a2920a-9cd6-7f68-84b7-d83d7d928923/as-provider": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "quotes.not_provider",
+     "message": "Only approved service providers can send quotes.",
+     "request_id": "9d4281a8-7fe0-4e28-a549-3e47648d41f9"
+    }
+   }
+  },
+  "/vacancies/01a2920a-9c56-71df-9151-9ac0a0a66d2b": {
+   "status": 200,
+   "body": {
+    "id": "01a2920a-9c56-71df-9151-9ac0a0a66d2b",
+    "number": "JOB-26-PKX1FQ",
+    "title": "Steel fabricator (welder)",
+    "duties": "Fabricate and weld structural steel for warehouse projects in our yard.",
+    "source_locale": "en",
+    "skills": [
+     {
+      "code": "H.01",
+      "title": "Welders"
+     },
+     {
+      "code": "H.02",
+      "title": "Fabricators"
+     }
+    ],
+    "district": {
+     "code": "LK-12",
+     "name": "Gampaha"
+    },
+    "town": "Ja-Ela",
+    "work_type": "on_site",
+    "shift": "day",
+    "employment_type": "full_time",
+    "pay": {
+     "min": "85000.00",
+     "max": "110000.00",
+     "basis": "month"
+    },
+    "openings": 1,
+    "requirements": null,
+    "safety": null,
+    "benefits": null,
+    "no_application_fee": true,
+    "employer": {
+     "actor_id": "01a2920a-9c3e-7431-aa38-b5868fd34971",
+     "name": "Demo Lanka Steel Fabricators",
+     "verification": null
+    },
+    "published_at": "2026-12-20T06:01:38Z",
+    "expires_at": "2027-01-19T06:01:38Z"
+   }
+  }
+ }
+}
