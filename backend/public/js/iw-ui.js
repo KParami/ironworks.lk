@@ -243,4 +243,19 @@
     });
     show(0);
   });
+
+  // Filters start folded on phones so the products come first (IW-137).
+  if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) { document.querySelectorAll('details.mt-filters').forEach(function (d) { d.open = false; }); }
+  // Compare bar on product lists (IW-137): shows how many are ticked (max 4) and the Compare button.
+  document.querySelectorAll('[data-compare]').forEach(function (form) {
+    form.classList.add('js');
+    var bar = form.querySelector('[data-compare-bar]'), count = form.querySelector('[data-compare-count]');
+    var boxes = form.querySelectorAll('input[name="ids[]"]');
+    var update = function () {
+      var n = 0; boxes.forEach(function (b) { if (b.checked) { n++; } });
+      boxes.forEach(function (b) { b.disabled = !b.checked && n >= 4; });
+      if (count) { count.textContent = String(n); } if (bar) { bar.classList.toggle('on', n > 0); }
+    };
+    boxes.forEach(function (b) { b.addEventListener('change', update); }); update();
+  });
 })();
