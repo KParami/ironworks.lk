@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/empty_note.dart';
 import '../../ui/photos.dart';
 import 'material_common.dart';
 import 'material_compare_screen.dart';
@@ -136,37 +137,58 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
             ),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (items == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (items != null && items.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t.noMaterialsFound)),
+            if (items != null && items.isEmpty) EmptyNote(t.noMaterialsFound, icon: Icons.search_off),
             for (final p in items ?? const <Map<String, dynamic>>[])
+              // Shop card (IW-141): photo, name on up to two lines, the price on its own bold line, then seller and
+              // stock in small grey text, compare box on the right. Same keys and taps as the old list row.
               Card(
-                child: ListTile(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
                   key: Key('mat-item-${p['id']}'),
-                  leading: SamplePhoto(samplePhotoFor('material', (items ?? const []).indexOf(p), (p['category'] as Map?)?['code'] as String?)),
-                  title: Text(p['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text([
-                    (p['supplier'] as Map?)?['name'] as String? ?? '',
-                    ((p['district'] as Map?)?['name'] as String?) ?? '',
-                    productPrice(t, p),
-                    stockStatusName(t, p['stock_status'] as String?),
-                  ].where((s) => s.isNotEmpty).join(' · ')),
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if ((p['supplier'] as Map?)?['verification'] != null) Icon(Icons.verified, semanticLabel: t.verifiedLabel),
-                    Checkbox(
-                      key: Key('mat-cmp-${p['id']}'),
-                      semanticLabel: t.mcThis,
-                      value: _compare.contains(p['id']),
-                      onChanged: !_compare.contains(p['id']) && _compare.length >= 4
-                          ? null
-                          : (on) => setState(() {
-                                if (on == true) {
-                                  _compare.add(p['id'] as String);
-                                } else {
-                                  _compare.remove(p['id']);
-                                }
-                              }),
-                    ),
-                  ]),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MaterialProductScreen(actorId: widget.actorId, productId: p['id'] as String))),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SamplePhoto(samplePhotoFor('material', (items ?? const []).indexOf(p), (p['category'] as Map?)?['code'] as String?), size: 72),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(p['name'] as String? ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text(productPrice(t, p), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
+                          const SizedBox(height: 4),
+                          Text(
+                            [
+                              (p['supplier'] as Map?)?['name'] as String? ?? '',
+                              ((p['district'] as Map?)?['name'] as String?) ?? '',
+                              stockStatusName(t, p['stock_status'] as String?),
+                            ].where((x) => x.isNotEmpty).join(' · '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          ),
+                        ]),
+                      ),
+                      Column(mainAxisSize: MainAxisSize.min, children: [
+                        if ((p['supplier'] as Map?)?['verification'] != null)
+                          Padding(padding: const EdgeInsets.only(top: 4), child: Icon(Icons.verified, size: 20, color: Theme.of(context).colorScheme.primary, semanticLabel: t.verifiedLabel)),
+                        Checkbox(
+                          key: Key('mat-cmp-${p['id']}'),
+                          semanticLabel: t.mcThis,
+                          value: _compare.contains(p['id']),
+                          onChanged: !_compare.contains(p['id']) && _compare.length >= 4
+                              ? null
+                              : (on) => setState(() {
+                                    if (on == true) {
+                                      _compare.add(p['id'] as String);
+                                    } else {
+                                      _compare.remove(p['id']);
+                                    }
+                                  }),
+                        ),
+                      ]),
+                    ]),
+                  ),
                 ),
               ),
           ],
