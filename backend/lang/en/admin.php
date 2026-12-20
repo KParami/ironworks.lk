@@ -54,6 +54,7 @@ return [
         'security_admin' => 'Security admin',
         'super_admin' => 'Super admin',
     ],
+    'language' => 'Language',
     'menu' => 'Menu',
     'navigation' => 'Admin sections',
     'search' => 'Search',
