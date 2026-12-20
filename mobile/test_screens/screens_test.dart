@@ -2,6 +2,8 @@
 //   flutter test test_screens --update-goldens
 // and uploads test_screens/out/*.png as the "ironworks-app-screens" artifact so the owner can see every main
 // screen without a phone. Data comes from fixtures recorded from the local demo data (synthetic people only).
+// This folder is outside test/, so the analyzer does not treat it as a test; it only ever runs under flutter test.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:convert';
 import 'dart:io';
 
@@ -87,7 +89,7 @@ Future<void> _loadFonts() async {
 
 Future<AppState> _state(Map<String, dynamic> fx, {required bool signedIn, String? locale = 'en', bool provider = false}) async {
   SharedPreferences.setMockInitialValues({
-    if (locale != null) 'iw_locale': locale,
+    'iw_locale': ?locale,
     if (provider) 'iw_actor': fx['actor'] as String,
     if (provider) 'iw_mode': 'provider',
   });
