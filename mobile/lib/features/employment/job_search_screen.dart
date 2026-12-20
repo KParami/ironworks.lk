@@ -11,6 +11,7 @@ import 'application_screen.dart';
 import 'job_common.dart';
 import 'worker_profile_screen.dart';
 import '../safety/safety_menu.dart';
+import '../../ui/empty_note.dart';
 
 /// Vacancy board for workers (WORK5-01): verified employers only, district/town only, applying is free.
 class JobSearchScreen extends StatefulWidget {
@@ -141,7 +142,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
             const SizedBox(height: 8),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.jbNone),
+            if (list != null && list.isEmpty) EmptyNote(t.jbNone, icon: Icons.work_outline),
             for (final v in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(

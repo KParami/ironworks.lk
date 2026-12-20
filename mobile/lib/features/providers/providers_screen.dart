@@ -7,6 +7,7 @@ import '../../ui/photos.dart';
 import '../requests/new_request_screen.dart';
 import 'price_text.dart';
 import 'provider_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// Providers for one service (IW-031): public fields only, in the reader's language.
 class ProvidersScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
     } else if (_items == null) {
       body = const Center(child: CircularProgressIndicator());
     } else if (_items!.isEmpty) {
-      body = ListView(padding: const EdgeInsets.all(16), children: [Text(t.providersNone, key: const Key('providers-empty'))]);
+      body = ListView(padding: const EdgeInsets.all(16), children: [EmptyNote(t.providersNone, key: const Key('providers-empty'), icon: Icons.storefront_outlined)]);
     } else {
       body = RefreshIndicator(
         onRefresh: _load,

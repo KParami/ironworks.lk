@@ -10,6 +10,7 @@ import 'property_common.dart';
 import 'property_detail_screen.dart';
 import 'property_inquiries_screen.dart';
 import 'property_saved_screens.dart';
+import '../../ui/empty_note.dart';
 
 /// Find warehouses, factories and yards to rent or lease (WH-04). Approximate location only.
 class PropertySearchScreen extends StatefulWidget {
@@ -221,7 +222,7 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
             const SizedBox(height: 8),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.prNone),
+            if (list != null && list.isEmpty) EmptyNote(t.prNone, icon: Icons.warehouse_outlined),
             for (final l in list ?? const <Map<String, dynamic>>[])
               Card(
                 child: ListTile(

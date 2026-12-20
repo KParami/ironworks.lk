@@ -5,6 +5,7 @@ import '../../core/idempotency.dart';
 import '../../core/privacy_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/empty_note.dart';
 
 /// Privacy centre (MOB-C03/C04, PRIV-01/03): optional marketing consent per purpose and the
 /// person's own privacy requests. The server keeps the consent history and checks identity.
@@ -106,7 +107,7 @@ class _PrivacyCentreScreenState extends State<PrivacyCentreScreen> {
             const Divider(height: 32),
             Text(t.privacyRequests, style: Theme.of(context).textTheme.titleMedium),
             if (_requests!.isEmpty)
-              Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(t.privacyRequestsEmpty, key: const Key('privacy-requests-empty'))),
+              EmptyNote(t.privacyRequestsEmpty, key: const Key('privacy-requests-empty'), icon: Icons.shield_outlined),
             for (final r in _requests!) _RequestTile(request: r),
             const SizedBox(height: 8),
             FilledButton.icon(

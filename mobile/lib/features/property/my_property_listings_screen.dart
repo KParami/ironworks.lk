@@ -8,6 +8,7 @@ import '../rentals/rental_common.dart';
 import 'lease_screens.dart';
 import 'property_common.dart';
 import 'property_inquiries_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// Owner/agent: my property listings with status, submit / withdraw / reconfirm, occupancy and received inquiries (WH-02/03).
 class MyPropertyListingsScreen extends StatefulWidget {
@@ -106,7 +107,7 @@ class _MyPropertyListingsScreenState extends State<MyPropertyListingsScreen> {
             Text(t.prOwnerIntro),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
-            if (list != null && list.isEmpty) Text(t.prNoListings),
+            if (list != null && list.isEmpty) EmptyNote(t.prNoListings, icon: Icons.warehouse_outlined),
             for (final l in list ?? const <Map<String, dynamic>>[])
               Card(
                 key: Key('pr-m-${l['id']}'),

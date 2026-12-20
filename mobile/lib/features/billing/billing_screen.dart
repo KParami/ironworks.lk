@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import 'billing_details_screen.dart';
 import 'invoice_screen.dart';
+import '../../ui/empty_note.dart';
 
 String invoiceStatusName(AppLocalizations t, Map<String, dynamic> inv) {
   if (inv['overdue'] == true) {
@@ -87,7 +88,7 @@ class _BillingScreenState extends State<BillingScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BillingDetailsScreen(actorId: widget.actorId))),
             ),
             const Divider(),
-            if (_invoices!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(t.billingNone, key: const Key('billing-empty'))),
+            if (_invoices!.isEmpty) EmptyNote(t.billingNone, key: const Key('billing-empty'), icon: Icons.receipt_long_outlined),
             for (final inv in _invoices!)
               Card(
                 child: ListTile(

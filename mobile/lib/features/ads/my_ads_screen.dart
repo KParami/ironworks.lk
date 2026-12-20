@@ -7,6 +7,7 @@ import '../../ui/messages.dart';
 import 'ad_campaign_screen.dart';
 import 'ad_edit_screen.dart';
 import 'ads_common.dart';
+import '../../ui/empty_note.dart';
 
 /// Adverts of the selected profile (IW-071m). Business profiles: owners only (the server checks billing rights).
 class MyAdsScreen extends StatefulWidget {
@@ -81,7 +82,7 @@ class _MyAdsScreenState extends State<MyAdsScreen> {
             else
               Text(t.adsOff, key: const Key('ads-off')),
             const Divider(),
-            if (_list!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(t.adsNone, key: const Key('ads-empty'))),
+            if (_list!.isEmpty) EmptyNote(t.adsNone, key: const Key('ads-empty'), icon: Icons.campaign_outlined),
             for (final c in _list!)
               Card(
                 child: ListTile(

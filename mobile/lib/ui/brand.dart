@@ -43,13 +43,19 @@ class BrandWordmark extends StatelessWidget {
     return Semantics(
       label: 'IRONWORKS.LK',
       excludeSemantics: true,
-      child: Text.rich(
+      // Shrinks a little on narrow headers instead of being cut to "IRONWOR…" (IW-140).
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: align == TextAlign.start ? AlignmentDirectional.centerStart : Alignment.center,
+        child: Text.rich(
         TextSpan(children: [
           TextSpan(text: 'IRONWORKS', style: TextStyle(color: dark ? Colors.white : Brand.navy)),
           const TextSpan(text: '.LK', style: TextStyle(color: Brand.orange)),
         ]),
         textAlign: align,
         style: TextStyle(fontSize: size, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+        maxLines: 1,
+      ),
       ),
     );
   }

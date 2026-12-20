@@ -6,6 +6,7 @@ import '../../ui/messages.dart';
 import '../catalog/services_screen.dart';
 import 'request_common.dart';
 import 'request_detail_screen.dart';
+import '../../ui/empty_note.dart';
 
 /// The customer's requests (IW-032). New requests start from a service: Browse services → service → Post a request.
 class MyRequestsScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                     key: const Key('my-requests'),
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                     children: [
-                      if (list.isEmpty) Text(t.noRequestsYet, key: const Key('requests-empty')),
+                      if (list.isEmpty) EmptyNote(t.noRequestsYet, key: const Key('requests-empty'), icon: Icons.assignment_outlined),
                       for (final r in list)
                         Card(
                           child: ListTile(
