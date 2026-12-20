@@ -81,7 +81,15 @@ return [
         'intent_expired' => 'This upload link has expired. Start a new upload.',
         'not_ready' => 'This file is still being checked for safety and cannot be opened yet.',
     ],
+    'staff_invite' => [
+        'not_allowed' => 'A set-up link can only be made for an account that has never signed in.',
+        'invalid' => 'This set-up link is not valid any more. Ask your administrator for a new one.',
+    ],
+    'staff' => [
+        'email_taken' => 'A staff account with this email already exists or is waiting for approval.',
+    ],
     'staff_change' => [
+        'not_allowed' => 'Only a super admin can add another super admin.',
         'invalid' => 'This change request is not valid.',
         'self' => 'You cannot change your own roles. Ask another security admin.',
         'no_effect' => 'This would not change anything (the role is already in that state).',

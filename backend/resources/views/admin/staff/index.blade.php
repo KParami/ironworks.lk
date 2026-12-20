@@ -3,7 +3,8 @@
 @section('main_class', 'wide')
 @section('content')
 <div class="card">
-  <h1>{{ __('admin.nav.staff') }}</h1>
+  <div class="row-between"><h1>{{ __('admin.nav.staff') }}</h1>
+    @if (auth('staff')->user()->hasPermission(\App\Domain\Staff\Support\StaffPermission::StaffRolesPropose))<a class="btn-primary" href="{{ route('admin.staff.create') }}" id="add-staff">+ {{ __('admin.st_add_title') }}</a>@endif</div>
   <form method="get" action="{{ route('admin.staff.index') }}" class="row">
     <div><label for="q">{{ __('admin.search') }}</label><input id="q" name="q" value="{{ $q }}" maxlength="80"></div>
     <div><button class="primary" type="submit">{{ __('admin.search') }}</button></div>

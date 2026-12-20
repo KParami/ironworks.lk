@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffAdminController;
 use App\Http\Controllers\Admin\StaffAuthController;
+use App\Http\Controllers\Admin\StaffWelcomeController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Site\BusinessAdsBillingController;
@@ -55,6 +56,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
     Route::post('/login', [StaffAuthController::class, 'login'])->name('login.submit');
     Route::get('/mfa/setup', [StaffAuthController::class, 'showSetup'])->name('mfa.setup');
     Route::post('/mfa/setup', [StaffAuthController::class, 'confirmSetup'])->name('mfa.setup.submit');
+    // IW-138: one-time set-up link for staff added in the console (no sign-in yet).
+    Route::get('/welcome/{token}', [StaffWelcomeController::class, 'show'])->where('token', '[0-9a-f]{64}')->middleware('throttle:20,1')->name('welcome');
+    Route::post('/welcome/{token}', [StaffWelcomeController::class, 'store'])->where('token', '[0-9a-f]{64}')->middleware('throttle:10,1')->name('welcome.submit');
     Route::get('/mfa', [StaffAuthController::class, 'showChallenge'])->name('mfa');
     Route::post('/mfa', [StaffAuthController::class, 'challenge'])->name('mfa.submit');
 
@@ -71,6 +75,9 @@ Route::domain((string) config('ironworks.hosts.admin'))->name('admin.')->group(f
 
         // Staff & Permissions (IW-020). Every page names its permission; changes need a fresh code.
         Route::get('/staff', [StaffAdminController::class, 'index'])->middleware('staff.can:staff.view')->name('staff.index');
+        Route::get('/staff/new', [StaffAdminController::class, 'create'])->middleware('staff.can:staff.roles.propose')->name('staff.create');
+        Route::post('/staff', [StaffAdminController::class, 'store'])->middleware(['staff.can:staff.roles.propose', 'staff.step-up'])->name('staff.store');
+        Route::post('/staff/{staffId}/invite', [StaffAdminController::class, 'invite'])->whereUuid('staffId')->middleware(['staff.can:staff.roles.propose', 'staff.step-up'])->name('staff.invite');
         Route::get('/staff/{staffId}', [StaffAdminController::class, 'show'])->whereUuid('staffId')->middleware('staff.can:staff.view')->name('staff.show');
         Route::post('/staff/{staffId}/role-changes', [StaffAdminController::class, 'proposeRoleChange'])->whereUuid('staffId')
             ->middleware(['staff.can:staff.roles.propose', 'staff.step-up'])->name('staff.role-changes');

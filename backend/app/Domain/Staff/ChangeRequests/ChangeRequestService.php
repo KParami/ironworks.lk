@@ -21,7 +21,7 @@ class ChangeRequestService
 
     public function __construct(private readonly AuditLog $audit)
     {
-        foreach ([new StaffRoleChangeHandler, app(ConfigPublishHandler::class)] as $handler) {
+        foreach ([new StaffRoleChangeHandler, new StaffCreateHandler, app(ConfigPublishHandler::class)] as $handler) {
             $this->handlers[$handler->kind()] = $handler;
         }
     }
