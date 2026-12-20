@@ -87,7 +87,7 @@ jobs:
         run: flutter test test_screens --update-goldens
       - name: Keep the app design pictures
         if: steps.guard.outputs.present == 'true' && always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironworks-app-screens
           path: mobile/test_screens/out/*.png
@@ -121,7 +121,7 @@ jobs:
       # Actions → this run → Artifacts. Debug build only, no signing keys, private repository, deleted after 14 days.
       - name: Keep the debug APK for download
         if: steps.guard.outputs.present == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironworks-debug-apk
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
@@ -144,7 +144,7 @@ jobs:
             --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
       - name: Keep the client test APK for download
         if: steps.client.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironworks-client-test-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
