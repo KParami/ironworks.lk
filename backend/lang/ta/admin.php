@@ -54,6 +54,7 @@ return [
         'security_admin' => 'பாதுகாப்பு நிர்வாகி',
         'super_admin' => 'முதன்மை நிர்வாகி',
     ],
+    'language' => 'மொழி',
     'menu' => 'பட்டி',
     'navigation' => 'நிர்வாகப் பகுதிகள்',
     'search' => 'தேடு',

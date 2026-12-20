@@ -59,6 +59,11 @@
   .head-search button { border:0; background:#111; color:#fff; font:inherit; font-weight:600; font-size:.9rem; border-radius:999px; padding:0 20px; min-height:40px; cursor:pointer; }
   .head-search button:hover { background:var(--accent); }
   .head-end { display:flex; gap:8px; align-items:center; margin-left:auto; }
+  .lang-menu { position:relative; } .lang-menu summary { list-style:none; display:inline-flex; align-items:center; gap:6px; cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid var(--line); font-weight:600; font-size:.85rem; color:#111; background:#fff; }
+  .lang-menu summary::-webkit-details-marker { display:none; } .lang-menu summary .ic { width:16px; height:16px; }
+  .lang-list { position:absolute; right:0; top:calc(100% + 8px); background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 40px -18px rgba(0,0,0,.35); padding:6px; min-width:150px; z-index:60; display:flex; flex-direction:column; }
+  .lang-list a { padding:9px 12px; border-radius:10px; text-decoration:none; color:#111; font-weight:500; } .lang-list a:hover { background:var(--soft); } .lang-list a[aria-current="true"] { font-weight:700; color:var(--accent); }
+  @media (max-width: 520px) { .lang-menu summary span { display:none; } .lang-menu summary { padding:9px 10px; } }
   .langs { display:flex; gap:2px; }
   .langs a { color:#5F6368; text-decoration:none; font-weight:600; font-size:.82rem; padding:5px 8px; border-radius:999px; }
   .langs a[aria-current="true"] { color:#111; background:var(--soft); }
@@ -486,7 +491,6 @@
   .hero2::before { content:""; position:absolute; width:700px; height:700px; left:-200px; top:-300px; border-radius:50%; background:radial-gradient(circle, rgba(234,88,12,.22), transparent 65%); }
   .hero2-in { position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; padding-top:72px; padding-bottom:80px; }
   .eyebrow { display:inline-flex; gap:8px; align-items:center; font-size:.78rem; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:#FDBA8C; }
-  .eyebrow::before { content:""; width:28px; height:2px; background:var(--orange); }
   .hero2 h1 { color:#fff; font-size:3.7rem; line-height:1.03; letter-spacing:-2px; margin:18px 0 16px; }
   .hero2 .lead { color:rgba(255,255,255,.72); font-size:1.15rem; max-width:560px; margin:0; }
   .hero-search { margin-top:32px; background:#fff; border-radius:999px; padding:7px; display:grid; grid-template-columns:1.5fr 1fr auto; gap:6px; box-shadow:0 30px 60px -20px rgba(0,0,0,.6); }
@@ -528,7 +532,6 @@
   .section-head p { margin:10px 0 0; color:var(--muted); font-size:1.05rem; max-width:620px; }
   .section-head a { font-weight:600; white-space:nowrap; color:var(--accent); text-decoration:none; }
   .kicker { font-size:.78rem; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:var(--accent); margin:0 0 12px; display:flex; gap:8px; align-items:center; }
-  .kicker::before { content:""; width:20px; height:2px; background:currentColor; }
   .spec-grid { display:grid; grid-template-columns:1.3fr 1fr 1fr; grid-template-rows:240px 240px; gap:18px; }
   .spec-grid .pcard { aspect-ratio:auto; } .spec-grid .pcard.big { grid-row:1 / 3; }
   .spec-all { display:flex; flex-direction:column; justify-content:center; gap:8px; padding:26px; border-radius:20px; background:var(--soft); text-decoration:none; color:#111; position:relative; transition:background .2s; }
@@ -662,11 +665,15 @@
     </nav>
     @endif
     <div class="head-end">
-      <nav class="langs" aria-label="{{ __('site.language') }}">
-        @foreach (['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'] as $code => $short)
-          <a href="?lang={{ $code }}" lang="{{ $code }}" title="{{ ['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'][$code] }}" @if ($loc === $code) aria-current="true" @endif>{{ $short }}</a>
-        @endforeach
-      </nav>
+      {{-- IW-134: one language button; the three choices open from it. --}}
+      <details class="lang-menu" id="lang-menu">
+        <summary aria-label="{{ __('site.language') }}"><svg class="ic"><use href="#i-globe"/></svg><span>{{ ['en' => 'EN', 'si' => 'සිං', 'ta' => 'தமி'][$loc] ?? 'EN' }}</span></summary>
+        <div class="lang-list" role="list">
+          @foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $code => $name)
+            <a role="listitem" href="?lang={{ $code }}" lang="{{ $code }}" @if ($loc === $code) aria-current="true" @endif>{{ $name }}</a>
+          @endforeach
+        </div>
+      </details>
       @if ($siteUser)
         @if ($sitePortal ?? false)<a class="head-cta dark" href="{{ route('site.portal.home') }}" id="nav-portal"><svg class="ic"><use href="#i-store"/></svg><span>{{ __('site.pt_nav') }}</span></a>@endif
         <details class="menu" id="account-menu">
@@ -698,7 +705,7 @@
           <strong class="mp-h">{{ __('site.services') }}</strong>
           @foreach ($siteMega as $f)<a href="{{ route('site.providers', ['category' => $f['code']]) }}"><svg class="ic"><use href="#{{ \App\Support\SiteIcons::family($f['code']) }}"/></svg>{{ $f['title'] }}</a>@endforeach
           <hr>@foreach ($navLinks as [$name, $href, $label])<a href="{{ $href }}">{{ $label }}</a>@endforeach
-          <hr>@foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $code => $name)<a href="?lang={{ $code }}" lang="{{ $code }}">{{ $name }}</a>@endforeach</div>
+</div>
       </details>
     </div>
   </div>

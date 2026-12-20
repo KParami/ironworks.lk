@@ -33,6 +33,9 @@
   .topbar { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; justify-content:space-between; padding:0 28px; min-height:60px; position:sticky; top:0; z-index:5; }
   .topbar .crumb { font-weight:700; font-size:1rem; }
   .topbar .right { display:flex; gap:14px; align-items:center; }
+  .lang-menu { position:relative; display:inline-block; } .lang-menu summary { list-style:none; cursor:pointer; font-size:.82rem; font-weight:700; padding:6px 12px; border-radius:8px; background:var(--soft); color:var(--ink); } .lang-menu summary::-webkit-details-marker { display:none; }
+  .lang-list { position:absolute; right:0; top:calc(100% + 6px); z-index:50; background:#fff; border:1px solid var(--line); border-radius:12px; padding:6px; min-width:140px; display:flex; flex-direction:column; box-shadow:0 14px 30px -14px rgba(0,0,0,.35); } .lang-list a { padding:8px 10px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:.88rem; } .lang-list a:hover { background:var(--soft); } .lang-list a[aria-current="true"] { font-weight:700; color:var(--accent); }
+  .guest .lang-menu { margin-top:18px; }
   .langs { display:inline-flex; gap:2px; background:var(--soft); border-radius:8px; padding:3px; }
   .langs a { text-decoration:none; color:var(--ink); font-size:.8rem; font-weight:600; padding:3px 8px; border-radius:6px; }
   .who { display:flex; gap:8px; align-items:center; font-weight:600; font-size:.9rem; }
@@ -198,7 +201,7 @@
     <header class="topbar">
       <span class="crumb">@yield('title')</span>
       <span class="right">
-        <span class="langs">@foreach ($langs as $code => $short)<a href="?lang={{ $code }}" lang="{{ $code }}">{{ $short }}</a>@endforeach</span>
+        <details class="lang-menu"><summary aria-label="{{ __('admin.language') }}">{{ $langs[app()->getLocale()] ?? 'EN' }} ▾</summary><span class="lang-list">@foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $code => $name)<a href="?lang={{ $code }}" lang="{{ $code }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ $name }}</a>@endforeach</span></details>
         <span class="who"><i>{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</i>{{ $me->name }}</span>
         <form method="post" action="{{ route('admin.logout') }}" class="inline">@csrf <button class="link" type="submit">{{ __('admin.sign_out') }}</button></form>
       </span>
@@ -223,7 +226,7 @@
     @error('action')<p class="error" role="alert">{{ $message }}</p>@enderror
     @yield('content')
   </main>
-  <span class="langs">@foreach ($langs as $code => $short)<a href="?lang={{ $code }}" lang="{{ $code }}">{{ $short }}</a>@endforeach</span>
+  <details class="lang-menu"><summary aria-label="{{ __('admin.language') }}">{{ $langs[app()->getLocale()] ?? 'EN' }} ▾</summary><span class="lang-list">@foreach (['en' => 'English', 'si' => 'සිංහල', 'ta' => 'தமிழ்'] as $code => $name)<a href="?lang={{ $code }}" lang="{{ $code }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ $name }}</a>@endforeach</span></details>
 </div>
 @endauth
 <script src="/js/iw-ui.js" nonce="{{ $cspNonce ?? '' }}" defer></script>

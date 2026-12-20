@@ -42,7 +42,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-130 | Clarity pass 1 — visitor home, ad rail, account menu groups, business side menu (ADD-131) | `feature/IW-130-web-clarity` | In review | 492 backend tests passed locally |
 | IW-132 | Page sweep: phone overflow, own error pages, detail pictures, empty states, lease_terms admin route, admin phone menu (ADD-132) | `feature/IW-132-page-sweep-fixes` | Merged (#139) | 493 backend tests passed locally |
 | IW-131 | App design pictures from recorded demo data (CI artifact `ironworks-app-screens`) | `feature/IW-131-app-screens` | Merged (#138) | CI mobile |
-| IW-133 | Admin console fits phones: grid min-width, chart, two-column KPIs | `feature/IW-133-admin-phone-fit` | In review | 493 backend tests; 42 admin pages swept, 0 overflow |
+| IW-133 | Admin console fits phones: grid min-width, chart, two-column KPIs | `feature/IW-133-admin-phone-fit` | Merged (#144) | 493 backend tests; 42 admin pages swept, 0 overflow |
+| IW-134 | No line before section labels; one language button (web + admin) (ADD-133) | `feature/IW-134-tidy-headings-lang` | In review | 493 backend tests passed |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |

@@ -54,6 +54,7 @@ return [
         'security_admin' => 'ආරක්ෂක පරිපාලක',
         'super_admin' => 'ප්‍රධාන පරිපාලක',
     ],
+    'language' => 'භාෂාව',
     'menu' => 'මෙනුව',
     'navigation' => 'පරිපාලන කොටස්',
     'search' => 'සොයන්න',
