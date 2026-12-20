@@ -88,15 +88,16 @@
   .kpi.hot strong { color:var(--accent); }
   .dash { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
   .chart { display:flex; align-items:flex-end; gap:8px; height:190px; padding-top:10px; }
-  .chart .bar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; }
+  .chart .bar { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; }
   .chart .bar i { display:block; width:100%; max-width:28px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg, #F97316, #C2410C); min-height:3px; }
   .chart i.h0 { height:2%; } .chart i.h5 { height:5%; } .chart i.h10 { height:10%; } .chart i.h15 { height:15%; } .chart i.h20 { height:20%; } .chart i.h25 { height:25%; } .chart i.h30 { height:30%; } .chart i.h35 { height:35%; } .chart i.h40 { height:40%; } .chart i.h45 { height:45%; } .chart i.h50 { height:50%; } .chart i.h55 { height:55%; } .chart i.h60 { height:60%; } .chart i.h65 { height:65%; } .chart i.h70 { height:70%; } .chart i.h75 { height:75%; }
   .chart .bar b { font-size:.75rem; }
   .chart .bar small { font-size:.66rem; color:var(--muted); white-space:nowrap; }
+  .shell > * { min-width:0; } /* IW-133: wide tables scroll inside their box instead of widening the page */
   .sb-toggle, .sb-btn { display:none; }
   @media (max-width: 1000px) { .sb-btn { display:inline-flex; align-items:center; margin:10px 0 0 4px; padding:8px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.25); color:#fff; font-weight:600; font-size:.9rem; cursor:pointer; }
     .sidebar nav.side { display:none; } .sb-toggle:checked ~ nav.side { display:block; } .sidebar { padding-bottom:16px; }
-    table { display:block; overflow-x:auto; white-space:nowrap; } }
+    table { display:block; overflow-x:auto; white-space:nowrap; } .kpis { grid-template-columns:1fr 1fr; } .chart { gap:3px; } .chart .bar small { font-size:.55rem; white-space:nowrap; writing-mode:vertical-rl; transform:rotate(180deg); } .dash > * { min-width:0; } }
   @media (max-width: 1000px) { .shell { grid-template-columns:1fr; } .sidebar { position:static; height:auto; } .dash { grid-template-columns:1fr; } .content { padding:18px; } .topbar { padding:0 18px; } }
   /* Popups (public/js/iw-ui.js) */
   .iw-backdrop { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; transition:opacity .16s; }
