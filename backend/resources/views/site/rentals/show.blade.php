@@ -7,7 +7,8 @@
 <div class="detail">
 <div class="d-main">
 <article class="card d-hero">
-  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-rental"/></svg></div>
+  {{-- IW-132: a clearly labelled sample picture until sellers can upload real photos (same as the result cards). --}}
+  <div class="d-thumb d-photo" aria-hidden="true"><img src="/img/site/photos/{{ \App\Support\SiteIcons::sample('rental', 0, $i['category']['code'] ?? null) }}.jpg" alt="" width="640" height="320"><span class="sample">{{ __('site.sample_pic') }}</span></div>
   <h1 lang="{{ $i['source_locale'] }}">{{ $i['title'] }}</h1>
   <p>{{ $i['provider']['name'] }}@if ($i['provider']['verification']) · <span class="sponsored">✓ {{ __('site.checked_by_team') }}</span>@endif</p>
   <p class="muted">{{ $i['category']['title'] }} · {{ $i['district']['name'] }}@if ($i['area']) · {{ $i['area'] }}@endif @if ($i['brand'] || $i['model']) · {{ trim($i['brand'].' '.$i['model']) }}@endif</p>

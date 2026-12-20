@@ -9,7 +9,8 @@
 <div class="detail">
 <div class="d-main">
 <div class="card d-hero">
-  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-property"/></svg></div>
+  {{-- IW-132: a clearly labelled sample picture until sellers can upload real photos (same as the result cards). --}}
+  <div class="d-thumb d-photo" aria-hidden="true"><img src="/img/site/photos/{{ \App\Support\SiteIcons::sample('property', 0, $l['category']['code'] ?? null) }}.jpg" alt="" width="640" height="320"><span class="sample">{{ __('site.sample_pic') }}</span></div>
   <h1>{{ $l['title'] }}</h1>
   <p class="muted">{{ $l['number'] }} · {{ $l['category']['title'] }} · @if ($l['for_rent']){{ __('site.pr_rent') }}@endif @if ($l['for_rent'] && $l['for_lease'])·@endif @if ($l['for_lease']){{ __('site.pr_lease') }}@endif</p>
   <p>{{ $l['town'] }}, {{ $l['district']['name'] }} — <em>{{ __('site.pr_approx') }}</em></p>

@@ -6,7 +6,8 @@
 <div class="detail">
 <div class="d-main">
 <div class="card d-hero">
-  <div class="d-thumb" aria-hidden="true"><svg class="ic"><use href="#i-jobs"/></svg></div>
+  {{-- IW-132: a clearly labelled sample picture until sellers can upload real photos (same as the result cards). --}}
+  <div class="d-thumb d-photo" aria-hidden="true"><img src="/img/site/photos/{{ \App\Support\SiteIcons::sample('job', 0) }}.jpg" alt="" width="640" height="320"><span class="sample">{{ __('site.sample_pic') }}</span></div>
   <h1>{{ $v['title'] }}</h1>
   <p class="muted">{{ $v['number'] }} · {{ $v['employer']['name'] }}@if ($v['employer']['verification']) · <span class="sponsored">✓ {{ __('site.jb_verified') }}</span>@endif</p>
   <p><strong>{{ __('site.jb_no_fee') }}</strong></p>
