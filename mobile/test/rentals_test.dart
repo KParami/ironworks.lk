@@ -179,7 +179,11 @@ void main() {
     await tester.tap(find.byKey(const Key('rec-save'))); // condition is required
     await tester.pumpAndSettle();
     expect(b.calls, isNot(contains('POST /api/v1/rental-bookings/b1/handover')));
+    await tester.ensureVisible(find.byKey(const Key('rec-condition_note')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('rec-condition_note')), 'Working, minor scratches');
+    await tester.ensureVisible(find.byKey(const Key('rec-deposit_received')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('rec-deposit_received')), '10000');
     await tester.ensureVisible(find.byKey(const Key('rec-save')));
     await tester.pumpAndSettle();
