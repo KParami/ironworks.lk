@@ -172,18 +172,40 @@
    }
   },
   "/ads": {
-   "status": 422,
+   "status": 200,
    "body": {
-    "error": {
-     "code": "validation.failed",
-     "message": "Please check the highlighted fields.",
-     "request_id": "844c03a8-c435-43dc-bdab-6ab5e5733fa8",
-     "fields": {
-      "placement": [
-       "The placement field is required."
-      ]
+    "data": [
+     {
+      "campaign_id": "01a295d9-12dd-7ccc-9ef3-c050e256a9c8",
+      "sponsored": true,
+      "headline": "Welders at your doorstep",
+      "body": "Demo Nimal Welding · on-site repairs",
+      "link_url": null,
+      "image_url": "http://test/api/v1/ads/01a295d9-12dd-7ccc-9ef3-c050e256a9c8/creative",
+      "width": 1200,
+      "height": 400
+     },
+     {
+      "campaign_id": "01a295d9-140d-7bca-a46c-d67e2ad45904",
+      "sponsored": true,
+      "headline": "Custom steel gates",
+      "body": "Demo Perera Steel Works · Kiribathgoda",
+      "link_url": null,
+      "image_url": "http://test/api/v1/ads/01a295d9-140d-7bca-a46c-d67e2ad45904/creative",
+      "width": 1200,
+      "height": 400
+     },
+     {
+      "campaign_id": "01a295d9-148e-7476-bf64-29c360db6ba8",
+      "sponsored": true,
+      "headline": "Box steel, delivered",
+      "body": "Demo Kelani Hardware · all sizes",
+      "link_url": null,
+      "image_url": "http://test/api/v1/ads/01a295d9-148e-7476-bf64-29c360db6ba8/creative",
+      "width": 1200,
+      "height": 400
      }
-    }
+    ]
    }
   },
   "/billing/invoices": {
@@ -3639,6 +3661,18 @@
     "published_at": "2026-12-20T06:01:38Z",
     "expires_at": "2027-01-19T06:01:38Z"
    }
+  },
+  "/ads/01a295d9-12dd-7ccc-9ef3-c050e256a9c8/creative": {
+   "status": 200,
+   "file": "../backend/resources/demo/ads/welding-app.jpg"
+  },
+  "/ads/01a295d9-140d-7bca-a46c-d67e2ad45904/creative": {
+   "status": 200,
+   "file": "../backend/resources/demo/ads/gates-app.jpg"
+  },
+  "/ads/01a295d9-148e-7476-bf64-29c360db6ba8/creative": {
+   "status": 200,
+   "file": "../backend/resources/demo/ads/steel-app.jpg"
   }
  }
 }

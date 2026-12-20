@@ -39,9 +39,10 @@ class FakeLinks implements LinkOpener {
 
 /// Follows docs/api/openapi: /ads, /ads/{id}/creative, /ads/{id}/events, /ad-placements, /ad-campaigns….
 class AdsBackend {
-  AdsBackend({this.advertising = true});
+  AdsBackend({this.advertising = true, this.noAds = false});
 
   final bool advertising;
+  final bool noAds; // advertising on, but no approved and paid advert yet
   final List<String> calls = [];
   final List<Map<String, dynamic>> events = [];
   final Map<String, String?> eventAuth = {};
@@ -76,6 +77,8 @@ class AdsBackend {
               'actors': [{'id': 'a1', 'type': 'individual', 'status': 'active', 'available_modes': ['customer'], 'provider_status': 'none', 'roles': []}],
             }, 200);
           case 'GET /api/v1/me/invitations':
+            return jsonResponse({'data': []}, 200);
+          case 'GET /api/v1/ads' when noAds:
             return jsonResponse({'data': []}, 200);
           case 'GET /api/v1/ads':
             return jsonResponse({'data': [
@@ -178,11 +181,30 @@ void main() {
     expect(find.text('ශක්තිමත් ගේට්ටු'), findsOneWidget);
   });
 
+  testWidgets('no live advert yet: our own "Your advert here" notice, never labelled Sponsored', (tester) async {
+    await start(tester, AdsBackend(noAds: true));
+    expect(find.byKey(const Key('ad-house')), findsOneWidget);
+    expect(find.text('Your advert here'), findsOneWidget);
+    expect(find.text('Sponsored'), findsNothing);
+    expect(find.byKey(const Key('sponsored-home_banner_app')), findsNothing);
+  });
+
+  testWidgets('no live advert yet: Sinhala notice', (tester) async {
+    await start(tester, AdsBackend(noAds: true), locale: 'si');
+    expect(find.text('ඔබේ දැන්වීම මෙතන'), findsOneWidget);
+  });
+
+  testWidgets('no live advert yet: Tamil notice', (tester) async {
+    await start(tester, AdsBackend(noAds: true), locale: 'ta');
+    expect(find.text('உங்கள் விளம்பரம் இங்கே'), findsOneWidget);
+  });
+
   testWidgets('advertising switched off: no adverts fetched and no advertise link', (tester) async {
     final backend = AdsBackend(advertising: false);
     await start(tester, backend);
     expect(backend.calls.where((c) => c.startsWith('GET /api/v1/ads')), isEmpty);
     expect(find.byKey(const Key('sponsored-home_banner_app')), findsNothing);
+    expect(find.byKey(const Key('ad-house')), findsNothing); // switched off means no notice either
     expect(find.byKey(const Key('advertise-link')), findsNothing);
   });
 

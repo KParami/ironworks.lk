@@ -69,6 +69,7 @@
     @else
       <form method="get" action="{{ route('site.materials.compare') }}" id="compare" data-compare>
         <div class="mt-bar"><strong>{{ __('site.mt_count', ['n' => $total]) }}</strong><span class="muted">{{ __('site.mc_help') }}</span></div>
+        @include('site.partials.ad-slot', ['slotPhoto' => 'steel'])
         <div class="mt-grid">
         @foreach ($items as $p)
           @php

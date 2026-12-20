@@ -171,7 +171,7 @@ class ProviderHome extends StatelessWidget {
           )),
         // Sections published from the admin console for Provider Mode (IW-027).
         pad(HomeSectionsView(sections: state.config.homeProvider, onAction: onAction)),
-        pad(const SponsoredBanner(placement: 'home_banner_app', mode: 'provider')),
+        pad(SponsoredBanner(placement: 'home_banner_app', mode: 'provider', onAdvertise: () => open((id) => MyAdsScreen(actorId: id)))),
         SectionTitle(t.homeProviderWork),
         pad(TileGrid(children: work)),
         pad(MenuGroup(title: t.homeProviderSell, children: sell)),
