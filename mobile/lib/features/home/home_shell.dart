@@ -42,6 +42,7 @@ import 'mode_switch.dart';
 import 'home_sections_view.dart';
 import 'provider_home.dart';
 import '../safety/safety_menu.dart';
+import 'home_summary.dart';
 
 /// Signed-in shell with the one bottom bar used in every mode (ADD-05, UX5-02):
 /// Home · Search · Post · Activity · Messages. Unbuilt tabs say so plainly.
@@ -83,6 +84,8 @@ class _HomeShellState extends State<HomeShell> {
       case 'find_providers':
       case 'find_jobs':
         setState(() => _index = 1);
+      case 'messages':
+        setState(() => _index = 4);
       case 'post_job':
         setState(() => _index = 2);
       case 'my_requests':
@@ -359,6 +362,8 @@ class _HomeTab extends StatelessWidget {
             child: Padding(padding: const EdgeInsets.all(12), child: Text(t.accountSuspendedBanner)),
           )),
         pad(const _AnnouncementCard()),
+        // Your activity at a glance (IW-148): only what is still going on; hidden when nothing is.
+        HomeSummary(onMessages: () => onAction('messages')),
         // Open invitations first: they need an answer.
         pad(const _InvitationsCard()),
         // Sections published from the admin console for Customer Mode (IW-027).

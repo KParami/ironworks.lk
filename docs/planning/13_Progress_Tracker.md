@@ -56,7 +56,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-144 | Demo APK for clients: offline demo backend, 7 demo people, CI artifact (ADD-143) | `feature/IW-143-simple-home` (same PR as IW-143) | Merged (#154) | Flutter checked by CI only |
 | IW-145 | App lists: one ShopCard, filters side by side (ADD-144) | `feature/IW-145-app-lists` | Merged (#155) | Flutter checked by CI only |
 | IW-146 | Browser demo on GitHub Pages (iPhone), web build check (ADD-145) | `feature/IW-146-web-demo` | Merged (#156) | Needs owner to switch on GitHub Pages |
-| IW-147 | Home first; My account page (app) and sign-in lands on Home (web) (ADD-146) | `feature/IW-147-my-account` | In review | 499 backend tests passed; Flutter by CI only |
+| IW-147 | Home first; My account page (app) and sign-in lands on Home (web) (ADD-146) | `feature/IW-147-my-account` | Merged (#157) | 499 backend tests passed; Flutter by CI only |
+| IW-148 | Home "Your activity" summary (GET /me/summary) + picture icons (ADD-147) | `feature/IW-148-home-summary` | In review | Backend tests run; Flutter by CI only |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |

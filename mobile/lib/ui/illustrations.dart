@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'app_icon.dart';
 
 /// Category icon (IW-110f): one clean line icon per kind of work, in the colour of its tile — no cartoons.
 /// Every icon matches what it stands for (a fence for gates, a roof for roofing), never a random symbol.
@@ -257,7 +258,9 @@ class CategoryTile extends StatelessWidget {
                   color: background ?? (dark ? Theme.of(context).colorScheme.surfaceContainerHigh : Brand.soft),
                   borderRadius: BorderRadius.circular(size * 0.28),
                 ),
-                child: Illustration(art, size: size * 0.56, color: dark ? Colors.white : iconColor(art), filled: true),
+                child: AppIcon.forArt[art] != null
+                    ? AppIcon(AppIcon.forArt[art]!, size: size * 0.62)
+                    : Illustration(art, size: size * 0.56, color: dark ? Colors.white : iconColor(art), filled: true),
               ),
               const SizedBox(height: 7),
               Text(

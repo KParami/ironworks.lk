@@ -78,6 +78,9 @@ class DemoBackend {
     if (_details.containsKey(path)) {
       return _json(_details[path]!, 200);
     }
+    if (path == '/me/summary') {
+      return _json({'data': _summary(fx)}, 200);
+    }
     final price = RegExp(r'^/rentals/([^/]+)/price$').firstMatch(path);
     if (price != null) {
       return _rentalPrice(fx, price.group(1)!, query);
@@ -114,6 +117,32 @@ class DemoBackend {
       body['data'] = list;
     }
     return _json(body as Object, hit['status'] as int);
+  }
+
+  /// Home "Your activity" numbers worked out from the lists, including what was done in this session (IW-148).
+  Map<String, int> _summary(Map<String, dynamic> fx) {
+    const done = {'completed', 'closed', 'cancelled', 'declined', 'expired', 'rejected', 'withdrawn', 'returned', 'ended', 'awarded', 'accepted'};
+    List<Map<String, dynamic>> items(String list) {
+      final data = ((fx[list] as Map<String, dynamic>?)?['body'] as Map<String, dynamic>?)?['data'];
+      final all = <Map<String, dynamic>>[...?_added[list], if (data is List) ...data.whereType<Map<String, dynamic>>()];
+      return [
+        for (final i in all) {...i, if (i['id'] is String && _changedFor(i['id'] as String)?['status'] != null) 'status': _changedFor(i['id'] as String)!['status']},
+      ];
+    }
+
+    int active(String list) => items(list).where((i) => !done.contains(i['status'])).length;
+    final open = items('/requests/mine').where((i) => i['status'] == 'open').toList();
+    final unread = ((fx['/notifications'] as Map<String, dynamic>?)?['body'] as Map<String, dynamic>?)?['unread'];
+    return {
+      'requests_open': open.length,
+      'quotes_waiting': open.fold<int>(0, (n, i) => n + ((i['quote_count'] as num?)?.toInt() ?? 0)),
+      'orders_active': active('/material-orders'),
+      'bookings_active': active('/rental-bookings'),
+      'inquiries_open': items('/me/property-inquiries').where((i) => const {'open', 'answered', 'details_requested'}.contains(i['status'])).length,
+      'labour_open': items('/labour-requests').where((i) => i['status'] == 'open').length,
+      'applications_active': active('/me/job-applications'),
+      'unread': unread is num ? unread.toInt() : 0,
+    };
   }
 
   Map<String, dynamic>? _changedFor(String id) {

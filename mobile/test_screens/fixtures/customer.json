@@ -3538,6 +3538,21 @@
   "/ads/01a295d9-148e-7476-bf64-29c360db6ba8/creative": {
    "status": 200,
    "file": "../backend/resources/demo/ads/steel-app.jpg"
+  },
+  "/me/summary": {
+   "status": 200,
+   "body": {
+    "data": {
+     "requests_open": 2,
+     "quotes_waiting": 0,
+     "orders_active": 0,
+     "bookings_active": 0,
+     "inquiries_open": 0,
+     "labour_open": 0,
+     "applications_active": 0,
+     "unread": 0
+    }
+   }
   }
  }
 }
