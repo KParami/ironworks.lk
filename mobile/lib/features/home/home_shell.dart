@@ -134,16 +134,13 @@ class _HomeShellState extends State<HomeShell> {
               : MyRequestsScreen(key: const Key('tab-requests'), actorId: actorId),
       actorId == null ? const _ComingSoon() : NotificationsScreen(key: Key('tab-inbox-$actorId'), actorId: actorId, embedded: true),
     ];
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      // Black top bar with the wordmark in customer mode, like the website (IW-110f); provider mode keeps its own colour.
+      // Light, calm top bar in both modes (IW-143): wordmark, bell and the Customer/Business switch.
       appBar: AppBar(
-        title: provider ? Text(t.appTitle) : const BrandWordmark(size: 22, onDark: true, align: TextAlign.start),
-        backgroundColor: provider ? scheme.tertiaryContainer : (Theme.of(context).brightness == Brightness.dark ? null : Brand.ink),
-        foregroundColor: provider ? null : Colors.white,
+        title: const BrandWordmark(size: 22, align: TextAlign.start),
         surfaceTintColor: Colors.transparent,
         actions: [
-          if (!provider && actorId != null)
+          if (actorId != null)
             IconButton(key: const Key('home-bell'), tooltip: t.navMessages, icon: const Icon(Icons.notifications_none_rounded), onPressed: () => setState(() => _index = 4)),
           const ModeSwitchButton(),
         ],
@@ -178,7 +175,6 @@ class _HomeTab extends StatelessWidget {
     final suspended = me['status'] == 'suspended';
     final actors = (me['actors'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
 
-    final dark = Theme.of(context).brightness == Brightness.dark;
     bool on(String module, String mode) => state.config.moduleOn(module, mode, fallback: false);
     void open(Widget Function(String actorId) page) {
       final id = (state.currentActor ?? state.actors.firstOrNull)?['id'] as String?;
@@ -281,22 +277,18 @@ class _HomeTab extends StatelessWidget {
       key: const Key('customer-home'),
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        // Black header joined to the top bar (IW-110f): greeting and the search, like the website hero.
-        Container(
+        // Greeting and one big search box on white (IW-143, "PickMe වගේ සරල").
+        Padding(
           key: const Key('home-hero'),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-          decoration: BoxDecoration(
-            color: dark ? Theme.of(context).colorScheme.surface : Brand.ink,
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(name == null || name.isEmpty ? t.welcome : t.welcomeName(name),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(t.homeTagline, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xB3FFFFFF))),
-              const SizedBox(height: 16),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+              const SizedBox(height: 2),
+              Text(t.homeTagline, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 14),
               _SearchPill(key: const Key('home-search'), label: t.servicesSearch, onTap: openServices),
             ],
           ),
@@ -713,7 +705,7 @@ class _SearchPill extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: Theme.of(context).brightness == Brightness.dark ? scheme.surfaceContainerHighest : Colors.white,
+        color: Theme.of(context).brightness == Brightness.dark ? scheme.surfaceContainerHighest : Brand.soft,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: InkWell(
           onTap: onTap,

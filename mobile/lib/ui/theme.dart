@@ -65,7 +65,8 @@ class AppTheme {
     final field = dark ? scheme.surfaceContainerHighest : Brand.soft;
     final rounded14 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     BoxFieldBorder box(Color c, [double w = 1]) => BoxFieldBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: scheme.brightness);
+    // Inter, the website's font (IW-143): same look on the app and the website.
+    final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: scheme.brightness, fontFamily: 'Inter');
     final text = base.textTheme.copyWith(
       headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
       titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),

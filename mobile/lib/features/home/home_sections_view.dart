@@ -28,6 +28,21 @@ class HomeSectionsView extends StatelessWidget {
         _ => action,
       };
 
+  static IconData actionIcon(String action) => switch (action) {
+        'post_job' => Icons.add_task_rounded,
+        'find_providers' => Icons.storefront_rounded,
+        'find_jobs' => Icons.work_outline_rounded,
+        'become_provider' => Icons.handshake_outlined,
+        'my_requests' => Icons.assignment_outlined,
+        'my_quotes' => Icons.request_quote_outlined,
+        'my_projects' => Icons.construction_rounded,
+        'verification' => Icons.verified_outlined,
+        'support' => Icons.support_agent_rounded,
+        'create_business' => Icons.add_business_outlined,
+        'switch_mode' => Icons.swap_horiz_rounded,
+        _ => Icons.arrow_forward_rounded,
+      };
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -58,10 +73,16 @@ class HomeSectionsView extends StatelessWidget {
             children: [
               if (title.isNotEmpty) Text(title, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final a in s.actions)
-                  FilledButton.tonal(key: Key('action-$a'), onPressed: () => onAction(a), child: Text(actionLabel(t, a))),
-              ]),
+              // Same-size action cards in a row (IW-143), not loose buttons of different widths.
+              LayoutBuilder(builder: (context, box) {
+                final perRow = s.actions.length <= 4 ? s.actions.length.clamp(1, 4) : 4;
+                const gap = 10.0;
+                final w = (box.maxWidth - gap * (perRow - 1)) / perRow;
+                return Wrap(spacing: gap, runSpacing: gap, children: [
+                  for (final a in s.actions)
+                    SizedBox(width: w, child: _ActionCard(key: Key('action-$a'), icon: actionIcon(a), label: actionLabel(t, a), onTap: () => onAction(a))),
+                ]);
+              }),
             ],
           ),
         );
@@ -100,3 +121,51 @@ class HomeSectionsView extends StatelessWidget {
     }
   }
 }
+
+/// One quick action: icon in a soft circle, short label under it, all cards the same size (IW-143).
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: dark ? theme.colorScheme.surfaceContainerHigh : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: theme.colorScheme.outlineVariant)),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 14, 6, 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(color: dark ? theme.colorScheme.surface : const Color(0xFFFFF1E8), shape: BoxShape.circle),
+                child: Icon(icon, size: 22, color: dark ? theme.colorScheme.secondary : const Color(0xFFC2410C)),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 34,
+                child: Center(
+                  child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                      style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.2)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
