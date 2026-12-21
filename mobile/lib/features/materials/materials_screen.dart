@@ -9,6 +9,7 @@ import 'material_common.dart';
 import 'material_compare_screen.dart';
 import 'material_product_screen.dart';
 import 'material_rfq_screens.dart';
+import '../../ui/shop_card.dart';
 
 /// Browse building materials (IW-093m): category, district, words, in stock only.
 class MaterialsScreen extends StatefulWidget {
@@ -104,7 +105,8 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             TextField(key: const Key('mat-q'), decoration: InputDecoration(labelText: t.searchWord, prefixIcon: const Icon(Icons.search)), onChanged: (v) => _q = v, onSubmitted: (_) => _load()),
-            DropdownButtonFormField<String?>(
+            FilterPair(
+              first: DropdownButtonFormField<String?>(
               key: const Key('mat-cat'),
               initialValue: _cat,
               isExpanded: true,
@@ -115,7 +117,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                 _load();
               },
             ),
-            DropdownButtonFormField<String?>(
+              second: DropdownButtonFormField<String?>(
               key: const Key('mat-district'),
               initialValue: _district,
               isExpanded: true,
@@ -125,6 +127,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                 setState(() => _district = v);
                 _load();
               },
+            ),
             ),
             SwitchListTile(
               key: const Key('mat-instock'),

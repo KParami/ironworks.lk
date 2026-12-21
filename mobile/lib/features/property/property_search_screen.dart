@@ -11,6 +11,7 @@ import 'property_detail_screen.dart';
 import 'property_inquiries_screen.dart';
 import 'property_saved_screens.dart';
 import '../../ui/empty_note.dart';
+import '../../ui/shop_card.dart';
 
 /// Find warehouses, factories and yards to rent or lease (WH-04). Approximate location only.
 class PropertySearchScreen extends StatefulWidget {
@@ -167,7 +168,8 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(t.prIntro),
-            DropdownButtonFormField<String>(
+            FilterPair(
+              first: DropdownButtonFormField<String>(
               key: const Key('pr-f-district'),
               initialValue: _district,
               isExpanded: true,
@@ -178,7 +180,7 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
                 _load();
               },
             ),
-            DropdownButtonFormField<String>(
+              second: DropdownButtonFormField<String>(
               key: const Key('pr-f-type'),
               initialValue: _type,
               isExpanded: true,
@@ -188,6 +190,7 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
                 setState(() => _type = v ?? '');
                 _load();
               },
+            ),
             ),
             Wrap(spacing: 8, children: [
               for (final p in const ['', 'rent', 'lease'])
@@ -224,35 +227,31 @@ class _PropertySearchScreenState extends State<PropertySearchScreen> {
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
             if (list != null && list.isEmpty) EmptyNote(t.prNone, icon: Icons.warehouse_outlined),
             for (final l in list ?? const <Map<String, dynamic>>[])
-              Card(
-                child: ListTile(
-                  key: Key('pr-l-${l['id']}'),
-                  leading: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Checkbox(
-                      key: Key('pr-cmp-${l['id']}'),
-                      value: _compare.contains(l['id']),
-                      onChanged: (on) => setState(() {
-                        if (on == true && _compare.length < 4) {
-                          _compare.add(l['id'] as String);
-                        } else {
-                          _compare.remove(l['id']);
-                        }
-                      }),
-                    ),
-                    SamplePhoto(samplePhotoFor('property', (list ?? const []).indexOf(l)), size: 48),
-                  ]),
-                  title: Text(l['title'] as String? ?? ''),
-                  subtitle: Text('${(l['category'] as Map?)?['title'] ?? ''} · ${purposeLine(t, l)}\n'
-                      '${l['town']}, ${(l['district'] as Map?)?['name'] ?? ''} · ${areaLine(l)} · ${priceLine(t, l)}'),
-                  isThreeLine: true,
-                  trailing: (l['owner'] as Map?)?['verification'] != null ? Tooltip(message: t.prVerified, child: const Icon(Icons.verified_outlined)) : null,
-                  onTap: () async {
-                    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PropertyDetailScreen(actorId: widget.actorId, listingId: l['id'] as String)));
-                    if (_favoritesOnly) {
-                      await _load();
+              ShopCard(
+                key: Key('pr-l-${l['id']}'),
+                leading: Checkbox(
+                  key: Key('pr-cmp-${l['id']}'),
+                  value: _compare.contains(l['id']),
+                  onChanged: (on) => setState(() {
+                    if (on == true && _compare.length < 4) {
+                      _compare.add(l['id'] as String);
+                    } else {
+                      _compare.remove(l['id']);
                     }
-                  },
+                  }),
                 ),
+                photo: samplePhotoFor('property', (list ?? const []).indexOf(l)),
+                title: l['title'] as String? ?? '',
+                price: priceLine(t, l),
+                meta: ['${l['town']}, ${(l['district'] as Map?)?['name'] ?? ''}', areaLine(l), purposeLine(t, l)],
+                verified: (l['owner'] as Map?)?['verification'] != null,
+                verifiedLabel: t.prVerified,
+                onTap: () async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PropertyDetailScreen(actorId: widget.actorId, listingId: l['id'] as String)));
+                  if (_favoritesOnly) {
+                    await _load();
+                  }
+                },
               ),
           ],
         ),

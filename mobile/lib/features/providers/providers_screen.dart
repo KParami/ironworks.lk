@@ -8,6 +8,7 @@ import '../requests/new_request_screen.dart';
 import 'price_text.dart';
 import 'provider_screen.dart';
 import '../../ui/empty_note.dart';
+import '../../ui/shop_card.dart';
 
 /// Providers for one service (IW-031): public fields only, in the reader's language.
 class ProvidersScreen extends StatefulWidget {
@@ -74,20 +75,18 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             for (final p in _items!)
-              Card(
-                child: ListTile(
-                  key: Key('provider-${p['id']}'),
-                  leading: SamplePhoto(samplePhotoFor('provider', _items!.indexOf(p), widget.category)),
-                  title: Text(p['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text([
-                    if (p['verification'] != null) '✓ ${t.checkedByTeam}',
-                    (p['districts'] as List<dynamic>? ?? const []).map((d) => (d as Map)['name']).take(3).join(', '),
-                    for (final s in (p['services'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>().where((s) => s['category'] == widget.category))
-                      priceText(t, s),
-                  ].where((x) => x.isNotEmpty).join('\n')),
-                  isThreeLine: true,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProviderScreen(providerId: p['id'] as String))),
-                ),
+              ShopCard(
+                key: Key('provider-${p['id']}'),
+                photo: samplePhotoFor('provider', _items!.indexOf(p), widget.category),
+                title: p['name'] as String? ?? '',
+                price: (p['services'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>().where((s) => s['category'] == widget.category).map((s) => priceText(t, s)).firstOrNull,
+                meta: [
+                  if (p['verification'] != null) t.checkedByTeam,
+                  (p['districts'] as List<dynamic>? ?? const []).map((d) => (d as Map)['name']).take(3).join(', '),
+                ],
+                verified: p['verification'] != null,
+                verifiedLabel: t.checkedByTeam,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProviderScreen(providerId: p['id'] as String))),
               ),
           ],
         ),
