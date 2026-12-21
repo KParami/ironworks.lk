@@ -248,17 +248,17 @@ class CategoryTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // App-icon look (IW-110g): coloured rounded square, white filled icon — like phone app icons.
+              // Calm, uniform tiles (IW-143, owner: "PickMe වගේ සරල"): every tile the same soft square, the icon
+              // in its own colour. No more rainbow of coloured squares.
               Container(
                 width: size,
                 height: size,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: appGradient(names.contains(art) ? art : 'more')),
-                  borderRadius: BorderRadius.circular(size * 0.3),
-                  boxShadow: dark ? null : [BoxShadow(color: iconColor(art).withAlpha(72), blurRadius: 12, offset: const Offset(0, 5))],
+                  color: background ?? (dark ? Theme.of(context).colorScheme.surfaceContainerHigh : Brand.soft),
+                  borderRadius: BorderRadius.circular(size * 0.28),
                 ),
-                child: Illustration(art, size: size * 0.62, color: Colors.white, filled: true),
+                child: Illustration(art, size: size * 0.56, color: dark ? Colors.white : iconColor(art), filled: true),
               ),
               const SizedBox(height: 7),
               Text(

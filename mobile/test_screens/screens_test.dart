@@ -72,6 +72,12 @@ String? _firstId(Map<String, dynamic> fx, String path) {
 }
 
 Future<void> _loadFonts() async {
+  // The app's own font (IW-143), from the app's assets.
+  final inter = FontLoader('Inter');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    inter.addFont(rootBundle.load('assets/fonts/Inter-$w.otf'));
+  }
+  await inter.load();
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final dir = Directory('$root/bin/cache/artifacts/material_fonts');
   if (!dir.existsSync()) {
