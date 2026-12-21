@@ -97,7 +97,7 @@ void main() {
   testWidgets('create a business: sends an Idempotency-Key and shows the new business profile', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await bringIntoView(tester, const Key('create-business-button'));
+    await bringIntoAccountView(tester, const Key('create-business-button'));
     await tester.tap(find.byKey(const Key('create-business-button')));
     await tester.pumpAndSettle();
 
@@ -118,7 +118,7 @@ void main() {
   testWidgets('offer my services adds the provider role as waiting for verification', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await bringIntoView(tester, const Key('become-provider-a1'));
+    await bringIntoAccountView(tester, const Key('become-provider-a1'));
     await tester.tap(find.byKey(const Key('become-provider-a1')));
     await tester.pumpAndSettle();
 

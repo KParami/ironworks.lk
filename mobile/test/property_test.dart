@@ -187,7 +187,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final b = await start(tester, listingStatus: 'none');
-    await bringIntoView(tester, const Key('list-property-link'));
+    await bringIntoAccountView(tester, const Key('list-property-link'));
     await tester.tap(find.byKey(const Key('list-property-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pr-new')));

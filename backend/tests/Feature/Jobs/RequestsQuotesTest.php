@@ -186,7 +186,7 @@ class RequestsQuotesTest extends TestCase
         $p = $this->provider('+94700001001', 'Perera Steel');
         $site = 'http://localhost';
         $this->post($site.'/sign-in', ['phone' => '+94700001002']);
-        $this->post($site.'/sign-in/code', ['code' => '246810'])->assertRedirect($site.'/account');
+        $this->post($site.'/sign-in/code', ['code' => '246810'])->assertRedirect(route('site.home')); // IW-147: Home first
         $this->get($site.'/my-requests/new?lang=si')->assertOk()->assertSee(__('site.privacy_note', [], 'si'));
         $this->post($site.'/my-requests', ['category' => 'C.12', 'title' => 'Gate', 'description' => 'short', 'district' => 'LK-12', 'timing' => 'flexible'])->assertSessionHasErrors(['title', 'description']);
         $this->post($site.'/my-requests', ['category' => 'C.12', 'title' => 'Sliding gate please', 'description' => 'Need a sliding gate, about 12 feet wide, black.',

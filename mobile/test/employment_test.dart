@@ -166,7 +166,7 @@ void main() {
 
   testWidgets('employer creates a vacancy, publishes only after the no-fee confirmation and shortlists', (tester) async {
     final b = await start(tester);
-    await bringIntoView(tester, const Key('post-jobs-link'));
+    await bringIntoAccountView(tester, const Key('post-jobs-link'));
     await tester.tap(find.byKey(const Key('post-jobs-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('jv-new')));

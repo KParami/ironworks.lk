@@ -95,7 +95,7 @@ void main() {
     final b = await start(tester, pending: false);
     expect(find.byKey(const Key('policies-screen')), findsNothing);
 
-    await bringIntoView(tester, const Key('help-faq-link'));
+    await bringIntoAccountView(tester, const Key('help-faq-link'));
     await tester.tap(find.byKey(const Key('help-faq-link')));
     await tester.pumpAndSettle();
     expect(b.calls, contains('GET /api/v1/help?audience=customer'));

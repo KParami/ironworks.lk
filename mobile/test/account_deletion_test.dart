@@ -67,7 +67,7 @@ void main() {
   testWidgets('delete my account: confirm, request is sent once with a key, app returns to sign-in', (tester) async {
     final backend = DeletionBackend();
     final state = await start(tester, backend);
-    await bringIntoView(tester, const Key('delete-account'));
+    await bringIntoAccountView(tester, const Key('delete-account'));
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
   testWidgets('cancelling the dialog sends nothing', (tester) async {
     final backend = DeletionBackend();
     await start(tester, backend);
-    await bringIntoView(tester, const Key('delete-account'));
+    await bringIntoAccountView(tester, const Key('delete-account'));
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
@@ -94,7 +94,10 @@ void main() {
     final backend = DeletionBackend()..status = 'deletion_pending';
     await start(tester, backend);
     expect(find.byKey(const Key('deletion-pending')), findsOneWidget);
+    await openAccount(tester);
     expect(find.byKey(const Key('delete-account')), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cancel-deletion')));
     await tester.pumpAndSettle();
     expect(backend.calls, contains('DELETE /api/v1/me/deletion'));

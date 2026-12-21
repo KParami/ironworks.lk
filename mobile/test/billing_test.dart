@@ -112,7 +112,7 @@ Future<void> openInvoice(WidgetTester tester, BillingBackend backend) async {
   final state = await AppState.create(tokens: tokens, api: ApiClient(baseUrl: 'http://test/api/v1', tokens: tokens, httpClient: backend.client()), picker: FakePicker());
   await tester.pumpWidget(IronworksApp(state: state));
   await tester.pumpAndSettle();
-  await bringIntoView(tester, const Key('billing-link'));
+  await bringIntoAccountView(tester, const Key('billing-link'));
   await tester.tap(find.byKey(const Key('billing-link')));
   await tester.pumpAndSettle();
   expect(find.text('IW-2026-000001'), findsOneWidget);

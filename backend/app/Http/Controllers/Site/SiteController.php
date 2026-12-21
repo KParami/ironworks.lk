@@ -99,7 +99,7 @@ class SiteController extends Controller
     public function signIn(Request $request): View|RedirectResponse
     {
         if ($this->current($request) !== null) {
-            return redirect()->route('site.account');
+            return redirect()->route('site.home');
         }
 
         return view('site.sign-in');
@@ -150,7 +150,8 @@ class SiteController extends Controller
             $request->session()->put(PublicSite::LOCALE_KEY, $res['user']->preferred_locale);
         }
 
-        return redirect()->intended(route('site.account'));
+        // Home first (IW-147): the marketplace, not the account menus. My account is in the top-right menu.
+        return redirect()->intended(route('site.home'));
     }
 
     public function account(Request $request, ActorAccess $access): View

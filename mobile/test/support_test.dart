@@ -132,7 +132,7 @@ Future<void> openSupport(WidgetTester tester, SupportBackend backend) async {
   );
   await tester.pumpWidget(IronworksApp(state: state));
   await tester.pumpAndSettle();
-  await bringIntoView(tester, const Key('help-support-link'));
+  await bringIntoAccountView(tester, const Key('help-support-link'));
   await tester.tap(find.byKey(const Key('help-support-link')));
   await tester.pumpAndSettle();
 }

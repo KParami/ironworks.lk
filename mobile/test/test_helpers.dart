@@ -17,3 +17,17 @@ Future<void> bringIntoView(WidgetTester tester, Key key) async {
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
 }
+
+/// Opens "My account" from the Home top bar (IW-147), unless it is already open.
+Future<void> openAccount(WidgetTester tester) async {
+  if (find.byKey(const Key('account-page')).evaluate().isEmpty) {
+    await tester.tap(find.byKey(const Key('account-button')));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Opens "My account" and brings the row with [key] into view there.
+Future<void> bringIntoAccountView(WidgetTester tester, Key key) async {
+  await openAccount(tester);
+  await bringIntoView(tester, key);
+}

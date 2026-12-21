@@ -135,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await bringIntoView(tester, const Key('blocked-accounts-link'));
+    await bringIntoAccountView(tester, const Key('blocked-accounts-link'));
     await tester.tap(find.byKey(const Key('blocked-accounts-link')));
     await tester.pumpAndSettle();
     expect(find.text('Perera Engineering'), findsOneWidget);
@@ -147,7 +147,11 @@ void main() {
 
   testWidgets('no report or block controls while the safety module is off', (tester) async {
     await start(tester, safetyOn: false);
+    await openAccount(tester);
+    expect(find.byKey(const Key('account-page')), findsOneWidget);
     expect(find.byKey(const Key('blocked-accounts-link')), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await openVacancy(tester);
     expect(find.byKey(const Key('sf-menu')), findsNothing);
   });
