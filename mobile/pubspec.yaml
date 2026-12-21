@@ -32,6 +32,7 @@ flutter:
   # Sample photos (IW-110f): placeholders cut from the owner's sample screens — confirm rights or replace before launch (ADD-118).
   assets:
     - assets/photos/
+    - assets/icons/
   # Inter, the website's font (OFL licence in assets/fonts/LICENSE-Inter.txt), cut to Latin letters to keep the app
   # small. Sinhala and Tamil fall back to the phone's own fonts (Noto on Android). IW-143.
   fonts:

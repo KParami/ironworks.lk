@@ -82,6 +82,15 @@ void main() {
     expect(_body(await _send(c, 'GET', '/requests/$id'))['status'], 'cancelled');
   });
 
+  test('Home activity numbers follow what was done in the session', () async {
+    final c = DemoBackend(_tiny(), latency: Duration.zero).client();
+    expect(_body(await _send(c, 'GET', '/me/summary'))['data']['requests_open'], 1);
+    final created = _body(await _send(c, 'POST', '/requests', {'title': 'New gate'}));
+    expect(_body(await _send(c, 'GET', '/me/summary'))['data']['requests_open'], 2);
+    await _send(c, 'POST', '/requests/${created['id']}/cancel');
+    expect(_body(await _send(c, 'GET', '/me/summary'))['data']['requests_open'], 1);
+  });
+
   test('search words filter a list; unknown pages say not available', () async {
     final c = DemoBackend(_tiny(), latency: Duration.zero).client();
     final found = _body(await _send(c, 'GET', '/materials?q=cement&locale=en'))['data'] as List;
@@ -125,5 +134,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('customer-home')), findsOneWidget);
     expect(find.textContaining('Demo customer'), findsWidgets);
+    // Your activity: the demo customer has open jobs and orders going on.
+    expect(find.byKey(const Key('home-summary')), findsOneWidget);
+    expect(find.byKey(const Key('sum-requests')), findsOneWidget);
+    expect(find.byKey(const Key('sum-orders')), findsOneWidget);
   });
 }

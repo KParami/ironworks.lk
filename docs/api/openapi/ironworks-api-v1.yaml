@@ -4779,6 +4779,37 @@ paths:
               schema: {type: object}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /me/summary:
+    get:
+      tags: [Me]
+      operationId: mySummary
+      description: "Home 'at a glance' numbers for the acting profile as a customer (IW-148): open requests, quotes waiting on them, orders, rental bookings, warehouse questions, labour requests and job applications still going on, unread notifications. Counts only, of the acting profile's own records."
+      parameters:
+        - $ref: '#/components/parameters/ActorHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [requests_open, quotes_waiting, orders_active, bookings_active, inquiries_open, labour_open, applications_active, unread]
+                    properties:
+                      requests_open: {type: integer, minimum: 0}
+                      quotes_waiting: {type: integer, minimum: 0}
+                      orders_active: {type: integer, minimum: 0}
+                      bookings_active: {type: integer, minimum: 0}
+                      inquiries_open: {type: integer, minimum: 0}
+                      labour_open: {type: integer, minimum: 0}
+                      applications_active: {type: integer, minimum: 0}
+                      unread: {type: integer, minimum: 0}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /me/blocks:
     get:
       tags: [Safety]

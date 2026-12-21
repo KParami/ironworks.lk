@@ -1,0 +1,3 @@
+Icons in this folder are pictures of Noto Color Emoji characters (https://github.com/googlefonts/noto-emoji),
+Copyright 2013-2017 Google Inc., licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Rendered to PNG for IRONWORKS.LK category and summary icons (IW-148).

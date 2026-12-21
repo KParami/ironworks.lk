@@ -80,6 +80,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
     Route::get('/me', [MeController::class, 'show'])->name('api.v1.me.show');
     Route::patch('/me', [MeController::class, 'update'])->name('api.v1.me.update');
+    Route::get('/me/summary', [MeController::class, 'summary'])->middleware('actor:allow-suspended')->name('api.v1.me.summary');
     Route::get('/me/sessions', [MeController::class, 'sessions'])->name('api.v1.me.sessions');
     Route::put('/me/email', [MeController::class, 'email'])->middleware('throttle:5,60')->name('api.v1.me.email');
     Route::patch('/me/notification-channels', [MeController::class, 'channels'])->middleware('throttle:30,60')->name('api.v1.me.channels');

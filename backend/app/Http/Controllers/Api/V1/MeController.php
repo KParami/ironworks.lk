@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Identity\Models\AuthSession;
 use App\Domain\Identity\Models\Device;
 use App\Domain\Identity\Services\AccountService;
+use App\Domain\Identity\Services\ActivitySummaryService;
 use App\Domain\Identity\Services\TokenService;
 use App\Domain\Notifications\Services\ContactService;
 use App\Domain\Privacy\Services\AccountDeletionService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MeResource;
+use App\Support\ActorContext;
 use App\Support\Api\DomainException;
 use App\Support\Security\Secrets;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +25,15 @@ class MeController extends Controller
     public function show(Request $request): MeResource
     {
         return new MeResource($request->user());
+    }
+
+    /** Home "at a glance" numbers for the acting profile (IW-148): counts only, of its own records. */
+    public function summary(Request $request, ActivitySummaryService $summary): JsonResponse
+    {
+        /** @var ActorContext $ctx */
+        $ctx = $request->attributes->get(ActorContext::class);
+
+        return response()->json(['data' => $summary->forActor($ctx->actor)]);
     }
 
     public function update(Request $request, AccountService $accounts): MeResource

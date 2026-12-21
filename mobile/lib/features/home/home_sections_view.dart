@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../core/home_sections.dart';
 import '../../core/remote_config.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/app_icon.dart';
 
 /// Renders the Home sections published from the admin console for the current mode (MOB-C02).
 /// Unknown or not-yet-supported section types are skipped; actions are fixed in-app destinations.
@@ -28,19 +29,20 @@ class HomeSectionsView extends StatelessWidget {
         _ => action,
       };
 
-  static IconData actionIcon(String action) => switch (action) {
-        'post_job' => Icons.add_task_rounded,
-        'find_providers' => Icons.storefront_rounded,
-        'find_jobs' => Icons.work_outline_rounded,
-        'become_provider' => Icons.handshake_outlined,
-        'my_requests' => Icons.assignment_outlined,
-        'my_quotes' => Icons.request_quote_outlined,
-        'my_projects' => Icons.construction_rounded,
-        'verification' => Icons.verified_outlined,
-        'support' => Icons.support_agent_rounded,
-        'create_business' => Icons.add_business_outlined,
-        'switch_mode' => Icons.swap_horiz_rounded,
-        _ => Icons.arrow_forward_rounded,
+  /// Picture icon for an action card (IW-148).
+  static String actionPicture(String action) => switch (action) {
+        'post_job' => 'post',
+        'find_providers' => 'providers',
+        'find_jobs' => 'jobs',
+        'become_provider' => 'handshake',
+        'my_requests' => 'requests',
+        'my_quotes' => 'quotes',
+        'my_projects' => 'equipment',
+        'verification' => 'verified',
+        'support' => 'support',
+        'create_business' => 'business',
+        'switch_mode' => 'switch',
+        _ => 'requests',
       };
 
   @override
@@ -80,7 +82,7 @@ class HomeSectionsView extends StatelessWidget {
                 final w = (box.maxWidth - gap * (perRow - 1)) / perRow;
                 return Wrap(spacing: gap, runSpacing: gap, children: [
                   for (final a in s.actions)
-                    SizedBox(width: w, child: _ActionCard(key: Key('action-$a'), icon: actionIcon(a), label: actionLabel(t, a), onTap: () => onAction(a))),
+                    SizedBox(width: w, child: _ActionCard(key: Key('action-$a'), picture: actionPicture(a), label: actionLabel(t, a), onTap: () => onAction(a))),
                 ]);
               }),
             ],
@@ -124,9 +126,9 @@ class HomeSectionsView extends StatelessWidget {
 
 /// One quick action: icon in a soft circle, short label under it, all cards the same size (IW-143).
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({super.key, required this.icon, required this.label, required this.onTap});
+  const _ActionCard({super.key, required this.picture, required this.label, required this.onTap});
 
-  final IconData icon;
+  final String picture;
   final String label;
   final VoidCallback onTap;
 
@@ -148,10 +150,11 @@ class _ActionCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(6, 14, 6, 12),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(color: dark ? theme.colorScheme.surface : const Color(0xFFFFF1E8), shape: BoxShape.circle),
-                child: Icon(icon, size: 22, color: dark ? theme.colorScheme.secondary : const Color(0xFFC2410C)),
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: dark ? theme.colorScheme.surface : const Color(0xFFF4F4F6), shape: BoxShape.circle),
+                child: AppIcon(picture, size: 30),
               ),
               const SizedBox(height: 8),
               SizedBox(
