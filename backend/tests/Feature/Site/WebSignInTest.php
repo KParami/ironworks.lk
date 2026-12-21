@@ -31,7 +31,18 @@ class WebSignInTest extends TestCase
     {
         $this->post(self::SITE.'/sign-in', ['phone' => $phone])->assertRedirect(self::SITE.'/sign-in/code');
         $this->get(self::SITE.'/sign-in/code')->assertOk()->assertSee($phone);
-        $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect(self::SITE.'/account');
+        // IW-147: Home first; back to the page asked for when sign-in was needed (intended URL).
+        $r = $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect();
+        $this->assertContains($r->headers->get('Location'), [route('site.home'), self::SITE.'/account']);
+    }
+
+    public function test_sign_in_from_the_sign_in_page_lands_on_home_not_the_account_menus(): void
+    {
+        config(['ironworks.otp.test_code' => '246810']);
+        $this->post(self::SITE.'/sign-in', ['phone' => '+94700000971'])->assertRedirect(self::SITE.'/sign-in/code');
+        $this->post(self::SITE.'/sign-in/code', ['code' => '246810'])->assertRedirect(route('site.home'));
+        $this->get(self::SITE.'/sign-in')->assertRedirect(route('site.home')); // already signed in
+        $this->get(self::SITE.'/')->assertOk()->assertSee(route('site.account'), false); // My account stays one tap away
     }
 
     public function test_home_page_in_three_languages_with_strict_headers_and_no_personal_data(): void

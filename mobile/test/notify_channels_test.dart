@@ -77,7 +77,7 @@ Future<ChannelsBackend> start(WidgetTester tester) async {
 void main() {
   testWidgets('person turns SMS off and adds an email that waits for its link', (tester) async {
     final b = await start(tester);
-    await bringIntoView(tester, const Key('notify-channels-link'));
+    await bringIntoAccountView(tester, const Key('notify-channels-link'));
     await tester.tap(find.byKey(const Key('notify-channels-link')));
     await tester.pumpAndSettle();
     expect(find.text('Add and check an email below first.'), findsOneWidget);

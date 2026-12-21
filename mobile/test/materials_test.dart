@@ -150,7 +150,7 @@ void main() {
 
   testWidgets('supplier confirms and records goods handed over', (tester) async {
     final b = await start(tester, supplier: true);
-    await bringIntoView(tester, const Key('my-material-orders-link'));
+    await bringIntoAccountView(tester, const Key('my-material-orders-link'));
     await tester.tap(find.byKey(const Key('my-material-orders-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mat-o-o1')));

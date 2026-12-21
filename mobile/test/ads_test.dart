@@ -205,13 +205,15 @@ void main() {
     expect(backend.calls.where((c) => c.startsWith('GET /api/v1/ads')), isEmpty);
     expect(find.byKey(const Key('sponsored-home_banner_app')), findsNothing);
     expect(find.byKey(const Key('ad-house')), findsNothing); // switched off means no notice either
+    await openAccount(tester);
+    expect(find.byKey(const Key('account-page')), findsOneWidget);
     expect(find.byKey(const Key('advertise-link')), findsNothing);
   });
 
   testWidgets('advertiser creates a draft, adds an image and sends it for review', (tester) async {
     final backend = AdsBackend();
     await start(tester, backend);
-    await bringIntoView(tester, const Key('advertise-link'));
+    await bringIntoAccountView(tester, const Key('advertise-link'));
     await tester.tap(find.byKey(const Key('advertise-link')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('ads-empty')), findsOneWidget);
@@ -270,7 +272,7 @@ void main() {
       ..status = 'awaiting_payment'
       ..hasImage = true;
     await start(tester, backend);
-    await bringIntoView(tester, const Key('advertise-link'));
+    await bringIntoAccountView(tester, const Key('advertise-link'));
     await tester.tap(find.byKey(const Key('advertise-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ad-campaign-c1')));

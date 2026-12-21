@@ -161,7 +161,7 @@ void main() {
 
   testWidgets('owner confirms the lease and adds a handover record', (tester) async {
     final b = await start(tester, 'owner');
-    await bringIntoView(tester, const Key('list-property-link'));
+    await bringIntoAccountView(tester, const Key('list-property-link'));
     await tester.tap(find.byKey(const Key('list-property-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pr-leases')));

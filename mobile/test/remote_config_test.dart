@@ -11,6 +11,7 @@ import 'package:ironworks_app/core/remote_config.dart';
 import 'package:ironworks_app/core/token_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'test_helpers.dart';
 
 http.Response jsonResponse(Object body, int status, {Map<String, String> headers = const {}}) => http.Response.bytes(
     utf8.encode(jsonEncode(body)), status,
@@ -132,6 +133,8 @@ void main() {
       };
     await start(tester, backend, signedIn: true);
     expect(find.byKey(const Key('customer-home')), findsOneWidget);
+    await openAccount(tester);
+    expect(find.byKey(const Key('account-page')), findsOneWidget);
     expect(find.byKey(const Key('create-business-button')), findsNothing);
   });
 

@@ -182,6 +182,12 @@ void main() {
       await tab(tester, 'Activity', '12_tab_activity');
       await tab(tester, 'Messages', '13_tab_messages');
       await tab(tester, 'Home', '10_home_again');
+      // My account (IW-147), opened from the top bar.
+      await tester.tap(find.byKey(const Key('account-button')));
+      await settle(tester);
+      await shot(tester, '14_my_account');
+      await tester.pageBack();
+      await settle(tester);
       final cats = (fx['fixtures']['/categories']['body']['data'] as List).cast<Map<String, dynamic>>();
       final child = (cats.first['children'] as List).cast<Map<String, dynamic>>().first;
       await open(tester, ServicesScreen(family: cats.first['code'] as String, title: cats.first['title'] as String), '20_services_family');

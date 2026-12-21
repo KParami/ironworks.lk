@@ -273,7 +273,7 @@ void main() {
 
   testWidgets('provider offers a skill-matching worker and records a day', (tester) async {
     final b = await start(tester);
-    await bringIntoView(tester, const Key('supply-labour-link'));
+    await bringIntoAccountView(tester, const Key('supply-labour-link'));
     await tester.tap(find.byKey(const Key('supply-labour-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('lab-f-r1')));
@@ -389,7 +389,7 @@ void main() {
     b.offered = true;
     b.offerStatus = 'accepted';
     b.status = 'awarded';
-    await bringIntoView(tester, const Key('supply-labour-link'));
+    await bringIntoAccountView(tester, const Key('supply-labour-link'));
     await tester.tap(find.byKey(const Key('supply-labour-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('lab-f-r1')));
@@ -444,7 +444,7 @@ void main() {
     b.offered = true;
     b.offerStatus = 'accepted';
     b.status = 'awarded';
-    await bringIntoView(tester, const Key('supply-labour-link'));
+    await bringIntoAccountView(tester, const Key('supply-labour-link'));
     await tester.tap(find.byKey(const Key('supply-labour-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('lab-f-r1')));

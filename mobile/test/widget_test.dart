@@ -107,11 +107,11 @@ void main() {
     // Redesigned Home (IW-110b): search and main category tiles first, account details further down.
     expect(find.byKey(const Key('home-search')), findsOneWidget);
     expect(find.byKey(const Key('services-link')), findsOneWidget);
-    await bringIntoView(tester, const Key('account-phone'));
+    await bringIntoAccountView(tester, const Key('account-phone'));
     expect(find.text('+9470*****01'), findsOneWidget);
     expect(await state.tokens.accessToken(), 'iwa_x');
 
-    await bringIntoView(tester, const Key('sign-out'));
+    await bringIntoAccountView(tester, const Key('sign-out'));
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-field')), findsOneWidget);

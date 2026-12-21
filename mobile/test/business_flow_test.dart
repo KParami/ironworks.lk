@@ -97,7 +97,7 @@ void main() {
   testWidgets('create a business: sends an Idempotency-Key and shows the new business profile', (tester) async {
     final (_, backend) = await signedInApp(tester);
 
-    await bringIntoView(tester, const Key('create-business-button'));
+    await bringIntoAccountView(tester, const Key('create-business-button'));
     await tester.tap(find.byKey(const Key('create-business-button')));
     await tester.pumpAndSettle();
 

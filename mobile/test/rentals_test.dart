@@ -160,7 +160,7 @@ void main() {
 
   testWidgets('provider accepts a request and records the handover', (tester) async {
     final b = await start(tester, provider: true);
-    await bringIntoView(tester, const Key('my-rentals-link'));
+    await bringIntoAccountView(tester, const Key('my-rentals-link'));
     await tester.tap(find.byKey(const Key('my-rentals-link')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('rent-b-b1')));

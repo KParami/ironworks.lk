@@ -143,6 +143,14 @@ class _HomeShellState extends State<HomeShell> {
           if (actorId != null)
             IconButton(key: const Key('home-bell'), tooltip: t.navMessages, icon: const Icon(Icons.notifications_none_rounded), onPressed: () => setState(() => _index = 4)),
           const ModeSwitchButton(),
+          // My account (IW-147): activity, earning, settings, help and profiles live on their own page, so Home
+          // shows only what people come for.
+          IconButton(
+            key: const Key('account-button'),
+            tooltip: t.myAccount,
+            icon: const Icon(Icons.account_circle_outlined, size: 28),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _HomeTab(onAction: _onAction, accountPage: true))),
+          ),
         ],
       ),
       body: SafeArea(child: pages[_index]),
@@ -162,9 +170,12 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.onAction});
+  const _HomeTab({required this.onAction, this.accountPage = false});
 
   final void Function(String action) onAction;
+
+  /// true: the "My account" page (IW-147) — my activity, earn, account settings, profiles.
+  final bool accountPage;
 
   @override
   Widget build(BuildContext context) {
@@ -273,6 +284,45 @@ class _HomeTab extends StatelessWidget {
       ('A', 'steel', t.homeSpecSteel),
     ];
 
+    if (accountPage) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t.myAccount)),
+        body: SafeArea(
+          // Not lazy: a short page, and every row exists at once (also for screen readers).
+          child: SingleChildScrollView(
+            key: const Key('account-page'),
+            padding: const EdgeInsets.only(top: 8, bottom: 28),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              pad(Row(children: [
+                const CircleAvatar(radius: 28, child: Icon(Icons.person_outline_rounded, size: 30)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(name == null || name.isEmpty ? t.myAccount : name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+              ])),
+              const SizedBox(height: 8),
+              pad(MenuGroup(title: t.homeMyActivity, children: activity)),
+              pad(MenuGroup(title: t.homeEarn, children: earn)),
+              pad(MenuGroup(title: t.yourAccount, children: account)),
+              SectionTitle(t.yourProfiles),
+              for (final actor in actors) pad(_ProfileCard(actor: actor)),
+              // Hidden when the admin has switched business accounts off (IW-026); the API refuses anyway.
+              if (state.config.moduleOn('business_accounts', 'customer'))
+                pad(Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: OutlinedButton.icon(
+                    key: const Key('create-business-button'),
+                    icon: const Icon(Icons.store_mall_directory_outlined),
+                    label: Text(t.createBusiness),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
+                  ),
+                )),
+            ]),
+          ),
+        ),
+      );
+    }
+
     return ListView(
       key: const Key('customer-home'),
       padding: const EdgeInsets.only(bottom: 28),
@@ -320,22 +370,6 @@ class _HomeTab extends StatelessWidget {
         ])),
         // Get quotes: the main thing a customer does.
         pad(_QuoteCard(onTap: () => onAction('post_job'))),
-        pad(MenuGroup(title: t.homeMyActivity, children: activity)),
-        pad(MenuGroup(title: t.homeEarn, children: earn)),
-        pad(MenuGroup(title: t.yourAccount, children: account)),
-        SectionTitle(t.yourProfiles),
-        for (final actor in actors) pad(_ProfileCard(actor: actor)),
-        // Hidden when the admin has switched business accounts off (IW-026); the API refuses anyway.
-        if (state.config.moduleOn('business_accounts', 'customer'))
-          pad(Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: OutlinedButton.icon(
-              key: const Key('create-business-button'),
-              icon: const Icon(Icons.store_mall_directory_outlined),
-              label: Text(t.createBusiness),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const CreateBusinessScreen())),
-            ),
-          )),
       ],
     );
   }

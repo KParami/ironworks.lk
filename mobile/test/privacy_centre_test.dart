@@ -89,7 +89,7 @@ Future<void> openCentre(WidgetTester tester, PrivacyBackend backend) async {
   final state = await AppState.create(tokens: tokens, api: ApiClient(baseUrl: 'http://test/api/v1', tokens: tokens, httpClient: backend.client()));
   await tester.pumpWidget(IronworksApp(state: state));
   await tester.pumpAndSettle();
-  await bringIntoView(tester, const Key('privacy-centre-link'));
+  await bringIntoAccountView(tester, const Key('privacy-centre-link'));
   await tester.tap(find.byKey(const Key('privacy-centre-link')));
   await tester.pumpAndSettle();
 }
