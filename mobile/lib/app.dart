@@ -23,16 +23,30 @@ class IronworksApp extends StatefulWidget {
 
 class _IronworksAppState extends State<IronworksApp> {
   late final AppLifecycleListener _lifecycle;
+  final _navigator = GlobalKey<NavigatorState>();
+  late bool _wasSignedIn = widget.state.signedIn;
+
+  /// Signed out (button, account deleted, session ended elsewhere): close every open page, so the sign-in screen
+  /// shows at once and no page of the old session stays on top (IW-147).
+  void _onState() {
+    final now = widget.state.signedIn;
+    if (_wasSignedIn && !now) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _navigator.currentState?.popUntil((route) => route.isFirst));
+    }
+    _wasSignedIn = now;
+  }
 
   @override
   void initState() {
     super.initState();
     // Re-read published settings when the app returns to the front (MOB-C01).
     _lifecycle = AppLifecycleListener(onResume: () => widget.state.refreshConfig());
+    widget.state.addListener(_onState);
   }
 
   @override
   void dispose() {
+    widget.state.removeListener(_onState);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -45,6 +59,7 @@ class _IronworksAppState extends State<IronworksApp> {
       child: ListenableBuilder(
         listenable: state,
         builder: (context, _) => MaterialApp(
+          navigatorKey: _navigator,
           title: 'IRONWORKS.LK',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(state.config.themeLight),
