@@ -235,7 +235,6 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    const names = Illustration.names;
     return Semantics(
       button: onTap != null,
       label: label,

@@ -150,3 +150,28 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+      # Demo APK (IW-144, owner 2026-12-21 "හා එයාට වෙන ප්‍රොසෙස් එක පෙන්නන්න හදලා එවන්න"): the real app on recorded
+      # sample data (mobile/demo/), no server and no internet — for showing clients. The demo data is added to the
+      # assets only inside this step; the real app never carries it. Debug-signed, never for the Play Store.
+      - name: Demo APK (sample data, no server)
+        id: demo
+        if: steps.guard.outputs.present == 'true'
+        run: |
+          python3 - <<'PY'
+          p = 'pubspec.yaml'
+          s = open(p).read()
+          s = s.replace('    - assets/photos/\n', '    - assets/photos/\n    - demo/data/\n    - demo/ads/\n', 1)
+          open(p, 'w').write(s)
+          PY
+          grep -n "demo/" pubspec.yaml
+          flutter build apk --release -t lib/main_demo.dart
+          mv build/app/outputs/flutter-apk/app-release.apk build/ironworks-demo.apk
+          git checkout -- pubspec.yaml
+      - name: Keep the demo APK for download
+        if: steps.demo.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironworks-demo-apk
+          path: mobile/build/ironworks-demo.apk
+          if-no-files-found: error
+          retention-days: 30
