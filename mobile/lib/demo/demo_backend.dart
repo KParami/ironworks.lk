@@ -42,7 +42,9 @@ class DemoBackend {
       ((_sets[lang] ?? _sets['en']) as Map<String, dynamic>)['fixtures'] as Map<String, dynamic>;
 
   Future<http.Response> _handle(http.Request req) async {
-    await Future<void>.delayed(latency);
+    if (latency > Duration.zero) {
+      await Future<void>.delayed(latency);
+    }
     final lang = (req.headers['Accept-Language'] ?? 'en').split(RegExp('[-_,;]')).first;
     final fx = _fixtures(lang);
     final path = req.url.path.replaceFirst(RegExp(r'^.*?/api/v1'), '');
