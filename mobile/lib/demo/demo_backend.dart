@@ -12,11 +12,12 @@ import 'package:http/testing.dart';
 /// Reading works from the recorded answers in the reader's language. Writing (post a job, order, book, ask, send a
 /// message, accept, cancel…) is kept in memory for this session, so the next screen shows what the person just did.
 class DemoBackend {
-  DemoBackend(this._sets, {Duration latency = const Duration(milliseconds: 220)}) : _latency = latency;
+  DemoBackend(this._sets, {this.latency = const Duration(milliseconds: 220)});
 
   /// language code → {actor, me, fixtures: {key → {status, body | asset}}}
   final Map<String, dynamic> _sets;
-  final Duration _latency;
+  /// A short wait per call, so screens show their loading state as with a real server.
+  final Duration latency;
 
   final Map<String, Map<String, dynamic>> _details = {}; // path → answer changed or created in this session
   final Map<String, List<Map<String, dynamic>>> _added = {}; // list path → new items, newest first
@@ -36,7 +37,7 @@ class DemoBackend {
       ((_sets[lang] ?? _sets['en']) as Map<String, dynamic>)['fixtures'] as Map<String, dynamic>;
 
   Future<http.Response> _handle(http.Request req) async {
-    await Future<void>.delayed(_latency);
+    await Future<void>.delayed(latency);
     final lang = (req.headers['Accept-Language'] ?? 'en').split(RegExp('[-_,;]')).first;
     final fx = _fixtures(lang);
     final path = req.url.path.replaceFirst(RegExp(r'^.*?/api/v1'), '');
