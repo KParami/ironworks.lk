@@ -12,6 +12,7 @@ import 'job_common.dart';
 import 'worker_profile_screen.dart';
 import '../safety/safety_menu.dart';
 import '../../ui/empty_note.dart';
+import '../../ui/shop_card.dart';
 
 /// Vacancy board for workers (WORK5-01): verified employers only, district/town only, applying is free.
 class JobSearchScreen extends StatefulWidget {
@@ -105,7 +106,8 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(t.jbIntro),
-            DropdownButtonFormField<String>(
+            FilterPair(
+              first: DropdownButtonFormField<String>(
               key: const Key('jb-f-district'),
               initialValue: _district,
               isExpanded: true,
@@ -116,7 +118,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                 _load();
               },
             ),
-            DropdownButtonFormField<String>(
+              second: DropdownButtonFormField<String>(
               key: const Key('jb-f-skill'),
               initialValue: _skill,
               isExpanded: true,
@@ -126,6 +128,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
                 setState(() => _skill = v ?? '');
                 _load();
               },
+            ),
             ),
             Wrap(spacing: 8, children: [
               for (final ty in ['', ...EmploymentRepository.employmentTypes])
@@ -144,17 +147,15 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
             if (list == null && _error == null) const Center(child: CircularProgressIndicator()),
             if (list != null && list.isEmpty) EmptyNote(t.jbNone, icon: Icons.work_outline),
             for (final v in list ?? const <Map<String, dynamic>>[])
-              Card(
-                child: ListTile(
-                  key: Key('jb-v-${v['id']}'),
-                  leading: SamplePhoto(samplePhotoFor('job', (list ?? const []).indexOf(v))),
-                  title: Text(v['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${(v['employer'] as Map?)?['name'] ?? ''} · ${v['town']}, ${(v['district'] as Map?)?['name'] ?? ''}\n'
-                      '${jobTypeName(t, v['employment_type'] as String?)} · ${payLine(t, v)}'),
-                  isThreeLine: true,
-                  trailing: (v['employer'] as Map?)?['verification'] != null ? Tooltip(message: t.jbVerified, child: const Icon(Icons.verified_outlined)) : null,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VacancyScreen(actorId: widget.actorId, vacancyId: v['id'] as String))),
-                ),
+              ShopCard(
+                key: Key('jb-v-${v['id']}'),
+                photo: samplePhotoFor('job', (list ?? const []).indexOf(v)),
+                title: v['title'] as String? ?? '',
+                price: payLine(t, v),
+                meta: [((v['employer'] as Map?)?['name'] as String?) ?? '', '${v['town']}, ${(v['district'] as Map?)?['name'] ?? ''}', jobTypeName(t, v['employment_type'] as String?)],
+                verified: (v['employer'] as Map?)?['verification'] != null,
+                verifiedLabel: t.jbVerified,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VacancyScreen(actorId: widget.actorId, vacancyId: v['id'] as String))),
               ),
           ],
         ),

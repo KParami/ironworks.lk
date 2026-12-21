@@ -52,8 +52,9 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-140 | App polish from the picture review: field labels, header name, empty states (ADD-139) | `feature/IW-140-app-polish` | Merged (#151) | Flutter checked by CI only |
 | IW-141 | App materials shop cards + short Business label (ADD-140) | `feature/IW-141-app-cards` | Merged (#152) | Flutter checked by CI only |
 | IW-142 | Advert places always visible: app house notice, website list-page slot, demo adverts in pictures (ADD-141) | `feature/IW-142-ad-places` | Merged (#153) | 498 backend tests passed; Flutter by CI only |
-| IW-143 | Simple calm Home: light bar, search, action cards, calm tiles, Inter font (ADD-142) | `feature/IW-143-simple-home` | In review | Flutter checked by CI only |
-| IW-144 | Demo APK for clients: offline demo backend, 7 demo people, CI artifact (ADD-143) | `feature/IW-143-simple-home` (same PR as IW-143) | In review | Flutter checked by CI only |
+| IW-143 | Simple calm Home: light bar, search, action cards, calm tiles, Inter font (ADD-142) | `feature/IW-143-simple-home` | Merged (#154) | Flutter checked by CI only |
+| IW-144 | Demo APK for clients: offline demo backend, 7 demo people, CI artifact (ADD-143) | `feature/IW-143-simple-home` (same PR as IW-143) | Merged (#154) | Flutter checked by CI only |
+| IW-145 | App lists: one ShopCard, filters side by side (ADD-144) | `feature/IW-145-app-lists` | In review | Flutter checked by CI only |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |

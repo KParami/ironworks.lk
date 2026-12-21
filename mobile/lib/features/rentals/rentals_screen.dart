@@ -6,6 +6,8 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
 import '../../ui/photos.dart';
 import 'rental_item_screen.dart';
+import '../../ui/shop_card.dart';
+import '../../ui/empty_note.dart';
 
 /// Browse equipment for rent (IW-091m): category, district and a search word. Public fields only.
 class RentalsScreen extends StatefulWidget {
@@ -86,7 +88,8 @@ class _RentalsScreenState extends State<RentalsScreen> {
               onChanged: (v) => _q = v,
               onSubmitted: (_) => _load(),
             ),
-            DropdownButtonFormField<String?>(
+            FilterPair(
+              first: DropdownButtonFormField<String?>(
               key: const Key('rent-cat'),
               initialValue: _cat,
               isExpanded: true,
@@ -97,7 +100,7 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 _load();
               },
             ),
-            DropdownButtonFormField<String?>(
+              second: DropdownButtonFormField<String?>(
               key: const Key('rent-district'),
               initialValue: _district,
               isExpanded: true,
@@ -108,24 +111,21 @@ class _RentalsScreenState extends State<RentalsScreen> {
                 _load();
               },
             ),
+            ),
             const SizedBox(height: 12),
             if (_error != null) ...[ErrorBanner(message: _error!), TextButton(onPressed: _load, child: Text(t.retry))],
             if (items == null && _error == null) Center(child: Semantics(label: t.loading, child: const CircularProgressIndicator())),
-            if (items != null && items.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t.rentNothingFound)),
+            if (items != null && items.isEmpty) EmptyNote(t.rentNothingFound, icon: Icons.search_off),
             for (final i in items ?? const <Map<String, dynamic>>[])
-              Card(
-                child: ListTile(
-                  key: Key('rent-item-${i['id']}'),
-                  leading: SamplePhoto(samplePhotoFor('rental', (items ?? const []).indexOf(i), (i['category'] as Map?)?['code'] as String?)),
-                  title: Text(i['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text([
-                    (i['provider'] as Map?)?['name'] as String? ?? '',
-                    ((i['district'] as Map?)?['name'] as String?) ?? '',
-                    t.perDay(formatLkr((i['rates'] as Map?)?['day'] as String?)),
-                  ].where((s) => s.isNotEmpty).join(' · ')),
-                  trailing: (i['provider'] as Map?)?['verification'] != null ? Icon(Icons.verified, semanticLabel: t.verifiedLabel) : null,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalItemScreen(actorId: widget.actorId, itemId: i['id'] as String))),
-                ),
+              ShopCard(
+                key: Key('rent-item-${i['id']}'),
+                photo: samplePhotoFor('rental', (items ?? const []).indexOf(i), (i['category'] as Map?)?['code'] as String?),
+                title: i['title'] as String? ?? '',
+                price: t.perDay(formatLkr((i['rates'] as Map?)?['day'] as String?)),
+                meta: [(i['provider'] as Map?)?['name'] as String? ?? '', ((i['district'] as Map?)?['name'] as String?) ?? ''],
+                verified: (i['provider'] as Map?)?['verification'] != null,
+                verifiedLabel: t.verifiedLabel,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RentalItemScreen(actorId: widget.actorId, itemId: i['id'] as String))),
               ),
           ],
         ),
