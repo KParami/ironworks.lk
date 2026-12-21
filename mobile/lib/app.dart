@@ -24,7 +24,7 @@ class IronworksApp extends StatefulWidget {
 class _IronworksAppState extends State<IronworksApp> {
   late final AppLifecycleListener _lifecycle;
   final _navigator = GlobalKey<NavigatorState>();
-  late bool _wasSignedIn = widget.state.signedIn;
+  bool _wasSignedIn = false;
 
   /// Signed out (button, account deleted, session ended elsewhere): close every open page, so the sign-in screen
   /// shows at once and no page of the old session stays on top (IW-147).
@@ -41,6 +41,7 @@ class _IronworksAppState extends State<IronworksApp> {
     super.initState();
     // Re-read published settings when the app returns to the front (MOB-C01).
     _lifecycle = AppLifecycleListener(onResume: () => widget.state.refreshConfig());
+    _wasSignedIn = widget.state.signedIn;
     widget.state.addListener(_onState);
   }
 
