@@ -39,7 +39,7 @@ class ShopCard extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(leading == null ? 12 : 4, 12, 12, 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (leading != null) leading!,
+            ?leading,
             SamplePhoto(photo, size: 72),
             const SizedBox(width: 12),
             Expanded(
