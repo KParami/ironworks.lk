@@ -264,7 +264,16 @@ class _HomeTab extends StatelessWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelpScreen(audience: 'customer'))),
       ),
       MenuTile(key: const Key('help-support-link'), icon: Icons.support_agent, title: t.helpSupport, onTap: () => onAction('support')),
-      MenuTile(key: const Key('sign-out'), icon: Icons.logout, title: t.signOut, onTap: state.signOut),
+      MenuTile(
+        key: const Key('sign-out'),
+        icon: Icons.logout,
+        title: t.signOut,
+        // Close My account first, so the sign-in screen is what shows next (IW-147).
+        onTap: () {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          state.signOut();
+        },
+      ),
       if (!state.deletionPending)
         MenuTile(
           key: const Key('delete-account'),
