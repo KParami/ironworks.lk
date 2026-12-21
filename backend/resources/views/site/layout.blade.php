@@ -526,6 +526,9 @@
   .adcard strong { font-family:var(--display); font-size:2rem; line-height:1.12; letter-spacing:-.5px; }
   .adcard small { color:rgba(255,255,255,.78); font-size:.92rem; }
   .adcard em { font-style:normal; align-self:flex-start; margin-top:8px; background:var(--orange); color:#fff; font-weight:600; font-size:.88rem; padding:8px 16px; border-radius:999px; }
+  .adslot { aspect-ratio:auto; height:150px; max-height:none; margin:0 0 16px; border-radius:18px; } .adslot .ad-body { top:16px; bottom:16px; right:30%; gap:4px; } .adslot strong { font-size:1.35rem; } .adslot em { margin-top:4px; padding:6px 14px; }
+  .adslot-tag { align-self:flex-start; font-size:.68rem; font-weight:800; letter-spacing:.6px; padding:3px 8px; border-radius:6px; border:1px solid rgba(255,255,255,.45); }
+  @media (max-width:520px) { .adslot { height:170px; } .adslot .ad-body { right:16px; left:18px; } .adslot strong { font-size:1.15rem; } }
   .section { padding:88px 0 0; }
   .section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:32px; }
   .section-head h2 { font-size:2.4rem; letter-spacing:-1.1px; line-height:1.08; margin:0; font-weight:800; max-width:720px; }

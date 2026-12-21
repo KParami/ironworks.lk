@@ -34,6 +34,7 @@
     <a class="btn accent" href="{{ $siteUser ? route('site.requests.create') : route('site.sign-in') }}"><svg class="ic"><use href="#i-plus"/></svg>{{ __('site.mega_post') }}</a></div>
 @else
   <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  @include('site.partials.ad-slot', ['slotPhoto' => 'welding'])
   <div class="mt-grid">
   @foreach ($items as $p)
     @php

@@ -58,6 +58,7 @@
   <form method="get" action="{{ route('site.property.compare') }}" id="compare">
   <p class="muted">{{ __('site.pr_compare_help') }} <button class="btn secondary" type="submit">{{ __('site.pr_compare') }}</button></p>
   <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  @include('site.partials.ad-slot', ['slotPhoto' => 'steel'])
   <div class="mt-grid">
   @foreach ($items as $l)
     @php

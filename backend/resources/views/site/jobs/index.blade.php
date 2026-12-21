@@ -36,6 +36,7 @@
   <p class="card">{{ __('site.jb_none') }}</p>
 @else
   <div class="mt-bar"><strong>{{ __('site.mt_results', ['n' => method_exists($page, 'total') ? $page->total() : count($items)]) }}</strong></div>
+  @include('site.partials.ad-slot', ['slotPhoto' => 'welding'])
   <div class="mt-grid">
   @foreach ($items as $v)
     @php

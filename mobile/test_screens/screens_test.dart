@@ -55,6 +55,10 @@ MockClient _backend(Map<String, dynamic> fx) => MockClient((req) async {
       if (hit == null) {
         return _json({'error': {'code': 'not_found', 'message': 'Not found'}}, 404);
       }
+      if (hit['file'] != null) {
+        // Demo advert pictures (IW-142) come straight from the demo-data folder; no copy kept in the fixtures.
+        return http.Response.bytes(File(hit['file'] as String).readAsBytesSync(), hit['status'] as int, headers: {'content-type': 'image/jpeg'});
+      }
       return _json(hit['body'] as Object, hit['status'] as int);
     });
 

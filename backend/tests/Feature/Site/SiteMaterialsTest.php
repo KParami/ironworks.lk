@@ -104,4 +104,15 @@ class SiteMaterialsTest extends TestCase
         $this->signIn('+94700000901'); // the supplier
         $this->get(self::SITE."/my-orders/{$o->id}")->assertNotFound();
     }
+
+    /** IW-142: list pages show our own "Your advert here" place, in every language, never labelled Sponsored. */
+    public function test_list_page_shows_house_advert_slot_not_labelled_sponsored(): void
+    {
+        foreach (['en', 'si', 'ta'] as $lang) {
+            $html = $this->get(self::SITE.'/materials?lang='.$lang)->assertOk()->assertSee(__('site.adslot_t', [], $lang))->getContent();
+            $this->assertSame(1, preg_match('~<a class="adcard house adslot"[^>]*>.*?</a>~s', $html, $m));
+            $this->assertStringNotContainsString('class="sponsored"', $m[0]); // no Sponsored label: it is not an advert
+            $this->assertStringContainsString(route('site.sign-in'), $m[0]); // guests are sent to sign in first
+        }
+    }
 }
