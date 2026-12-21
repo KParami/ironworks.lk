@@ -110,7 +110,8 @@ void main() {
 
   testWidgets('demo customer signs in with any number and lands on Home', (tester) async {
     SharedPreferences.setMockInitialValues({'iw_locale': 'en'});
-    final backend = DemoBackend(jsonDecode(File('demo/data/customer.json').readAsStringSync()) as Map<String, dynamic>, latency: Duration.zero);
+    final backend = DemoBackend(jsonDecode(File('demo/data/customer.json').readAsStringSync()) as Map<String, dynamic>, latency: Duration.zero,
+        assets: (a) async => File(a).readAsBytesSync());
     final tokens = MemoryTokenStore();
     final api = ApiClient(baseUrl: 'https://demo.ironworks.invalid/api/v1', tokens: tokens, httpClient: backend.client());
     final state = await AppState.create(tokens: tokens, api: api, push: const NoPush());

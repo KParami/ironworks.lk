@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -12,7 +13,12 @@ import 'package:http/testing.dart';
 /// Reading works from the recorded answers in the reader's language. Writing (post a job, order, book, ask, send a
 /// message, accept, cancel…) is kept in memory for this session, so the next screen shows what the person just did.
 class DemoBackend {
-  DemoBackend(this._sets, {this.latency = const Duration(milliseconds: 220)});
+  DemoBackend(this._sets, {this.latency = const Duration(milliseconds: 220), Future<Uint8List> Function(String asset)? assets})
+      : _assets = assets ?? _bundle;
+
+  static Future<Uint8List> _bundle(String asset) async => (await rootBundle.load(asset)).buffer.asUint8List();
+
+  final Future<Uint8List> Function(String asset) _assets;
 
   /// language code → {actor, me, fixtures: {key → {status, body | asset}}}
   final Map<String, dynamic> _sets;
@@ -80,8 +86,8 @@ class DemoBackend {
       return _json({'error': {'code': 'not_found', 'message': 'Not available in the demo.'}}, 404);
     }
     if (hit['asset'] != null) {
-      final bytes = await rootBundle.load(hit['asset'] as String);
-      return http.Response.bytes(bytes.buffer.asUint8List(), 200, headers: {'content-type': 'image/jpeg'});
+      final bytes = await _assets(hit['asset'] as String);
+      return http.Response.bytes(bytes, 200, headers: {'content-type': 'image/jpeg'});
     }
     final body = _copy(hit['body']);
     if (body is Map<String, dynamic> && body['data'] is List) {
