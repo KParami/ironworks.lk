@@ -1,0 +1,81 @@
+name: web-demo
+
+# IW-146 (owner 2026-12-21 "ඔයා එහෙනම් වෙබ් එකෙන් බලන්න ඇප් එක හදන්න"): the demo app (lib/main_demo.dart, sample
+# data only, no server) built for the browser and published on GitHub Pages, so iPhone users and anyone with a
+# browser can try it. Pull requests only check that it builds; main publishes it.
+
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/web-demo.yml']
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/web-demo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.2' # same as mobile.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Web platform files (only adds missing files)
+        run: flutter create --org lk.ironworks --project-name ironworks_app --platforms web .
+      - name: Add the demo data to the assets (this build only)
+        run: |
+          python3 - <<'PY'
+          p = 'pubspec.yaml'
+          s = open(p).read()
+          s = s.replace('    - assets/photos/\n', '    - assets/photos/\n    - demo/data/\n    - demo/ads/\n', 1)
+          open(p, 'w').write(s)
+          PY
+          grep -n "demo/" pubspec.yaml
+      - run: flutter pub get
+      - name: Build the browser demo
+        run: flutter build web --release -t lib/main_demo.dart --base-href "/${{ github.event.repository.name }}/" --no-web-resources-cdn
+      - name: Label the page as a demo and keep it out of search engines
+        run: |
+          python3 - <<'PY'
+          p = 'build/web/index.html'
+          s = open(p).read()
+          s = s.replace('<head>', '<head>\n  <meta name="robots" content="noindex, nofollow">', 1)
+          s = s.replace('<title>ironworks_app</title>', '<title>IRONWORKS.LK demo (sample data)</title>')
+          open(p, 'w').write(s)
+          PY
+          sed -i 's/"name": "ironworks_app"/"name": "IRONWORKS.LK demo"/; s/"short_name": "ironworks_app"/"short_name": "IRONWORKS"/' build/web/manifest.json || true
+          du -sh build/web
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: mobile/build/web
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
