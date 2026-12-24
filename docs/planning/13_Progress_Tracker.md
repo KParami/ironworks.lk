@@ -58,7 +58,8 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-146 | Browser demo on GitHub Pages (iPhone), web build check (ADD-145) | `feature/IW-146-web-demo` | Merged (#156) | Needs owner to switch on GitHub Pages |
 | IW-147 | Home first; My account page (app) and sign-in lands on Home (web) (ADD-146) | `feature/IW-147-my-account` | Merged (#157) | 499 backend tests passed; Flutter by CI only |
 | IW-148 | Home "Your activity" summary (GET /me/summary) + picture icons (ADD-147) | `feature/IW-148-home-summary` | Merged (#158) | Backend tests run; Flutter by CI only |
-| IW-149 | run-demo.bat: demo app on the owner's laptop (ADD-148) | `feature/IW-149-run-demo` | In review | Windows script, not run by Claude |
+| IW-149 | run-demo.bat: demo app on the owner's laptop (ADD-148) | `feature/IW-149-run-demo` | Merged (#159) | Windows script, not run by Claude |
+| IW-150 | Windows laptop build: Kotlin incremental off (ADD-149) | `feature/IW-150-windows-build` | In review | Owner verifies on laptop |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |
