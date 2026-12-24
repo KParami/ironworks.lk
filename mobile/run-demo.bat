@@ -14,6 +14,7 @@ if errorlevel 1 (
 )
 
 copy /y pubspec.yaml pubspec.yaml.bak >nul
+copy /y analysis_options.yaml analysis_options.yaml.bak >nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\add_demo_assets.ps1"
 if errorlevel 1 goto restore
 
@@ -30,6 +31,9 @@ if /i "%~1"=="chrome" (
 :restore
 copy /y pubspec.yaml.bak pubspec.yaml >nul
 del pubspec.yaml.bak
+REM "flutter create" also rewrites analysis_options.yaml: put it back too (IW-151).
+copy /y analysis_options.yaml.bak analysis_options.yaml >nul
+del analysis_options.yaml.bak
 echo.
-echo Done. pubspec.yaml is back to normal.
+echo Done. pubspec.yaml and analysis_options.yaml are back to normal.
 pause

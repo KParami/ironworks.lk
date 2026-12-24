@@ -51,3 +51,6 @@ app.*.map.json
 
 # Demo run on a laptop (IW-149): backup made by run-demo.bat
 pubspec.yaml.bak
+analysis_options.yaml.bak
+# Web files made by "run-demo.bat chrome" (CI makes its own for the browser demo)
+web/
