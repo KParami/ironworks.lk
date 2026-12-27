@@ -6260,16 +6260,16 @@
         },
         {
             "name": "filp/whoops",
-            "version": "2.19.4",
+            "version": "2.19.5",
             "source": {
                 "type": "git",
-                "url": "https://github.com/filp/whoops",
-                "reference": "288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb"
+                "url": "https://github.com/filp/whoops.git",
+                "reference": "02574d08703aa9999b33dd91e847804fd149167a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filp/whoops/zipball/288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb",
-                "reference": "288a6cf33ce1fc97118b5e04e8c9ab0b59d261fb",
+                "url": "https://api.github.com/repos/filp/whoops/zipball/02574d08703aa9999b33dd91e847804fd149167a",
+                "reference": "02574d08703aa9999b33dd91e847804fd149167a",
                 "shasum": ""
             },
             "require": {
@@ -6296,19 +6296,7 @@
                     "Whoops\\": "src/Whoops/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Whoops\\": "tests/Whoops/"
-                }
-            },
-            "scripts": {
-                "demo": [
-                    "php -S localhost:8000 ./examples/example.php"
-                ],
-                "test": [
-                    "phpunit --testdox tests"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6329,7 +6317,17 @@
                 "throwable",
                 "whoops"
             ],
-            "time": "2026-12-04T01:02:35+00:00"
+            "support": {
+                "issues": "https://github.com/filp/whoops/issues",
+                "source": "https://github.com/filp/whoops/tree/2.19.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/denis-sokolov",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-14T00:10:13+00:00"
         },
         {
             "name": "hamcrest/hamcrest-php",
@@ -6615,16 +6613,16 @@
         },
         {
             "name": "nunomaduro/collision",
-            "version": "v8.9.6",
+            "version": "v8.10.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/nunomaduro/collision",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51"
+                "url": "https://github.com/nunomaduro/collision.git",
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/68806f9257968f23775bee62970cb90925b79d51",
-                "reference": "68806f9257968f23775bee62970cb90925b79d51",
+                "url": "https://api.github.com/repos/nunomaduro/collision/zipball/53f370ed010d1f6f3efabbc7b071ad4d66815e36",
+                "reference": "53f370ed010d1f6f3efabbc7b071ad4d66815e36",
                 "shasum": ""
             },
             "require": {
@@ -6658,51 +6656,14 @@
                 }
             },
             "autoload": {
-                "psr-4": {
-                    "NunoMaduro\\Collision\\": "src/"
-                },
                 "files": [
                     "./src/Adapters/Phpunit/Autoload.php"
-                ]
-            },
-            "autoload-dev": {
+                ],
                 "psr-4": {
-                    "Tests\\Printer\\": "tests/Printer",
-                    "Tests\\Unit\\": "tests/Unit",
-                    "Tests\\FakeProgram\\": "tests/FakeProgram",
-                    "Tests\\": "tests/LaravelApp/tests",
-                    "App\\": "tests/LaravelApp/app/"
+                    "NunoMaduro\\Collision\\": "src/"
                 }
             },
-            "scripts": {
-                "post-update-cmd": [
-                    "@fix:pdo-constant"
-                ],
-                "fix:pdo-constant": [
-                    "@php scripts/fix-pdo-constant.php"
-                ],
-                "lint": [
-                    "pint -v"
-                ],
-                "test:lint": [
-                    "pint --test -v"
-                ],
-                "test:types": [
-                    "phpstan analyse --ansi"
-                ],
-                "test:unit:phpunit": [
-                    "XDEBUG_MODE=coverage phpunit --colors=always"
-                ],
-                "test:unit:pest": [
-                    "XDEBUG_MODE=coverage pest --colors=always"
-                ],
-                "test": [
-                    "@test:lint",
-                    "@test:types",
-                    "@test:unit:phpunit",
-                    "@test:unit:pest"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -6730,7 +6691,21 @@
                 "issues": "https://github.com/nunomaduro/collision/issues",
                 "source": "https://github.com/nunomaduro/collision"
             },
-            "time": "2026-11-10T17:06:52+00:00"
+            "funding": [
+                {
+                    "url": "https://www.paypal.com/paypalme/enunomaduro",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/nunomaduro",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/nunomaduro",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-12-18T18:38:12+00:00"
         },
         {
             "name": "phar-io/manifest",
