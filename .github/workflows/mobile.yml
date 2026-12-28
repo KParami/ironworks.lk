@@ -150,6 +150,38 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+      # Play Store bundle (IW-152): signed with the upload key from secrets, pointing at the live API in the
+      # PROD_API_BASE_URL variable. Runs only on main and only when the key and the variable are set. The key files
+      # are written for this step and deleted at its end, whatever happens.
+      - name: Play Store bundle (AAB, upload-key signed)
+        id: store
+        if: steps.guard.outputs.present == 'true' && github.ref == 'refs/heads/main' && vars.PROD_API_BASE_URL != ''
+        env:
+          API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No upload key in the secrets yet: store bundle skipped."; echo "built=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          trap 'rm -f android/app/upload-keystore.jks android/key.properties' EXIT
+          echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+          flutter build appbundle --release --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+      - name: Keep the Play Store bundle for upload
+        if: steps.store.outputs.built == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ironworks-play-store-aab
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
       # Demo APK (IW-144, owner 2026-12-21 "හා එයාට වෙන ප්‍රොසෙස් එක පෙන්නන්න හදලා එවන්න"): the real app on recorded
       # sample data (mobile/demo/), no server and no internet — for showing clients. The demo data is added to the
       # assets only inside this step; the real app never carries it. Debug-signed, never for the Play Store.
