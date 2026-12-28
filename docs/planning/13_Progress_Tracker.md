@@ -62,6 +62,7 @@ Nothing is called "Done" until the owner has merged it. No feature is production
 | IW-150 | Windows laptop build: Kotlin incremental off (ADD-149) | `feature/IW-150-windows-build` | Merged (#160) | Owner verifies on laptop |
 | IW-151 | run-demo.bat restores analysis_options.yaml; web/ ignored (ADD-150) | `feature/IW-151-run-demo-tidy` | Merged (#161) | Windows script, not run by Claude |
 | IW-152 | Release signing from key.properties + Play Store AAB in CI (ADD-151) | `feature/IW-152-release-signing` | In review | Needs owner's upload key + live API URL |
+| IW-153 | Step-by-step Post a job (StepForm) (ADD-152) | `feature/IW-153-step-forms` | In review | Flutter checked by CI only |
 | IW-009 | Design system + clickable prototype | — | Done — app design system IW-110a…g, website IW-050r…y (brand colours OD-04 still a proposal) | — |
 | IW-010 | Identity core (users, businesses, members, actors, roles) | `feature/IW-010-identity-core` / PR #7 | Merged (#7) | 74 tests; CI green |
 | IW-011/012 | OTP sign-in, tokens, sessions, /me | `feature/IW-011-012-otp-login-sessions` / PR #8 | Merged (#8) | 110/110 locally @6f8076c; CI green |

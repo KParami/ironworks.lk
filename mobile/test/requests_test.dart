@@ -124,20 +124,35 @@ void main() {
     await tester.tap(find.byKey(const Key('post-request')));
     await tester.pumpAndSettle();
 
-    await tapKey(tester, 'nr-submit');
+    // Three steps (IW-153): Next checks the step on screen, so an empty first step goes nowhere.
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+    await tapKey(tester, 'step-next');
+    expect(find.text('Step 1 of 3'), findsOneWidget, reason: 'form errors stop the next step');
     expect(b.calls.where((c) => c == 'POST /api/v1/requests'), isEmpty, reason: 'form errors stop the request');
     await tester.enterText(find.byKey(const Key('nr-title')), 'Sliding gate for my house');
     await tester.enterText(find.byKey(const Key('nr-desc')), 'Need a 12 ft sliding gate with a motor.');
+    await tapKey(tester, 'step-next');
+    await tapKey(tester, 'step-next');
+    expect(find.text('Step 2 of 3'), findsOneWidget, reason: 'district is needed');
     await tapKey(tester, 'nr-district');
     await tester.tap(find.text('Gampaha').last);
     await tester.pumpAndSettle();
+    await tapKey(tester, 'nr-timing-this_month');
+    await tapKey(tester, 'step-next');
+    expect(find.text('Step 3 of 3'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('nr-min')), '150000');
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('nr-summary')), matching: find.text('Sliding gate for my house')), findsOneWidget);
+    await tapKey(tester, 'step-back');
+    expect(find.text('Step 2 of 3'), findsOneWidget, reason: 'Back keeps what was typed');
+    await tapKey(tester, 'step-next');
     await tapKey(tester, 'nr-submit');
     final sent = b.posted.last;
     expect(sent['category'], 'C.12');
     expect(sent['district'], 'LK-12');
     expect(sent['budget_min'], '150000');
     expect(sent['budget_max'], isNull);
+    expect(sent['timing'], 'this_month');
     expect(b.idemKeys.single, isNotNull);
 
     // Detail with the quote: basis always shown with the amount.
