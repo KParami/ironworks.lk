@@ -61,7 +61,7 @@ jobs:
           PY
           sed -i 's/"name": "ironworks_app"/"name": "IRONWORKS.LK demo"/; s/"short_name": "ironworks_app"/"short_name": "IRONWORKS"/' build/web/manifest.json || true
           du -sh build/web
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
           path: mobile/build/web
