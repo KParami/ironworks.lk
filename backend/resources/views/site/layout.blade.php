@@ -10,6 +10,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <title>@yield('title', __('site.tagline')) · {{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}</title>
 <meta name="description" content="@yield('description', __('site.meta_description'))">
 @if (($siteSeo['robots'] ?? 'noindex, nofollow') !== 'index' || View::hasSection('noindex'))
@@ -53,6 +55,7 @@
   .head-top { display:flex; gap:28px; align-items:center; min-height:76px; }
   .brand { font-family:"Anton", "Arial Narrow", Impact, sans-serif; font-size:1.75rem; line-height:1; letter-spacing:.5px; text-decoration:none; color:#111; white-space:nowrap; }
   .brand i { color:var(--orange); font-style:normal; }
+  .brand-img { display:inline-flex; align-items:center; } .brand-img img { height:30px; width:auto; display:block; } /* owner's logo, IW-154 */
   .head-search { flex:1; max-width:640px; display:flex; align-items:center; gap:10px; background:var(--soft); border:1px solid transparent; border-radius:999px; padding:5px 5px 5px 18px; color:#5F6368; transition:all .15s; }
   .head-search:focus-within { background:#fff; border-color:#111; box-shadow:0 0 0 4px rgba(17,17,17,.06); }
   .head-search input { border:0; background:transparent; padding:9px 0; box-shadow:none !important; font-size:.96rem; }
@@ -120,7 +123,7 @@
   @media (max-width: 1100px) { .langs { display:none; } .mainnav { display:none; } .mega-in { grid-template-columns:1fr; } .mega-side { display:none; } }
   @media (max-width: 860px) { .head-top { flex-wrap:wrap; gap:10px 14px; padding-top:12px; padding-bottom:12px; } .head-search { order:3; flex-basis:100%; max-width:none; }
     .head-nav { display:none; } details.navmenu { display:block; } .head-cta span, details.menu > summary .lbl { display:none; } .head-cta { padding:0 12px; } #head-sell { display:none; } }
-  @media (max-width: 640px) { .brand { font-size:1.4rem; } .container { padding:0 18px; } }
+  @media (max-width: 640px) { .brand { font-size:1.4rem; } .brand-img img { height:24px; } } @media (max-width: 520px) { .brand-img { min-width:0; flex-shrink:1; } .brand-img img { height:18px; max-width:100%; object-fit:contain; } } @media (max-width: 380px) { .brand-img img { height:15px; } } @media (max-width: 640px) { .container { padding:0 18px; } }
   /* Page */
   main { margin:0 0 96px; }
   main > .page { max-width:1240px; margin:44px auto 0; padding:0 28px; }
@@ -764,7 +767,7 @@
 @endphp
 <header class="site-head{{ $siteUser ? ' signed' : '' }}">
   <div class="container head-top">
-    <a class="brand" href="{{ route('site.home') }}" aria-label="{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}">IRONWORKS<i>.LK</i></a>
+    <a class="brand brand-img" href="{{ route('site.home') }}" aria-label="{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}"><img src="/img/brand/wordmark.png" alt="{{ $site['company.trading_name'] ?? 'IRONWORKS.LK' }}" width="600" height="79"></a>
     @if ($siteUser)
     <form class="head-search" method="get" action="{{ route('site.providers') }}" role="search">
       <svg class="ic"><use href="#i-search"/></svg>

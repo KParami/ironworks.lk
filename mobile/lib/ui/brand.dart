@@ -40,6 +40,21 @@ class BrandWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = onDark || Theme.of(context).brightness == Brightness.dark;
+    if (!dark) {
+      // The owner's logo (IW-154): "Ironworks.lk" in navy and orange, on light backgrounds.
+      return Semantics(
+        label: 'IRONWORKS.LK',
+        image: true,
+        excludeSemantics: true,
+        child: Align(
+          widthFactor: 1,
+          heightFactor: 1,
+          alignment: align == TextAlign.start ? AlignmentDirectional.centerStart : Alignment.center,
+          child: Image.asset('assets/brand/wordmark.png', height: size * 0.95, fit: BoxFit.contain, filterQuality: FilterQuality.medium,
+              errorBuilder: (context, error, stack) => Text('IRONWORKS.LK', style: TextStyle(fontSize: size, fontWeight: FontWeight.w900))),
+        ),
+      );
+    }
     return Semantics(
       label: 'IRONWORKS.LK',
       excludeSemantics: true,
