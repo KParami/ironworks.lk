@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/brand/favicon-64.png">
 <title>@yield('title') · {{ __('admin.console') }}</title>
 <style nonce="{{ $cspNonce ?? '' }}">
   /* Admin console (IW-050s; IW-050u: black, white and orange like the logo and the website). */

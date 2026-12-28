@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- IW-154 brand: navy #1A233B, orange #FA5A00 (from the owner's logo). -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

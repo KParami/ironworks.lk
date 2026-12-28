@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/brand/favicon-64.png">
 <title>@yield('title') · IRONWORKS.LK</title>
 <style nonce="{{ $cspNonce ?? '' }}">
   *{box-sizing:border-box} body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Sinhala","Noto Sans Tamil",sans-serif;color:#111;background:#F6F6F4}
