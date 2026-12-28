@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../core/idempotency.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/messages.dart';
+import '../../ui/step_form.dart';
 import 'request_common.dart';
 import 'request_detail_screen.dart';
 
@@ -20,7 +21,6 @@ class NewRequestScreen extends StatefulWidget {
 }
 
 class _NewRequestScreenState extends State<NewRequestScreen> {
-  final _form = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _desc = TextEditingController();
   final _area = TextEditingController();
@@ -64,9 +64,6 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
   }
 
   Future<void> _submit() async {
-    if (!(_form.currentState?.validate() ?? false)) {
-      return;
-    }
     final state = AppScope.of(context);
     final nav = Navigator.of(context);
     final locale = Localizations.localeOf(context).languageCode;
@@ -106,17 +103,34 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     String name(Map<String, dynamic> d) => ((d['name'] as Map?)?[locale] ?? (d['name'] as Map?)?['en'] ?? d['code']) as String;
     final sorted = [..._districts]..sort((a, b) => name(a).compareTo(name(b)));
+    String? districtName() {
+      for (final d in sorted) {
+        if (d['code'] == _district) {
+          return name(d);
+        }
+      }
+      return null;
+    }
+
+    final budget = [_min.text.trim(), _max.text.trim()].where((x) => x.isNotEmpty).join(' – ');
+    // Three short steps (IW-153): what, where and when, budget and check. Same fields and checks as before.
     return Scaffold(
       appBar: AppBar(title: Text(t.newRequest)),
-      body: Form(
-        key: _form,
-        child: SingleChildScrollView(
-          key: const Key('new-request'),
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (_error != null) ErrorBanner(message: _error!),
-            Text(widget.categoryTitle, style: Theme.of(context).textTheme.titleMedium),
+      body: StepForm(
+        key: const Key('new-request'),
+        submitKey: const Key('nr-submit'),
+        submitLabel: t.postRequest,
+        busy: _busy,
+        onSubmit: _submit,
+        header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_error != null) ErrorBanner(message: _error!),
+          Text(widget.categoryTitle, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+        ]),
+        steps: [
+          FormStep(title: t.nrStepWhat, icon: Icons.edit_note_rounded, children: [
             Card(child: ListTile(leading: const Icon(Icons.lock_outline), title: Text(t.requestPrivacyNote))),
+            const SizedBox(height: 8),
             TextFormField(
               key: const Key('nr-title'),
               controller: _title,
@@ -132,6 +146,8 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
               decoration: InputDecoration(labelText: t.requestDescribe),
               validator: (v) => (v ?? '').trim().length < 20 ? t.requestDescribeShort : (_markup.hasMatch(v ?? '') ? t.adNoMarkup : null),
             ),
+          ]),
+          FormStep(title: t.nrStepWhere, icon: Icons.place_outlined, children: [
             DropdownButtonFormField<String>(
               key: const Key('nr-district'),
               initialValue: _district,
@@ -141,21 +157,25 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
               onChanged: (v) => setState(() => _district = v),
               validator: (v) => v == null ? t.chooseDistrict : null,
             ),
+            const SizedBox(height: 12),
             TextFormField(key: const Key('nr-area'), controller: _area, maxLength: 60, decoration: InputDecoration(labelText: t.requestArea)),
-            DropdownButtonFormField<String>(
-              key: const Key('nr-timing'),
-              initialValue: _timing,
-              decoration: InputDecoration(labelText: t.requestWhen),
-              items: [for (final x in ['urgent', 'this_week', 'this_month', 'flexible']) DropdownMenuItem(value: x, child: Text(timingName(t, x)))],
-              onChanged: (v) => setState(() => _timing = v ?? 'flexible'),
-            ),
-            Row(children: [
+            const SizedBox(height: 4),
+            Text(t.requestWhen, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(key: const Key('nr-timing'), spacing: 8, runSpacing: 8, children: [
+              for (final x in ['urgent', 'this_week', 'this_month', 'flexible'])
+                ChoiceChip(key: Key('nr-timing-$x'), label: Text(timingName(t, x)), selected: _timing == x, onSelected: (_) => setState(() => _timing = x)),
+            ]),
+          ]),
+          FormStep(title: t.nrStepBudget, icon: Icons.payments_outlined, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: TextFormField(
                   key: const Key('nr-min'),
                   controller: _min,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(labelText: t.budgetFrom),
+                  onChanged: (_) => setState(() {}),
                   validator: (v) => (v ?? '').trim().isNotEmpty && !_money.hasMatch(v!.trim()) ? t.enterPrice : null,
                 ),
               ),
@@ -166,14 +186,28 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
                   controller: _max,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(labelText: t.budgetTo),
+                  onChanged: (_) => setState(() {}),
                   validator: (v) => (v ?? '').trim().isNotEmpty && !_money.hasMatch(v!.trim()) ? t.enterPrice : null,
                 ),
               ),
             ]),
             const SizedBox(height: 16),
-            FilledButton(key: const Key('nr-submit'), onPressed: _busy ? null : _submit, child: Text(t.postRequest)),
+            // Check before sending.
+            Card(
+              key: const Key('nr-summary'),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t.nrCheck, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Text(_title.text.trim(), style: Theme.of(context).textTheme.titleMedium),
+                  Text([districtName() ?? '', _area.text.trim(), timingName(t, _timing)].where((x) => x.isNotEmpty).join(' · ')),
+                  if (budget.isNotEmpty) Text('LKR $budget'),
+                ]),
+              ),
+            ),
           ]),
-        ),
+        ],
       ),
     );
   }
